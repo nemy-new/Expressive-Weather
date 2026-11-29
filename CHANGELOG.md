@@ -4,6 +4,25 @@ All notable changes to **Expressive Weather** will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29 (Pre-release)
+
+### Added
+- Added **On-Device AI Weather Summary & Outfit Suggestions** powered by Android AICore (Gemini Nano / ML Kit GenAI Prompt API) with a 10-language local fallback engine (enable under Settings → Experimental Features; zero cloud AI transmission).
+- Added **Wind Radar** (particle flow streamlines and speed heatmap, enabled by default) and **High-Precision AQI Radar** (Open-Meteo CAMS spatial field + Japan Ministry of the Environment Soramame stations).
+- Added customizable **frosted-glass tile & button opacity slider** and home-screen layout customization.
+- Added **Android DayDream screensaver** for charging docks and Pixel Tablet Hub Mode.
+- Added **Foldable & Rear Display mode** (Xiaomi HyperOS rear screen / Flip & Fold dashboard + Quick Settings Tile; optional Shizuku keep-alive watchdog in GitHub builds only).
+- Added **Weekly Forecast (4×3) widget** and **Samsung Cover Screen** widget support.
+- Added full **Vietnamese (`AppLanguage.VIETNAMESE`)** localization, expanding total language support to **10 languages**.
+
+### Changed
+- Fully isolated Shizuku dependencies, AIDL, `ShizukuProvider`, and `RearDisplayKeepAliveService` into the `github` flavor so the `play` flavor remains 100% policy-clean.
+- Updated `PRIVACY_POLICY.md` with On-Device AI disclosure and upgraded `androidx.fragment:fragment` to `1.8.6`.
+- Wired Haze real-time frosted glass to Bento tiles, improved JMA multi-day temperature accuracy, and split GitHub Release CI builds to avoid R8 OOM.
+
+### Fixed
+- Resolved Android 14+ `StartActivityAndCollapseDeprecated` Lint error in `RearDisplayTileService` and `UseAppTint` Lint errors across widget preview layouts.
+
 ## [0.1.2] - 2026-11-26 (Pre-release)
 
 ### Added

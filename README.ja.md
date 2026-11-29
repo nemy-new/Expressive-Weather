@@ -24,7 +24,7 @@
       <img alt="Material 3 Expressive" src="https://custom-icon-badges.demolab.com/badge/m3%20expressive-lightblue?style=for-the-badge&logoColor=333&logo=material-you" />
     </a>
     <img src="https://img.shields.io/badge/Android-16%20(API%2036)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 16 Ready" />
-    <img src="https://img.shields.io/badge/Kotlin-2.3-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.3" />
+    <img src="https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Kotlin 2.4" />
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-Apache--2.0-blue?style=for-the-badge" alt="License Apache-2.0" />
     </a>
@@ -68,7 +68,7 @@
 
 | セクション | 内容 |
 | :--- | :--- |
-| [**主な機能**](docs/ja/FEATURES.md) | Material 3 Expressive UI、傾き連動エフェクト、Android 16 Live Updates、各国レーダー・警報、5 種のウィジェット |
+| [**主な機能**](docs/ja/FEATURES.md) | Material 3 Expressive UI、オンデバイス AI 要約＆服装提案、風・AQI・各国レーダー、DayDream、背面画面、警報、6 種ウィジェット＆全 10 言語 |
 | [**ビルド & セットアップ**](docs/ja/BUILD.md) | 前提環境、`MAPS_API_KEY` 設定、デバッグ／リリースビルド、署名設定、テスト実行 |
 | [**データソース & 出典**](docs/ja/DATA_SOURCES.md) | 地域別データルーティング（日本／米国／欧州／世界）と全提供元の出典一覧 |
 | [**プライバシーポリシー**](PRIVACY_POLICY.md) | 独自サーバー・広告なし、位置情報の取り扱い詳細（日英併記） |
@@ -79,7 +79,7 @@
 
 ## 概要
 
-**Expressive Weather** は、端末の傾きセンサーと連動する雨粒・雪のエフェクト、気象庁の高解像度降水ナウキャスト・キキクル（危険度分布）・台風進路、全米 NEXRAD / MRMS / HRRR 気象レーダー、欧州 MeteoAlarm、世界気象機関（WMO）および GDACS の災害アラート、さらに Android 16 の Live Updates と 5 種類のホーム画面ウィジェットを統合したオープンソース Android アプリです。
+**Expressive Weather** は、Haze 実時間すりガラス表現・タイル／ボタンの透明度調整・3 モードの Material You アクセントカラー・傾き連動の雨粒／積雪エフェクトを備えた Material 3 Expressive UI に、**オンデバイス AI 天気サマリー＆おすすめの服装サジェスト**（Android AICore / Gemini Nano）、**風レーダー＆高精度空気質（AQI）レーダー**、気象庁の高解像度降水ナウキャスト・キキクル・台風進路、全米 NEXRAD / MRMS / HRRR、欧州 MeteoAlarm・WMO・GDACS 防災アラート、**Android 16 Live Updates**、**6 種類のホーム画面ウィジェット**（Samsung カバー画面対応）、**Android スクリーンセーバー（DayDream）**、**折りたたみ・背面ディスプレイモード**、および **全 10 言語対応** を統合したオープンソース Android 天気アプリです。
 
 > **免責事項**: 本アプリは独立して開発された**非公式のサードパーティ製オープンソースアプリ**であり、気象庁、国土地理院、NOAA/NWS、MeteoAlarm、WMO、GDACS その他いかなる公的機関とも関係ありません。災害・緊急時は必ず気象庁や自治体の公式発表をご確認ください。
 
@@ -91,7 +91,7 @@
 git clone https://github.com/nemy-new/Expressive-Weather.git
 cd Expressive-Weather
 cp local.properties.example local.properties   # MAPS_API_KEY を設定
-./gradlew assemblePlayDebug testPlayDebugUnitTest
+./gradlew :app:assemblePlayDebug :app:testPlayDebugUnitTest
 ```
 
 リリース署名や Google Maps API キー制限の詳細は [**ビルド & セットアップ**](docs/ja/BUILD.md) をご覧ください。
