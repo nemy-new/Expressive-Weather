@@ -24,10 +24,22 @@ class RainAtmosphereTest {
         val storm = rainStyle(WeatherCondition.THUNDERSTORM)
         assertTrue(rain.dropCount < heavy.dropCount && heavy.dropCount < storm.dropCount)
         assertTrue(rain.speed < heavy.speed && heavy.speed < storm.speed)
-        assertEquals(0f, rain.slant, 0.0001f)
-        assertEquals(0f, heavy.slant, 0.0001f)
-        assertEquals(0f, storm.slant, 0.0001f)
+        assertTrue(rain.slant > 0f && rain.slant < heavy.slant && heavy.slant < storm.slant)
         assertTrue(storm.dropCount <= 240)
+    }
+
+    @Test
+    fun effectiveRainStyleRespondsToLiveWindAndPrecipitation() {
+        val calm = effectiveRainStyle(WeatherCondition.RAIN, windSpeedKmH = 0.0, precipitationMm = 0.0)
+        val windy = effectiveRainStyle(WeatherCondition.RAIN, windSpeedKmH = 36.0, precipitationMm = 0.0)
+        val downpour = effectiveRainStyle(WeatherCondition.RAIN, windSpeedKmH = 12.0, precipitationMm = 14.0)
+        val invalid = effectiveRainStyle(WeatherCondition.RAIN, windSpeedKmH = Double.NaN, precipitationMm = -5.0)
+
+        assertTrue(windy.slant > calm.slant)
+        assertTrue(windy.speed > calm.speed)
+        assertTrue(downpour.dropCount > calm.dropCount)
+        assertTrue(invalid.dropCount in 96..260)
+        assertTrue(invalid.slant in 0.06f..0.62f)
     }
 
     @Test

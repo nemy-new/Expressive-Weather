@@ -31,3 +31,7 @@ plugins {
 
 rootProject.name = "ExpressiveWeather"
 include(":app")
+include(":wear-sync")
+if (file("wear/build.gradle.kts").exists()) {
+    include(":wear")
+}

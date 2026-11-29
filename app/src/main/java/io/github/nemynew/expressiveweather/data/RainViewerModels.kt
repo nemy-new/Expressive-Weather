@@ -87,6 +87,7 @@ fun isLocationOrCountryInJapan(country: String?, latitude: Double, longitude: Do
             lower.contains("japon") ||
             lower.contains("japão") ||
             lower.contains("япони") ||
+            lower.contains("nhật bản") ||
             trimmed.equals("JP", ignoreCase = true) ||
             trimmed.equals("JPN", ignoreCase = true)
         return mentionsJapan && isLocationInJapan(latitude, longitude)
@@ -196,6 +197,15 @@ data class RainViewerColorLevel(
             50 -> "Сильный ливень"
             else -> "Сильная гроза"
         }
+        AppLanguage.VIETNAMESE -> when (dbzValue) {
+            15 -> "Mưa phùn / Rất nhẹ"
+            20 -> "Mưa nhẹ"
+            25 -> "Mưa vừa"
+            35 -> "Mưa to"
+            45 -> "Mưa rất to"
+            50 -> "Mưa xối xả"
+            else -> "Giông lốc dữ dội"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -271,6 +281,15 @@ data class RainViewerColorLevel(
             45 -> "Льёт как из ведра (15–30 мм/ч)"
             50 -> "Мощный ливень, риск подтопления улиц (30–60 мм/ч)"
             else -> "Максимальная интенсивность, риск грозы и града (60+ мм/ч)"
+        }
+        AppLanguage.VIETNAMESE -> when (dbzValue) {
+            15 -> "Mưa rất nhẹ hoặc mưa phùn (0,1–1 mm/h)"
+            20 -> "Mưa nhỏ, cần mang theo ô (1–2 mm/h)"
+            25 -> "Mưa đều hạt, đường ướt (2–5 mm/h)"
+            35 -> "Mưa lớn kéo dài, nghe rõ tiếng mưa (5–15 mm/h)"
+            45 -> "Mưa như trút nước (15–30 mm/h)"
+            50 -> "Mưa xối xả, nguy cơ ngập đường (30–60 mm/h)"
+            else -> "Cường độ cực đại, nguy cơ giông mạnh và mưa đá (60+ mm/h)"
         }
     }
 }

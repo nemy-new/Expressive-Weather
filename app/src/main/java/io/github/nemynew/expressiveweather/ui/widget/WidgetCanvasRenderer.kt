@@ -259,7 +259,7 @@ object WidgetCanvasRenderer {
             WidgetSizeTier.WIDE_HOURLY -> 220 to 64
             WidgetSizeTier.COMPACT -> 128 to 128
             WidgetSizeTier.MEDIUM -> 160 to 80
-            WidgetSizeTier.LARGE -> 144 to 144
+            WidgetSizeTier.LARGE, WidgetSizeTier.WEEKLY -> 144 to 144
         }
 
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)

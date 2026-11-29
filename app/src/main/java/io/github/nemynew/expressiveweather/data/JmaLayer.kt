@@ -109,6 +109,17 @@ enum class JmaLayerCategory(
             BASE_MAP -> "Базовые карты"
             TYPHOON -> "Тайфуны"
         }
+        AppLanguage.VIETNAMESE -> when (this) {
+            NOWCAST -> "Mưa, Sấm sét & Lốc xoáy"
+            RAINFALL -> "Lượng mưa dự báo"
+            RISK -> "Kikikuru (Mức độ rủi ro)"
+            HIMAWARI -> "Vệ tinh Himawari"
+            SNOW -> "Tuyết & Lượng tuyết rơi"
+            WEATHER_DIST -> "Thời tiết & Nhiệt độ"
+            MARINE -> "Dự báo hàng hải"
+            BASE_MAP -> "Bản đồ nền"
+            TYPHOON -> "Thông tin bão"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -200,6 +211,17 @@ enum class JmaLayerCategory(
             MARINE -> "Прогноз высоты волн и ветра на море"
             BASE_MAP -> "Светлая карта GSI, стандартная карта JMA и зоны затопления"
             TYPHOON -> "Официальная траектория JMA, зоны штормового ветра"
+        }
+        AppLanguage.VIETNAMESE -> when (this) {
+            NOWCAST -> "Quan trắc gần đây và dự báo cực ngắn hạn"
+            RAINFALL -> "Dự báo tổng lượng mưa tích lũy từ 1 đến 24 giờ"
+            RISK -> "Phân bố rủi ro sạt lở đất, mưa lớn, ngập úng và lũ lụt"
+            HIMAWARI -> "Ảnh mây vệ tinh khí tượng địa tĩnh theo thời gian thực"
+            SNOW -> "Độ dày tuyết hiện tại và lượng tuyết rơi dự báo"
+            WEATHER_DIST -> "Phân bố thời tiết và nhiệt độ dự báo theo khu vực"
+            MARINE -> "Dự báo độ cao sóng và gió trên vùng biển ven bờ"
+            BASE_MAP -> "Bản đồ sáng GSI, bản đồ chuẩn JMA và lớp cảnh báo thiên tai"
+            TYPHOON -> "Quỹ đạo bão chính thức JMA, vùng gió mạnh và vùng bão"
         }
     }
 }
@@ -837,6 +859,35 @@ enum class JmaLayerType(
             FLOOD_HAZARD -> "Карта зон затопления (MLIT)"
             TYPHOON -> "Тайфуны (Траектория и предупреждения)"
         }
+        AppLanguage.VIETNAMESE -> when (this) {
+            HRPNS -> "Radar mưa (Dự báo cực ngắn)"
+            THNS -> "Hoạt động giông sét"
+            TRNS -> "Xác suất lốc xoáy"
+            RASRF_1H -> "Lượng mưa dự báo (1 giờ)"
+            RASRF_3H -> "Lượng mưa dự báo (3 giờ)"
+            RASRF_24H -> "Lượng mưa dự báo (24 giờ)"
+            LANDSLIDE -> "Kikikuru Sạt lở đất (Rủi ro)"
+            HEAVY_RAIN -> "Kikikuru Mưa lớn (Ngập úng & Lũ sông)"
+            INUNDATION -> "Kikikuru Ngập úng đô thị"
+            FLOOD -> "Kikikuru Lũ lụt sông ngòi"
+            HIMAWARI_TRUECOLOR -> "Himawari (Màu thực)"
+            HIMAWARI_INFRARED -> "Himawari (Hồng ngoại / 24 giờ)"
+            HIMAWARI_STEAM -> "Himawari (Hơi nước)"
+            HIMAWARI_CLOUDTOP -> "Himawari (Nhấn mạnh đỉnh mây)"
+            SNOW_DEPTH -> "Độ dày tuyết (Hiện tại)"
+            SNOWFALL_3H -> "Lượng tuyết rơi (3 giờ)"
+            SNOWFALL_24H -> "Lượng tuyết rơi (24 giờ)"
+            WEATHER_DIST -> "Phân bố thời tiết"
+            TEMP_DIST -> "Phân bố nhiệt độ"
+            MAX_TEMP -> "Nhiệt độ cao nhất ban ngày"
+            MIN_TEMP -> "Nhiệt độ thấp nhất sáng sớm"
+            WAVE_HEIGHT -> "Dự báo độ cao sóng biển"
+            WIND_SPEED -> "Dự báo tốc độ gió biển"
+            GSI_PALE -> "Bản đồ sáng GSI"
+            JMA_BASE -> "Bản đồ chuẩn JMA"
+            FLOOD_HAZARD -> "Bản đồ vùng ngập lụt (MLIT)"
+            TYPHOON -> "Thông tin bão (Quỹ đạo & Vùng cảnh báo)"
+        }
     }
 
     fun shortName(language: AppLanguage): String = when (language) {
@@ -1073,6 +1124,35 @@ enum class JmaLayerType(
             FLOOD_HAZARD -> "Зоны паводка"
             TYPHOON -> "Тайфун"
         }
+        AppLanguage.VIETNAMESE -> when (this) {
+            HRPNS -> "Radar mưa"
+            THNS -> "Sấm sét"
+            TRNS -> "Lốc xoáy"
+            RASRF_1H -> "Mưa 1 giờ"
+            RASRF_3H -> "Mưa 3 giờ"
+            RASRF_24H -> "Mưa 24 giờ"
+            LANDSLIDE -> "Sạt lở"
+            HEAVY_RAIN -> "Mưa lớn"
+            INUNDATION -> "Ngập úng"
+            FLOOD -> "Lũ sông"
+            HIMAWARI_TRUECOLOR -> "Himawari Màu"
+            HIMAWARI_INFRARED -> "Himawari IR"
+            HIMAWARI_STEAM -> "Himawari Hơi nước"
+            HIMAWARI_CLOUDTOP -> "Đỉnh mây"
+            SNOW_DEPTH -> "Độ dày tuyết"
+            SNOWFALL_3H -> "Tuyết 3 giờ"
+            SNOWFALL_24H -> "Tuyết 24 giờ"
+            WEATHER_DIST -> "Thời tiết"
+            TEMP_DIST -> "Nhiệt độ"
+            MAX_TEMP -> "Cao nhất"
+            MIN_TEMP -> "Thấp nhất"
+            WAVE_HEIGHT -> "Độ cao sóng"
+            WIND_SPEED -> "Gió biển"
+            GSI_PALE -> "GSI Sáng"
+            JMA_BASE -> "Nền JMA"
+            FLOOD_HAZARD -> "Vùng ngập"
+            TYPHOON -> "Bão"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -1308,6 +1388,35 @@ enum class JmaLayerType(
             JMA_BASE -> "Официальная базовая карта, оптимизированная для метеослоёв"
             FLOOD_HAZARD -> "Слой расчётной максимальной глубины речного затопления"
             TYPHOON -> "Официальное положение центра JMA, скорость, направление, зоны ветра и круги прогноза"
+        }
+        AppLanguage.VIETNAMESE -> when (this) {
+            HRPNS -> "Quan trắc 1 giờ qua + dự báo mưa độ phân giải cao trong 1 giờ tới"
+            THNS -> "Dấu hiệu giông mạnh và xác suất sét đánh (Mức hoạt động 1–4)"
+            TRNS -> "Nguy cơ lốc xoáy và gió giật mạnh (Mức xác suất 1 & 2)"
+            RASRF_1H -> "Phân bố lượng mưa dự báo trong 1 giờ tới"
+            RASRF_3H -> "Phân bố lượng mưa dự báo trong 3 giờ tới"
+            RASRF_24H -> "Phân bố tổng lượng mưa tích lũy dự báo trong 24 giờ tới"
+            LANDSLIDE -> "Nguy cơ sạt lở đất do mưa lớn (Lưu ý / Cảnh giác / Nguy hiểm / Cực kỳ nguy hiểm)"
+            HEAVY_RAIN -> "Rủi ro mưa lớn kết hợp giữa ngập úng đô thị và lũ lụt sông ngòi"
+            INUNDATION -> "Nguy cơ ngập úng đường phố và nhà cửa do mưa lớn ngắn hạn"
+            FLOOD -> "Phân bố nguy cơ nước sông dâng cao và tràn bờ"
+            HIMAWARI_TRUECOLOR -> "Ảnh vệ tinh độ nét cao gần giống góc nhìn tự nhiên từ vũ trụ"
+            HIMAWARI_INFRARED -> "Hiển thị nhiệt độ và độ cao đám mây (quan trắc 24/7 cả ban đêm)"
+            HIMAWARI_STEAM -> "Hiển thị độ ẩm tầng trung và thượng quyển cùng dòng tia"
+            HIMAWARI_CLOUDTOP -> "Tô màu nổi bật đỉnh mây đối lưu sâu gây mưa lớn cục bộ"
+            SNOW_DEPTH -> "Phân bố độ dày tuyết thực tế trên toàn quốc"
+            SNOWFALL_3H -> "Phân bố lượng tuyết rơi tích lũy trong 3 giờ qua"
+            SNOWFALL_24H -> "Phân bố lượng tuyết rơi tích lũy trong 24 giờ qua"
+            WEATHER_DIST -> "Dự báo phân bố thời tiết theo khu vực: nắng, mây, mưa và tuyết"
+            TEMP_DIST -> "Phân bố nhiệt độ dự báo theo từng khung giờ"
+            MAX_TEMP -> "Dự báo nhiệt độ cao nhất ban ngày hôm nay"
+            MIN_TEMP -> "Dự báo nhiệt độ thấp nhất vào sáng mai"
+            WAVE_HEIGHT -> "Phân bố độ cao sóng dự báo tại vùng biển ven bờ và ngoài khơi"
+            WIND_SPEED -> "Phân bố tốc độ gió dự báo trên biển"
+            GSI_PALE -> "Bản đồ nền sáng giúp dễ quan sát đường sá và địa danh"
+            JMA_BASE -> "Bản đồ nền tiêu chuẩn tối ưu cho các lớp dữ liệu thời tiết"
+            FLOOD_HAZARD -> "Lớp ước tính độ sâu ngập tối đa khi sông tràn bờ"
+            TYPHOON -> "Vị trí tâm bão chính thức của JMA, hướng di chuyển, tốc độ, vùng gió mạnh/bão và vòng dự báo"
         }
     }
 }

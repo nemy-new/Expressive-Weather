@@ -55,6 +55,7 @@ class RadarDetailActivity : ComponentActivity() {
             io.github.nemynew.expressiveweather.data.AppLanguage.FRENCH -> "Position actuelle"
             io.github.nemynew.expressiveweather.data.AppLanguage.PORTUGUESE -> "Localização atual"
             io.github.nemynew.expressiveweather.data.AppLanguage.RUSSIAN -> "Текущее местоположение"
+            io.github.nemynew.expressiveweather.data.AppLanguage.VIETNAMESE -> "Vị trí hiện tại"
         }
 
         val intentCityName = intent.getStringExtra("city_name")?.takeIf { it.isNotBlank() }
@@ -111,6 +112,8 @@ class RadarDetailActivity : ComponentActivity() {
         val isDay = if (hasHolder) RadarDataHolder.isDay else (repo.getMemoryCachedWeatherOrNull(fallbackCity)?.isDay ?: true)
         val showZoomBadge = if (hasHolder) RadarDataHolder.isRadarDebugZoomEnabled else repo.getRadarDebugZoomEnabled()
         val showAllJapanLayers = if (hasHolder) RadarDataHolder.showAllJapanRadarLayers else repo.getShowAllJapanRadarLayers()
+        val isWindRadarEnabled = repo.getWindRadarEnabled()
+        val isAqiMapEnabled = repo.getAqiMapEnabled()
         val weatherCondition = if (hasHolder) RadarDataHolder.weatherCondition else repo.getMemoryCachedWeatherOrNull(fallbackCity)?.condition
 
         setContent {
@@ -146,6 +149,8 @@ class RadarDetailActivity : ComponentActivity() {
                         country = currentCountry,
                         showZoomBadge = showZoomBadge,
                         showAllJapanLayers = showAllJapanLayers,
+                        isWindRadarEnabled = isWindRadarEnabled,
+                        isAqiMapEnabled = isAqiMapEnabled,
                         onBackClick = { finish() },
                         initialLayerId = currentLayerId,
                         modifier = Modifier.fillMaxSize()

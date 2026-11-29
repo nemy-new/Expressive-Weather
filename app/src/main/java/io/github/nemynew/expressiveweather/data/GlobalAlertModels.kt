@@ -357,6 +357,41 @@ data class GlobalAlertItem(
                 "Air Quality Alert" to "Предупреждение о качестве воздуха"
             )
 
+            val translationsVi = mapOf(
+                "Tornado Warning" to "Cảnh báo lốc xoáy",
+                "Tornado Watch" to "Theo dõi nguy cơ lốc xoáy",
+                "Severe Thunderstorm Warning" to "Cảnh báo giông lốc nghiêm trọng",
+                "Severe Thunderstorm Watch" to "Theo dõi giông lốc nghiêm trọng",
+                "Flash Flood Warning" to "Cảnh báo lũ quét",
+                "Flash Flood Watch" to "Theo dõi nguy cơ lũ quét",
+                "Flood Warning" to "Cảnh báo lũ lụt",
+                "Flood Watch" to "Theo dõi nguy cơ lũ lụt",
+                "Flood Advisory" to "Lưu ý ngập lụt",
+                "Winter Storm Warning" to "Cảnh báo bão tuyết mùa đông",
+                "Winter Storm Watch" to "Theo dõi bão tuyết mùa đông",
+                "Winter Weather Advisory" to "Lưu ý thời tiết mùa đông",
+                "Blizzard Warning" to "Cảnh báo bão tuyết dữ dội",
+                "Ice Storm Warning" to "Cảnh báo bão băng",
+                "High Wind Warning" to "Cảnh báo gió mạnh",
+                "Wind Advisory" to "Lưu ý gió mạnh",
+                "Excessive Heat Warning" to "Cảnh báo nắng nóng gay gắt",
+                "Heat Advisory" to "Lưu ý nắng nóng",
+                "Excessive Heat Watch" to "Theo dõi nắng nóng gay gắt",
+                "Hurricane Warning" to "Cảnh báo bão lớn",
+                "Hurricane Watch" to "Theo dõi bão lớn",
+                "Tropical Storm Warning" to "Cảnh báo bão nhiệt đới",
+                "Tropical Storm Watch" to "Theo dõi bão nhiệt đới",
+                "Storm Surge Warning" to "Cảnh báo nước dâng do bão",
+                "Storm Surge Watch" to "Theo dõi nước dâng do bão",
+                "Red Flag Warning" to "Cảnh báo nguy cơ cháy rừng cao",
+                "Fire Weather Watch" to "Theo dõi thời tiết nguy cơ cháy rừng",
+                "Coastal Flood Warning" to "Cảnh báo ngập lụt ven biển",
+                "Dense Fog Advisory" to "Lưu ý sương mù dày đặc",
+                "Frost Advisory" to "Lưu ý sương giá",
+                "Freeze Warning" to "Cảnh báo băng giá",
+                "Air Quality Alert" to "Cảnh báo chất lượng không khí"
+            )
+
             val map = when (language) {
                 AppLanguage.JAPANESE -> translationsJa
                 AppLanguage.KOREAN -> translationsKo
@@ -366,6 +401,7 @@ data class GlobalAlertItem(
                 AppLanguage.FRENCH -> translationsFr
                 AppLanguage.PORTUGUESE -> translationsPt
                 AppLanguage.RUSSIAN -> translationsRu
+                AppLanguage.VIETNAMESE -> translationsVi
                 AppLanguage.ENGLISH -> emptyMap()
             }
 
@@ -380,7 +416,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Aviso de tornado"
                         AppLanguage.FRENCH -> "Alerte de tornade"
                         AppLanguage.PORTUGUESE -> "Aviso de tornado"
-                    AppLanguage.RUSSIAN -> "Предупреждение о торнадо"
+                        AppLanguage.RUSSIAN -> "Предупреждение о торнадо"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo lốc xoáy"
                         AppLanguage.ENGLISH -> event
                     }
                     event.contains("Hurricane", ignoreCase = true) -> when (language) {
@@ -391,7 +428,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Aviso de huracán"
                         AppLanguage.FRENCH -> "Alerte d'ouragan"
                         AppLanguage.PORTUGUESE -> "Aviso de furacão"
-                    AppLanguage.RUSSIAN -> "Предупреждение об урагане"
+                        AppLanguage.RUSSIAN -> "Предупреждение об урагане"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo bão lớn"
                         AppLanguage.ENGLISH -> event
                     }
                     event.contains("Thunderstorm", ignoreCase = true) -> when (language) {
@@ -402,7 +440,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Aviso de tormenta severa"
                         AppLanguage.FRENCH -> "Alerte d'orage violent"
                         AppLanguage.PORTUGUESE -> "Aviso de tempestade severa"
-                    AppLanguage.RUSSIAN -> "Предупреждение о сильной грозе"
+                        AppLanguage.RUSSIAN -> "Предупреждение о сильной грозе"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo giông lốc nghiêm trọng"
                         AppLanguage.ENGLISH -> event
                     }
                     event.contains("Flash Flood", ignoreCase = true) -> when (language) {
@@ -413,7 +452,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Aviso de inundación repentina"
                         AppLanguage.FRENCH -> "Alerte de crue éclair"
                         AppLanguage.PORTUGUESE -> "Aviso de enchente relâmpago"
-                    AppLanguage.RUSSIAN -> "Предупреждение о внезапном наводнении"
+                        AppLanguage.RUSSIAN -> "Предупреждение о внезапном наводнении"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo lũ quét"
                         AppLanguage.ENGLISH -> event
                     }
                     event.contains("Flood", ignoreCase = true) -> when (language) {
@@ -424,7 +464,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Aviso de inundación"
                         AppLanguage.FRENCH -> "Alerte d'inondation"
                         AppLanguage.PORTUGUESE -> "Aviso de inundação"
-                    AppLanguage.RUSSIAN -> "Предупреждение о наводнении"
+                        AppLanguage.RUSSIAN -> "Предупреждение о наводнении"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo lũ lụt"
                         AppLanguage.ENGLISH -> event
                     }
                     event.contains("Winter", ignoreCase = true) -> when (language) {
@@ -435,7 +476,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Aviso de tormenta invernal"
                         AppLanguage.FRENCH -> "Alerte de tempête hivernale"
                         AppLanguage.PORTUGUESE -> "Aviso de tempestade de inverno"
-                    AppLanguage.RUSSIAN -> "Предупреждение о зимнем шторме"
+                        AppLanguage.RUSSIAN -> "Предупреждение о зимнем шторме"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo bão tuyết mùa đông"
                         AppLanguage.ENGLISH -> event
                     }
                     event.contains("Heat", ignoreCase = true) -> when (language) {
@@ -446,7 +488,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Advertencia de calor"
                         AppLanguage.FRENCH -> "Avis de chaleur"
                         AppLanguage.PORTUGUESE -> "Alerta de calor"
-                    AppLanguage.RUSSIAN -> "Предупреждение о жаре"
+                        AppLanguage.RUSSIAN -> "Предупреждение о жаре"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo nắng nóng"
                         AppLanguage.ENGLISH -> event
                     }
                     event.contains("Wind", ignoreCase = true) -> when (language) {
@@ -457,7 +500,8 @@ data class GlobalAlertItem(
                         AppLanguage.SPANISH -> "Advertencia de viento"
                         AppLanguage.FRENCH -> "Avis de vent fort"
                         AppLanguage.PORTUGUESE -> "Alerta de vento"
-                    AppLanguage.RUSSIAN -> "Предупреждение о ветре"
+                        AppLanguage.RUSSIAN -> "Предупреждение о ветре"
+                        AppLanguage.VIETNAMESE -> "Cảnh báo gió mạnh"
                         AppLanguage.ENGLISH -> event
                     }
                     else -> event
@@ -551,6 +595,16 @@ data class GlobalAlertItem(
                 else -> "Стихийное бедствие"
             }
 
+            val typeNameVi = when (typeCode) {
+                "TC" -> "Xoáy thuận nhiệt đới / Bão"
+                "EQ" -> "Động đất mạnh"
+                "FL" -> "Lũ lụt nghiêm trọng"
+                "VO" -> "Núi lửa phun trào"
+                "WF" -> "Cháy rừng nghiêm trọng"
+                "DR" -> "Hạn hán nghiêm trọng"
+                else -> "Thiên tai"
+            }
+
             val prefix = when (language) {
                 AppLanguage.JAPANESE -> "GDACS全球警報: $typeNameJa"
                 AppLanguage.KOREAN -> "GDACS 글로벌 경보: $typeNameKo"
@@ -560,6 +614,7 @@ data class GlobalAlertItem(
                 AppLanguage.FRENCH -> "Alerte mondiale GDACS : $typeNameFr"
                 AppLanguage.PORTUGUESE -> "Alerta global GDACS: $typeNamePt"
                 AppLanguage.RUSSIAN -> "Глобальное оповещение GDACS: $typeNameRu"
+                AppLanguage.VIETNAMESE -> "Cảnh báo toàn cầu GDACS: $typeNameVi"
                 AppLanguage.ENGLISH -> "GDACS Alert: $eventName"
             }
 
@@ -734,6 +789,26 @@ data class GlobalAlertItem(
                     lower.contains("fire") -> "Предупреждение о лесных пожарах"
                     else -> "Предупреждение ВМО: $event"
                 }
+                AppLanguage.VIETNAMESE -> when {
+                    lower.contains("cyclone") || lower.contains("typhoon") || lower.contains("hurricane") -> "Cảnh báo bão / Xoáy thuận nhiệt đới"
+                    lower.contains("convection") -> "Cảnh báo đối lưu mạnh"
+                    lower.contains("thunder") -> "Cảnh báo giông sét"
+                    lower.contains("blizzard") -> "Cảnh báo bão tuyết dữ dội"
+                    lower.contains("flash flood") -> "Cảnh báo lũ quét"
+                    lower.contains("flood") -> "Cảnh báo lũ lụt"
+                    lower.contains("rainstorm") || (lower.contains("rain") && lower.contains("heavy")) -> "Cảnh báo mưa rất to"
+                    lower.contains("rain") -> "Cảnh báo mưa lớn"
+                    lower.contains("gale") -> "Cảnh báo gió giật mạnh"
+                    lower.contains("wind") -> "Cảnh báo gió mạnh"
+                    lower.contains("snow") -> "Cảnh báo tuyết rơi dày"
+                    lower.contains("heat") || lower.contains("high temperature") -> "Cảnh báo nắng nóng gay gắt"
+                    lower.contains("cold") || lower.contains("freeze") -> "Cảnh báo rét đậm, băng giá"
+                    lower.contains("frost") -> "Lưu ý sương giá"
+                    lower.contains("fog") -> "Cảnh báo sương mù dày đặc"
+                    lower.contains("avalanche") -> "Cảnh báo tuyết lở"
+                    lower.contains("fire") -> "Cảnh báo cháy rừng"
+                    else -> "Cảnh báo WMO: $event"
+                }
                 AppLanguage.ENGLISH -> event
             }
         }
@@ -874,6 +949,22 @@ data class GlobalAlertItem(
                     lower.contains("low-temperature") || lower.contains("low temp") || lower.contains("cold") || lower.contains("freeze") || lower.contains("kälte") || lower.contains("froid") || lower.contains("frio") || lower.contains("frío") -> "Предупреждение об экстремальном холоде"
                     lower.contains("fog") || lower.contains("nebel") || lower.contains("brouillard") || lower.contains("niebla") || lower.contains("nevoeiro") -> "Предупреждение о густом тумане"
                     else -> "Оповещение MeteoAlarm: $event"
+                }
+                AppLanguage.VIETNAMESE -> when {
+                    lower.contains("coastal") || lower.contains("costeir") -> "Cảnh báo sóng lớn ven biển"
+                    lower.contains("avalanche") || lower.contains("lawine") -> "Cảnh báo tuyết lở"
+                    lower.contains("forest") || lower.contains("fire") || lower.contains("waldbrand") || lower.contains("incendie") || lower.contains("incêndio") || lower.contains("incendio") -> "Cảnh báo cháy rừng"
+                    lower.contains("thunder") || lower.contains("gewitter") || lower.contains("orage") || lower.contains("tormenta") || lower.contains("trovoada") -> "Cảnh báo giông sét"
+                    lower.contains("snow") || lower.contains("ice") || lower.contains("schnee") || lower.contains("neige") || lower.contains("nieve") || lower.contains("neve") || lower.contains("gelo") -> "Cảnh báo tuyết và băng giá"
+                    lower.contains("flash flood") -> "Cảnh báo lũ quét"
+                    lower.contains("flood") || lower.contains("hochwasser") || lower.contains("inondation") || lower.contains("inundaci") || lower.contains("cheia") -> "Cảnh báo lũ lụt"
+                    lower.contains("rain") || lower.contains("regen") || lower.contains("pluie") || lower.contains("lluvia") || lower.contains("chuva") -> "Cảnh báo mưa lớn"
+                    lower.contains("gale") || lower.contains("storm") || lower.contains("tempestade") -> "Cảnh báo gió bão"
+                    lower.contains("wind") || lower.contains("böen") || lower.contains("vent") || lower.contains("viento") || lower.contains("vento") -> "Cảnh báo gió mạnh"
+                    lower.contains("high-temperature") || lower.contains("high temp") || lower.contains("heat") || lower.contains("hitze") || lower.contains("canicule") || lower.contains("calor") -> "Cảnh báo nắng nóng gay gắt"
+                    lower.contains("low-temperature") || lower.contains("low temp") || lower.contains("cold") || lower.contains("freeze") || lower.contains("kälte") || lower.contains("froid") || lower.contains("frio") || lower.contains("frío") -> "Cảnh báo rét hại"
+                    lower.contains("fog") || lower.contains("nebel") || lower.contains("brouillard") || lower.contains("niebla") || lower.contains("nevoeiro") -> "Cảnh báo sương mù dày đặc"
+                    else -> "Cảnh báo MeteoAlarm: $event"
                 }
                 AppLanguage.ENGLISH -> event
             }

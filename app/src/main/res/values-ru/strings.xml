@@ -7,6 +7,8 @@
     <string name="widget_desc_medium">Текущие условия и прогноз на ближайшие 5 часов с первого взгляда.</string>
     <string name="widget_name_large">Панель погоды (Большой)</string>
     <string name="widget_desc_large">Выразительная панель с текущей погодой, почасовым и 7-дневным прогнозом.</string>
+    <string name="widget_name_weekly">Прогноз на неделю (7 дней)</string>
+    <string name="widget_desc_weekly">Виджет прогноза на 7 дней с иконками, диапазоном температур и активными предупреждениями.</string>
     <string name="widget_name_shape">Погода (Material Shape)</string>
     <string name="widget_desc_shape">Минималистичная органическая форма Material 3 Expressive с текущей температурой и значком погоды.</string>
     <string name="widget_name_radar">Радар осадков (Material You 4×2)</string>
@@ -23,4 +25,5 @@
     <string name="widget_preview_d4">Ср</string>
     <string name="widget_preview_d5">Чт</string>
     <string name="widget_preview_d6">Пт</string>
+    <string name="dream_name">Заставка Погода</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.nemynew.expressiveweather.ui.screens
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,8 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.nemynew.expressiveweather.data.WeatherRepository
 import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
+import io.github.nemynew.expressiveweather.data.localizedName
 import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
 import io.github.nemynew.expressiveweather.theme.ThemeMode
+import io.github.nemynew.expressiveweather.ui.radar.RadarDataHolder
 
 /**
  * 風詳細専用の独立した Activity。
@@ -81,6 +84,7 @@ class WindDetailActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
+                    val isWindRadarEnabled = repo.getWindRadarEnabled()
                     WindDetailScreen(
                         weather = weatherData,
                         city = city,
@@ -91,6 +95,37 @@ class WindDetailActivity : ComponentActivity() {
                         themeMode = themeMode,
                         onBack = {
                             finish()
+                        },
+                        onOpenWindMap = if (isWindRadarEnabled) {
+                            {
+                                RadarDataHolder.set(
+                                    city = city,
+                                    latitude = city.latitude,
+                                    longitude = city.longitude,
+                                    cityName = city.localizedName(language),
+                                    radarResponse = null,
+                                    language = language,
+                                    weatherAdaptiveThemeEnabled = weatherAdaptiveThemeEnabled,
+                                    themePreset = themePreset,
+                                    themeMode = themeMode,
+                                    country = city.country,
+                                    isDay = weatherData?.isDay ?: true,
+                                    isRadarDebugZoomEnabled = repo.getRadarDebugZoomEnabled(),
+                                    showAllJapanRadarLayers = repo.getShowAllJapanRadarLayers(),
+                                    weatherCondition = weatherData?.condition
+                                )
+                                val radarIntent = Intent(this@WindDetailActivity, RadarDetailActivity::class.java).apply {
+                                    putExtra("initial_layer_id", "wind")
+                                    putExtra(WeatherRepository.EXTRA_CITY_JSON, WeatherRepository.encodeCityJson(city))
+                                    putExtra("extra_lat", city.latitude)
+                                    putExtra("extra_lon", city.longitude)
+                                    putExtra("city_name", city.localizedName(language))
+                                    city.country.takeIf { it.isNotBlank() }?.let { putExtra("country", it) }
+                                }
+                                startActivity(radarIntent)
+                            }
+                        } else {
+                            null
                         },
                         modifier = Modifier.fillMaxSize()
                     )

@@ -94,6 +94,8 @@ fun WeatherFooterStatusSection(
             weather.city.country.equals("Japón", ignoreCase = true) ||
             weather.city.country.equals("Japon", ignoreCase = true) ||
             weather.city.country.equals("Japão", ignoreCase = true) ||
+            weather.city.country.equals("Япония", ignoreCase = true) ||
+            weather.city.country.equals("Nhật Bản", ignoreCase = true) ||
             weather.jmaOverviewText != null ||
             (weather.city.latitude in 20.0..46.0 && weather.city.longitude in 122.0..154.0)
 
@@ -170,6 +172,7 @@ fun WeatherFooterStatusSection(
                         AppLanguage.FRENCH -> "Actualiser"
                         AppLanguage.PORTUGUESE -> "Atualizar"
                         AppLanguage.RUSSIAN -> "Обновить"
+                        AppLanguage.VIETNAMESE -> "Làm mới"
                         AppLanguage.ENGLISH -> "Refresh"
                     },
                     tint = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
@@ -219,6 +222,7 @@ fun WeatherFooterStatusSection(
                             AppLanguage.FRENCH -> "Toutes les sources de données"
                             AppLanguage.PORTUGUESE -> "Todas as fontes de dados"
                             AppLanguage.RUSSIAN -> "Все источники данных"
+                            AppLanguage.VIETNAMESE -> "Tất cả nguồn dữ liệu & ghi nhận"
                             AppLanguage.ENGLISH -> "All Data Sources & Attribution"
                         },
                         style = MaterialTheme.typography.labelSmall.copy(
@@ -241,6 +245,7 @@ fun WeatherFooterStatusSection(
                         AppLanguage.FRENCH -> if (isSourcesExpanded) "Réduire" else "Développer"
                         AppLanguage.PORTUGUESE -> if (isSourcesExpanded) "Recolher" else "Expandir"
                         AppLanguage.RUSSIAN -> if (isSourcesExpanded) "Свернуть" else "Развернуть"
+                        AppLanguage.VIETNAMESE -> if (isSourcesExpanded) "Thu gọn" else "Mở rộng"
                         AppLanguage.ENGLISH -> if (isSourcesExpanded) "Collapse" else "Expand"
                     },
                     tint = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
@@ -353,6 +358,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
         AppLanguage.FRENCH -> "ONU / CE GDACS"
         AppLanguage.PORTUGUESE -> "ONU / CE GDACS"
         AppLanguage.RUSSIAN -> "ООН / ЕК GDACS"
+        AppLanguage.VIETNAMESE -> "LHQ / EC GDACS"
         AppLanguage.ENGLISH -> "UN / EC GDACS"
     }
     return if (isJapan) {
@@ -367,6 +373,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Observations (Temp./Hum./Vent/Pluie)"
                     AppLanguage.PORTUGUESE -> "Observações (Temp./Umid./Vento/Chuva)"
                     AppLanguage.RUSSIAN -> "Наблюдения (Темп./Влажн./Ветер/Осадки)"
+                    AppLanguage.VIETNAMESE -> "Quan trắc (Nhiệt độ/Độ ẩm/Gió/Mưa)"
                     AppLanguage.ENGLISH -> "Observations (Temp/Humidity/Wind/Rain)"
                 },
                 source = when (language) {
@@ -378,6 +385,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "JMA AMeDAS (Direct)"
                     AppLanguage.PORTUGUESE -> "JMA AMeDAS (Direto)"
                     AppLanguage.RUSSIAN -> "JMA AMeDAS (Напрямую)"
+                    AppLanguage.VIETNAMESE -> "JMA AMeDAS (Trực tiếp)"
                     AppLanguage.ENGLISH -> "JMA AMeDAS (Direct)"
                 },
                 detail = when (language) {
@@ -389,6 +397,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Mesures directes en temps réel (température, humidité, pression, vent, pluie, min./max.) issues d'environ 1 300 stations AMeDAS au Japon."
                     AppLanguage.PORTUGUESE -> "Medições diretas em tempo real (temperatura, umidade, pressão, vento, chuva, máximas/mínimas) de ~1.300 estações AMeDAS no Japão."
                     AppLanguage.RUSSIAN -> "Прямые измерения в реальном времени (температура, влажность, давление, ветер, осадки, макс./мин.) с ~1300 станций AMeDAS в Японии."
+                    AppLanguage.VIETNAMESE -> "Số đo trực tiếp theo thời gian thực (nhiệt độ, độ ẩm, khí áp, gió, mưa, cao/thấp nhất) từ khoảng 1.300 trạm AMeDAS trên toàn Nhật Bản."
                     AppLanguage.ENGLISH -> "Real-time direct measurements (temperature, humidity, pressure, wind, rain, highs/lows) from ~1,300 AMeDAS stations nationwide."
                 },
                 icon = Icons.Rounded.Thermostat,
@@ -404,6 +413,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Prévisions (Horaires et 7 jours)"
                     AppLanguage.PORTUGUESE -> "Previsões (Horária e 7 dias)"
                     AppLanguage.RUSSIAN -> "Прогнозы (Почасовой и на 7 дней)"
+                    AppLanguage.VIETNAMESE -> "Dự báo (Theo giờ & 7 ngày)"
                     AppLanguage.ENGLISH -> "Forecasts (Hourly & 7-Day)"
                 },
                 source = when (language) {
@@ -415,6 +425,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Prévisions officielles JMA"
                     AppLanguage.PORTUGUESE -> "Previsões oficiais JMA"
                     AppLanguage.RUSSIAN -> "Официальные прогнозы JMA"
+                    AppLanguage.VIETNAMESE -> "Dự báo chính thức JMA"
                     AppLanguage.ENGLISH -> "JMA Official Forecasts"
                 },
                 detail = when (language) {
@@ -426,6 +437,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Prévisions régionales par préfecture, probabilités de précipitations sur 6 heures et tendances à 7 jours avec indices de fiabilité."
                     AppLanguage.PORTUGUESE -> "Previsões regionais por província, probabilidades de chuva a cada 6 horas e previsão para 7 dias com índices de confiabilidade."
                     AppLanguage.RUSSIAN -> "Региональные прогнозы по префектурам, вероятность осадков каждые 6 часов и прогноз на 7 дней с оценкой надёжности."
+                    AppLanguage.VIETNAMESE -> "Dự báo khu vực theo tỉnh, xác suất mưa mỗi 6 giờ và dự báo 7 ngày kèm mức độ tin cậy trực tiếp từ JMA."
                     AppLanguage.ENGLISH -> "Direct regional prefectural forecasts, 6-hour precipitation probabilities, and 7-day outlook codes with reliability ratings."
                 },
                 icon = Icons.Rounded.CalendarMonth,
@@ -441,6 +453,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes et bulletin météo"
                     AppLanguage.PORTUGUESE -> "Alertas e sinopse meteorológica"
                     AppLanguage.RUSSIAN -> "Предупреждения и синоптический обзор"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo & Tổng quan thời tiết"
                     AppLanguage.ENGLISH -> "Warnings & Weather Synopsis"
                 },
                 source = when (language) {
@@ -452,6 +465,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes catastrophes JMA"
                     AppLanguage.PORTUGUESE -> "Alertas de desastres JMA"
                     AppLanguage.RUSSIAN -> "Оповещения о бедствиях JMA"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai JMA"
                     AppLanguage.ENGLISH -> "JMA Disaster Alerts"
                 },
                 detail = when (language) {
@@ -463,6 +477,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Bulletins synoptiques des prévisionnistes et alertes d'urgence, vigilances et avis au niveau municipal."
                     AppLanguage.PORTUGUESE -> "Resumos sinóticos de meteorologistas e alertas de emergência, avisos e advertências em nível municipal."
                     AppLanguage.RUSSIAN -> "Синоптические сводки метеорологов и экстренные предупреждения и оповещения на муниципальном уровне."
+                    AppLanguage.VIETNAMESE -> "Bản tin tổng quan của chuyên gia khí tượng cùng các cảnh báo khẩn cấp, cảnh báo và lưu ý cấp đô thị/quận huyện."
                     AppLanguage.ENGLISH -> "Direct forecaster synoptic overviews and municipality-level emergency, warning, and advisory alerts."
                 },
                 icon = Icons.Rounded.WarningAmber,
@@ -478,6 +493,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes mondiales de catastrophes"
                     AppLanguage.PORTUGUESE -> "Alertas globais de desastres"
                     AppLanguage.RUSSIAN -> "Глобальные оповещения о бедствиях"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai toàn cầu"
                     AppLanguage.ENGLISH -> "Global Disaster Alerts"
                 },
                 source = gdacsSourceLabel,
@@ -490,6 +506,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Intégration directe avec le système mondial d'alerte aux catastrophes ONU/CE pour les cyclones, séismes et inondations majeurs."
                     AppLanguage.PORTUGUESE -> "Integração direta com o Sistema Global de Alerta de Desastres da ONU/CE para ciclones, terremotos e enchentes graves."
                     AppLanguage.RUSSIAN -> "Прямая интеграция с Глобальной системой оповещения ООН/ЕК (GDACS) о циклонах, землетрясениях и крупных наводнениях."
+                    AppLanguage.VIETNAMESE -> "Tích hợp trực tiếp với Hệ thống Cảnh báo và Điều phối Thiên tai Toàn cầu của LHQ/EC (GDACS) cho bão lớn, động đất và lũ lụt."
                     AppLanguage.ENGLISH -> "Direct integration with UN/EC Global Disaster Alert and Coordination System for major cyclones, earthquakes, and floods."
                 },
                 icon = Icons.Rounded.Public,
@@ -505,6 +522,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Radar, Kikikuru et satellite"
                     AppLanguage.PORTUGUESE -> "Radar, Kikikuru e satélite"
                     AppLanguage.RUSSIAN -> "Радар, Kikikuru и спутник"
+                    AppLanguage.VIETNAMESE -> "Radar, Kikikuru & Vệ tinh"
                     AppLanguage.ENGLISH -> "Radar, Kikikuru & Satellite"
                 },
                 source = when (language) {
@@ -516,6 +534,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Nowcast haute résolution JMA"
                     AppLanguage.PORTUGUESE -> "Nowcast alta resolução JMA"
                     AppLanguage.RUSSIAN -> "Высокоточный наукаст JMA"
+                    AppLanguage.VIETNAMESE -> "Nowcast độ phân giải cao JMA"
                     AppLanguage.ENGLISH -> "JMA High-Res Nowcast"
                 },
                 detail = when (language) {
@@ -527,6 +546,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Nowcast de précipitations haute résolution de JMA (maille 250 m), cartes de risques Kikikuru et imagerie satellite Himawari."
                     AppLanguage.PORTUGUESE -> "Nowcast de precipitação de alta resolução da JMA (malha de 250 m), mapas de risco Kikikuru e imagens do satélite Himawari."
                     AppLanguage.RUSSIAN -> "Высокоточный наукаст осадков JMA (сетка 250 м), карты рисков Kikikuru и снимки спутника Himawari."
+                    AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời độ phân giải cao của JMA (lưới 250 m), bản đồ rủi ro Kikikuru và ảnh vệ tinh Himawari."
                     AppLanguage.ENGLISH -> "Direct JMA high-resolution precipitation nowcast (250m mesh), Kikikuru hazard distributions, and Himawari satellite imagery."
                 },
                 icon = Icons.Rounded.Radar,
@@ -542,6 +562,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Qualité de l'air (AQI / PM2.5 / PM10)"
                     AppLanguage.PORTUGUESE -> "Qualidade do ar (AQI / PM2.5 / PM10)"
                     AppLanguage.RUSSIAN -> "Качество воздуха (AQI / PM2.5 / PM10)"
+                    AppLanguage.VIETNAMESE -> "Chất lượng không khí (AQI / PM2.5 / PM10)"
                     AppLanguage.ENGLISH -> "Air Quality (AQI / PM2.5 / PM10)"
                 },
                 source = "Open-Meteo Air Quality",
@@ -554,6 +575,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Complété via les modèles mondiaux de chimie atmosphérique d'Open-Meteo pour US AQI, PM2.5, PM10, NO2 et ozone."
                     AppLanguage.PORTUGUESE -> "Complementado pelos modelos globais de química atmosférica da Open-Meteo para US AQI, PM2.5, PM10, NO2 e ozônio."
                     AppLanguage.RUSSIAN -> "Дополнено глобальными моделями атмосферной химии Open-Meteo для US AQI, PM2.5, PM10, NO2 и озона."
+                    AppLanguage.VIETNAMESE -> "Bổ sung qua mô hình hóa học khí quyển toàn cầu của Open-Meteo cho US AQI, PM2.5, PM10, NO2 và Ôzôn."
                     AppLanguage.ENGLISH -> "Supplemented via Open-Meteo global atmospheric chemistry models for US AQI, PM2.5, PM10, NO2, and Ozone."
                 },
                 icon = Icons.Rounded.Air,
@@ -569,6 +591,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Prévision immédiate de pluie"
                     AppLanguage.PORTUGUESE -> "Previsão imediata de chuva"
                     AppLanguage.RUSSIAN -> "Краткосрочный прогноз дождя"
+                    AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời"
                     AppLanguage.ENGLISH -> "Precipitation Nowcast Prediction"
                 },
                 source = when (language) {
@@ -580,6 +603,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "JMA et Open-Meteo (Hybride)"
                     AppLanguage.PORTUGUESE -> "JMA e Open-Meteo (Híbrido)"
                     AppLanguage.RUSSIAN -> "JMA и Open-Meteo (Гибрид)"
+                    AppLanguage.VIETNAMESE -> "JMA & Open-Meteo (Kết hợp)"
                     AppLanguage.ENGLISH -> "JMA & Open-Meteo (Hybrid)"
                 },
                 detail = when (language) {
@@ -591,6 +615,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Analyse hybride combinant les bulletins synoptiques de JMA et les prévisions de précipitations par pas de 15 minutes d'Open-Meteo."
                     AppLanguage.PORTUGUESE -> "Análise híbrida combinando boletins sinóticos da JMA e previsões de precipitação a cada 15 minutos da Open-Meteo."
                     AppLanguage.RUSSIAN -> "Гибридный анализ, объединяющий синоптические сводки JMA и 15-минутные шаги осадков Open-Meteo."
+                    AppLanguage.VIETNAMESE -> "Phân tích kết hợp giữa bản tin tổng quan của JMA và dữ liệu lượng mưa mỗi 15 phút của Open-Meteo."
                     AppLanguage.ENGLISH -> "Hybrid analysis combining JMA synoptic weather bulletins and Open-Meteo 15-minute precipitation steps."
                 },
                 icon = Icons.Rounded.Umbrella,
@@ -606,6 +631,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Lever / Coucher et course du soleil"
                     AppLanguage.PORTUGUESE -> "Nascer / Pôr do sol e arco solar"
                     AppLanguage.RUSSIAN -> "Восход / Закат и солнечная дуга"
+                    AppLanguage.VIETNAMESE -> "Bình minh / Hoàng hôn & Quỹ đạo Mặt Trời"
                     AppLanguage.ENGLISH -> "Sunrise / Sunset & Solar Transit"
                 },
                 source = when (language) {
@@ -617,6 +643,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Algorithme NOAA (Local)"
                     AppLanguage.PORTUGUESE -> "Algoritmo NOAA (No dispositivo)"
                     AppLanguage.RUSSIAN -> "Алгоритм NOAA (На устройстве)"
+                    AppLanguage.VIETNAMESE -> "Thuật toán NOAA (Trên thiết bị)"
                     AppLanguage.ENGLISH -> "NOAA Algorithm (On-device)"
                 },
                 detail = when (language) {
@@ -628,6 +655,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Calculé entièrement sur l'appareil via les formules astronomiques solaires de la NOAA pour le lever, le coucher et la course du soleil."
                     AppLanguage.PORTUGUESE -> "Calculado inteiramente no dispositivo pelas fórmulas astronômicas solares da NOAA para nascer, pôr do sol e arco solar precisos."
                     AppLanguage.RUSSIAN -> "Вычисляется локально на устройстве по астрономическим формулам NOAA для точного восхода, заката и дуги солнца."
+                    AppLanguage.VIETNAMESE -> "Tính toán hoàn toàn trên thiết bị bằng công thức thiên văn Mặt Trời của NOAA để xác định chính xác bình minh, hoàng hôn và cung đường Mặt Trời."
                     AppLanguage.ENGLISH -> "Calculated entirely on-device via NOAA Solar Calculation astronomical formulas for precision sunrise, sunset, and solar arc."
                 },
                 icon = Icons.Rounded.WbSunny,
@@ -646,6 +674,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Observations et prévisions"
                     AppLanguage.PORTUGUESE -> "Observações e previsões"
                     AppLanguage.RUSSIAN -> "Наблюдения и прогнозы"
+                    AppLanguage.VIETNAMESE -> "Quan trắc & Dự báo thời tiết"
                     AppLanguage.ENGLISH -> "Weather Observations & Forecasts"
                 },
                 source = when (language) {
@@ -657,6 +686,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Open-Meteo NWP Mondial"
                     AppLanguage.PORTUGUESE -> "Open-Meteo NWP Global"
                     AppLanguage.RUSSIAN -> "Open-Meteo Global NWP"
+                    AppLanguage.VIETNAMESE -> "Mô hình toàn cầu Open-Meteo"
                     AppLanguage.ENGLISH -> "Open-Meteo Global NWP"
                 },
                 detail = when (language) {
@@ -668,6 +698,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Données météo haute résolution combinant les modèles NOAA GFS, HRRR et ECMWF."
                     AppLanguage.PORTUGUESE -> "Dados meteorológicos de alta resolução combinando os modelos NOAA GFS, HRRR e ECMWF."
                     AppLanguage.RUSSIAN -> "Высокоточные погодные данные, объединяющие модели NOAA GFS, HRRR и ECMWF."
+                    AppLanguage.VIETNAMESE -> "Dữ liệu thời tiết độ phân giải cao kết hợp mượt mà các mô hình NOAA GFS, HRRR và ECMWF."
                     AppLanguage.ENGLISH -> "High-resolution seamless weather blending NOAA GFS, HRRR, and ECMWF models."
                 },
                 icon = Icons.Rounded.Thermostat,
@@ -683,6 +714,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes et vigilances météo"
                     AppLanguage.PORTUGUESE -> "Alertas e avisos meteorológicos"
                     AppLanguage.RUSSIAN -> "Метеопредупреждения и оповещения"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo & Theo dõi thời tiết"
                     AppLanguage.ENGLISH -> "Weather Warnings & Watches"
                 },
                 source = when (language) {
@@ -694,6 +726,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "NOAA NWS Officiel"
                     AppLanguage.PORTUGUESE -> "NOAA NWS Oficial"
                     AppLanguage.RUSSIAN -> "NOAA NWS (Официально)"
+                    AppLanguage.VIETNAMESE -> "NOAA NWS Chính thức"
                     AppLanguage.ENGLISH -> "NOAA NWS Official"
                 },
                 detail = when (language) {
@@ -705,6 +738,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes actives en temps réel (tornade, crue éclair, tempête hivernale, canicule) via l'API officielle du NOAA NWS."
                     AppLanguage.PORTUGUESE -> "Alertas ativos em tempo real (tornado, enxurrada, tempestade de inverno, calor) da API oficial do NOAA NWS."
                     AppLanguage.RUSSIAN -> "Активные оповещения в реальном времени (торнадо, паводки, зимние штормы, жара) из официального API NOAA NWS."
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết theo thời gian thực (lốc xoáy, lũ quét, bão tuyết, nắng nóng) trực tiếp từ API chính thức của NOAA NWS."
                     AppLanguage.ENGLISH -> "Direct real-time active weather alerts (Tornado, Flash Flood, Winter Storm, Heat) from NOAA National Weather Service API."
                 },
                 icon = Icons.Rounded.CrisisAlert,
@@ -720,6 +754,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes mondiales de catastrophes"
                     AppLanguage.PORTUGUESE -> "Alertas globais de desastres"
                     AppLanguage.RUSSIAN -> "Глобальные оповещения о бедствиях"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai toàn cầu"
                     AppLanguage.ENGLISH -> "Global Disaster Alerts"
                 },
                 source = gdacsSourceLabel,
@@ -732,6 +767,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes mondiales de catastrophes (rouge/orange) pour ouragans, séismes et inondations graves via ONU/CE GDACS."
                     AppLanguage.PORTUGUESE -> "Alertas globais de desastres (vermelho/laranja) para furacões, terremotos e enchentes graves via ONU/CE GDACS."
                     AppLanguage.RUSSIAN -> "Глобальные оповещения о бедствиях (красный/оранжевый уровень) об ураганах, землетрясениях и наводнениях через ООН/ЕК GDACS."
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai toàn cầu (Đỏ/Cam) cho bão lớn, động đất và lũ lụt nghiêm trọng qua LHQ/EC GDACS."
                     AppLanguage.ENGLISH -> "Global disaster alerts (Red/Orange) for severe hurricanes, earthquakes, and floods via UN/EC GDACS."
                 },
                 icon = Icons.Rounded.Public,
@@ -747,6 +783,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Radar de précipitations"
                     AppLanguage.PORTUGUESE -> "Radar de precipitação"
                     AppLanguage.RUSSIAN -> "Радар осадков"
+                    AppLanguage.VIETNAMESE -> "Radar mưa"
                     AppLanguage.ENGLISH -> "Precipitation Radar"
                 },
                 source = "NOAA MRMS / RainViewer",
@@ -759,6 +796,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Radar haute résolution via NOAA Multi-Radar Multi-Sensor (MRMS) et la mosaïque mondiale RainViewer."
                     AppLanguage.PORTUGUESE -> "Radar de alta resolução via NOAA Multi-Radar Multi-Sensor (MRMS) e composto global RainViewer."
                     AppLanguage.RUSSIAN -> "Высокоточный радар NOAA MRMS и глобальный композитный радар RainViewer."
+                    AppLanguage.VIETNAMESE -> "Radar độ phân giải cao qua hệ thống đa radar NOAA MRMS và radar tổng hợp toàn cầu RainViewer."
                     AppLanguage.ENGLISH -> "High-resolution radar via NOAA Multi-Radar Multi-Sensor (MRMS) and global composite RainViewer."
                 },
                 icon = Icons.Rounded.Radar,
@@ -774,6 +812,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Qualité de l'air (AQI / PM2.5 / PM10)"
                     AppLanguage.PORTUGUESE -> "Qualidade do ar (AQI / PM2.5 / PM10)"
                     AppLanguage.RUSSIAN -> "Качество воздуха (AQI / PM2.5 / PM10)"
+                    AppLanguage.VIETNAMESE -> "Chất lượng không khí (AQI / PM2.5 / PM10)"
                     AppLanguage.ENGLISH -> "Air Quality (AQI / PM2.5 / PM10)"
                 },
                 source = "Open-Meteo Air Quality",
@@ -786,6 +825,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Modèles mondiaux de chimie atmosphérique fournissant US AQI, PM2.5 et particules en temps réel."
                     AppLanguage.PORTUGUESE -> "Modelos globais de química atmosférica fornecendo US AQI, PM2.5 e partículas em tempo real."
                     AppLanguage.RUSSIAN -> "Глобальные модели атмосферной химии с данными US AQI, PM2.5 и частиц в реальном времени."
+                    AppLanguage.VIETNAMESE -> "Mô hình hóa học khí quyển toàn cầu cung cấp chỉ số US AQI, PM2.5 và bụi mịn theo thời gian thực."
                     AppLanguage.ENGLISH -> "Global atmospheric chemistry models delivering real-time US AQI, PM2.5, and particulate tracking."
                 },
                 icon = Icons.Rounded.Air,
@@ -801,6 +841,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Nowcast de précipitations"
                     AppLanguage.PORTUGUESE -> "Nowcast de precipitação"
                     AppLanguage.RUSSIAN -> "Наукаст осадков"
+                    AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời"
                     AppLanguage.ENGLISH -> "Precipitation Nowcast"
                 },
                 source = "Open-Meteo 15-Min Forecast",
@@ -813,6 +854,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Modèle de précipitations par intervalles de 15 minutes prédisant précisément le début et la fin de la pluie."
                     AppLanguage.PORTUGUESE -> "Modelo de precipitação em intervalos de 15 minutos prevendo com precisão o início e o fim da chuva."
                     AppLanguage.RUSSIAN -> "Модель осадков с шагом 15 минут, точно прогнозирующая начало и окончание дождя."
+                    AppLanguage.VIETNAMESE -> "Mô hình lượng mưa theo chu kỳ 15 phút dự báo chính xác thời điểm mưa bắt đầu và tạnh."
                     AppLanguage.ENGLISH -> "Precision 15-minute interval precipitation model forecasting exact rain start and stop times."
                 },
                 icon = Icons.Rounded.Umbrella,
@@ -828,6 +870,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Lever / Coucher et course du soleil"
                     AppLanguage.PORTUGUESE -> "Nascer / Pôr do sol e arco solar"
                     AppLanguage.RUSSIAN -> "Восход / Закат и солнечная дуга"
+                    AppLanguage.VIETNAMESE -> "Bình minh / Hoàng hôn & Quỹ đạo Mặt Trời"
                     AppLanguage.ENGLISH -> "Sunrise / Sunset & Solar Transit"
                 },
                 source = when (language) {
@@ -839,6 +882,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Algorithme NOAA (Local)"
                     AppLanguage.PORTUGUESE -> "Algoritmo NOAA (No dispositivo)"
                     AppLanguage.RUSSIAN -> "Алгоритм NOAA (На устройстве)"
+                    AppLanguage.VIETNAMESE -> "Thuật toán NOAA (Trên thiết bị)"
                     AppLanguage.ENGLISH -> "NOAA Algorithm (On-device)"
                 },
                 detail = when (language) {
@@ -850,6 +894,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Calculé entièrement sur l'appareil via les formules astronomiques solaires de la NOAA pour le lever, le coucher et la course du soleil."
                     AppLanguage.PORTUGUESE -> "Calculado inteiramente no dispositivo pelas fórmulas astronômicas solares da NOAA para nascer, pôr do sol e arco solar precisos."
                     AppLanguage.RUSSIAN -> "Вычисляется локально на устройстве по астрономическим формулам NOAA для точного восхода, заката и дуги солнца."
+                    AppLanguage.VIETNAMESE -> "Tính toán hoàn toàn trên thiết bị bằng công thức thiên văn Mặt Trời của NOAA để xác định chính xác bình minh, hoàng hôn và cung đường Mặt Trời."
                     AppLanguage.ENGLISH -> "Calculated entirely on-device via NOAA Solar Calculation astronomical formulas for precision sunrise, sunset, and solar arc."
                 },
                 icon = Icons.Rounded.WbSunny,
@@ -868,6 +913,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Observations et prévisions"
                     AppLanguage.PORTUGUESE -> "Observações e previsões"
                     AppLanguage.RUSSIAN -> "Наблюдения и прогнозы"
+                    AppLanguage.VIETNAMESE -> "Quan trắc & Dự báo thời tiết"
                     AppLanguage.ENGLISH -> "Weather Observations & Forecasts"
                 },
                 source = when (language) {
@@ -879,6 +925,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Open-Meteo NWP Mondial"
                     AppLanguage.PORTUGUESE -> "Open-Meteo NWP Global"
                     AppLanguage.RUSSIAN -> "Open-Meteo Global NWP"
+                    AppLanguage.VIETNAMESE -> "Mô hình toàn cầu Open-Meteo"
                     AppLanguage.ENGLISH -> "Open-Meteo Global NWP"
                 },
                 detail = when (language) {
@@ -890,6 +937,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Données météo haute résolution combinant les modèles mondiaux ECMWF, NOAA GFS et DWD ICON."
                     AppLanguage.PORTUGUESE -> "Dados meteorológicos de alta resolução combinando os modelos globais ECMWF, NOAA GFS e DWD ICON."
                     AppLanguage.RUSSIAN -> "Высокоточные погодные данные, объединяющие глобальные модели ECMWF, NOAA GFS и DWD ICON."
+                    AppLanguage.VIETNAMESE -> "Dữ liệu thời tiết độ phân giải cao kết hợp mượt mà các mô hình toàn cầu ECMWF, NOAA GFS và DWD ICON."
                     AppLanguage.ENGLISH -> "High-resolution seamless weather blending ECMWF, NOAA GFS, and DWD ICON global models."
                 },
                 icon = Icons.Rounded.Thermostat,
@@ -905,6 +953,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes mondiales de catastrophes"
                     AppLanguage.PORTUGUESE -> "Alertas globais de desastres"
                     AppLanguage.RUSSIAN -> "Глобальные оповещения о бедствиях"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai toàn cầu"
                     AppLanguage.ENGLISH -> "Global Disaster Alerts"
                 },
                 source = gdacsSourceLabel,
@@ -917,6 +966,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Alertes mondiales en temps réel pour les cyclones, séismes et inondations graves via ONU/CE GDACS."
                     AppLanguage.PORTUGUESE -> "Alertas globais de desastres em tempo real para ciclones, terremotos e enchentes graves via ONU/CE GDACS."
                     AppLanguage.RUSSIAN -> "Глобальные оповещения в реальном времени о циклонах, землетрясениях и крупных наводнениях через ООН/ЕК GDACS."
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai toàn cầu theo thời gian thực cho bão lớn, động đất và lũ lụt nghiêm trọng qua LHQ/EC GDACS."
                     AppLanguage.ENGLISH -> "Real-time global disaster alerts for severe cyclones, earthquakes, and floods via UN/EC GDACS."
                 },
                 icon = Icons.Rounded.Public,
@@ -932,6 +982,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Qualité de l'air (AQI / PM2.5 / PM10)"
                     AppLanguage.PORTUGUESE -> "Qualidade do ar (AQI / PM2.5 / PM10)"
                     AppLanguage.RUSSIAN -> "Качество воздуха (AQI / PM2.5 / PM10)"
+                    AppLanguage.VIETNAMESE -> "Chất lượng không khí (AQI / PM2.5 / PM10)"
                     AppLanguage.ENGLISH -> "Air Quality (AQI / PM2.5 / PM10)"
                 },
                 source = "Open-Meteo Air Quality",
@@ -944,6 +995,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Modèles mondiaux de chimie atmosphérique fournissant US AQI, AQI européen, PM2.5 et particules en temps réel."
                     AppLanguage.PORTUGUESE -> "Modelos globais de química atmosférica fornecendo US AQI, AQI europeu, PM2.5 e partículas em tempo real."
                     AppLanguage.RUSSIAN -> "Глобальные модели атмосферной химии с данными US AQI, European AQI, PM2.5 и частиц в реальном времени."
+                    AppLanguage.VIETNAMESE -> "Mô hình hóa học khí quyển toàn cầu cung cấp chỉ số US AQI, AQI châu Âu, PM2.5 và bụi mịn theo thời gian thực."
                     AppLanguage.ENGLISH -> "Global atmospheric chemistry models delivering real-time US AQI, European AQI, PM2.5, and particulate tracking."
                 },
                 icon = Icons.Rounded.Air,
@@ -959,6 +1011,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Radar de précipitations"
                     AppLanguage.PORTUGUESE -> "Radar de precipitação"
                     AppLanguage.RUSSIAN -> "Радар осадков"
+                    AppLanguage.VIETNAMESE -> "Radar mưa"
                     AppLanguage.ENGLISH -> "Precipitation Radar"
                 },
                 source = when (language) {
@@ -970,6 +1023,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Radar composite RainViewer"
                     AppLanguage.PORTUGUESE -> "Radar composto RainViewer"
                     AppLanguage.RUSSIAN -> "Композитный радар RainViewer"
+                    AppLanguage.VIETNAMESE -> "Radar tổng hợp RainViewer"
                     AppLanguage.ENGLISH -> "RainViewer Composite Radar"
                 },
                 detail = when (language) {
@@ -981,6 +1035,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Imagerie radar composite mondiale des précipitations via les tuiles multi-radars RainViewer."
                     AppLanguage.PORTUGUESE -> "Imagens compostas globais de radar de precipitação via blocos multirradar RainViewer."
                     AppLanguage.RUSSIAN -> "Глобальные композитные снимки радара осадков на основе тайлов RainViewer."
+                    AppLanguage.VIETNAMESE -> "Hình ảnh radar mưa tổng hợp toàn cầu qua các lớp bản đồ đa radar của RainViewer."
                     AppLanguage.ENGLISH -> "Global composite precipitation radar imagery via RainViewer multi-radar tiles."
                 },
                 icon = Icons.Rounded.Radar,
@@ -996,6 +1051,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Nowcast de précipitations"
                     AppLanguage.PORTUGUESE -> "Nowcast de precipitação"
                     AppLanguage.RUSSIAN -> "Наукаст осадков"
+                    AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời"
                     AppLanguage.ENGLISH -> "Precipitation Nowcast"
                 },
                 source = "Open-Meteo 15-Min Forecast",
@@ -1008,6 +1064,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Modèle de précipitations par intervalles de 15 minutes prédisant précisément le début et la fin de la pluie."
                     AppLanguage.PORTUGUESE -> "Modelo de precipitação em intervalos de 15 minutos prevendo com precisão o início e o fim da chuva."
                     AppLanguage.RUSSIAN -> "Модель осадков с шагом 15 минут, точно прогнозирующая начало и окончание дождя."
+                    AppLanguage.VIETNAMESE -> "Mô hình lượng mưa theo chu kỳ 15 phút dự báo chính xác thời điểm mưa bắt đầu và tạnh."
                     AppLanguage.ENGLISH -> "Precision 15-minute interval precipitation model forecasting exact rain start and stop times."
                 },
                 icon = Icons.Rounded.Umbrella,
@@ -1023,6 +1080,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Lever / Coucher et course du soleil"
                     AppLanguage.PORTUGUESE -> "Nascer / Pôr do sol e arco solar"
                     AppLanguage.RUSSIAN -> "Восход / Закат и солнечная дуга"
+                    AppLanguage.VIETNAMESE -> "Bình minh / Hoàng hôn & Quỹ đạo Mặt Trời"
                     AppLanguage.ENGLISH -> "Sunrise / Sunset & Solar Transit"
                 },
                 source = when (language) {
@@ -1034,6 +1092,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Algorithme NOAA (Local)"
                     AppLanguage.PORTUGUESE -> "Algoritmo NOAA (No dispositivo)"
                     AppLanguage.RUSSIAN -> "Алгоритм NOAA (На устройстве)"
+                    AppLanguage.VIETNAMESE -> "Thuật toán NOAA (Trên thiết bị)"
                     AppLanguage.ENGLISH -> "NOAA Algorithm (On-device)"
                 },
                 detail = when (language) {
@@ -1045,6 +1104,7 @@ private fun getDataSourcesList(isJapan: Boolean, isUs: Boolean, language: AppLan
                     AppLanguage.FRENCH -> "Calculé entièrement sur l'appareil via les formules astronomiques solaires de la NOAA pour le lever, le coucher et la course du soleil."
                     AppLanguage.PORTUGUESE -> "Calculado inteiramente no dispositivo pelas fórmulas astronômicas solares da NOAA para nascer, pôr do sol e arco solar precisos."
                     AppLanguage.RUSSIAN -> "Вычисляется локально на устройстве по астрономическим формулам NOAA для точного восхода, заката и дуги солнца."
+                    AppLanguage.VIETNAMESE -> "Tính toán hoàn toàn trên thiết bị bằng công thức thiên văn Mặt Trời của NOAA để xác định chính xác bình minh, hoàng hôn và cung đường Mặt Trời."
                     AppLanguage.ENGLISH -> "Calculated entirely on-device via NOAA Solar Calculation astronomical formulas for precision sunrise, sunset, and solar arc."
                 },
                 icon = Icons.Rounded.WbSunny,

@@ -322,6 +322,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "Compte à rebours pluie en direct"
                 AppLanguage.PORTUGUESE -> "Contagem regressiva de chuva ao vivo"
                 AppLanguage.RUSSIAN -> "Таймер осадков в реальном времени"
+                AppLanguage.VIETNAMESE -> "Đếm ngược mưa trực tiếp"
                 AppLanguage.JAPANESE -> "雨雲接近・降雨カウントダウン Live Updates"
             }
             val descriptionText = when (language) {
@@ -333,6 +334,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "Notifications en temps réel à l'approche de la pluie et jusqu'à son arrêt"
                 AppLanguage.PORTUGUESE -> "Notificações em tempo real da aproximação da chuva e de quando ela vai parar"
                 AppLanguage.RUSSIAN -> "Уведомления с обратным отсчётом до начала и окончания дождя"
+                AppLanguage.VIETNAMESE -> "Thông báo đếm ngược trực tiếp khi mưa sắp đến và thời điểm tạnh mưa"
                 AppLanguage.JAPANESE -> "雨雲接近時の降り始め予測および雨が止むまでの残り時間のリアルタイム・カウントダウン通知"
             }
             val importance = NotificationManager.IMPORTANCE_HIGH
@@ -372,6 +374,7 @@ object PrecipitationLiveNotificationManager {
             AppLanguage.FRENCH -> "bientôt"
             AppLanguage.PORTUGUESE -> "em breve"
             AppLanguage.RUSSIAN -> "скоро"
+            AppLanguage.VIETNAMESE -> "sắp tới"
             AppLanguage.JAPANESE -> "まもなく"
         }
         val targetTimestamp = nowcast.targetTimestampMillis
@@ -388,6 +391,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Pluie ${minutesRemaining}m"
                     AppLanguage.PORTUGUESE -> "Chuva ${minutesRemaining}m"
                     AppLanguage.RUSSIAN -> "Дождь ${minutesRemaining}м"
+                    AppLanguage.VIETNAMESE -> "Mưa ${minutesRemaining}p"
                     AppLanguage.JAPANESE -> "あと${minutesRemaining}分で雨"
                 }
                 RainStatus.RAINING -> when (language) {
@@ -399,6 +403,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Fin ${minutesRemaining}m"
                     AppLanguage.PORTUGUESE -> "Para ${minutesRemaining}m"
                     AppLanguage.RUSSIAN -> "Конец ${minutesRemaining}м"
+                    AppLanguage.VIETNAMESE -> "Tạnh ${minutesRemaining}p"
                     AppLanguage.JAPANESE -> "あと${minutesRemaining}分で止む"
                 }
                 else -> when (language) {
@@ -410,6 +415,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Pluie ${minutesRemaining}m"
                     AppLanguage.PORTUGUESE -> "Chuva ${minutesRemaining}m"
                     AppLanguage.RUSSIAN -> "Дождь ${minutesRemaining}м"
+                    AppLanguage.VIETNAMESE -> "Mưa ${minutesRemaining}p"
                     AppLanguage.JAPANESE -> "あと${minutesRemaining}分"
                 }
             }
@@ -423,6 +429,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "Pluie continue"
                 AppLanguage.PORTUGUESE -> "Chuva contínua"
                 AppLanguage.RUSSIAN -> "Затяжной дождь"
+                AppLanguage.VIETNAMESE -> "Mưa kéo dài"
                 AppLanguage.JAPANESE -> "降雨継続中"
             }
         }
@@ -437,6 +444,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "La pluie arrive bientôt • $cityName"
                 AppLanguage.PORTUGUESE -> "Vai começar a chover em breve • $cityName"
                 AppLanguage.RUSSIAN -> "Скоро начнётся дождь • $cityName"
+                AppLanguage.VIETNAMESE -> "Sắp bắt đầu mưa • $cityName"
                 AppLanguage.JAPANESE -> "まもなく雨が降り始めます • $cityName"
             }
             RainStatus.RAINING -> if (minutesRemaining != null) {
@@ -449,6 +457,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Pluie jusqu'à environ $targetTime • $cityName"
                     AppLanguage.PORTUGUESE -> "Chuva até por volta das $targetTime • $cityName"
                     AppLanguage.RUSSIAN -> "Дождь примерно до $targetTime • $cityName"
+                    AppLanguage.VIETNAMESE -> "Mưa tiếp diễn đến khoảng $targetTime • $cityName"
                     AppLanguage.JAPANESE -> "雨は${targetTime}頃まで続く見込み • $cityName"
                 }
             } else {
@@ -461,6 +470,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "La pluie continue • $cityName"
                     AppLanguage.PORTUGUESE -> "Chuva contínua persiste • $cityName"
                     AppLanguage.RUSSIAN -> "Продолжается затяжной дождь • $cityName"
+                    AppLanguage.VIETNAMESE -> "Mưa vẫn tiếp tục kéo dài • $cityName"
                     AppLanguage.JAPANESE -> "雨は当面降り続く見込み • $cityName"
                 }
             }
@@ -473,6 +483,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "Prévision de précipitations • $cityName"
                 AppLanguage.PORTUGUESE -> "Previsão de precipitação • $cityName"
                 AppLanguage.RUSSIAN -> "Прогноз осадков • $cityName"
+                AppLanguage.VIETNAMESE -> "Dự báo lượng mưa • $cityName"
                 AppLanguage.JAPANESE -> "降雨予測 • $cityName"
             }
         }
@@ -488,6 +499,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Pluie attendue vers $targetTime (dans env. ${minutesRemaining} min)"
                     AppLanguage.PORTUGUESE -> "Previsão de chuva por volta das $targetTime (em aprox. ${minutesRemaining} min)"
                     AppLanguage.RUSSIAN -> "Дождь ожидается около $targetTime (примерно через ${minutesRemaining} мин)"
+                    AppLanguage.VIETNAMESE -> "Dự kiến mưa vào khoảng $targetTime (còn khoảng ${minutesRemaining} phút)"
                     AppLanguage.JAPANESE -> "${targetTime}頃から雨の予想（あと約${minutesRemaining}分）"
                 }
             } else nowcast.localizedSubText(language)
@@ -501,6 +513,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Environ ${minutesRemaining} min avant la fin de la pluie"
                     AppLanguage.PORTUGUESE -> "Cerca de ${minutesRemaining} min para a chuva parar"
                     AppLanguage.RUSSIAN -> "До конца дождя примерно ${minutesRemaining} мин"
+                    AppLanguage.VIETNAMESE -> "Còn khoảng ${minutesRemaining} phút nữa sẽ tạnh mưa"
                     AppLanguage.JAPANESE -> "雨が止むまであと約${minutesRemaining}分です"
                 }
             } else nowcast.localizedSubText(language)
@@ -560,6 +573,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "${minutesRemaining}m"
                 AppLanguage.PORTUGUESE -> "${minutesRemaining}m"
                 AppLanguage.RUSSIAN -> "${minutesRemaining}м"
+                AppLanguage.VIETNAMESE -> "${minutesRemaining}p"
                 AppLanguage.JAPANESE -> "あと${minutesRemaining}分"
             }
         } else {
@@ -572,6 +586,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "Pluie"
                 AppLanguage.PORTUGUESE -> "Chuva"
                 AppLanguage.RUSSIAN -> "Дождь"
+                AppLanguage.VIETNAMESE -> "Mưa"
                 AppLanguage.JAPANESE -> "降雨中"
             }
         }
@@ -612,6 +627,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Radar"
                     AppLanguage.PORTUGUESE -> "Radar"
                     AppLanguage.RUSSIAN -> "Радар"
+                    AppLanguage.VIETNAMESE -> "Radar"
                 },
                 radarPendingIntent
             )
@@ -627,6 +643,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Ouvrir l'app"
                     AppLanguage.PORTUGUESE -> "Abrir app"
                     AppLanguage.RUSSIAN -> "Открыть"
+                    AppLanguage.VIETNAMESE -> "Mở ứng dụng"
                 },
                 mainAppPendingIntent
             )
@@ -642,6 +659,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Ignorer"
                     AppLanguage.PORTUGUESE -> "Dispensar"
                     AppLanguage.RUSSIAN -> "Скрыть"
+                    AppLanguage.VIETNAMESE -> "Đóng"
                 },
                 dismissPendingIntent
             )
@@ -703,6 +721,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "Position actuelle"
                 AppLanguage.PORTUGUESE -> "Localização atual"
                 AppLanguage.RUSSIAN -> "Текущее местоположение"
+                AppLanguage.VIETNAMESE -> "Vị trí hiện tại"
                 AppLanguage.JAPANESE -> "現在地"
             }
             return buildRainLiveNotification(appContext, nowcast, currentActiveCityName.ifBlank { fallbackCity })
@@ -725,6 +744,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Surveillance des précipitations"
                     AppLanguage.PORTUGUESE -> "Monitorando precipitações"
                     AppLanguage.RUSSIAN -> "Отслеживание осадков"
+                    AppLanguage.VIETNAMESE -> "Đang theo dõi lượng mưa"
                     AppLanguage.JAPANESE -> "雨雲接近・降雨予測を監視中"
                 }
             )
@@ -738,6 +758,7 @@ object PrecipitationLiveNotificationManager {
                     AppLanguage.FRENCH -> "Consultation du radar pour votre position actuelle"
                     AppLanguage.PORTUGUESE -> "Verificando o radar para sua localização atual"
                     AppLanguage.RUSSIAN -> "Проверка радара для вашего местоположения"
+                    AppLanguage.VIETNAMESE -> "Đang kiểm tra radar cho vị trí hiện tại của bạn"
                     AppLanguage.JAPANESE -> "現在地の最新気象レーダーを受信待機しています"
                 }
             )
@@ -933,6 +954,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "La pluie a commencé"
                 AppLanguage.PORTUGUESE -> "Começou a chover"
                 AppLanguage.RUSSIAN -> "Начался дождь"
+                AppLanguage.VIETNAMESE -> "Trời đã bắt đầu mưa"
                 AppLanguage.JAPANESE -> "雨が降り始めました"
             }
         } else {
@@ -945,6 +967,7 @@ object PrecipitationLiveNotificationManager {
                 AppLanguage.FRENCH -> "La pluie s'est arrêtée"
                 AppLanguage.PORTUGUESE -> "A chuva parou"
                 AppLanguage.RUSSIAN -> "Дождь закончился"
+                AppLanguage.VIETNAMESE -> "Trời đã tạnh mưa"
                 AppLanguage.JAPANESE -> "雨が止みました"
             }
         }

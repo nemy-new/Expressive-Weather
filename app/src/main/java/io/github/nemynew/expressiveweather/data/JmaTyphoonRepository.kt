@@ -432,6 +432,7 @@ object JmaTyphoonRepository {
         val directionsEn = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW")
         val directionsRomance = listOf("N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO")
         val directionsRu = listOf("С", "ССВ", "СВ", "ВСВ", "В", "ВЮВ", "ЮВ", "ЮЮВ", "Ю", "ЮЮЗ", "ЮЗ", "ЗЮЗ", "З", "ЗСЗ", "СЗ", "ССЗ")
+        val directionsVi = listOf("B", "BĐB", "ĐB", "ĐĐB", "Đ", "ĐĐN", "ĐN", "NĐN", "N", "NTN", "TN", "TTN", "T", "TTB", "TB", "BTB")
 
         val index = ((bearing + 11.25) / 22.5).toInt() % 16
         return when (language) {
@@ -444,6 +445,7 @@ object JmaTyphoonRepository {
             AppLanguage.FRENCH,
             AppLanguage.PORTUGUESE -> directionsRomance[index]
             AppLanguage.RUSSIAN -> directionsRu[index]
+            AppLanguage.VIETNAMESE -> directionsVi[index]
         }
     }
 

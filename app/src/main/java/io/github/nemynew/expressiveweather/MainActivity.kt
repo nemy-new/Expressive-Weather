@@ -1,22 +1,37 @@
 package io.github.nemynew.expressiveweather
 
+import android.os.Build
 import android.os.Bundle
+import android.view.Display
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import io.github.nemynew.expressiveweather.data.AppLanguage
 import io.github.nemynew.expressiveweather.data.City
+import io.github.nemynew.expressiveweather.data.RearDisplayPreferences
+import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.WeatherJsonSerializer
 import io.github.nemynew.expressiveweather.data.WeatherRepository
+import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
 import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
+import io.github.nemynew.expressiveweather.ui.rear.RearDisplayController
+import io.github.nemynew.expressiveweather.ui.rear.RearDisplayScreen
 import io.github.nemynew.expressiveweather.ui.widget.WeatherWidgetUpdater
 import io.github.nemynew.expressiveweather.util.LocaleUtils
+import kotlinx.coroutines.launch
 
 data class WidgetLaunchRequest(
   val eventId: Long,
@@ -46,22 +61,99 @@ class MainActivity : ComponentActivity() {
     io.github.nemynew.expressiveweather.data.KikikuruBackgroundMonitor.getInstance(applicationContext)
 
     enableEdgeToEdge()
+    RearDisplayPreferences.load(applicationContext)
     if (savedInstanceState == null) {
       handleWidgetIntent(intent)
     }
     setContent {
       val activeLanguage by currentLanguageState
       val widgetLaunch by widgetLaunchState
+      val rearConfig by RearDisplayPreferences.configFlow.collectAsState()
+      val config = LocalConfiguration.current
+      val currentDisplayId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        display?.displayId ?: Display.DEFAULT_DISPLAY
+      } else {
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay?.displayId ?: Display.DEFAULT_DISPLAY
+      }
+      val shouldShowCompactRearUi = rearConfig.autoCompactOnRearDisplay &&
+        RearDisplayController.isCompactRearWindow(
+          displayId = currentDisplayId,
+          widthDp = config.screenWidthDp,
+          heightDp = config.screenHeightDp
+        )
+
       ExpressiveWeatherTheme(language = activeLanguage) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-          MainNavigation(
-            widgetLaunchRequest = widgetLaunch,
-            onWidgetLaunchHandled = { handledId ->
-              if (widgetLaunchState.value?.eventId == handledId) {
-                widgetLaunchState.value = null
+          if (shouldShowCompactRearUi) {
+            val scope = rememberCoroutineScope()
+            val repo = remember {
+              val db = WeatherDatabase.getInstance(applicationContext)
+              WeatherRepository(
+                weatherDao = db.weatherDao(),
+                savedCityDao = db.savedCityDao(),
+                context = applicationContext
+              )
+            }
+            val settingsVersion by WeatherRepository.settingsVersion.collectAsState()
+            val isFrostedGlassEnabled = remember(settingsVersion) { repo.getFrostedGlassEnabled() }
+            val frostedGlassOpacity = remember(settingsVersion) { repo.getFrostedGlassOpacity() }
+            val themeMode = remember(settingsVersion) { repo.getThemeMode() }
+            val themePreset = remember(settingsVersion) { repo.getThemePreset() }
+            val accentColorMode = remember(settingsVersion) { repo.getAccentColorMode() }
+            var rearWeather by remember {
+              mutableStateOf<WeatherData?>(repo.getMemoryCachedWeatherOrNull(repo.getLastSelectedCity()))
+            }
+            val isSystemDark = isSystemInDarkTheme()
+            val isDark = io.github.nemynew.expressiveweather.theme.ThemeMode.resolveIsDark(
+              themeMode = themeMode,
+              isDay = rearWeather?.isDay ?: true,
+              isSystemDark = isSystemDark
+            )
+            val refreshRearWeather: () -> Unit = {
+              scope.launch {
+                val city = repo.getLastSelectedCity()
+                if (rearWeather == null) {
+                  rearWeather = repo.getCachedWeatherOrNull(city)
+                }
+                try {
+                  rearWeather = repo.getWeatherData(city)
+                } catch (_: Exception) {
+                }
               }
             }
-          )
+            LaunchedEffect(Unit) { refreshRearWeather() }
+            ExpressiveWeatherTheme(
+              darkTheme = isDark,
+              weatherCondition = rearWeather?.condition,
+              weatherAdaptiveColor = themePreset == io.github.nemynew.expressiveweather.theme.ThemePreset.WEATHER,
+              themePreset = themePreset,
+              accentColorMode = accentColorMode,
+              frostedGlassOpacity = frostedGlassOpacity,
+              language = activeLanguage
+            ) {
+              RearDisplayScreen(
+                weather = rearWeather,
+                language = activeLanguage,
+                temperatureUnit = repo.getTemperatureUnit(),
+                windSpeedUnit = repo.getWindSpeedUnit(),
+                config = rearConfig,
+                isFrostedGlassEnabled = isFrostedGlassEnabled,
+                themePreset = themePreset,
+                onRefresh = refreshRearWeather,
+                modifier = Modifier.fillMaxSize()
+              )
+            }
+          } else {
+            MainNavigation(
+              widgetLaunchRequest = widgetLaunch,
+              onWidgetLaunchHandled = { handledId ->
+                if (widgetLaunchState.value?.eventId == handledId) {
+                  widgetLaunchState.value = null
+                }
+              }
+            )
+          }
         }
       }
     }
@@ -139,6 +231,9 @@ class MainActivity : ComponentActivity() {
     }
     if (intent.getBooleanExtra("open_setup", false)) {
       startActivity(android.content.Intent(this, io.github.nemynew.expressiveweather.ui.screens.SetupActivity::class.java))
+    }
+    if (intent.getBooleanExtra("open_rear_settings", false)) {
+      startActivity(android.content.Intent(this, io.github.nemynew.expressiveweather.ui.rear.RearDisplaySettingsActivity::class.java))
     }
     if (intent.hasExtra("test_rain_status")) {
       val statusName = intent.getStringExtra("test_rain_status")

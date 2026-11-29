@@ -30,6 +30,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.FRENCH -> "Adapté à la météo"
             AppLanguage.PORTUGUESE -> "Adaptado ao clima"
             AppLanguage.RUSSIAN -> "Адаптивный по погоде"
+            AppLanguage.VIETNAMESE -> "Thích ứng theo thời tiết"
         }
         MATERIAL_YOU -> when (language) {
             AppLanguage.JAPANESE -> "Material You (壁紙連動)"
@@ -41,6 +42,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.FRENCH -> "Material You (Dynamique)"
             AppLanguage.PORTUGUESE -> "Material You (Dinâmico)"
             AppLanguage.RUSSIAN -> "Material You (Динамический)"
+            AppLanguage.VIETNAMESE -> "Material You (Động)"
         }
         FROSTED_GLASS -> when (language) {
             AppLanguage.JAPANESE -> "Material You 半透明"
@@ -52,6 +54,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.FRENCH -> "Material You translucide"
             AppLanguage.PORTUGUESE -> "Material You translúcido"
             AppLanguage.RUSSIAN -> "Полупрозрачный Material You"
+            AppLanguage.VIETNAMESE -> "Material You bán trong suốt"
         }
     }
 
@@ -66,6 +69,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.FRENCH -> "Dégradés de ciel expressifs selon la météo et la lumière en temps réel"
             AppLanguage.PORTUGUESE -> "Gradientes de céu expressivos conforme o clima e a luz em tempo real"
             AppLanguage.RUSSIAN -> "Выразительные градиенты неба по текущей погоде и времени суток"
+            AppLanguage.VIETNAMESE -> "Nền chuyển sắc bầu trời sống động theo thời tiết và ngày đêm thực tế"
         }
         MATERIAL_YOU -> when (language) {
             AppLanguage.JAPANESE -> "ホーム画面の壁紙カラーとダーク/ライト設定に自動調和"
@@ -77,6 +81,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.FRENCH -> "S'adapte automatiquement aux couleurs du fond d'écran et au thème système"
             AppLanguage.PORTUGUESE -> "Adapta-se automaticamente às cores do papel de parede e ao tema do sistema"
             AppLanguage.RUSSIAN -> "Автоматически подстраивается под цвета обоев и тему системы"
+            AppLanguage.VIETNAMESE -> "Tự động đồng bộ với màu hình nền và giao diện sáng/tối của hệ thống"
         }
         FROSTED_GLASS -> when (language) {
             AppLanguage.JAPANESE -> "端末の Material You カラーをベースにした半透明デザイン（透明度調整可）"
@@ -88,6 +93,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.FRENCH -> "Carte translucide teintée par votre palette Material You (opacité réglable)"
             AppLanguage.PORTUGUESE -> "Cartão translúcido com tons da sua paleta Material You (opacidade ajustável)"
             AppLanguage.RUSSIAN -> "Полупрозрачная карточка в тонах Material You (настраиваемая прозрачность)"
+            AppLanguage.VIETNAMESE -> "Thẻ bán trong suốt mang sắc màu Material You (có thể chỉnh độ mờ)"
         }
     }
 
@@ -106,24 +112,31 @@ enum class WidgetSizeTier {
     WIDE_HOURLY,  // 4x1 等の横長＋時間別予報ボックス
     COMPACT,      // 2x2 コンパクトタイル
     MEDIUM,       // 4x2 時間別予報＋ナウキャスト
-    LARGE;        // 4x3〜4x5 時間別＋週間予報
+    LARGE,        // 4x3〜4x5 時間別＋週間予報
+    WEEKLY;       // 4x3 週間予報専用（7日間）
 
     companion object {
         /**
-         * OSから通知されるウィジェット幅・高さ (dp) に応じて最適レイアウトを決定。
+         * ウィジェット種別（小 / 中 / 大 / 週間）ごとにレイアウト系を厳密に分離したうえで、
+         * OSから通知される幅・高さ (dp) に応じて最適レイアウトを決定する。
+         * - 小 (COMPACT): 時間別・日別予報へ昇格させない
+         * - 中 (MEDIUM / WIDE_HOURLY): 大ウィジェット用の日別予報へ昇格させない
+         * - 大 (LARGE): 常に日別予報付きダッシュボードとして描画する
+         * - 週間 (WEEKLY): 常に7日間の週間予報専用レイアウトとして描画する
          */
         fun fromSizeDp(widthDp: Float, heightDp: Float, defaultTier: WidgetSizeTier): WidgetSizeTier {
             if (widthDp <= 0f || heightDp <= 0f) return defaultTier
-            // 通常の 2x2 コンパクトウィジェットはタブレットの大セル幅やリサイズ時でも時間別予報を表示しない
-            if (defaultTier == COMPACT || defaultTier == COMPACT_WIDE) {
-                return if (heightDp < 100f) COMPACT_WIDE else COMPACT
-            }
-            return when {
-                heightDp >= 210f -> LARGE
-                widthDp >= 210f && (heightDp < 124f || widthDp >= heightDp * 2.85f) -> WIDE_HOURLY
-                widthDp >= 210f -> MEDIUM
-                heightDp < 100f -> COMPACT_WIDE
-                else -> COMPACT
+            return when (defaultTier) {
+                COMPACT, COMPACT_WIDE -> {
+                    if (heightDp < 100f) COMPACT_WIDE else COMPACT
+                }
+                MEDIUM, WIDE_HOURLY -> when {
+                    widthDp < 210f -> if (heightDp < 100f) COMPACT_WIDE else COMPACT
+                    heightDp < 124f || widthDp >= heightDp * 2.85f -> WIDE_HOURLY
+                    else -> MEDIUM
+                }
+                LARGE -> LARGE
+                WEEKLY -> WEEKLY
             }
         }
     }
@@ -157,6 +170,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.FRENCH -> "Pill (Par défaut)"
             AppLanguage.PORTUGUESE -> "Pill (Padrão)"
             AppLanguage.RUSSIAN -> "Pill (По умолчанию)"
+            AppLanguage.VIETNAMESE -> "Pill (Mặc định)"
         }
         OVAL -> when (language) {
             AppLanguage.JAPANESE -> "Oval"
@@ -168,6 +182,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.FRENCH -> "Oval"
             AppLanguage.PORTUGUESE -> "Oval"
             AppLanguage.RUSSIAN -> "Oval"
+            AppLanguage.VIETNAMESE -> "Oval"
         }
         COOKIE_12 -> when (language) {
             AppLanguage.JAPANESE -> "Cookie"
@@ -179,6 +194,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.FRENCH -> "Cookie"
             AppLanguage.PORTUGUESE -> "Cookie"
             AppLanguage.RUSSIAN -> "Cookie"
+            AppLanguage.VIETNAMESE -> "Cookie"
         }
         CLOVER_4 -> when (language) {
             AppLanguage.JAPANESE -> "Clover"
@@ -190,6 +206,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.FRENCH -> "Clover"
             AppLanguage.PORTUGUESE -> "Clover"
             AppLanguage.RUSSIAN -> "Clover"
+            AppLanguage.VIETNAMESE -> "Clover"
         }
         SUNNY -> when (language) {
             AppLanguage.JAPANESE -> "Sunny"
@@ -201,6 +218,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.FRENCH -> "Sunny"
             AppLanguage.PORTUGUESE -> "Sunny"
             AppLanguage.RUSSIAN -> "Sunny"
+            AppLanguage.VIETNAMESE -> "Sunny"
         }
         PUFFY -> when (language) {
             AppLanguage.JAPANESE -> "Puffy"
@@ -212,6 +230,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.FRENCH -> "Puffy"
             AppLanguage.PORTUGUESE -> "Puffy"
             AppLanguage.RUSSIAN -> "Puffy"
+            AppLanguage.VIETNAMESE -> "Puffy"
         }
     }
 }
@@ -229,7 +248,8 @@ data class WidgetConfig(
     val showRefreshButton: Boolean = false,
     val shapeType: MaterialWidgetShape = MaterialWidgetShape.PILL,
     val showCityOnShape: Boolean = false,
-    val glassOpacity: Float = 0.72f
+    val glassOpacity: Float = 0.72f,
+    val showLocationIcon: Boolean = true
 )
 
 /**

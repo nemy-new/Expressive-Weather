@@ -44,6 +44,7 @@ object CitySearchEngine {
                 AppLanguage.FRENCH -> localizeCountryToFrench(countryJa, countryEn)
                 AppLanguage.PORTUGUESE -> localizeCountryToPortuguese(countryJa, countryEn)
                 AppLanguage.RUSSIAN -> localizeCountryToRussian(countryJa, countryEn)
+                AppLanguage.VIETNAMESE -> localizeCountryToVietnamese(countryJa, countryEn)
                 else -> countryJa
             }
             return City(
@@ -82,6 +83,8 @@ object CitySearchEngine {
             "Hong Kong" -> "Hong Kong"
             "Singapore" -> "Singapur"
             "Thailand" -> "Tailandia"
+            "Vietnam" -> "Vietnam"
+            "Russia" -> "Rusia"
             "Australia" -> "Australia"
             "Canada" -> "Canadá"
             else -> countryEn.ifBlank { countryJa }
@@ -113,6 +116,8 @@ object CitySearchEngine {
             "Hong Kong" -> "Hong Kong"
             "Singapore" -> "Singapour"
             "Thailand" -> "Thaïlande"
+            "Vietnam" -> "Viêt Nam"
+            "Russia" -> "Russie"
             "Australia" -> "Australie"
             "Canada" -> "Canada"
             else -> countryEn.ifBlank { countryJa }
@@ -144,6 +149,8 @@ object CitySearchEngine {
             "Hong Kong" -> "Hong Kong"
             "Singapore" -> "Singapura"
             "Thailand" -> "Tailândia"
+            "Vietnam" -> "Vietnã"
+            "Russia" -> "Rússia"
             "Australia" -> "Austrália"
             "Canada" -> "Canadá"
             else -> countryEn.ifBlank { countryJa }
@@ -158,6 +165,7 @@ object CitySearchEngine {
         if (countryEn == "United States Hawaii") return "США · Гавайи"
         return when (countryEn) {
             "Russia" -> "Россия"
+            "Vietnam" -> "Вьетнам"
             "United States" -> "США"
             "United Kingdom" -> "Великобритания"
             "France" -> "Франция"
@@ -178,6 +186,39 @@ object CitySearchEngine {
             "Thailand" -> "Таиланд"
             "Australia" -> "Австралия"
             "Canada" -> "Канада"
+            else -> countryEn.ifBlank { countryJa }
+        }
+    }
+
+    private fun localizeCountryToVietnamese(countryJa: String, countryEn: String): String {
+        if (countryEn == "Japan") return "Nhật Bản"
+        if (countryEn.startsWith("Japan ")) return "Nhật Bản · " + countryEn.removePrefix("Japan ")
+        if (countryEn == "South Korea") return "Hàn Quốc"
+        if (countryEn.startsWith("South Korea ")) return "Hàn Quốc · " + countryEn.removePrefix("South Korea ")
+        if (countryEn == "United States Hawaii") return "Hoa Kỳ · Hawaii"
+        return when (countryEn) {
+            "Vietnam" -> "Việt Nam"
+            "Russia" -> "Nga"
+            "United States" -> "Hoa Kỳ"
+            "United Kingdom" -> "Vương quốc Anh"
+            "France" -> "Pháp"
+            "Italy" -> "Ý"
+            "Germany" -> "Đức"
+            "Spain" -> "Tây Ban Nha"
+            "Mexico" -> "Mexico"
+            "Argentina" -> "Argentina"
+            "Colombia" -> "Colombia"
+            "Peru" -> "Peru"
+            "Chile" -> "Chile"
+            "Brazil" -> "Brazil"
+            "Portugal" -> "Bồ Đào Nha"
+            "Taiwan" -> "Đài Loan"
+            "China" -> "Trung Quốc"
+            "Hong Kong" -> "Hồng Kông"
+            "Singapore" -> "Singapore"
+            "Thailand" -> "Thái Lan"
+            "Australia" -> "Úc"
+            "Canada" -> "Canada"
             else -> countryEn.ifBlank { countryJa }
         }
     }
@@ -251,6 +292,8 @@ object CitySearchEngine {
             "香港" to "홍콩",
             "シンガポール" to "싱가포르",
             "タイ" to "태국",
+            "ベトナム" to "베트남",
+            "ロシア" to "러시아",
             "オーストラリア" to "호주",
             "カナダ" to "캐나다"
         )
@@ -405,7 +448,16 @@ object CitySearchEngine {
         MasterCity("エカテリンブルク", "Yekaterinburg", "ロシア", "Russia", 56.8389, 60.6057, listOf("エカテリンブルク", "yekaterinburg", "екатеринбург")),
         MasterCity("カザン", "Kazan", "ロシア", "Russia", 55.7961, 49.1064, listOf("カザン", "kazan", "казань")),
         MasterCity("ソチ", "Sochi", "ロシア", "Russia", 43.5855, 39.7231, listOf("ソチ", "sochi", "сочи")),
-        MasterCity("ウラジオストク", "Vladivostok", "ロシア", "Russia", 43.1155, 131.8855, listOf("ウラジオストク", "vladivostok", "владивосток", "블라디보스토크"))
+        MasterCity("ウラジオストク", "Vladivostok", "ロシア", "Russia", 43.1155, 131.8855, listOf("ウラジオストク", "vladivostok", "владивосток", "블라디보스토크")),
+        // --- ベトナム 主要都市 ---
+        MasterCity("ハノイ", "Hanoi", "ベトナム", "Vietnam", 21.0285, 105.8542, listOf("ハノイ", "はのい", "hanoi", "hà nội", "ha noi", "하노이")),
+        MasterCity("ホーチミン", "Ho Chi Minh City", "ベトナム", "Vietnam", 10.8231, 106.6297, listOf("ホーチミン", "ホーチミン市", "サイゴン", "ho chi minh city", "ho chi minh", "hcmc", "saigon", "sài gòn", "tp. hồ chí minh", "tp ho chi minh", "thành phố hồ chí minh", "hồ chí minh", "호치민")),
+        MasterCity("ダナン", "Da Nang", "ベトナム", "Vietnam", 16.0544, 108.2022, listOf("ダナン", "だなん", "da nang", "danang", "đà nẵng", "다낭")),
+        MasterCity("ハイフォン", "Hai Phong", "ベトナム", "Vietnam", 20.8449, 106.6881, listOf("ハイフォン", "はいふぉん", "hai phong", "haiphong", "hải phòng", "하이퐁")),
+        MasterCity("カントー", "Can Tho", "ベトナム", "Vietnam", 10.0452, 105.7469, listOf("カントー", "かんとー", "can tho", "cantho", "cần thơ", "껀터")),
+        MasterCity("フエ", "Hue", "ベトナム", "Vietnam", 16.4637, 107.5909, listOf("フエ", "ふえ", "hue", "huế", "후에")),
+        MasterCity("ニャチャン", "Nha Trang", "ベトナム", "Vietnam", 12.2388, 109.1967, listOf("ニャチャン", "にゃちゃん", "nha trang", "nhatrang", "냐짱", "나트랑")),
+        MasterCity("ダラット", "Da Lat", "ベトナム", "Vietnam", 11.9404, 108.4583, listOf("ダラット", "だらっと", "da lat", "dalat", "đà lạt", "달랏"))
     )
 
     /**
@@ -571,6 +623,7 @@ object CitySearchEngine {
             AppLanguage.FRENCH -> Locale.FRANCE
             AppLanguage.PORTUGUESE -> Locale("pt", "BR")
             AppLanguage.RUSSIAN -> Locale.forLanguageTag("ru-RU")
+            AppLanguage.VIETNAMESE -> Locale.forLanguageTag("vi-VN")
             AppLanguage.JAPANESE -> Locale.JAPAN
         }
         val primaryGeocoder = Geocoder(context, primaryLocale)
@@ -605,6 +658,7 @@ object CitySearchEngine {
                             AppLanguage.FRENCH -> "Inconnu"
                             AppLanguage.PORTUGUESE -> "Desconhecido"
                             AppLanguage.RUSSIAN -> "Неизвестно"
+                            AppLanguage.VIETNAMESE -> "Không rõ"
                             AppLanguage.JAPANESE -> "日本"
                         }
                         val localCountry = addr.countryName ?: (addr.adminArea ?: defaultCountry)
@@ -693,6 +747,7 @@ object CitySearchEngine {
             AppLanguage.FRENCH -> "Lieu inconnu"
             AppLanguage.PORTUGUESE -> "Local desconhecido"
             AppLanguage.RUSSIAN -> "Неизвестное место"
+            AppLanguage.VIETNAMESE -> "Vị trí không xác định"
             AppLanguage.JAPANESE -> "不明な地域"
         }
         return addr.locality
@@ -722,6 +777,7 @@ object CitySearchEngine {
             AppLanguage.FRENCH -> "fr"
             AppLanguage.PORTUGUESE -> "pt"
             AppLanguage.RUSSIAN -> "ru"
+            AppLanguage.VIETNAMESE -> "vi"
             AppLanguage.JAPANESE -> "ja"
         }
 

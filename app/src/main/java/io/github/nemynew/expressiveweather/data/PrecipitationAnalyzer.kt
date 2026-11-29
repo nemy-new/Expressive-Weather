@@ -247,6 +247,7 @@ object PrecipitationAnalyzer {
                     val timeLabelFr = formatTo5MinTime(startTime, AppLanguage.FRENCH, timeZone)
                     val timeLabelPt = formatTo5MinTime(startTime, AppLanguage.PORTUGUESE, timeZone)
                     val timeLabelRu = formatTo5MinTime(startTime, AppLanguage.RUSSIAN, timeZone)
+                    val timeLabelVi = formatTo5MinTime(startTime, AppLanguage.VIETNAMESE, timeZone)
 
                     val jaHeadline = if (diffMinutes < 15) {
                         if (isHeavy) "まもなく激しい雨が降ります" else "まもなく雨が降り始めます"
@@ -292,6 +293,11 @@ object PrecipitationAnalyzer {
                         if (isHeavy) "Скоро начнётся сильный дождь" else "Скоро начнётся дождь"
                     } else {
                         if (isHeavy) "Сильный дождь начнётся около $timeLabelRu" else "Дождь начнётся около $timeLabelRu"
+                    }
+                    val viHeadline = if (diffMinutes < 15) {
+                        if (isHeavy) "Sắp có mưa to" else "Sắp bắt đầu mưa"
+                    } else {
+                        if (isHeavy) "Mưa to bắt đầu khoảng $timeLabelVi" else "Mưa bắt đầu khoảng $timeLabelVi"
                     }
 
                     val jaSubText = if (isHeavy) {
@@ -357,6 +363,13 @@ object PrecipitationAnalyzer {
                     } else {
                         "Дождь ожидается примерно через ${diffMinutes} мин. Рекомендуется взять зонт."
                     }
+                    val viSubText = if (isHeavy) {
+                        "Mây mưa lớn đang tiến đến (dự kiến khoảng ${formatPrecipMm(maxPrecipInEvent)} mm/h). Hãy tìm nơi trú ẩn an toàn."
+                    } else if (diffMinutes < 15) {
+                        "Dự kiến mưa sau khoảng ${diffMinutes} phút nữa. Hãy chuẩn bị sẵn ô."
+                    } else {
+                        "Dự kiến mưa sau khoảng ${diffMinutes} phút nữa. Nên mang theo ô khi ra ngoài."
+                    }
 
                     val multilingual = createMultilingualTexts(
                         jaHeadline = jaHeadline,
@@ -368,6 +381,7 @@ object PrecipitationAnalyzer {
                         frHeadline = frHeadline,
                         ptHeadline = ptHeadline,
                         ruHeadline = ruHeadline,
+                        viHeadline = viHeadline,
                         jaSubText = jaSubText,
                         koSubText = koSubText,
                         enSubText = enSubText,
@@ -377,6 +391,7 @@ object PrecipitationAnalyzer {
                         frSubText = frSubText,
                         ptSubText = ptSubText,
                         ruSubText = ruSubText,
+                        viSubText = viSubText,
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -385,7 +400,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
 
                     buildNowcast(
@@ -416,6 +432,7 @@ object PrecipitationAnalyzer {
                     val timeLabelFr = roundToNearest10Min(startTime, AppLanguage.FRENCH, timeZone)
                     val timeLabelPt = roundToNearest10Min(startTime, AppLanguage.PORTUGUESE, timeZone)
                     val timeLabelRu = roundToNearest10Min(startTime, AppLanguage.RUSSIAN, timeZone)
+                    val timeLabelVi = roundToNearest10Min(startTime, AppLanguage.VIETNAMESE, timeZone)
 
                     val multilingual = createMultilingualTexts(
                         jaHeadline = "${timeLabelJa}頃から雨が降り始める見込みです",
@@ -427,6 +444,7 @@ object PrecipitationAnalyzer {
                         frHeadline = "Pluie attendue vers $timeLabelFr",
                         ptHeadline = "Previsão de chuva por volta das $timeLabelPt",
                         ruHeadline = "Дождь ожидается около $timeLabelRu",
+                        viHeadline = "Dự kiến có mưa khoảng $timeLabelVi",
                         jaSubText = "${timeLabelJa}頃から雨が降り始める予想です（予想雨量 約${formatPrecipMm(maxPrecipInEvent)}mm/h）。お出かけの際は雨具をお持ちください。",
                         koSubText = "${timeLabelKo}경부터 비가 내릴 예상입니다(예상 강수량 약 ${formatPrecipMm(maxPrecipInEvent)} mm/h). 외출 시 우산을 챙기세요.",
                         enSubText = "Rain expected around $timeLabelEn (~${formatPrecipMm(maxPrecipInEvent)} mm/h). Bring an umbrella if heading out.",
@@ -436,6 +454,7 @@ object PrecipitationAnalyzer {
                         frSubText = "Pluie attendue vers $timeLabelFr (env. ${formatPrecipMm(maxPrecipInEvent)} mm/h). Emportez un parapluie si vous sortez.",
                         ptSubText = "Previsão de chuva por volta das $timeLabelPt (aprox. ${formatPrecipMm(maxPrecipInEvent)} mm/h). Leve guarda-chuva se for sair.",
                         ruSubText = "Дождь ожидается около $timeLabelRu (около ${formatPrecipMm(maxPrecipInEvent)} мм/ч). Возьмите зонт, если выходите.",
+                        viSubText = "Dự kiến bắt đầu mưa khoảng $timeLabelVi (khoảng ${formatPrecipMm(maxPrecipInEvent)} mm/h). Nhớ mang theo ô nếu ra ngoài.",
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -444,7 +463,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
 
                     buildNowcast(
@@ -475,6 +495,7 @@ object PrecipitationAnalyzer {
                     val roundedHourFr = roundToNearestHour(startTime, AppLanguage.FRENCH, timeZone)
                     val roundedHourPt = roundToNearestHour(startTime, AppLanguage.PORTUGUESE, timeZone)
                     val roundedHourRu = roundToNearestHour(startTime, AppLanguage.RUSSIAN, timeZone)
+                    val roundedHourVi = roundToNearestHour(startTime, AppLanguage.VIETNAMESE, timeZone)
 
                     val multilingual = createMultilingualTexts(
                         jaHeadline = "${roundedHourJa}頃から雨が降り出す見込みです",
@@ -486,6 +507,7 @@ object PrecipitationAnalyzer {
                         frHeadline = "Pluie attendue vers $roundedHourFr",
                         ptHeadline = "Previsão de chuva por volta das $roundedHourPt",
                         ruHeadline = "Дождь ожидается около $roundedHourRu",
+                        viHeadline = "Dự kiến có mưa khoảng $roundedHourVi",
                         jaSubText = "今夜にかけてまとまった雨雲が広がる予想です（降水確率${pop}%）。夜間のお帰りの際は傘をお持ちください。",
                         koSubText = "오늘 밤 비구름이 확대될 전망입니다(강수확률 ${pop}%). 귀가 시 우산을 챙기세요.",
                         enSubText = "Rain clouds expected tonight (${pop}% chance). Don't forget an umbrella for tonight.",
@@ -495,6 +517,7 @@ object PrecipitationAnalyzer {
                         frSubText = "Nuages pluvieux attendus ce soir (${pop} % de risque). N'oubliez pas votre parapluie.",
                         ptSubText = "Nuvens de chuva previstas para esta noite (${pop}% de chance). Não esqueça o guarda-chuva.",
                         ruSubText = "Сегодня вечером ожидаются дождевые облака (вероятность ${pop}%). Не забудьте зонт.",
+                        viSubText = "Tối nay có khả năng xuất hiện mây mưa (xác suất ${pop}%). Đừng quên mang theo ô.",
                         jaTimeLabel = "${roundedHourJa}頃",
                         koTimeLabel = "${roundedHourKo}경",
                         enTimeLabel = roundedHourEn,
@@ -503,7 +526,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = roundedHourEs,
                         frTimeLabel = roundedHourFr,
                         ptTimeLabel = roundedHourPt,
-                        ruTimeLabel = roundedHourRu
+                        ruTimeLabel = roundedHourRu,
+                        viTimeLabel = roundedHourVi
                     )
 
                     buildNowcast(
@@ -539,6 +563,7 @@ object PrecipitationAnalyzer {
             val (headlineFr, labelFr) = formatTier4TimeOfDayExpression(rainyBlock.timestampMillis, AppLanguage.FRENCH, timeZone)
             val (headlinePt, labelPt) = formatTier4TimeOfDayExpression(rainyBlock.timestampMillis, AppLanguage.PORTUGUESE, timeZone)
             val (headlineRu, labelRu) = formatTier4TimeOfDayExpression(rainyBlock.timestampMillis, AppLanguage.RUSSIAN, timeZone)
+            val (headlineVi, labelVi) = formatTier4TimeOfDayExpression(rainyBlock.timestampMillis, AppLanguage.VIETNAMESE, timeZone)
 
             val pop = rainyBlock.precipProbability
             val sourceKo = when {
@@ -565,6 +590,12 @@ object PrecipitationAnalyzer {
                 isEurope -> "Прогноз ECMWF"
                 else -> "Глобальный прогноз"
             }
+            val sourceVi = when {
+                isJapan -> "Dự báo JMA"
+                isUS -> "Dự báo NOAA/NWS"
+                isEurope -> "Dự báo ECMWF"
+                else -> "Dự báo toàn cầu"
+            }
 
             val multilingual = createMultilingualTexts(
                 jaHeadline = headlineJa,
@@ -576,6 +607,7 @@ object PrecipitationAnalyzer {
                 frHeadline = headlineFr,
                 ptHeadline = headlinePt,
                 ruHeadline = headlineRu,
+                viHeadline = headlineVi,
                 jaSubText = "${sourceJa}：降水確率${pop}%の雨が予想されています。明日の外出時は雨具をご準備ください。",
                 koSubText = "${sourceKo}: 강수확률 ${pop}%의 비가 예상됩니다. 내일 외출 시 우산을 준비하세요.",
                 enSubText = "${sourceEn}: ${pop}% chance of rain expected. Prepare rain gear for tomorrow.",
@@ -585,6 +617,7 @@ object PrecipitationAnalyzer {
                 frSubText = "${sourceFr} : ${pop} % de risque de pluie. Prévoyez de quoi vous protéger demain.",
                 ptSubText = "${sourcePt}: ${pop}% de chance de chuva. Prepare capa ou guarda-chuva para amanhã.",
                 ruSubText = "${sourceRu}: вероятность дождя ${pop}%. Подготовьте зонт на завтра.",
+                viSubText = "${sourceVi}: khả năng mưa ${pop}%. Hãy chuẩn bị áo mưa hoặc ô cho ngày mai.",
                 jaTimeLabel = labelJa,
                 koTimeLabel = labelKo,
                 enTimeLabel = labelEn,
@@ -593,7 +626,8 @@ object PrecipitationAnalyzer {
                 esTimeLabel = labelEs,
                 frTimeLabel = labelFr,
                 ptTimeLabel = labelPt,
-                ruTimeLabel = labelRu
+                ruTimeLabel = labelRu,
+                viTimeLabel = labelVi
             )
 
             return buildNowcast(
@@ -625,6 +659,7 @@ object PrecipitationAnalyzer {
                 frHeadline = "Pluie attendue ce soir",
                 ptHeadline = "Previsão de chuva hoje à noite",
                 ruHeadline = "Сегодня вечером ожидается дождь",
+                viHeadline = "Dự kiến có mưa tối nay",
                 jaSubText = "気象庁予報：今夜遅くにかけて所により雨が降る見込みです。お帰りの際はご注意ください。",
                 koSubText = "기상청 예보: 오늘 밤늦게 곳곳에 비가 내릴 전망입니다. 귀가 시 우산을 챙기세요.",
                 enSubText = "JMA Forecast: Rain expected in some areas late tonight. Carry an umbrella when heading home.",
@@ -634,6 +669,7 @@ object PrecipitationAnalyzer {
                 frSubText = "Prévision JMA : Pluies éparses attendues tard ce soir. Prévoyez un parapluie pour le retour.",
                 ptSubText = "Previsão JMA: Chuva isolada prevista para o fim da noite. Leve guarda-chuva ao voltar para casa.",
                 ruSubText = "Прогноз JMA: Поздно вечером местами ожидается дождь. Возьмите зонт на обратный путь.",
+                viSubText = "Dự báo JMA: Đêm muộn nay có nơi có mưa. Nhớ mang theo ô khi về nhà.",
                 jaTimeLabel = "今夜遅く",
                 koTimeLabel = "오늘 밤늦게",
                 enTimeLabel = "Late Tonight",
@@ -642,7 +678,8 @@ object PrecipitationAnalyzer {
                 esTimeLabel = "Esta noche tarde",
                 frTimeLabel = "Tard ce soir",
                 ptTimeLabel = "Fim da noite",
-                ruTimeLabel = "Поздно вечером"
+                ruTimeLabel = "Поздно вечером",
+                viTimeLabel = "Đêm muộn nay"
             )
 
             return buildNowcast(
@@ -675,6 +712,7 @@ object PrecipitationAnalyzer {
             frHeadline = "Pas de pluie prévue aujourd'hui",
             ptHeadline = "Sem previsão de chuva hoje",
             ruHeadline = "Сегодня дождь не ожидается",
+            viHeadline = "Hôm nay không có mưa",
             jaSubText = "当面雨は降らない見込みです。お出かけやお洗濯にも安心です。",
             koSubText = "당분간 비 소식이 없습니다. 외출이나 빨래하기 좋은 날씨입니다.",
             enSubText = "Clear conditions ahead. Great weather for going out or laundry.",
@@ -684,6 +722,7 @@ object PrecipitationAnalyzer {
             frSubText = "Temps sec à venir. Idéal pour sortir ou étendre le linge.",
             ptSubText = "Sem chuva à vista. Ótimo tempo para sair ou estender roupas.",
             ruSubText = "Осадков не предвидится. Отличная погода для прогулок и сушки белья.",
+            viSubText = "Trời khô ráo, không có mưa. Thời tiết lý tưởng để ra ngoài hoặc phơi đồ.",
             jaTimeLabel = null,
             koTimeLabel = null,
             enTimeLabel = null,
@@ -692,7 +731,8 @@ object PrecipitationAnalyzer {
             esTimeLabel = null,
             frTimeLabel = null,
             ptTimeLabel = null,
-            ruTimeLabel = null
+            ruTimeLabel = null,
+            viTimeLabel = null
         )
 
         return buildNowcast(
@@ -769,6 +809,7 @@ object PrecipitationAnalyzer {
             val timeLabelFr = if (diffMin <= 60) formatTo5MinTime(peakTime, AppLanguage.FRENCH, timeZone) else roundToNearest10Min(peakTime, AppLanguage.FRENCH, timeZone)
             val timeLabelPt = if (diffMin <= 60) formatTo5MinTime(peakTime, AppLanguage.PORTUGUESE, timeZone) else roundToNearest10Min(peakTime, AppLanguage.PORTUGUESE, timeZone)
             val timeLabelRu = if (diffMin <= 60) formatTo5MinTime(peakTime, AppLanguage.RUSSIAN, timeZone) else roundToNearest10Min(peakTime, AppLanguage.RUSSIAN, timeZone)
+            val timeLabelVi = if (diffMin <= 60) formatTo5MinTime(peakTime, AppLanguage.VIETNAMESE, timeZone) else roundToNearest10Min(peakTime, AppLanguage.VIETNAMESE, timeZone)
 
             val multilingual = createMultilingualTexts(
                 jaHeadline = "${timeLabelJa}頃から雨がさらに強まる見込みです",
@@ -780,6 +821,7 @@ object PrecipitationAnalyzer {
                 frHeadline = "Renforcement de la pluie vers $timeLabelFr",
                 ptHeadline = "Chuva ficando mais forte por volta das $timeLabelPt",
                 ruHeadline = "Дождь усилится около $timeLabelRu",
+                viHeadline = "Mưa sẽ nặng hạt hơn khoảng $timeLabelVi",
                 jaSubText = "現在より雨脚が強まり、激しい雨（約${formatPrecipMm(peakFrame.precipMmPerHour)}mm/h）となる恐れがあります。視界悪化にご注意ください。",
                 koSubText = "지금보다 빗줄기가 강해져 강한 비(약 ${formatPrecipMm(peakFrame.precipMmPerHour)} mm/h)가 내릴 수 있습니다. 시야 악화에 주의하세요.",
                 enSubText = "Rain will become heavier (est. ~${formatPrecipMm(peakFrame.precipMmPerHour)} mm/h). Watch out for poor visibility.",
@@ -789,6 +831,7 @@ object PrecipitationAnalyzer {
                 frSubText = "La pluie va s'intensifier (env. ${formatPrecipMm(peakFrame.precipMmPerHour)} mm/h). Attention à la baisse de visibilité.",
                 ptSubText = "A chuva vai ficar mais forte (aprox. ${formatPrecipMm(peakFrame.precipMmPerHour)} mm/h). Atenção à baixa visibilidade.",
                 ruSubText = "Дождь усилится (около ${formatPrecipMm(peakFrame.precipMmPerHour)} мм/ч). Будьте осторожны из-за плохой видимости.",
+                viSubText = "Mưa sẽ nặng hạt hơn (khoảng ${formatPrecipMm(peakFrame.precipMmPerHour)} mm/h). Cẩn thận tầm nhìn giảm.",
                 jaTimeLabel = timeLabelJa,
                 koTimeLabel = timeLabelKo,
                 enTimeLabel = timeLabelEn,
@@ -797,7 +840,8 @@ object PrecipitationAnalyzer {
                 esTimeLabel = timeLabelEs,
                 frTimeLabel = timeLabelFr,
                 ptTimeLabel = timeLabelPt,
-                ruTimeLabel = timeLabelRu
+                ruTimeLabel = timeLabelRu,
+                viTimeLabel = timeLabelVi
             )
 
             return buildNowcast(
@@ -830,6 +874,7 @@ object PrecipitationAnalyzer {
             val timeLabelFr = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.FRENCH, timeZone) else roundToNearest10Min(endTime, AppLanguage.FRENCH, timeZone)
             val timeLabelPt = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.PORTUGUESE, timeZone) else roundToNearest10Min(endTime, AppLanguage.PORTUGUESE, timeZone)
             val timeLabelRu = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.RUSSIAN, timeZone) else roundToNearest10Min(endTime, AppLanguage.RUSSIAN, timeZone)
+            val timeLabelVi = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.VIETNAMESE, timeZone) else roundToNearest10Min(endTime, AppLanguage.VIETNAMESE, timeZone)
 
             val hours = diffMin / 60
             val mins = diffMin % 60
@@ -873,6 +918,11 @@ object PrecipitationAnalyzer {
                 hours > 0 -> "около ${hours} ч"
                 else -> "около ${mins} мин"
             }
+            val durationVi = when {
+                hours > 0 && mins > 0 -> "khoảng ${hours} giờ ${mins} phút"
+                hours > 0 -> "khoảng ${hours} giờ"
+                else -> "khoảng ${mins} phút"
+            }
 
             when {
                 // A. 短時間 (90分以内): 「もうすぐ雨が止む」
@@ -886,6 +936,7 @@ object PrecipitationAnalyzer {
                     val frHeadline = if (diffMin < 15) "La pluie va bientôt cesser" else "Fin de la pluie vers $timeLabelFr"
                     val ptHeadline = if (diffMin < 15) "A chuva deve parar em breve" else "A chuva deve parar por volta das $timeLabelPt"
                     val ruHeadline = if (diffMin < 15) "Дождь скоро закончится" else "Дождь закончится около $timeLabelRu"
+                    val viHeadline = if (diffMin < 15) "Mưa sắp tạnh" else "Mưa dự kiến tạnh khoảng $timeLabelVi"
 
                     val jaSubText = "あと${durationJa}雨が降り続く見込みです（${timeLabelJa}頃に降り止み予想）。次第に曇り空へと回復する見込みです。"
                     val koSubText = "앞으로 ${durationKo} 동안 비가 이어질 전망입니다(${timeLabelKo}경 그침 예상). 차차 흐린 날씨로 회복됩니다."
@@ -896,6 +947,7 @@ object PrecipitationAnalyzer {
                     val frSubText = "Pluie prévue pendant $durationFr (fin vers $timeLabelFr). Le temps va s'améliorer progressivement."
                     val ptSubText = "Previsão de chuva por $durationPt (parando por volta das $timeLabelPt). O tempo deve melhorar gradualmente."
                     val ruSubText = "Дождь продлится $durationRu (закончится около $timeLabelRu). Погода постепенно улучшится."
+                    val viSubText = "Dự kiến mưa kéo dài $durationVi (tạnh khoảng $timeLabelVi). Thời tiết sẽ dần cải thiện."
 
                     val multilingual = createMultilingualTexts(
                         jaHeadline = jaHeadline,
@@ -907,6 +959,7 @@ object PrecipitationAnalyzer {
                         frHeadline = frHeadline,
                         ptHeadline = ptHeadline,
                         ruHeadline = ruHeadline,
+                        viHeadline = viHeadline,
                         jaSubText = jaSubText,
                         koSubText = koSubText,
                         enSubText = enSubText,
@@ -916,6 +969,7 @@ object PrecipitationAnalyzer {
                         frSubText = frSubText,
                         ptSubText = ptSubText,
                         ruSubText = ruSubText,
+                        viSubText = viSubText,
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -924,7 +978,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
 
                     return buildNowcast(
@@ -955,6 +1010,7 @@ object PrecipitationAnalyzer {
                     val frHeadline = "La pluie continue jusqu'à environ $timeLabelFr"
                     val ptHeadline = "A chuva continua até por volta das $timeLabelPt"
                     val ruHeadline = "Дождь продолжится примерно до $timeLabelRu"
+                    val viHeadline = "Mưa kéo dài đến khoảng $timeLabelVi"
 
                     val jaSubText = "あと${durationJa}雨が降り続く予想です。次第に雨脚が弱まる見込みです。"
                     val koSubText = "앞으로 ${durationKo} 동안 비가 이어질 예상입니다. 빗줄기가 차차 약해질 전망입니다."
@@ -965,6 +1021,7 @@ object PrecipitationAnalyzer {
                     val frSubText = "La pluie devrait durer encore $durationFr avant de faiblir progressivement."
                     val ptSubText = "A chuva deve continuar por $durationPt e enfraquecer gradualmente."
                     val ruSubText = "Дождь продлится $durationRu и постепенно ослабнет."
+                    val viSubText = "Mưa dự kiến kéo dài $durationVi và sẽ giảm dần."
 
                     val multilingual = createMultilingualTexts(
                         jaHeadline = jaHeadline,
@@ -976,6 +1033,7 @@ object PrecipitationAnalyzer {
                         frHeadline = frHeadline,
                         ptHeadline = ptHeadline,
                         ruHeadline = ruHeadline,
+                        viHeadline = viHeadline,
                         jaSubText = jaSubText,
                         koSubText = koSubText,
                         enSubText = enSubText,
@@ -985,6 +1043,7 @@ object PrecipitationAnalyzer {
                         frSubText = frSubText,
                         ptSubText = ptSubText,
                         ruSubText = ruSubText,
+                        viSubText = viSubText,
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -993,7 +1052,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
 
                     return buildNowcast(
@@ -1025,6 +1085,7 @@ object PrecipitationAnalyzer {
                     val frHeadline = "La pluie va continuer pendant les ${approxHours} prochaines heures"
                     val ptHeadline = "A chuva deve continuar pelas próximas ${approxHours} horas"
                     val ruHeadline = "Дождь продолжится в ближайшие ${approxHours} ч"
+                    val viHeadline = "Mưa tiếp diễn trong khoảng ${approxHours} giờ tới"
 
                     val jaSubText = "${timeLabelJa}頃まで雨が降り続く予想です。お出かけやお帰りの際は雨具を必ずお持ちください。"
                     val koSubText = "${timeLabelKo}경까지 비가 이어질 예상입니다. 외출 및 귀가 시 꼭 우산을 챙기세요."
@@ -1035,6 +1096,7 @@ object PrecipitationAnalyzer {
                     val frSubText = "Pluie attendue jusqu'à environ $timeLabelFr. Gardez un parapluie à portée de main."
                     val ptSubText = "Previsão de chuva até por volta das $timeLabelPt. Mantenha um guarda-chuva por perto."
                     val ruSubText = "Дождь ожидается примерно до $timeLabelRu. Держите зонт под рукой."
+                    val viSubText = "Dự kiến mưa kéo dài đến khoảng $timeLabelVi. Hãy luôn mang theo ô."
 
                     val multilingual = createMultilingualTexts(
                         jaHeadline = jaHeadline,
@@ -1046,6 +1108,7 @@ object PrecipitationAnalyzer {
                         frHeadline = frHeadline,
                         ptHeadline = ptHeadline,
                         ruHeadline = ruHeadline,
+                        viHeadline = viHeadline,
                         jaSubText = jaSubText,
                         koSubText = koSubText,
                         enSubText = enSubText,
@@ -1055,6 +1118,7 @@ object PrecipitationAnalyzer {
                         frSubText = frSubText,
                         ptSubText = ptSubText,
                         ruSubText = ruSubText,
+                        viSubText = viSubText,
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -1063,7 +1127,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
 
                     return buildNowcast(
@@ -1096,6 +1161,7 @@ object PrecipitationAnalyzer {
             frHeadline = "La pluie va continuer pendant plus de 6 heures",
             ptHeadline = "A chuva deve continuar pelas próximas 6+ horas",
             ruHeadline = "Дождь продолжится более 6 часов",
+            viHeadline = "Mưa tiếp diễn trong hơn 6 giờ tới",
             jaSubText = "今後6時間以上、まとまった雨が降り続く予想です。お足元や視界の悪化にご注意ください。",
             koSubText = "앞으로 6시간 이상 비가 계속 내릴 전망입니다. 빗길 미끄럼과 시야 악화에 주의하세요.",
             enSubText = "Steady rain expected to continue for the next 6+ hours. Take care on wet roads.",
@@ -1105,6 +1171,7 @@ object PrecipitationAnalyzer {
             frSubText = "Pluie régulière attendue pendant plus de 6 heures. Soyez prudent sur les routes glissantes.",
             ptSubText = "Chuva constante prevista pelas próximas 6+ horas. Tenha cuidado em vias molhadas.",
             ruSubText = "Устойчивый дождь ожидается более 6 часов. Будьте осторожны на мокрых дорогах.",
+            viSubText = "Dự kiến mưa đều kéo dài hơn 6 giờ tới. Cẩn thận đường trơn trượt.",
             jaTimeLabel = "当面の間",
             koTimeLabel = "6시간 이상",
             enTimeLabel = "6+ hours",
@@ -1113,7 +1180,8 @@ object PrecipitationAnalyzer {
             esTimeLabel = "Más de 6 h",
             frTimeLabel = "Plus de 6 h",
             ptTimeLabel = "6+ horas",
-            ruTimeLabel = "Более 6 ч"
+            ruTimeLabel = "Более 6 ч",
+            viTimeLabel = "Hơn 6 giờ"
         )
 
         return buildNowcast(
@@ -1556,6 +1624,12 @@ object PrecipitationAnalyzer {
                 in 12..17 -> Pair("Завтра днём ожидается дождь", "Завтра днём")
                 else -> Pair("Завтра вечером понадобится зонт", "Завтра вечером")
             }
+            AppLanguage.VIETNAMESE -> when (hour) {
+                in 0..5 -> Pair("Dự kiến mưa vào rạng sáng mai", "Rạng sáng mai")
+                in 6..11 -> Pair("Dự kiến mưa vào sáng mai", "Sáng mai")
+                in 12..17 -> Pair("Dự kiến mưa vào chiều mai", "Chiều mai")
+                else -> Pair("Cần mang ô vào tối mai", "Tối mai")
+            }
         }
     }
 
@@ -1569,6 +1643,7 @@ object PrecipitationAnalyzer {
         frHeadline: String,
         ptHeadline: String,
         ruHeadline: String = enHeadline,
+        viHeadline: String = enHeadline,
         jaSubText: String,
         koSubText: String,
         enSubText: String,
@@ -1578,6 +1653,7 @@ object PrecipitationAnalyzer {
         frSubText: String,
         ptSubText: String,
         ruSubText: String = enSubText,
+        viSubText: String = enSubText,
         jaTimeLabel: String? = null,
         koTimeLabel: String? = null,
         enTimeLabel: String? = null,
@@ -1586,7 +1662,8 @@ object PrecipitationAnalyzer {
         esTimeLabel: String? = null,
         frTimeLabel: String? = null,
         ptTimeLabel: String? = null,
-        ruTimeLabel: String? = enTimeLabel
+        ruTimeLabel: String? = enTimeLabel,
+        viTimeLabel: String? = enTimeLabel
     ): Triple<Map<String, String>, Map<String, String>, Map<String, String>> {
         val headlines = mapOf(
             AppLanguage.JAPANESE.code to jaHeadline,
@@ -1597,7 +1674,8 @@ object PrecipitationAnalyzer {
             AppLanguage.SPANISH.code to esHeadline,
             AppLanguage.FRENCH.code to frHeadline,
             AppLanguage.PORTUGUESE.code to ptHeadline,
-            AppLanguage.RUSSIAN.code to ruHeadline
+            AppLanguage.RUSSIAN.code to ruHeadline,
+            AppLanguage.VIETNAMESE.code to viHeadline
         )
         val subTexts = mapOf(
             AppLanguage.JAPANESE.code to jaSubText,
@@ -1608,7 +1686,8 @@ object PrecipitationAnalyzer {
             AppLanguage.SPANISH.code to esSubText,
             AppLanguage.FRENCH.code to frSubText,
             AppLanguage.PORTUGUESE.code to ptSubText,
-            AppLanguage.RUSSIAN.code to ruSubText
+            AppLanguage.RUSSIAN.code to ruSubText,
+            AppLanguage.VIETNAMESE.code to viSubText
         )
         val timeLabels = mutableMapOf<String, String>()
         if (jaTimeLabel != null) timeLabels[AppLanguage.JAPANESE.code] = jaTimeLabel
@@ -1620,6 +1699,7 @@ object PrecipitationAnalyzer {
         if (frTimeLabel != null) timeLabels[AppLanguage.FRENCH.code] = frTimeLabel
         if (ptTimeLabel != null) timeLabels[AppLanguage.PORTUGUESE.code] = ptTimeLabel
         if (ruTimeLabel != null) timeLabels[AppLanguage.RUSSIAN.code] = ruTimeLabel
+        if (viTimeLabel != null) timeLabels[AppLanguage.VIETNAMESE.code] = viTimeLabel
 
         return Triple(headlines, subTexts, timeLabels)
     }
@@ -1760,6 +1840,7 @@ object PrecipitationAnalyzer {
             val timeLabelFr = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.FRENCH, timeZone) else roundToNearest10Min(endTime, AppLanguage.FRENCH, timeZone)
             val timeLabelPt = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.PORTUGUESE, timeZone) else roundToNearest10Min(endTime, AppLanguage.PORTUGUESE, timeZone)
             val timeLabelRu = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.RUSSIAN, timeZone) else roundToNearest10Min(endTime, AppLanguage.RUSSIAN, timeZone)
+            val timeLabelVi = if (diffMin <= 60) formatTo5MinTime(endTime, AppLanguage.VIETNAMESE, timeZone) else roundToNearest10Min(endTime, AppLanguage.VIETNAMESE, timeZone)
 
             val hours = diffMin / 60
             val mins = diffMin % 60
@@ -1803,6 +1884,11 @@ object PrecipitationAnalyzer {
                 hours > 0 -> "около ${hours} ч"
                 else -> "около ${mins} мин"
             }
+            val durationVi = when {
+                hours > 0 && mins > 0 -> "khoảng ${hours} giờ ${mins} phút"
+                hours > 0 -> "khoảng ${hours} giờ"
+                else -> "khoảng ${mins} phút"
+            }
 
             val multilingual = when {
                 diffMin <= 90 -> {
@@ -1815,6 +1901,7 @@ object PrecipitationAnalyzer {
                     val frHeadline = if (diffMin < 15) "La pluie va bientôt cesser" else "Fin de la pluie vers $timeLabelFr"
                     val ptHeadline = if (diffMin < 15) "A chuva deve parar em breve" else "A chuva deve parar por volta das $timeLabelPt"
                     val ruHeadline = if (diffMin < 15) "Дождь скоро закончится" else "Дождь закончится около $timeLabelRu"
+                    val viHeadline = if (diffMin < 15) "Mưa sắp tạnh" else "Mưa dự kiến tạnh khoảng $timeLabelVi"
 
                     val jaSubText = "あと${durationJa}雨が降り続く見込みです（${timeLabelJa}頃に降り止み予想）。次第に曇り空へと回復する見込みです。"
                     val koSubText = "앞으로 ${durationKo} 동안 비가 이어질 전망입니다(${timeLabelKo}경 그침 예상). 차차 흐린 날씨로 회복됩니다."
@@ -1825,6 +1912,7 @@ object PrecipitationAnalyzer {
                     val frSubText = "Pluie prévue pendant $durationFr (fin vers $timeLabelFr). Le temps va s'améliorer progressivement."
                     val ptSubText = "Previsão de chuva por $durationPt (parando por volta das $timeLabelPt). O tempo deve melhorar gradualmente."
                     val ruSubText = "Дождь продлится $durationRu (закончится около $timeLabelRu). Погода постепенно улучшится."
+                    val viSubText = "Dự kiến mưa kéo dài $durationVi (tạnh khoảng $timeLabelVi). Thời tiết sẽ dần cải thiện."
 
                     createMultilingualTexts(
                         jaHeadline = jaHeadline,
@@ -1836,6 +1924,7 @@ object PrecipitationAnalyzer {
                         frHeadline = frHeadline,
                         ptHeadline = ptHeadline,
                         ruHeadline = ruHeadline,
+                        viHeadline = viHeadline,
                         jaSubText = jaSubText,
                         koSubText = koSubText,
                         enSubText = enSubText,
@@ -1845,6 +1934,7 @@ object PrecipitationAnalyzer {
                         frSubText = frSubText,
                         ptSubText = ptSubText,
                         ruSubText = ruSubText,
+                        viSubText = viSubText,
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -1853,7 +1943,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
                 }
                 diffMin in 91..180 -> {
@@ -1867,6 +1958,7 @@ object PrecipitationAnalyzer {
                         frHeadline = "La pluie continue jusqu'à environ $timeLabelFr",
                         ptHeadline = "A chuva continua até por volta das $timeLabelPt",
                         ruHeadline = "Дождь продолжится примерно до $timeLabelRu",
+                        viHeadline = "Mưa kéo dài đến khoảng $timeLabelVi",
                         jaSubText = "あと${durationJa}雨が降り続く予想です。次第に雨脚が弱まる見込みです。",
                         koSubText = "앞으로 ${durationKo} 동안 비가 이어질 예상입니다. 빗줄기가 차차 약해질 전망입니다.",
                         enSubText = "Rain expected to continue for $durationEn. Conditions will gradually ease.",
@@ -1876,6 +1968,7 @@ object PrecipitationAnalyzer {
                         frSubText = "La pluie devrait durer encore $durationFr avant de faiblir progressivement.",
                         ptSubText = "A chuva deve continuar por $durationPt e enfraquecer gradualmente.",
                         ruSubText = "Дождь продлится $durationRu и постепенно ослабнет.",
+                        viSubText = "Mưa dự kiến kéo dài $durationVi và sẽ giảm dần.",
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -1884,7 +1977,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
                 }
                 else -> {
@@ -1899,6 +1993,7 @@ object PrecipitationAnalyzer {
                         frHeadline = "La pluie va continuer pendant les ${approxHours} prochaines heures",
                         ptHeadline = "A chuva deve continuar pelas próximas ${approxHours} horas",
                         ruHeadline = "Дождь продолжится в ближайшие ${approxHours} ч",
+                        viHeadline = "Mưa tiếp diễn trong khoảng ${approxHours} giờ tới",
                         jaSubText = "${timeLabelJa}頃まで雨が降り続く予想です。お出かけやお帰りの際は雨具を必ずお持ちください。",
                         koSubText = "${timeLabelKo}경까지 비가 이어질 예상입니다. 외출 및 귀가 시 꼭 우산을 챙기세요.",
                         enSubText = "Rain expected to continue until around $timeLabelEn. Keep an umbrella handy.",
@@ -1908,6 +2003,7 @@ object PrecipitationAnalyzer {
                         frSubText = "Pluie attendue jusqu'à environ $timeLabelFr. Gardez un parapluie à portée de main.",
                         ptSubText = "Previsão de chuva até por volta das $timeLabelPt. Mantenha um guarda-chuva por perto.",
                         ruSubText = "Дождь ожидается примерно до $timeLabelRu. Держите зонт под рукой.",
+                        viSubText = "Dự kiến mưa kéo dài đến khoảng $timeLabelVi. Hãy luôn mang theo ô.",
                         jaTimeLabel = timeLabelJa,
                         koTimeLabel = timeLabelKo,
                         enTimeLabel = timeLabelEn,
@@ -1916,7 +2012,8 @@ object PrecipitationAnalyzer {
                         esTimeLabel = timeLabelEs,
                         frTimeLabel = timeLabelFr,
                         ptTimeLabel = timeLabelPt,
-                        ruTimeLabel = timeLabelRu
+                        ruTimeLabel = timeLabelRu,
+                        viTimeLabel = timeLabelVi
                     )
                 }
             }
@@ -1962,6 +2059,8 @@ object PrecipitationAnalyzer {
                 esHeadline = "La lluvia continuará durante más de 6 horas",
                 frHeadline = "La pluie va continuer pendant plus de 6 heures",
                 ptHeadline = "A chuva deve continuar pelas próximas 6+ horas",
+                ruHeadline = "Дождь продолжится более 6 часов",
+                viHeadline = "Mưa tiếp diễn trong hơn 6 giờ tới",
                 jaSubText = "今後6時間以上、まとまった雨が降り続く予想です。お足元や視界の悪化にご注意ください。",
                 koSubText = "앞으로 6시간 이상 비가 계속 내릴 전망입니다. 빗길 미끄럼과 시야 악화에 주의하세요.",
                 enSubText = "Steady rain expected to continue for the next 6+ hours. Take care on wet roads.",
@@ -1970,6 +2069,8 @@ object PrecipitationAnalyzer {
                 esSubText = "Se espera lluvia constante durante más de 6 horas. Extrema la precaución en calzadas mojadas.",
                 frSubText = "Pluie régulière attendue pendant plus de 6 heures. Soyez prudent sur les routes glissantes.",
                 ptSubText = "Chuva constante prevista pelas próximas 6+ horas. Tenha cuidado em vias molhadas.",
+                ruSubText = "Устойчивый дождь ожидается более 6 часов. Будьте осторожны на мокрых дорогах.",
+                viSubText = "Dự kiến mưa đều kéo dài hơn 6 giờ tới. Cẩn thận đường trơn trượt.",
                 jaTimeLabel = "当面の間",
                 koTimeLabel = "6시간 이상",
                 enTimeLabel = "6+ hours",
@@ -1977,7 +2078,9 @@ object PrecipitationAnalyzer {
                 zhTwTimeLabel = "6小時以上",
                 esTimeLabel = "Más de 6 h",
                 frTimeLabel = "Plus de 6 h",
-                ptTimeLabel = "6+ horas"
+                ptTimeLabel = "6+ horas",
+                ruTimeLabel = "Более 6 ч",
+                viTimeLabel = "Hơn 6 giờ"
             )
 
             val minutelyPoints = (0..12).map { idx ->
@@ -2025,6 +2128,7 @@ object PrecipitationAnalyzer {
                 val timeLabelFr = formatTo5MinTime(targetMillis, AppLanguage.FRENCH)
                 val timeLabelPt = formatTo5MinTime(targetMillis, AppLanguage.PORTUGUESE)
                 val timeLabelRu = formatTo5MinTime(targetMillis, AppLanguage.RUSSIAN)
+                val timeLabelVi = formatTo5MinTime(targetMillis, AppLanguage.VIETNAMESE)
 
                 val multilingual = createMultilingualTexts(
                     jaHeadline = "${timeLabelJa}頃から雨が降り始めます",
@@ -2036,6 +2140,7 @@ object PrecipitationAnalyzer {
                     frHeadline = "Début de la pluie vers $timeLabelFr",
                     ptHeadline = "Chuva começando por volta das $timeLabelPt",
                     ruHeadline = "Дождь начнётся около $timeLabelRu",
+                    viHeadline = "Mưa bắt đầu khoảng $timeLabelVi",
                     jaSubText = "あと約${diffMin}分で雨が降り始める見込みです。折りたたみ傘があると安心です。",
                     koSubText = "약 ${diffMin}분 후 비가 내리기 시작할 전망입니다. 접이식 우산을 챙기면 좋습니다.",
                     enSubText = "Rain is expected in about ${diffMin} min. An umbrella is recommended.",
@@ -2045,6 +2150,7 @@ object PrecipitationAnalyzer {
                     frSubText = "Pluie attendue dans environ ${diffMin} min. Un parapluie est conseillé.",
                     ptSubText = "Previsão de chuva em cerca de ${diffMin} min. Recomenda-se levar guarda-chuva.",
                     ruSubText = "Дождь ожидается примерно через ${diffMin} мин. Рекомендуется взять зонт.",
+                    viSubText = "Dự kiến mưa sau khoảng ${diffMin} phút nữa. Nên mang theo ô khi ra ngoài.",
                     jaTimeLabel = timeLabelJa,
                     koTimeLabel = timeLabelKo,
                     enTimeLabel = timeLabelEn,
@@ -2053,7 +2159,8 @@ object PrecipitationAnalyzer {
                     esTimeLabel = timeLabelEs,
                     frTimeLabel = timeLabelFr,
                     ptTimeLabel = timeLabelPt,
-                    ruTimeLabel = timeLabelRu
+                    ruTimeLabel = timeLabelRu,
+                    viTimeLabel = timeLabelVi
                 )
 
                 buildNowcast(
@@ -2083,6 +2190,7 @@ object PrecipitationAnalyzer {
                 val timeLabelFr = formatTo5MinTime(targetMillis, AppLanguage.FRENCH)
                 val timeLabelPt = formatTo5MinTime(targetMillis, AppLanguage.PORTUGUESE)
                 val timeLabelRu = formatTo5MinTime(targetMillis, AppLanguage.RUSSIAN)
+                val timeLabelVi = formatTo5MinTime(targetMillis, AppLanguage.VIETNAMESE)
 
                 val multilingual = createMultilingualTexts(
                     jaHeadline = "${timeLabelJa}頃に雨が止む見込みです",
@@ -2094,6 +2202,7 @@ object PrecipitationAnalyzer {
                     frHeadline = "Fin de la pluie vers $timeLabelFr",
                     ptHeadline = "A chuva deve parar por volta das $timeLabelPt",
                     ruHeadline = "Дождь закончится около $timeLabelRu",
+                    viHeadline = "Mưa dự kiến tạnh khoảng $timeLabelVi",
                     jaSubText = "雨が止むまであと約${diffMin}分です。次第に曇り空へと回復する見込みです。",
                     koSubText = "비가 그치기까지 약 ${diffMin}분 남았습니다. 차차 흐린 날씨로 회복될 전망입니다.",
                     enSubText = "About ${diffMin} min until rain stops. Conditions will gradually improve.",
@@ -2103,6 +2212,7 @@ object PrecipitationAnalyzer {
                     frSubText = "Environ ${diffMin} min avant la fin de la pluie. Le temps va s'améliorer progressivement.",
                     ptSubText = "Faltam cerca de ${diffMin} min para a chuva parar. O tempo deve melhorar gradualmente.",
                     ruSubText = "До окончания дождя около ${diffMin} мин. Погода постепенно улучшится.",
+                    viSubText = "Còn khoảng ${diffMin} phút nữa mưa sẽ tạnh. Thời tiết sẽ dần cải thiện.",
                     jaTimeLabel = timeLabelJa,
                     koTimeLabel = timeLabelKo,
                     enTimeLabel = timeLabelEn,
@@ -2111,7 +2221,8 @@ object PrecipitationAnalyzer {
                     esTimeLabel = timeLabelEs,
                     frTimeLabel = timeLabelFr,
                     ptTimeLabel = timeLabelPt,
-                    ruTimeLabel = timeLabelRu
+                    ruTimeLabel = timeLabelRu,
+                    viTimeLabel = timeLabelVi
                 )
 
                 buildNowcast(
@@ -2142,6 +2253,7 @@ object PrecipitationAnalyzer {
                     frHeadline = "Pluie attendue vers ${tonightHour}h00",
                     ptHeadline = "Previsão de chuva por volta das ${tonightHour}:00",
                     ruHeadline = "Дождь ожидается около ${tonightHour}:00",
+                    viHeadline = "Dự kiến có mưa khoảng ${tonightHour}:00",
                     jaSubText = "今夜にかけてまとまった雨雲が広がる予想です（降水確率80%）。夜間のお帰りの際は傘をお持ちください。",
                     koSubText = "오늘 밤 비구름이 확대될 전망입니다(강수확률 80%). 귀가 시 우산을 챙기세요.",
                     enSubText = "Rain clouds expected tonight (80% chance). Don't forget an umbrella for tonight.",
@@ -2151,6 +2263,7 @@ object PrecipitationAnalyzer {
                     frSubText = "Nuages pluvieux attendus ce soir (80 % de risque). N'oubliez pas votre parapluie.",
                     ptSubText = "Nuvens de chuva previstas para esta noite (80% de chance). Não esqueça o guarda-chuva.",
                     ruSubText = "Сегодня вечером ожидаются дождевые облака (вероятность 80%). Не забудьте зонт.",
+                    viSubText = "Tối nay có khả năng xuất hiện mây mưa (xác suất 80%). Đừng quên mang theo ô.",
                     jaTimeLabel = "${tonightHour}時頃",
                     koTimeLabel = "${tonightHour}시경",
                     enTimeLabel = "${tonightHour}:00",
@@ -2159,7 +2272,8 @@ object PrecipitationAnalyzer {
                     esTimeLabel = "${tonightHour}:00",
                     frTimeLabel = "${tonightHour}h00",
                     ptTimeLabel = "${tonightHour}:00",
-                    ruTimeLabel = "${tonightHour}:00"
+                    ruTimeLabel = "${tonightHour}:00",
+                    viTimeLabel = "${tonightHour}:00"
                 )
 
                 buildNowcast(
@@ -2188,6 +2302,7 @@ object PrecipitationAnalyzer {
                     frHeadline = "Parapluie nécessaire demain en soirée",
                     ptHeadline = "Você vai precisar de guarda-chuva amanhã à noite",
                     ruHeadline = "Завтра вечером понадобится зонт",
+                    viHeadline = "Cần mang ô vào tối mai",
                     jaSubText = "気象庁予報：降水確率70%の雨が予想されています。明日の外出時は雨具をご準備ください。",
                     koSubText = "기상청 예보: 강수확률 70%의 비가 예상됩니다. 내일 외출 시 우산을 준비하세요.",
                     enSubText = "JMA Forecast: 70% chance of rain expected. Prepare rain gear for tomorrow.",
@@ -2197,6 +2312,7 @@ object PrecipitationAnalyzer {
                     frSubText = "Prévision JMA : 70 % de risque de pluie. Prévoyez de quoi vous protéger demain.",
                     ptSubText = "Previsão JMA: 70% de chance de chuva. Prepare capa ou guarda-chuva para amanhã.",
                     ruSubText = "Прогноз JMA: вероятность дождя 70%. Подготовьте зонт на завтра.",
+                    viSubText = "Dự báo JMA: khả năng mưa 70%. Hãy chuẩn bị áo mưa hoặc ô cho ngày mai.",
                     jaTimeLabel = "明日夕方以降",
                     koTimeLabel = "내일 저녁 이후",
                     enTimeLabel = "Tomorrow Evening",
@@ -2205,7 +2321,8 @@ object PrecipitationAnalyzer {
                     esTimeLabel = "Mañana al atardecer",
                     frTimeLabel = "Demain en soirée",
                     ptTimeLabel = "Amanhã à noite",
-                    ruTimeLabel = "Завтра вечером"
+                    ruTimeLabel = "Завтра вечером",
+                    viTimeLabel = "Tối mai"
                 )
 
                 buildNowcast(
@@ -2233,6 +2350,8 @@ object PrecipitationAnalyzer {
                     esHeadline = "No se espera lluvia hoy",
                     frHeadline = "Pas de pluie prévue aujourd'hui",
                     ptHeadline = "Sem previsão de chuva hoje",
+                    ruHeadline = "Сегодня дождь не ожидается",
+                    viHeadline = "Hôm nay không có mưa",
                     jaSubText = "当面雨は降らない見込みです。お出かけやお洗濯にも安心です。",
                     koSubText = "당분간 비 소식이 없습니다. 외출이나 빨래하기 좋은 날씨입니다.",
                     enSubText = "Clear conditions ahead. Great weather for going out or laundry.",
@@ -2241,6 +2360,8 @@ object PrecipitationAnalyzer {
                     esSubText = "Sin lluvias a la vista. Buen tiempo para salir o tender la ropa.",
                     frSubText = "Temps sec à venir. Idéal pour sortir ou étendre le linge.",
                     ptSubText = "Sem chuva à vista. Ótimo tempo para sair ou estender roupas.",
+                    ruSubText = "Осадков не предвидится. Отличная погода для прогулок и сушки белья.",
+                    viSubText = "Trời khô ráo, không có mưa. Thời tiết lý tưởng để ra ngoài hoặc phơi đồ.",
                     jaTimeLabel = null,
                     koTimeLabel = null,
                     enTimeLabel = null,
@@ -2248,7 +2369,9 @@ object PrecipitationAnalyzer {
                     zhTwTimeLabel = null,
                     esTimeLabel = null,
                     frTimeLabel = null,
-                    ptTimeLabel = null
+                    ptTimeLabel = null,
+                    ruTimeLabel = null,
+                    viTimeLabel = null
                 )
 
                 buildNowcast(

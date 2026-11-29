@@ -163,6 +163,7 @@ fun RadarCardSection(
         AppLanguage.FRENCH -> "Radar de précipitations"
         AppLanguage.PORTUGUESE -> "Radar de precipitação"
         AppLanguage.RUSSIAN -> "Радар осадков"
+        AppLanguage.VIETNAMESE -> "Radar lượng mưa"
     }
 
     val timeFormatter = remember(language) {
@@ -188,6 +189,7 @@ fun RadarCardSection(
                     AppLanguage.FRENCH -> "Maintenant"
                     AppLanguage.PORTUGUESE -> "Agora"
                     AppLanguage.RUSSIAN -> "Сейчас"
+                    AppLanguage.VIETNAMESE -> "Hiện tại"
                 }
                 diffMin < 0 -> {
                     val absMin = -diffMin
@@ -204,6 +206,7 @@ fun RadarCardSection(
                             AppLanguage.FRENCH -> if (mins == 0) "Il y a ${hours}h" else "Il y a ${hours}h ${mins}m"
                             AppLanguage.PORTUGUESE -> if (mins == 0) "Há ${hours}h" else "Há ${hours}h ${mins}m"
                             AppLanguage.RUSSIAN -> if (mins == 0) "${hours} ч назад" else "${hours} ч ${mins} мин назад"
+                            AppLanguage.VIETNAMESE -> if (mins == 0) "${hours} giờ trước" else "${hours} giờ ${mins} phút trước"
                         }
                     } else {
                         when (language) {
@@ -216,6 +219,7 @@ fun RadarCardSection(
                             AppLanguage.FRENCH -> "Il y a ${absMin}m"
                             AppLanguage.PORTUGUESE -> "Há ${absMin}m"
                             AppLanguage.RUSSIAN -> "${absMin} мин назад"
+                            AppLanguage.VIETNAMESE -> "${absMin} phút trước"
                         }
                     }
                 }
@@ -233,6 +237,7 @@ fun RadarCardSection(
                             AppLanguage.FRENCH -> if (mins == 0) "+${hours}h" else "+${hours}h ${mins}m"
                             AppLanguage.PORTUGUESE -> if (mins == 0) "+${hours}h" else "+${hours}h ${mins}m"
                             AppLanguage.RUSSIAN -> if (mins == 0) "+${hours} ч" else "+${hours} ч ${mins} м"
+                            AppLanguage.VIETNAMESE -> if (mins == 0) "+${hours} giờ" else "+${hours} giờ ${mins} phút"
                         }
                     } else {
                         when (language) {
@@ -245,6 +250,7 @@ fun RadarCardSection(
                             AppLanguage.FRENCH -> "+${diffMin}m prév."
                             AppLanguage.PORTUGUESE -> "+${diffMin}m prev."
                             AppLanguage.RUSSIAN -> "+${diffMin} мин прогн."
+                            AppLanguage.VIETNAMESE -> "+${diffMin} phút dự báo"
                         }
                     }
                 }
@@ -303,6 +309,7 @@ fun RadarCardSection(
                             AppLanguage.FRENCH -> "JMA Nowcast haute résolution"
                             AppLanguage.PORTUGUESE -> "JMA Nowcast de alta resolução"
                             AppLanguage.RUSSIAN -> "JMA Nowcast высокого разрешения"
+                            AppLanguage.VIETNAMESE -> "JMA Nowcast độ phân giải cao"
                         }
                         RadarDataSource.US_NEXRAD_HRRR -> when (language) {
                             AppLanguage.JAPANESE -> "全米 NEXRAD / HRRR (実況・外挿予測・予報)"
@@ -314,6 +321,7 @@ fun RadarCardSection(
                             AppLanguage.FRENCH -> "É.-U. NEXRAD / HRRR (Obs., Nowcast, Prév.)"
                             AppLanguage.PORTUGUESE -> "EUA NEXRAD / HRRR (Obs., Nowcast, Prev.)"
                             AppLanguage.RUSSIAN -> "США NEXRAD / HRRR (Набл., Nowcast, Прогноз)"
+                            AppLanguage.VIETNAMESE -> "Mỹ NEXRAD / HRRR (Thực tế, Nowcast, Dự báo)"
                         }
                         RadarDataSource.RAIN_VIEWER -> when (language) {
                             AppLanguage.JAPANESE -> "世界レーダー (RainViewer)"
@@ -325,6 +333,7 @@ fun RadarCardSection(
                             AppLanguage.FRENCH -> "Radar mondial (RainViewer)"
                             AppLanguage.PORTUGUESE -> "Radar global (RainViewer)"
                             AppLanguage.RUSSIAN -> "Глобальный радар (RainViewer)"
+                            AppLanguage.VIETNAMESE -> "Radar toàn cầu (RainViewer)"
                         }
                     }
                     Text(
@@ -427,6 +436,7 @@ fun RadarCardSection(
                                     AppLanguage.FRENCH -> "JMA Nowcast"
                                     AppLanguage.PORTUGUESE -> "JMA Nowcast"
                                     AppLanguage.RUSSIAN -> "JMA Nowcast"
+                                    AppLanguage.VIETNAMESE -> "JMA Nowcast"
                                 }
                                 RadarDataSource.US_NEXRAD_HRRR -> when (language) {
                                     AppLanguage.JAPANESE -> "NEXRAD / HRRR (実況・外挿・予報)"
@@ -438,6 +448,7 @@ fun RadarCardSection(
                                     AppLanguage.FRENCH -> "NEXRAD / HRRR (Obs./Prév.)"
                                     AppLanguage.PORTUGUESE -> "NEXRAD / HRRR (Obs./Prev.)"
                                     AppLanguage.RUSSIAN -> "NEXRAD / HRRR (Набл./Прогн.)"
+                                    AppLanguage.VIETNAMESE -> "NEXRAD / HRRR (Thực tế/Dự báo)"
                                 }
                                 RadarDataSource.RAIN_VIEWER -> "RainViewer"
                             },
@@ -483,6 +494,7 @@ fun RadarCardSection(
                                         AppLanguage.FRENCH -> "Pause"
                                         AppLanguage.PORTUGUESE -> "Pausar"
                                         AppLanguage.RUSSIAN -> "Пауза"
+                                        AppLanguage.VIETNAMESE -> "Tạm dừng"
                                     }
                                 } else {
                                     when (language) {
@@ -495,6 +507,7 @@ fun RadarCardSection(
                                         AppLanguage.FRENCH -> "Lire"
                                         AppLanguage.PORTUGUESE -> "Reproduzir"
                                         AppLanguage.RUSSIAN -> "Воспроизвести"
+                                        AppLanguage.VIETNAMESE -> "Phát"
                                     }
                                 },
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

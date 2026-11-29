@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nemynew.expressiveweather.data.LocalAppLanguage
@@ -83,15 +84,23 @@ fun TabletWeatherHeader(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.weight(1.1f, fill = false)
         ) {
+            val tabletCityFontSize = when {
+                cityName.length >= 24 -> 22.sp
+                cityName.length >= 16 -> 26.sp
+                else -> 32.sp
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
                     text = cityName,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                     style = TextStyle(
                         fontFamily = MaterialTheme.typography.headlineLarge.fontFamily,
-                        fontSize = 32.sp,
+                        fontSize = tabletCityFontSize,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         shadow = shadow

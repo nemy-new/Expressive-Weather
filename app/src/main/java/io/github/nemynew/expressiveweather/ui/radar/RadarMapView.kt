@@ -214,7 +214,10 @@ fun RadarMapView(
     onTyphoonClick: (JmaTyphoonItem) -> Unit = {},
     onFrameChanged: (index: Int, timestamp: Long) -> Unit = { _, _ -> },
     onMapReady: () -> Unit = {},
-    onMapClick: () -> Unit = {}
+    onMapClick: () -> Unit = {},
+    hideRadarTiles: Boolean = false,
+    useTerrainMap: Boolean = false,
+    onViewportChanged: ((south: Double, north: Double, west: Double, east: Double, isMoving: Boolean, zoom: Float) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val baseConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
@@ -243,11 +246,15 @@ fun RadarMapView(
     val currentOnMapClick by rememberUpdatedState(onMapClick)
     val currentOnFrameChanged by rememberUpdatedState(onFrameChanged)
     val currentOnMapReady by rememberUpdatedState(onMapReady)
+    val currentOnViewportChanged by rememberUpdatedState(onViewportChanged)
+    val currentHideRadarTiles by rememberUpdatedState(hideRadarTiles)
+    val currentUseTerrainMap by rememberUpdatedState(useTerrainMap)
     val currentIsDark by rememberUpdatedState(isDark)
     val currentIsInteractive by rememberUpdatedState(isInteractive)
     val currentLatitude by rememberUpdatedState(latitude)
     val currentLongitude by rememberUpdatedState(longitude)
     val currentZoom by rememberUpdatedState(zoom)
+    val hideRadarTilesState = rememberUpdatedState(hideRadarTiles)
 
     // ディスクキャッシュを初回ロード開始前に即座に初期化
     LaunchedEffect(context) {
@@ -312,6 +319,7 @@ fun RadarMapView(
                     setOnMapClickListener(null)
                     setOnMarkerClickListener(null)
                     setOnCircleClickListener(null)
+                    setOnCameraMoveStartedListener(null)
                     setOnCameraMoveListener(null)
                     setOnCameraIdleListener(null)
                 }
@@ -374,10 +382,16 @@ fun RadarMapView(
             if (isMapDestroyed.get()) return@getMapAsync
             googleMapRef = map
 
-            // 1. スタイリング（ダーク / ライトテーマ適用）
+            // 1. マップ種別とスタイリング（風レーダー時は山脈・海岸線がくっきり見える地形図 MAP_TYPE_TERRAIN を適用）
             try {
-                val styleJson = if (currentIsDark) DARK_MAP_STYLE_JSON else LIGHT_MAP_STYLE_JSON
-                map.setMapStyle(MapStyleOptions(styleJson))
+                if (currentUseTerrainMap) {
+                    map.mapType = GoogleMap.MAP_TYPE_TERRAIN
+                    map.setMapStyle(null)
+                } else {
+                    map.mapType = GoogleMap.MAP_TYPE_NORMAL
+                    val styleJson = if (currentIsDark) DARK_MAP_STYLE_JSON else LIGHT_MAP_STYLE_JSON
+                    map.setMapStyle(MapStyleOptions(styleJson))
+                }
             } catch (e: Exception) {
                 android.util.Log.e("RadarMapView", "Failed to apply map style", e)
                 try {
@@ -437,25 +451,72 @@ fun RadarMapView(
             }
 
             // 6. テスト用：カメラ移動・ズームリスナー（StateFlowを更新し、全体リコンポーズを回避）
+            map.setOnCameraMoveStartedListener {
+                val b = map.projection.visibleRegion.latLngBounds
+                currentOnViewportChanged?.invoke(
+                    b.southwest.latitude,
+                    b.northeast.latitude,
+                    b.southwest.longitude,
+                    b.northeast.longitude,
+                    true,
+                    map.cameraPosition.zoom
+                )
+            }
             map.setOnCameraMoveListener {
-                zoomLevelFlow.value = map.cameraPosition.zoom
+                val zoomVal = map.cameraPosition.zoom
+                zoomLevelFlow.value = zoomVal
+                if (hideRadarTilesState.value) {
+                    val b = map.projection.visibleRegion.latLngBounds
+                    currentOnViewportChanged?.invoke(
+                        b.southwest.latitude,
+                        b.northeast.latitude,
+                        b.southwest.longitude,
+                        b.northeast.longitude,
+                        true,
+                        zoomVal
+                    )
+                }
             }
             map.setOnCameraIdleListener {
                 cameraIdleRevision++
+                val b = map.projection.visibleRegion.latLngBounds
+                currentOnViewportChanged?.invoke(
+                    b.southwest.latitude,
+                    b.northeast.latitude,
+                    b.southwest.longitude,
+                    b.northeast.longitude,
+                    false,
+                    map.cameraPosition.zoom
+                )
             }
 
             isMapInitialized = true
+            val initialBounds = map.projection.visibleRegion.latLngBounds
+            currentOnViewportChanged?.invoke(
+                initialBounds.southwest.latitude,
+                initialBounds.northeast.latitude,
+                initialBounds.southwest.longitude,
+                initialBounds.northeast.longitude,
+                false,
+                map.cameraPosition.zoom
+            )
             currentOnMapReady()
         }
     }
 
-    // アプリのダーク / ライトモード変更へのリアルタイム追従
-    LaunchedEffect(isDark, isMapInitialized) {
+    // アプリのダーク / ライトモード変更および地形図モード（風レーダー）へのリアルタイム追従
+    LaunchedEffect(isDark, useTerrainMap, isMapInitialized) {
         if (isMapInitialized) {
             val map = googleMapRef ?: return@LaunchedEffect
             try {
-                val styleJson = if (isDark) DARK_MAP_STYLE_JSON else LIGHT_MAP_STYLE_JSON
-                map.setMapStyle(MapStyleOptions(styleJson))
+                if (useTerrainMap) {
+                    map.mapType = GoogleMap.MAP_TYPE_TERRAIN
+                    map.setMapStyle(null)
+                } else {
+                    map.mapType = GoogleMap.MAP_TYPE_NORMAL
+                    val styleJson = if (isDark) DARK_MAP_STYLE_JSON else LIGHT_MAP_STYLE_JSON
+                    map.setMapStyle(MapStyleOptions(styleJson))
+                }
             } catch (e: Exception) {
                 android.util.Log.e("RadarMapView", "Failed to update map style for theme change", e)
                 try {
@@ -548,8 +609,8 @@ fun RadarMapView(
     }
 
     // 現在の表示範囲、ズーム、選択中フレームを優先してバックグラウンド先読み
-    LaunchedEffect(radarFrames, latitude, longitude, currentFrameIndex, isPlaying, isMapInitialized, cameraIdleRevision) {
-        if (isMapInitialized && !isPlaying && radarFrames.isNotEmpty()) {
+    LaunchedEffect(radarFrames, latitude, longitude, currentFrameIndex, isPlaying, isMapInitialized, cameraIdleRevision, hideRadarTiles) {
+        if (isMapInitialized && !isPlaying && !hideRadarTiles && radarFrames.isNotEmpty()) {
             // スライダー操作中に古いフレームの先読みを大量に積まないよう、最後の選択を少し待つ
             delay(250L)
             val map = googleMapRef ?: return@LaunchedEffect
@@ -635,7 +696,7 @@ fun RadarMapView(
             // 初期フレームと前後フレーム（スライディングウィンドウ: 最大3枚）のみをマップに登録
             val window = (initialActiveIndex - 1 .. initialActiveIndex + 1).filter { it in radarFrames.indices }
             for (idx in window) {
-                getOrCreateOverlay(map, idx, radarFrames, visible = (idx == initialActiveIndex))
+                getOrCreateOverlay(map, idx, radarFrames, visible = (!hideRadarTilesState.value && idx == initialActiveIndex))
             }
 
             if (currentFrameIndex < 0 && initialActiveIndex in radarFrames.indices) {
@@ -645,8 +706,13 @@ fun RadarMapView(
     }
 
     // 表示フレーム切り替え（スライディングウィンドウ方式：常に表示フレーム±1の最大3枚のみマップに存在させ、OOMを根絶）
-    LaunchedEffect(currentFrameIndex, isMapInitialized, radarFrames.size) {
-        if (isMapInitialized && radarFrames.isNotEmpty()) {
+    LaunchedEffect(currentFrameIndex, isMapInitialized, radarFrames.size, hideRadarTiles) {
+        if (!isMapInitialized) return@LaunchedEffect
+        if (hideRadarTiles) {
+            activeOverlays.values.forEach { try { it.isVisible = false } catch (_: Exception) {} }
+            return@LaunchedEffect
+        }
+        if (radarFrames.isNotEmpty()) {
             val map = googleMapRef ?: return@LaunchedEffect
             val targetIndex = if (currentFrameIndex in radarFrames.indices) {
                 currentFrameIndex
@@ -680,8 +746,8 @@ fun RadarMapView(
     }
 
     // アニメーション自動再生（途中で止まらず、最新状態を参照してシームレスに周回再生）
-    LaunchedEffect(isPlaying) {
-        if (isPlaying) {
+    LaunchedEffect(isPlaying, hideRadarTiles) {
+        if (isPlaying && !hideRadarTiles) {
             var localIndex = currentFrameIndexState.value
             while (isActive) {
                 delay(650L)
@@ -754,7 +820,8 @@ private fun ZoomLevelBadge(
                 AppLanguage.SPANISH -> "🔍 Zoom: %.2f (Nv %d)"
                 AppLanguage.FRENCH -> "🔍 Zoom : %.2f (Niv. %d)"
                 AppLanguage.PORTUGUESE -> "🔍 Zoom: %.2f (Nv %d)"
-                            AppLanguage.RUSSIAN -> "🔍 Масштаб: %.2f (Ур. %d)"
+                AppLanguage.RUSSIAN -> "🔍 Масштаб: %.2f (Ур. %d)"
+                AppLanguage.VIETNAMESE -> "🔍 Thu phóng: %.2f (Mức %d)"
             }
             Text(
                 text = zoomFormat.format(currentZoom, currentZoom.toInt()),

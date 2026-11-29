@@ -96,6 +96,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.chrisbanes.haze.HazeState
 import io.github.nemynew.expressiveweather.data.AppLanguage
 import io.github.nemynew.expressiveweather.data.City
 import io.github.nemynew.expressiveweather.data.LocalAppLanguage
@@ -187,6 +188,8 @@ fun ExpressiveFloatingToolbar(
     onRemoveSavedCity: (City) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onSettingsClick: () -> Unit,
+    hazeState: HazeState? = null,
+    isFrostedGlassEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -222,11 +225,18 @@ fun ExpressiveFloatingToolbar(
     // --- カラーパレット（デバイスカラー / MaterialTheme.colorScheme / Dynamic Color に完全対応） ---
     // ユーザーリクエスト：「外側カプセルもExpressiveColorでもう少し色がついているようなかんじに」
     // 外枠カプセル：白・グレーではなく、テーマの Expressive Color（primaryContainer）をブレンドしてしっかり色づけ
+    val frostedOpacity = LocalFrostedGlassOpacity.current.coerceIn(0.40f, 0.95f)
+    val useFrostedBlur = isFrostedGlassEnabled && hazeState != null
+    val capsuleAlpha = when {
+        !isFrostedGlassEnabled -> 0.96f
+        activeToolbarMode == ToolbarMode.NORMAL -> frostedOpacity
+        else -> (frostedOpacity + 0.14f).coerceAtMost(0.92f)
+    }
     val capsuleContainerColor = lerp(
         colorScheme.surfaceContainerHigh,
         colorScheme.primaryContainer,
         if (isDark) 0.38f else 0.45f
-    )
+    ).copy(alpha = capsuleAlpha)
 
     val capsuleBorderColor = lerp(
         colorScheme.outlineVariant,
@@ -283,15 +293,22 @@ fun ExpressiveFloatingToolbar(
                 exit = fadeOut(spring(stiffness = Spring.StiffnessMediumLow)) +
                         shrinkVertically(shrinkTowards = Alignment.Bottom, animationSpec = spring(stiffness = Spring.StiffnessMediumLow))
             ) {
+                val searchPopupShape = RoundedCornerShape(28.dp)
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
+                    shape = searchPopupShape,
                     color = capsuleContainerColor,
-                    shadowElevation = 4.dp,
+                    shadowElevation = if (useFrostedBlur) 0.dp else 4.dp,
                     border = BorderStroke(1.dp, capsuleBorderColor),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 10.dp)
                         .heightIn(max = 280.dp)
+                        .frostedGlassEffect(
+                            hazeState = hazeState,
+                            isFrosted = useFrostedBlur,
+                            blurRadius = 24.dp,
+                            shape = searchPopupShape
+                        )
                 ) {
                     if (isSearching) {
                         Box(
@@ -432,13 +449,24 @@ fun ExpressiveFloatingToolbar(
                 horizontalArrangement = Arrangement.spacedBy(if (activeToolbarMode == ToolbarMode.NORMAL) spacing else 0.dp)
             ) {
                 // 変形するメインコンテナ（通常時・検索時は完全なピル型 CircleShape、一覧展開時のみ RoundedCornerShape）
+                val mainCapsuleShape = if (activeToolbarMode == ToolbarMode.SAVED_CITIES) {
+                    RoundedCornerShape(animatedCornerRadius)
+                } else {
+                    CircleShape
+                }
                 Surface(
-                    shape = if (activeToolbarMode == ToolbarMode.SAVED_CITIES) RoundedCornerShape(animatedCornerRadius) else CircleShape,
+                    shape = mainCapsuleShape,
                     color = capsuleContainerColor,
-                    shadowElevation = 3.dp, // 不自然な黒い影と境界クリッピングを防止
+                    shadowElevation = if (useFrostedBlur) 0.dp else 3.dp, // フロストぼかし時は不自然な影クリップを防止
                     border = BorderStroke(1.dp, capsuleBorderColor),
                     modifier = Modifier
                         .wrapContentSize()
+                        .frostedGlassEffect(
+                            hazeState = hazeState,
+                            isFrosted = useFrostedBlur,
+                            blurRadius = 24.dp,
+                            shape = mainCapsuleShape
+                        )
                         .then(
                             if (activeToolbarMode == ToolbarMode.SAVED_CITIES) {
                                 Modifier.clickable(

@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nemynew.expressiveweather.data.LocalAppLanguage
@@ -174,18 +175,29 @@ fun MorphingWeatherHeader(
             blurRadius = 10f
         )
 
+        val cityFontSizeSp = when {
+            cityName.length >= 24 -> 20f
+            cityName.length >= 18 -> 22f
+            cityName.length >= 13 -> 25f
+            else -> 28f
+        }
+        val collapsedCityScale = 15f / cityFontSizeSp
+
         // --- 2. 幾何学的・無段階モーフィングレイアウト ---
         Layout(
             content = {
-                // [Index 0] 地名テキスト (City Name) - 文字そのものの幅で完全中央揃え
+                // [Index 0] 地名テキスト (City Name) - 長い地名でも1行に収めて下の天気名と重ならないようにする
                 Text(
                     text = cityName,
                     fontFamily = GoogleSansFlex,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 28.sp,
+                    fontSize = cityFontSizeSp.sp,
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     letterSpacing = 0.2.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                     style = TextStyle(shadow = textShadow),
                     modifier = Modifier.clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -217,6 +229,9 @@ fun MorphingWeatherHeader(
                     color = Color.White.copy(alpha = 0.95f),
                     textAlign = TextAlign.Center,
                     letterSpacing = 0.4.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                     style = TextStyle(shadow = textShadow)
                 )
 
@@ -306,24 +321,35 @@ fun MorphingWeatherHeader(
             },
             modifier = Modifier.matchParentSize()
         ) { measurables, constraints ->
-            val placeableCity = measurables[0].measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val placeableIcon = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val placeableCondition = measurables[2].measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val placeableGiantTemp = measurables[3].measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val placeableCompactTemp = measurables[4].measure(constraints.copy(minWidth = 0, minHeight = 0))
-            val placeableSubInfo = measurables[5].measure(constraints.copy(minWidth = 0, minHeight = 0))
-
             val width = constraints.maxWidth
             val height = constraints.maxHeight
             val leftMarginPx = 24.dp.roundToPx()
             val rightMarginPx = 24.dp.roundToPx()
             val iconSpacingPx = 6.dp.roundToPx()
 
+            val placeableIcon = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0))
+            val placeableGiantTemp = measurables[3].measure(constraints.copy(minWidth = 0, minHeight = 0))
+            val placeableCompactTemp = measurables[4].measure(constraints.copy(minWidth = 0, minHeight = 0))
+            val placeableSubInfo = measurables[5].measure(constraints.copy(minWidth = 0, minHeight = 0))
+
+            // 展開時（左右マージン＋矢印アイコン分を確保）かつ折りたたみ時（右端コンパクト気温と重ならない幅）に収める
+            val expandedCityMaxW = (width - leftMarginPx - rightMarginPx - (placeableIcon.width + iconSpacingPx) * 2).coerceAtLeast(100)
+            val collapsedCityMaxW = ((width - leftMarginPx - rightMarginPx - placeableCompactTemp.width - 12.dp.roundToPx()) / collapsedCityScale).roundToInt().coerceAtLeast(100)
+            val cityMaxW = minOf(expandedCityMaxW, collapsedCityMaxW)
+            val placeableCity = measurables[0].measure(
+                constraints.copy(minWidth = 0, maxWidth = cityMaxW, minHeight = 0)
+            )
+
+            val condMaxW = ((width - leftMarginPx - rightMarginPx - placeableCompactTemp.width - 12.dp.roundToPx()) / (26.5f / 24f)).roundToInt().coerceAtLeast(100)
+            val placeableCondition = measurables[2].measure(
+                constraints.copy(minWidth = 0, maxWidth = minOf(width - leftMarginPx - rightMarginPx, condMaxW).coerceAtLeast(100), minHeight = 0)
+            )
+
             layout(width, height) {
                 // 1. 地名 (City Name) の配置とスケール
                 // 展開時: 文字そのものの幅で完全中央揃え（矢印アイコンに影響されない）
-                // 折りたたみ時: 左端(24dp), Y = statusBarTop + 6dp, スケール 15/28 ≒ 0.536f
-                val cityExpandedX = (width - placeableCity.width) / 2
+                // 折りたたみ時: 左端(24dp), Y = statusBarTop + 6dp, スケール 15 / cityFontSizeSp
+                val cityExpandedX = ((width - placeableCity.width) / 2).coerceAtLeast(leftMarginPx + placeableIcon.width + iconSpacingPx)
                 val cityCollapsedX = leftMarginPx
                 val cityX = (cityExpandedX + (cityCollapsedX - cityExpandedX) * easedProgress).roundToInt()
 
@@ -331,7 +357,7 @@ fun MorphingWeatherHeader(
                 val cityCollapsedY = (statusBarTopPx + 6.dp.toPx()).roundToInt()
                 val cityY = (cityExpandedY + (cityCollapsedY - cityExpandedY) * easedProgress).roundToInt()
 
-                val cityScale = 1.0f - (1.0f - (15f / 28f)) * easedProgress
+                val cityScale = 1.0f - (1.0f - collapsedCityScale) * easedProgress
 
                 placeableCity.placeRelativeWithLayer(cityX, cityY) {
                     scaleX = cityScale

@@ -121,6 +121,7 @@ fun BugReportCardSection(
             AppLanguage.FRENCH -> "Retours"
             AppLanguage.PORTUGUESE -> "Feedback"
             AppLanguage.RUSSIAN -> "Обратная связь"
+            AppLanguage.VIETNAMESE -> "Phản hồi"
             AppLanguage.ENGLISH -> "Feedback"
         }
     }
@@ -135,6 +136,7 @@ fun BugReportCardSection(
             AppLanguage.FRENCH -> "Préversion"
             AppLanguage.PORTUGUESE -> "Pré-lançamento"
             AppLanguage.RUSSIAN -> "Пререлиз"
+            AppLanguage.VIETNAMESE -> "Thử nghiệm"
             AppLanguage.ENGLISH -> "Pre-release"
         }
     }
@@ -149,6 +151,7 @@ fun BugReportCardSection(
             AppLanguage.FRENCH -> "Signalez des bugs ou partagez vos idées de fonctionnalités"
             AppLanguage.PORTUGUESE -> "Envie relatórios de bugs ou sugestões de recursos"
             AppLanguage.RUSSIAN -> "Сообщите об ошибке или предложите новую функцию"
+            AppLanguage.VIETNAMESE -> "Gửi báo cáo lỗi hoặc đề xuất tính năng mới"
             AppLanguage.ENGLISH -> "Share bug reports or ideas for new features"
         }
     }
@@ -163,6 +166,7 @@ fun BugReportCardSection(
             AppLanguage.FRENCH -> "Signaler un bug"
             AppLanguage.PORTUGUESE -> "Reportar bug"
             AppLanguage.RUSSIAN -> "Сообщить об ошибке"
+            AppLanguage.VIETNAMESE -> "Báo lỗi"
             AppLanguage.ENGLISH -> "Report Bug"
         }
     }
@@ -177,6 +181,7 @@ fun BugReportCardSection(
             AppLanguage.FRENCH -> "Suggérer"
             AppLanguage.PORTUGUESE -> "Sugerir recurso"
             AppLanguage.RUSSIAN -> "Предложить идею"
+            AppLanguage.VIETNAMESE -> "Đề xuất tính năng"
             AppLanguage.ENGLISH -> "Request Feature"
         }
     }
@@ -381,6 +386,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Signaler un bug"
         AppLanguage.PORTUGUESE -> "Reportar bug"
         AppLanguage.RUSSIAN -> "Ошибка"
+        AppLanguage.VIETNAMESE -> "Báo lỗi"
         AppLanguage.ENGLISH -> "Bug Report"
     }
     val featureTabLabel = when (language) {
@@ -392,6 +398,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Suggestion"
         AppLanguage.PORTUGUESE -> "Sugerir recurso"
         AppLanguage.RUSSIAN -> "Идея"
+        AppLanguage.VIETNAMESE -> "Đề xuất"
         AppLanguage.ENGLISH -> "Feature Request"
     }
     val sheetSubtitle = if (isBugMode) {
@@ -404,6 +411,7 @@ private fun FeedbackBottomSheet(
             AppLanguage.FRENCH -> "Envoyez via GitHub Issues, copiez ou partagez. Votre position exacte et vos données personnelles ne sont jamais incluses."
             AppLanguage.PORTUGUESE -> "Envie pelo GitHub Issues, copie ou compartilhe. Localização exata e dados pessoais nunca são incluídos."
             AppLanguage.RUSSIAN -> "Отправьте через GitHub Issues, скопируйте или поделитесь. Точное местоположение и личные данные не включаются."
+            AppLanguage.VIETNAMESE -> "Gửi qua GitHub Issues, sao chép hoặc chia sẻ. Vị trí chính xác và dữ liệu cá nhân không bao giờ được đính kèm."
             AppLanguage.ENGLISH -> "Submit via GitHub Issues, copy, or share. Exact location and personal data are never included."
         }
     } else {
@@ -416,6 +424,7 @@ private fun FeedbackBottomSheet(
             AppLanguage.FRENCH -> "Envoyez vos idées de fonctionnalités ou améliorations via GitHub Issues, copier ou partager."
             AppLanguage.PORTUGUESE -> "Envie ideias de novos recursos ou melhorias de interface e dados pelo GitHub Issues, copiar ou compartilhar."
             AppLanguage.RUSSIAN -> "Отправляйте идеи новых функций и улучшений интерфейса или данных через GitHub Issues, копирование или «Поделиться»."
+            AppLanguage.VIETNAMESE -> "Gửi ý tưởng tính năng mới hoặc cải tiến giao diện/dữ liệu qua GitHub Issues, sao chép hoặc chia sẻ."
             AppLanguage.ENGLISH -> "Send new feature ideas or UI/data improvements via GitHub Issues, copy, or share."
         }
     }
@@ -428,6 +437,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Catégorie"
         AppLanguage.PORTUGUESE -> "Categoria"
         AppLanguage.RUSSIAN -> "Категория"
+        AppLanguage.VIETNAMESE -> "Danh mục"
         AppLanguage.ENGLISH -> "Category"
     }
     val bugDescriptionLabel = when (language) {
@@ -439,6 +449,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Problème rencontré et étapes pour le reproduire"
         AppLanguage.PORTUGUESE -> "O que aconteceu e passos para reproduzir"
         AppLanguage.RUSSIAN -> "Что произошло и шаги для воспроизведения"
+        AppLanguage.VIETNAMESE -> "Sự cố đã xảy ra & các bước tái hiện"
         AppLanguage.ENGLISH -> "What happened & steps to reproduce"
     }
     val bugDescriptionPlaceholder = when (language) {
@@ -450,6 +461,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Ex. : Ouvrir l'écran radar provoque..."
         AppLanguage.PORTUGUESE -> "Ex.: Ao abrir a tela do radar acontece..."
         AppLanguage.RUSSIAN -> "Напр.: при открытии экрана радара происходит..."
+        AppLanguage.VIETNAMESE -> "VD: Khi mở màn hình radar thì xảy ra..."
         AppLanguage.ENGLISH -> "e.g. Opening the radar screen causes..."
     }
     val bugExpectedLabel = when (language) {
@@ -461,6 +473,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Comportement attendu (facultatif)"
         AppLanguage.PORTUGUESE -> "Comportamento esperado (opcional)"
         AppLanguage.RUSSIAN -> "Ожидаемое поведение (необязательно)"
+        AppLanguage.VIETNAMESE -> "Hành vi mong đợi (không bắt buộc)"
         AppLanguage.ENGLISH -> "Expected behavior (optional)"
     }
     val featureProposalLabel = when (language) {
@@ -472,6 +485,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Fonctionnalité ou amélioration proposée"
         AppLanguage.PORTUGUESE -> "Recurso ou melhoria proposta"
         AppLanguage.RUSSIAN -> "Предлагаемая функция или улучшение"
+        AppLanguage.VIETNAMESE -> "Tính năng hoặc cải tiến đề xuất"
         AppLanguage.ENGLISH -> "Proposed feature or improvement"
     }
     val featureProposalPlaceholder = when (language) {
@@ -483,6 +497,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Ex. : Ajouter un graphique de probabilité de pluie aux widgets"
         AppLanguage.PORTUGUESE -> "Ex.: Adicionar um gráfico de probabilidade de chuva aos widgets"
         AppLanguage.RUSSIAN -> "Напр.: добавить график вероятности осадков в виджеты"
+        AppLanguage.VIETNAMESE -> "VD: Thêm biểu đồ xác suất mưa vào tiện ích"
         AppLanguage.ENGLISH -> "e.g. Add a precipitation probability chart to widgets"
     }
     val featureProblemLabel = when (language) {
@@ -494,6 +509,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Problème ou motivation (facultatif)"
         AppLanguage.PORTUGUESE -> "Problema ou motivação (opcional)"
         AppLanguage.RUSSIAN -> "Проблема или мотивация (необязательно)"
+        AppLanguage.VIETNAMESE -> "Vấn đề hoặc lý do (không bắt buộc)"
         AppLanguage.ENGLISH -> "Problem or motivation (optional)"
     }
     val featureAlternativesLabel = when (language) {
@@ -505,6 +521,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Contexte supplémentaire ou sources de données (facultatif)"
         AppLanguage.PORTUGUESE -> "Contexto adicional ou fontes de dados (opcional)"
         AppLanguage.RUSSIAN -> "Доп. контекст или источники данных (необязательно)"
+        AppLanguage.VIETNAMESE -> "Bối cảnh bổ sung hoặc nguồn dữ liệu (không bắt buộc)"
         AppLanguage.ENGLISH -> "Additional context or data sources (optional)"
     }
     val diagnosticsHeading = when (language) {
@@ -516,6 +533,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Diagnostics joints"
         AppLanguage.PORTUGUESE -> "Diagnósticos anexados"
         AppLanguage.RUSSIAN -> "Прилагаемая диагностика"
+        AppLanguage.VIETNAMESE -> "Thông tin chẩn đoán đính kèm"
         AppLanguage.ENGLISH -> "Attached Diagnostics"
     }
     val includeDeviceLabel = when (language) {
@@ -527,6 +545,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Appareil et version de l'application (${snapshot.versionName})"
         AppLanguage.PORTUGUESE -> "Dispositivo e versão do app (${snapshot.versionName})"
         AppLanguage.RUSSIAN -> "Устройство и версия приложения (${snapshot.versionName})"
+        AppLanguage.VIETNAMESE -> "Thiết bị & phiên bản ứng dụng (${snapshot.versionName})"
         AppLanguage.ENGLISH -> "Device & app version (${snapshot.versionName})"
     }
     val includeStateLabel = when (language) {
@@ -538,6 +557,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Fournisseur et paramètres de l'app (sans coordonnées)"
         AppLanguage.PORTUGUESE -> "Provedor e configurações do app (sem coordenadas)"
         AppLanguage.RUSSIAN -> "Источник данных и настройки (без координат)"
+        AppLanguage.VIETNAMESE -> "Nguồn dữ liệu & cài đặt ứng dụng (không kèm tọa độ)"
         AppLanguage.ENGLISH -> "Provider & app settings (no coordinates)"
     }
     val includeLogsLabel = when (language) {
@@ -549,6 +569,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Journaux d'erreurs récents (${snapshot.recentLogs.size})"
         AppLanguage.PORTUGUESE -> "Logs de erros recentes do app (${snapshot.recentLogs.size})"
         AppLanguage.RUSSIAN -> "Недавние журналы ошибок (${snapshot.recentLogs.size})"
+        AppLanguage.VIETNAMESE -> "Nhật ký lỗi gần đây trong ứng dụng (${snapshot.recentLogs.size})"
         AppLanguage.ENGLISH -> "Recent in-app error logs (${snapshot.recentLogs.size})"
     }
     val includeFeatureAppInfoLabel = when (language) {
@@ -560,6 +581,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Inclure les infos de base (Ver ${snapshot.versionName}, langue)"
         AppLanguage.PORTUGUESE -> "Incluir info básica do app (Ver ${snapshot.versionName}, idioma)"
         AppLanguage.RUSSIAN -> "Приложить базовые данные (Ver ${snapshot.versionName}, язык)"
+        AppLanguage.VIETNAMESE -> "Kèm thông tin cơ bản (Ver ${snapshot.versionName}, ngôn ngữ)"
         AppLanguage.ENGLISH -> "Include basic app info (Ver ${snapshot.versionName}, language)"
     }
     val previewToggleLabel = when (language) {
@@ -571,6 +593,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Aperçu du texte de diagnostic"
         AppLanguage.PORTUGUESE -> "Pré-visualizar texto de diagnóstico"
         AppLanguage.RUSSIAN -> "Просмотр текста диагностики"
+        AppLanguage.VIETNAMESE -> "Xem trước nội dung chẩn đoán"
         AppLanguage.ENGLISH -> "Preview diagnostic text"
     }
     val openGitHubLabel = if (isBugMode) {
@@ -583,6 +606,7 @@ private fun FeedbackBottomSheet(
             AppLanguage.FRENCH -> "Signaler sur GitHub (prérempli)"
             AppLanguage.PORTUGUESE -> "Reportar no GitHub (pré-preenchido)"
             AppLanguage.RUSSIAN -> "Отправить на GitHub (автозаполнение)"
+            AppLanguage.VIETNAMESE -> "Báo cáo trên GitHub (Điền sẵn)"
             AppLanguage.ENGLISH -> "Report on GitHub (Pre-filled)"
         }
     } else {
@@ -595,6 +619,7 @@ private fun FeedbackBottomSheet(
             AppLanguage.FRENCH -> "Envoyer la suggestion sur GitHub"
             AppLanguage.PORTUGUESE -> "Enviar sugestão no GitHub"
             AppLanguage.RUSSIAN -> "Отправить идею на GitHub"
+            AppLanguage.VIETNAMESE -> "Gửi đề xuất trên GitHub"
             AppLanguage.ENGLISH -> "Submit Feature Request on GitHub"
         }
     }
@@ -607,6 +632,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Copier"
         AppLanguage.PORTUGUESE -> "Copiar"
         AppLanguage.RUSSIAN -> "Копировать"
+        AppLanguage.VIETNAMESE -> "Sao chép"
         AppLanguage.ENGLISH -> "Copy"
     }
     val shareLabel = when (language) {
@@ -618,6 +644,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Partager"
         AppLanguage.PORTUGUESE -> "Compartilhar"
         AppLanguage.RUSSIAN -> "Поделиться"
+        AppLanguage.VIETNAMESE -> "Chia sẻ"
         AppLanguage.ENGLISH -> "Share"
     }
     val copiedToast = if (isBugMode) {
@@ -630,6 +657,7 @@ private fun FeedbackBottomSheet(
             AppLanguage.FRENCH -> "Rapport de bug copié dans le presse-papiers"
             AppLanguage.PORTUGUESE -> "Relatório de bug copiado para a área de transferência"
             AppLanguage.RUSSIAN -> "Отчёт об ошибке скопирован в буфер обмена"
+            AppLanguage.VIETNAMESE -> "Đã sao chép báo cáo lỗi vào bộ nhớ tạm"
             AppLanguage.ENGLISH -> "Bug report copied to clipboard"
         }
     } else {
@@ -642,6 +670,7 @@ private fun FeedbackBottomSheet(
             AppLanguage.FRENCH -> "Suggestion copiée dans le presse-papiers"
             AppLanguage.PORTUGUESE -> "Sugestão de recurso copiada para a área de transferência"
             AppLanguage.RUSSIAN -> "Предложение скопировано в буфер обмена"
+            AppLanguage.VIETNAMESE -> "Đã sao chép đề xuất tính năng vào bộ nhớ tạm"
             AppLanguage.ENGLISH -> "Feature request copied to clipboard"
         }
     }
@@ -654,6 +683,7 @@ private fun FeedbackBottomSheet(
         AppLanguage.FRENCH -> "Impossible d'ouvrir le navigateur. Veuillez utiliser Copier."
         AppLanguage.PORTUGUESE -> "Não foi possível abrir o navegador. Use Copiar."
         AppLanguage.RUSSIAN -> "Не удалось открыть браузер. Воспользуйтесь кнопкой «Копировать»."
+        AppLanguage.VIETNAMESE -> "Không thể mở trình duyệt. Vui lòng dùng nút Sao chép."
         AppLanguage.ENGLISH -> "Could not open browser. Please use Copy instead."
     }
 

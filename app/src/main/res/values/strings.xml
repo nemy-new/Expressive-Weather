@@ -7,6 +7,8 @@
     <string name="widget_desc_medium">Current conditions and 5-hour forecast boxes at a glance.</string>
     <string name="widget_name_large">Weather Dashboard (Large)</string>
     <string name="widget_desc_large">Expressive dashboard with current conditions, hourly boxes, and 7-day forecast.</string>
+    <string name="widget_name_weekly">Weekly Forecast (7-Day)</string>
+    <string name="widget_desc_weekly">Dedicated 7-day forecast widget with daily icons, temperature ranges, and active weather alerts.</string>
     <string name="widget_name_shape">Weather (Material Shape)</string>
     <string name="widget_desc_shape">Minimalist Material 3 Expressive organic shape with current temperature and shape weather icon.</string>
     <string name="widget_name_radar">Rain Radar (Material You 4x2)</string>
@@ -23,4 +25,5 @@
     <string name="widget_preview_d4">Wed</string>
     <string name="widget_preview_d5">Thu</string>
     <string name="widget_preview_d6">Fri</string>
+    <string name="dream_name">Weather Screen Saver</string>
 </resources>

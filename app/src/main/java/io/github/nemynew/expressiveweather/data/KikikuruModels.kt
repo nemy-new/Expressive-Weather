@@ -66,6 +66,7 @@ enum class AlertLevel(
             AppLanguage.FRENCH -> "Danger imminent"
             AppLanguage.PORTUGUESE -> "Perigo iminente"
             AppLanguage.RUSSIAN -> "Экстренная угроза"
+            AppLanguage.VIETNAMESE -> "Khẩn cấp an toàn"
             AppLanguage.JAPANESE -> title
         }
         LEVEL_4 -> when (language) {
@@ -77,6 +78,7 @@ enum class AlertLevel(
             AppLanguage.FRENCH -> "Danger"
             AppLanguage.PORTUGUESE -> "Perigo"
             AppLanguage.RUSSIAN -> "Опасность"
+            AppLanguage.VIETNAMESE -> "Nguy hiểm"
             AppLanguage.JAPANESE -> title
         }
         LEVEL_3 -> when (language) {
@@ -88,6 +90,7 @@ enum class AlertLevel(
             AppLanguage.FRENCH -> "Alerte"
             AppLanguage.PORTUGUESE -> "Alerta"
             AppLanguage.RUSSIAN -> "Предупреждение"
+            AppLanguage.VIETNAMESE -> "Cảnh báo"
             AppLanguage.JAPANESE -> title
         }
         LEVEL_2 -> when (language) {
@@ -99,6 +102,7 @@ enum class AlertLevel(
             AppLanguage.FRENCH -> "Vigilance"
             AppLanguage.PORTUGUESE -> "Aviso"
             AppLanguage.RUSSIAN -> "Внимание"
+            AppLanguage.VIETNAMESE -> "Lưu ý"
             AppLanguage.JAPANESE -> title
         }
         LEVEL_1 -> when (language) {
@@ -110,6 +114,7 @@ enum class AlertLevel(
             AppLanguage.FRENCH -> "Attention précoce"
             AppLanguage.PORTUGUESE -> "Atenção inicial"
             AppLanguage.RUSSIAN -> "Раннее внимание"
+            AppLanguage.VIETNAMESE -> "Chú ý sớm"
             AppLanguage.JAPANESE -> title
         }
         LEVEL_0 -> when (language) {
@@ -121,6 +126,7 @@ enum class AlertLevel(
             AppLanguage.FRENCH -> "Normal"
             AppLanguage.PORTUGUESE -> "Normal"
             AppLanguage.RUSSIAN -> "Норма"
+            AppLanguage.VIETNAMESE -> "Bình thường"
             AppLanguage.JAPANESE -> title
         }
     }
@@ -147,6 +153,7 @@ enum class DisasterType(
     val labelFr: String,
     val labelPt: String,
     val labelRu: String,
+    val labelVi: String,
     val shortLabelJa: String,
     val shortLabelEn: String,
     val shortLabelKo: String,
@@ -156,6 +163,7 @@ enum class DisasterType(
     val shortLabelFr: String,
     val shortLabelPt: String,
     val shortLabelRu: String,
+    val shortLabelVi: String,
     val radarLayerId: String,
     val priority: Int
 ) {
@@ -170,6 +178,7 @@ enum class DisasterType(
         labelFr = "Fortes pluies",
         labelPt = "Chuva intensa",
         labelRu = "Сильный дождь",
+        labelVi = "Mưa lớn",
         shortLabelJa = "大雨",
         shortLabelEn = "Rain",
         shortLabelKo = "호우",
@@ -179,6 +188,7 @@ enum class DisasterType(
         shortLabelFr = "Pluie",
         shortLabelPt = "Chuva",
         shortLabelRu = "Дождь",
+        shortLabelVi = "Mưa",
         radarLayerId = "hrpns",
         priority = 1
     ),
@@ -193,6 +203,7 @@ enum class DisasterType(
         labelFr = "Glissement de terrain",
         labelPt = "Deslizamento",
         labelRu = "Оползни",
+        labelVi = "Sạt lở đất",
         shortLabelJa = "土砂",
         shortLabelEn = "Landslide",
         shortLabelKo = "산사태",
@@ -202,6 +213,7 @@ enum class DisasterType(
         shortLabelFr = "Glissement",
         shortLabelPt = "Deslizamento",
         shortLabelRu = "Оползень",
+        shortLabelVi = "Sạt lở",
         radarLayerId = "landslide",
         priority = 2
     ),
@@ -216,6 +228,7 @@ enum class DisasterType(
         labelFr = "Inondation",
         labelPt = "Alagamento",
         labelRu = "Подтопление",
+        labelVi = "Ngập úng",
         shortLabelJa = "浸水",
         shortLabelEn = "Inundation",
         shortLabelKo = "침수",
@@ -225,6 +238,7 @@ enum class DisasterType(
         shortLabelFr = "Inondation",
         shortLabelPt = "Alagamento",
         shortLabelRu = "Подтопление",
+        shortLabelVi = "Ngập úng",
         radarLayerId = "inundation",
         priority = 3
     ),
@@ -239,6 +253,7 @@ enum class DisasterType(
         labelFr = "Crue",
         labelPt = "Inundação",
         labelRu = "Наводнение",
+        labelVi = "Lũ lụt",
         shortLabelJa = "洪水",
         shortLabelEn = "Flood",
         shortLabelKo = "홍수",
@@ -248,6 +263,7 @@ enum class DisasterType(
         shortLabelFr = "Crue",
         shortLabelPt = "Inundação",
         shortLabelRu = "Паводок",
+        shortLabelVi = "Lũ lụt",
         radarLayerId = "flood",
         priority = 4
     ),
@@ -262,6 +278,7 @@ enum class DisasterType(
         labelFr = "Vents violents",
         labelPt = "Ventos fortes",
         labelRu = "Штормовой ветер",
+        labelVi = "Gió bão",
         shortLabelJa = "暴風",
         shortLabelEn = "Wind",
         shortLabelKo = "강풍",
@@ -271,6 +288,7 @@ enum class DisasterType(
         shortLabelFr = "Vent",
         shortLabelPt = "Vento",
         shortLabelRu = "Ветер",
+        shortLabelVi = "Gió",
         radarLayerId = "hrpns",
         priority = 5
     );
@@ -285,6 +303,7 @@ enum class DisasterType(
         AppLanguage.FRENCH -> labelFr
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
+        AppLanguage.VIETNAMESE -> labelVi
     }
 
     fun getShortLabel(language: AppLanguage): String = when (language) {
@@ -297,6 +316,7 @@ enum class DisasterType(
         AppLanguage.FRENCH -> shortLabelFr
         AppLanguage.PORTUGUESE -> shortLabelPt
         AppLanguage.RUSSIAN -> shortLabelRu
+        AppLanguage.VIETNAMESE -> shortLabelVi
     }
 }
 
@@ -323,6 +343,7 @@ data class KikikuruDisasterDetail(
             AppLanguage.FRENCH -> "Niveau d'alerte $levelNum : $levelTitle"
             AppLanguage.PORTUGUESE -> "Nível de alerta $levelNum: $levelTitle"
             AppLanguage.RUSSIAN -> "Уровень тревоги $levelNum: $levelTitle"
+            AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum: $levelTitle"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum $levelTitle"
         }
         return "$prefix ($typeLabel)"

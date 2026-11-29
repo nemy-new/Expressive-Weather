@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -24,10 +25,16 @@ import dev.chrisbanes.haze.materials.ExperimentalHazeMaterialsApi
 import dev.chrisbanes.haze.materials.HazeMaterials
 
 /**
+ * タイル・カード・フローティングボタンのフロスト不透明度 (0.40f 〜 0.95f)
+ */
+val LocalFrostedGlassOpacity = compositionLocalOf { 0.72f }
+
+/**
  * フロストすりガラスの透過配色を取得。
  * テーマカラー（primary / surfaceTint）を美しくブレンドし、
  * フロストぼかしが有効な状態でも選択中のテーマカラーが鮮やかに反映されるようにする。
  */
+@Composable
 fun getFrostedCardColor(
     isFrosted: Boolean,
     isDark: Boolean,
@@ -37,12 +44,14 @@ fun getFrostedCardColor(
     val themeColor = colorScheme.primary
     val surfaceColor = if (isDark) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainer
     return if (isFrosted) {
+        val baseOpacity = LocalFrostedGlassOpacity.current.coerceIn(0.40f, 0.95f)
+        val resolvedAlpha = (frostedAlpha ?: if (isDark) (baseOpacity - 0.04f) else baseOpacity).coerceIn(0.36f, 0.96f)
         // テーマカラーをブレンドした上質なすりガラス半透明（視認性と透過感のバランスを維持）
         val tintFactor = if (isDark) 0.14f else 0.10f
         val r = surfaceColor.red * (1f - tintFactor) + themeColor.red * tintFactor
         val g = surfaceColor.green * (1f - tintFactor) + themeColor.green * tintFactor
         val b = surfaceColor.blue * (1f - tintFactor) + themeColor.blue * tintFactor
-        Color(r, g, b, frostedAlpha ?: if (isDark) 0.68f else 0.72f)
+        Color(r, g, b, resolvedAlpha)
     } else {
         val tintFactor = if (isDark) 0.08f else 0.06f
         val r = surfaceColor.red * (1f - tintFactor) + themeColor.red * tintFactor
@@ -66,13 +75,17 @@ fun getFrostedCardBorder(isFrosted: Boolean, isDark: Boolean): BorderStroke? = n
 fun getDetailCardColor(
     isDark: Boolean = io.github.nemynew.expressiveweather.theme.LocalDarkTheme.current,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
-    alpha: Float = if (isDark) 0.70f else 0.74f
-): Color = getFrostedCardColor(
-    isFrosted = true,
-    isDark = isDark,
-    colorScheme = colorScheme,
-    frostedAlpha = alpha
-)
+    alpha: Float? = null
+): Color {
+    val baseOpacity = LocalFrostedGlassOpacity.current.coerceIn(0.40f, 0.95f)
+    val resolvedAlpha = alpha ?: if (isDark) (baseOpacity - 0.02f).coerceIn(0.38f, 0.95f) else (baseOpacity + 0.02f).coerceIn(0.42f, 0.96f)
+    return getFrostedCardColor(
+        isFrosted = true,
+        isDark = isDark,
+        colorScheme = colorScheme,
+        frostedAlpha = resolvedAlpha
+    )
+}
 
 /**
  * Hazeによる実時間背景光学ぼかし効果を適用する Modifier

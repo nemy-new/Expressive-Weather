@@ -103,14 +103,17 @@ import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import io.github.nemynew.expressiveweather.ui.components.AiWeatherSummaryCard
 import io.github.nemynew.expressiveweather.ui.components.BentoCardType
 import io.github.nemynew.expressiveweather.ui.components.ExpressiveFloatingToolbar
 import io.github.nemynew.expressiveweather.ui.components.ToolbarMode
 import io.github.nemynew.expressiveweather.ui.components.HourlyForecastSection
 import io.github.nemynew.expressiveweather.ui.components.LocalSnowScrollOffsetProvider
 import io.github.nemynew.expressiveweather.ui.components.MorphingWeatherHeader
+import io.github.nemynew.expressiveweather.ui.components.RainForegroundOverlay
 import io.github.nemynew.expressiveweather.ui.components.SnowForegroundOverlay
 import io.github.nemynew.expressiveweather.ui.components.WeatherAtmosphereCanvas
+import io.github.nemynew.expressiveweather.ui.components.hasRainAtmosphere
 import io.github.nemynew.expressiveweather.ui.util.LocalDeviceTiltState
 import io.github.nemynew.expressiveweather.ui.util.rememberDeviceTiltState
 import io.github.nemynew.expressiveweather.ui.components.WeatherBentoGrid
@@ -313,6 +316,7 @@ fun MainScreen(
         weatherAdaptiveColor = uiState.weatherAdaptiveThemeEnabled,
         themePreset = uiState.themePreset,
         accentColorMode = uiState.accentColorMode,
+        frostedGlassOpacity = uiState.frostedGlassOpacity,
         language = uiState.language
     ) {
         val tiltState = rememberDeviceTiltState()
@@ -327,6 +331,7 @@ fun MainScreen(
             val atmosphere = getAtmosphereTheme(condition, colorScheme, isDay = isDay)
 
             val backgroundHazeState = remember { HazeState() }
+            val toolbarHazeState = remember { HazeState() }
 
             BoxWithConstraints(
                 modifier = modifier.fillMaxSize()
@@ -334,10 +339,12 @@ fun MainScreen(
                 val isTabletLayout = maxWidth >= 600.dp
 
                 // Haze の入力を背景レイヤーだけに限定し、タイル自身をぼかし元へ混ぜない。
+                // 下部フローティングツールバー用には背景(zIndex=0)＋カード群(zIndex=1)を合成する toolbarHazeState にも登録する。
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .hazeSource(backgroundHazeState)
+                        .hazeSource(toolbarHazeState, zIndex = 0f)
                 ) {
                     Box(
                         modifier = Modifier
@@ -368,6 +375,8 @@ fun MainScreen(
                         condition = condition,
                         atmosphere = atmosphere,
                         tiltState = tiltState,
+                        windSpeedKmH = uiState.weatherData?.windSpeedKmH ?: 0.0,
+                        precipitationMm = uiState.weatherData?.precipitationMm ?: 0.0,
                         modifier = Modifier
                             .fillMaxSize()
                             .then(if (hasCrispAtmosphere) Modifier else Modifier.blur(26.dp))
@@ -502,6 +511,7 @@ fun MainScreen(
                         AppLanguage.FRENCH -> "Chiyoda (Test)"
                         AppLanguage.PORTUGUESE -> "Chiyoda (Teste)"
                         AppLanguage.RUSSIAN -> "Тиёда (Тест)"
+                        AppLanguage.VIETNAMESE -> "Chiyoda (Thử nghiệm)"
                         AppLanguage.JAPANESE -> "千代田区 (テスト)"
                     }
                     val mockHeadline = when (uiState.language) {
@@ -513,6 +523,7 @@ fun MainScreen(
                         AppLanguage.FRENCH -> "【Équivalent Niveau d'alerte 4】Situation extrêmement dangereuse. Des catastrophes mettant la vie en danger peuvent survenir à tout moment."
                         AppLanguage.PORTUGUESE -> "【Equivalente ao Nível de Alerta 4】Situação extremamente perigosa. Desastres com risco de vida podem ocorrer a qualquer momento."
                         AppLanguage.RUSSIAN -> "【Соответствует уровню угрозы 4】Чрезвычайно опасная ситуация. Угрожающие жизни бедствия могут произойти в любой момент."
+                        AppLanguage.VIETNAMESE -> "【Tương đương Mức cảnh báo 4】Tình huống cực kỳ nguy hiểm. Thiên tai đe dọa tính mạng có thể xảy ra bất cứ lúc nào."
                         AppLanguage.JAPANESE -> "【警戒レベル４相当】これは、命に危険が及ぶ土砂災害や浸水害がいつ発生してもおかしくない極めて危険な状況です。"
                     }
                     MunicipalityAlertInfo(
@@ -706,6 +717,19 @@ fun MainScreen(
                                                 modifier = Modifier.align(Alignment.CenterHorizontally)
                                             )
 
+                                            // Android AICore (Gemini Nano) On-Device Weather Summary (常に最上部に配置)
+                                            if (uiState.isAiWeatherSummaryEnabled) {
+                                                AiWeatherSummaryCard(
+                                                    weather = weather,
+                                                    temperatureUnit = uiState.temperatureUnit,
+                                                    windSpeedUnit = uiState.windSpeedUnit,
+                                                    atmosphere = atmosphere,
+                                                    condition = condition,
+                                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                                    hazeState = backgroundHazeState
+                                                )
+                                            }
+
                                             // Saved Cities Warning Alert
                                             val savedMaxAlert = uiState.savedCitiesMaxAlert
                                             if (savedMaxAlert != null && savedMaxAlert.alertLevel.level >= 2) {
@@ -769,74 +793,85 @@ fun MainScreen(
                                             }
 
                                             // Hourly Forecast Section
-                                            HourlyForecastSection(
-                                                hourlyList = weather.hourlyForecast,
-                                                selectedHour = uiState.selectedHour?.hour,
-                                                temperatureUnit = uiState.temperatureUnit,
-                                                atmosphere = atmosphere,
-                                                onHourSelected = {
-                                                    viewModel.selectHourlyForecast(it)
-                                                    onNavigateToHourlyDetail(it.hour)
-                                                },
-                                                onCardClick = {
-                                                    onNavigateToHourlyDetail(uiState.selectedHour?.hour)
-                                                },
-                                                condition = condition,
-                                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                                hazeState = backgroundHazeState
-                                            )
+                                            if (uiState.isHomeHourlyVisible) {
+                                                HourlyForecastSection(
+                                                    hourlyList = weather.hourlyForecast,
+                                                    selectedHour = uiState.selectedHour?.hour,
+                                                    temperatureUnit = uiState.temperatureUnit,
+                                                    atmosphere = atmosphere,
+                                                    onHourSelected = {
+                                                        viewModel.selectHourlyForecast(it)
+                                                        onNavigateToHourlyDetail(it.hour)
+                                                    },
+                                                    onCardClick = {
+                                                        onNavigateToHourlyDetail(uiState.selectedHour?.hour)
+                                                    },
+                                                    condition = condition,
+                                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                                    hazeState = backgroundHazeState
+                                                )
+                                            }
 
                                             // 7-Day Weekly Forecast Section
-                                            WeeklyForecastSection(
-                                                dailyList = weather.dailyForecast,
-                                                temperatureUnit = uiState.temperatureUnit,
-                                                atmosphere = atmosphere,
-                                                onDayClick = { dayIndex ->
-                                                    onNavigateToTodayDetail(dayIndex, null)
-                                                },
-                                                condition = condition,
-                                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                                hazeState = backgroundHazeState,
-                                                isColorful = uiState.isColorfulShapesEnabled
-                                            )
+                                            if (uiState.isHomeWeeklyVisible) {
+                                                WeeklyForecastSection(
+                                                    dailyList = weather.dailyForecast,
+                                                    temperatureUnit = uiState.temperatureUnit,
+                                                    atmosphere = atmosphere,
+                                                    onDayClick = { dayIndex ->
+                                                        onNavigateToTodayDetail(dayIndex, null)
+                                                    },
+                                                    condition = condition,
+                                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                                    hazeState = backgroundHazeState,
+                                                    isColorful = uiState.isColorfulShapesEnabled
+                                                )
+                                            }
 
                                             // Radar Card Section
-                                            val tabletCity = uiState.selectedCity
-                                            RadarCardSection(
-                                                latitude = tabletCity.latitude,
-                                                longitude = tabletCity.longitude,
-                                                cityName = tabletCity.localizedName(uiState.language),
-                                                country = tabletCity.country,
-                                                atmosphere = atmosphere,
-                                                onClick = onNavigateToRadarDetail,
-                                                condition = condition,
-                                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                                hazeState = backgroundHazeState,
-                                                isColorful = uiState.isColorfulShapesEnabled,
-                                                showSourceBadge = uiState.isRadarDebugSourceEnabled,
-                                                showZoomBadge = uiState.isRadarDebugZoomEnabled
-                                            )
+                                            if (uiState.isHomeRadarVisible) {
+                                                val tabletCity = uiState.selectedCity
+                                                RadarCardSection(
+                                                    latitude = tabletCity.latitude,
+                                                    longitude = tabletCity.longitude,
+                                                    cityName = tabletCity.localizedName(uiState.language),
+                                                    country = tabletCity.country,
+                                                    atmosphere = atmosphere,
+                                                    onClick = onNavigateToRadarDetail,
+                                                    condition = condition,
+                                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                                    hazeState = backgroundHazeState,
+                                                    isColorful = uiState.isColorfulShapesEnabled,
+                                                    showSourceBadge = uiState.isRadarDebugSourceEnabled,
+                                                    showZoomBadge = uiState.isRadarDebugZoomEnabled
+                                                )
+                                            }
 
                                             // Bento Grid
-                                            WeatherBentoGrid(
-                                                weather = weather,
-                                                atmosphere = atmosphere,
-                                                cardOrder = uiState.bentoCardOrder,
-                                                onOrderChange = { viewModel.updateBentoOrder(it) },
-                                                onCardClick = { card ->
-                                                    if (card == BentoCardType.WIND) {
-                                                        onNavigateToWindDetail()
-                                                    } else {
-                                                        onNavigateToBentoDetail(card)
-                                                    }
-                                                },
-                                                condition = condition,
-                                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                                hazeState = backgroundHazeState,
-                                                isColorful = uiState.isColorfulShapesEnabled,
-                                                windSpeedUnit = uiState.windSpeedUnit,
-                                                temperatureUnit = uiState.temperatureUnit
-                                            )
+                                            val visibleTabletBentoOrder = remember(uiState.bentoCardOrder, uiState.hiddenBentoCards) {
+                                                uiState.bentoCardOrder.filterNot { it in uiState.hiddenBentoCards }
+                                            }
+                                            if (visibleTabletBentoOrder.isNotEmpty()) {
+                                                WeatherBentoGrid(
+                                                    weather = weather,
+                                                    atmosphere = atmosphere,
+                                                    cardOrder = visibleTabletBentoOrder,
+                                                    onOrderChange = { viewModel.updateBentoOrder(it) },
+                                                    onCardClick = { card ->
+                                                        if (card == BentoCardType.WIND) {
+                                                            onNavigateToWindDetail()
+                                                        } else {
+                                                            onNavigateToBentoDetail(card)
+                                                        }
+                                                    },
+                                                    condition = condition,
+                                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                                    hazeState = backgroundHazeState,
+                                                    isColorful = uiState.isColorfulShapesEnabled,
+                                                    windSpeedUnit = uiState.windSpeedUnit,
+                                                    temperatureUnit = uiState.temperatureUnit
+                                                )
+                                            }
 
                                             // Footer Status
                                             WeatherFooterStatusSection(
@@ -1041,6 +1076,7 @@ fun MainScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .hazeSource(hazeState)
+                                    .hazeSource(toolbarHazeState, zIndex = 1f)
                                     .verticalScroll(scrollState)
                                     .padding(horizontal = 16.dp)
                                     .padding(bottom = 120.dp), // Extra padding for floating toolbar
@@ -1062,6 +1098,19 @@ fun MainScreen(
                                 onRefresh = { viewModel.refreshWeather() },
                                 modifier = Modifier.align(Alignment.CenterHorizontally)
                             )
+
+                            // Android AICore (Gemini Nano) On-Device Weather Summary (常に最上部に配置)
+                            if (uiState.isAiWeatherSummaryEnabled) {
+                                AiWeatherSummaryCard(
+                                    weather = weather,
+                                    temperatureUnit = uiState.temperatureUnit,
+                                    windSpeedUnit = uiState.windSpeedUnit,
+                                    atmosphere = atmosphere,
+                                    condition = condition,
+                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                    hazeState = backgroundHazeState
+                                )
+                            }
 
                             // 複数登録地点（実家・自宅など）で警戒レベル2以上の警報が発表中の場合のヘッダーアラート
                             val savedMaxAlert = uiState.savedCitiesMaxAlert
@@ -1126,74 +1175,85 @@ fun MainScreen(
                             }
 
                             // Panel 1: Hourly Forecast (Slim Capsule Shape matching mockup panel 1)
-                            HourlyForecastSection(
-                                hourlyList = weather.hourlyForecast,
-                                selectedHour = uiState.selectedHour?.hour,
-                                temperatureUnit = uiState.temperatureUnit,
-                                atmosphere = atmosphere,
-                                onHourSelected = {
-                                    viewModel.selectHourlyForecast(it)
-                                    onNavigateToHourlyDetail(it.hour)
-                                },
-                                onCardClick = {
-                                    onNavigateToHourlyDetail(uiState.selectedHour?.hour)
-                                },
-                                condition = condition,
-                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                hazeState = backgroundHazeState
-                            )
+                            if (uiState.isHomeHourlyVisible) {
+                                HourlyForecastSection(
+                                    hourlyList = weather.hourlyForecast,
+                                    selectedHour = uiState.selectedHour?.hour,
+                                    temperatureUnit = uiState.temperatureUnit,
+                                    atmosphere = atmosphere,
+                                    onHourSelected = {
+                                        viewModel.selectHourlyForecast(it)
+                                        onNavigateToHourlyDetail(it.hour)
+                                    },
+                                    onCardClick = {
+                                        onNavigateToHourlyDetail(uiState.selectedHour?.hour)
+                                    },
+                                    condition = condition,
+                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                    hazeState = backgroundHazeState
+                                )
+                            }
 
                             // Panel 2: 7-Day Weekly Forecast (Rounded Rectangle matching mockup panel 2)
-                            WeeklyForecastSection(
-                                dailyList = weather.dailyForecast,
-                                temperatureUnit = uiState.temperatureUnit,
-                                atmosphere = atmosphere,
-                                onDayClick = { dayIndex ->
-                                    onNavigateToTodayDetail(dayIndex, null)
-                                },
-                                condition = condition,
-                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                hazeState = backgroundHazeState,
-                                isColorful = uiState.isColorfulShapesEnabled
-                            )
+                            if (uiState.isHomeWeeklyVisible) {
+                                WeeklyForecastSection(
+                                    dailyList = weather.dailyForecast,
+                                    temperatureUnit = uiState.temperatureUnit,
+                                    atmosphere = atmosphere,
+                                    onDayClick = { dayIndex ->
+                                        onNavigateToTodayDetail(dayIndex, null)
+                                    },
+                                    condition = condition,
+                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                    hazeState = backgroundHazeState,
+                                    isColorful = uiState.isColorfulShapesEnabled
+                                )
+                            }
 
                             // Precipitation Radar Box (JMA for Japan, RainViewer for Overseas)
                             val currentCity = uiState.selectedCity
-                            RadarCardSection(
-                                latitude = currentCity.latitude,
-                                longitude = currentCity.longitude,
-                                cityName = currentCity.localizedName(uiState.language),
-                                country = currentCity.country,
-                                atmosphere = atmosphere,
-                                onClick = onNavigateToRadarDetail,
-                                condition = condition,
-                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                hazeState = backgroundHazeState,
-                                isColorful = uiState.isColorfulShapesEnabled,
-                                showSourceBadge = uiState.isRadarDebugSourceEnabled,
-                                showZoomBadge = uiState.isRadarDebugZoomEnabled
-                            )
+                            if (uiState.isHomeRadarVisible) {
+                                RadarCardSection(
+                                    latitude = currentCity.latitude,
+                                    longitude = currentCity.longitude,
+                                    cityName = currentCity.localizedName(uiState.language),
+                                    country = currentCity.country,
+                                    atmosphere = atmosphere,
+                                    onClick = onNavigateToRadarDetail,
+                                    condition = condition,
+                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                    hazeState = backgroundHazeState,
+                                    isColorful = uiState.isColorfulShapesEnabled,
+                                    showSourceBadge = uiState.isRadarDebugSourceEnabled,
+                                    showZoomBadge = uiState.isRadarDebugZoomEnabled
+                                )
+                            }
 
                             // Panel 3 & 4: Weather Bento Grid with Material 3 Expressive Shapes & Reorderable Drag
-                            WeatherBentoGrid(
-                                weather = weather,
-                                atmosphere = atmosphere,
-                                cardOrder = uiState.bentoCardOrder,
-                                onOrderChange = { viewModel.updateBentoOrder(it) },
-                                onCardClick = { card ->
-                                    if (card == BentoCardType.WIND) {
-                                        onNavigateToWindDetail()
-                                    } else {
-                                        onNavigateToBentoDetail(card)
-                                    }
-                                },
-                                condition = condition,
-                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                hazeState = backgroundHazeState,
-                                isColorful = uiState.isColorfulShapesEnabled,
-                                windSpeedUnit = uiState.windSpeedUnit,
-                                temperatureUnit = uiState.temperatureUnit
-                            )
+                            val visiblePhoneBentoOrder = remember(uiState.bentoCardOrder, uiState.hiddenBentoCards) {
+                                uiState.bentoCardOrder.filterNot { it in uiState.hiddenBentoCards }
+                            }
+                            if (visiblePhoneBentoOrder.isNotEmpty()) {
+                                WeatherBentoGrid(
+                                    weather = weather,
+                                    atmosphere = atmosphere,
+                                    cardOrder = visiblePhoneBentoOrder,
+                                    onOrderChange = { viewModel.updateBentoOrder(it) },
+                                    onCardClick = { card ->
+                                        if (card == BentoCardType.WIND) {
+                                            onNavigateToWindDetail()
+                                        } else {
+                                            onNavigateToBentoDetail(card)
+                                        }
+                                    },
+                                    condition = condition,
+                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                    hazeState = backgroundHazeState,
+                                    isColorful = uiState.isColorfulShapesEnabled,
+                                    windSpeedUnit = uiState.windSpeedUnit,
+                                    temperatureUnit = uiState.temperatureUnit
+                                )
+                            }
 
                             // Panel 5: Weather Footer Info & Data Source Card
                             WeatherFooterStatusSection(
@@ -1309,6 +1369,18 @@ fun MainScreen(
                     )
                 }
 
+                // 降雨時のみカード前面を極薄く横切る近景雨粒（タッチ透過・立体パララックス用）
+                if (condition.hasRainAtmosphere) {
+                    RainForegroundOverlay(
+                        condition = condition,
+                        isDark = atmosphere.isDark,
+                        tiltState = tiltState,
+                        windSpeedKmH = uiState.weatherData?.windSpeedKmH ?: 0.0,
+                        precipitationMm = uiState.weatherData?.precipitationMm ?: 0.0,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
                     // Floating Bottom Toolbar with Morphing Container (エラー時でも都市切替・設定へ遷移可能に常時表示)
                     run {
                         // 登録地名一覧ポップアップ（SAVED_CITIES）表示中、それ以外の場所をタップしたら閉じるための全画面透明スクリム
@@ -1351,7 +1423,9 @@ fun MainScreen(
                                 onRemoveSavedCity = { viewModel.removeSavedCity(it) },
                                 onSaveCity = { viewModel.saveCity(it) },
                                 onSearchQueryChange = { viewModel.searchCities(it) },
-                                onSettingsClick = { viewModel.openSettingsSheet() }
+                                onSettingsClick = { viewModel.openSettingsSheet() },
+                                hazeState = toolbarHazeState,
+                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled
                             )
                         }
                     }
@@ -1462,6 +1536,7 @@ private fun SavedCitiesAlertBanner(
         AppLanguage.FRENCH -> "⚠️ Lieu enregistré [$displayPlace] : [Niveau ${savedMaxAlert.alertLevel.level}] actif (Appuyer pour voir)"
         AppLanguage.PORTUGUESE -> "⚠️ Local salvo [$displayPlace]: [Nível ${savedMaxAlert.alertLevel.level}] ativo (Toque para ver)"
         AppLanguage.RUSSIAN -> "⚠️ Сохранённое место [$displayPlace]: [Уровень ${savedMaxAlert.alertLevel.level}] (Нажмите для просмотра)"
+        AppLanguage.VIETNAMESE -> "⚠️ Địa điểm đã lưu [$displayPlace]: [Mức ${savedMaxAlert.alertLevel.level}] đang hoạt động (Chạm để xem)"
     }
 
     Surface(

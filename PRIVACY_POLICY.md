@@ -1,6 +1,6 @@
 # Privacy Policy / プライバシーポリシー
 
-**Effective Date / 発効日**: 2026-11-22  
+**Effective Date / 発効日**: 2026-11-29  
 **Application / アプリ名**: Expressive Weather (`io.github.nemynew.expressiveweather`)  
 **Repository & Contact / リポジトリ・連絡先**: https://github.com/nemy-new/Expressive-Weather
 
@@ -32,6 +32,10 @@ Expressive Weather is an open-source weather and severe-weather alert applicatio
 - Saved cities, recent searches, weather/radar caches, and app preferences are stored locally on your device (`SharedPreferences`, Room SQLite database, and app cache directory).
 - Sensitive preference and cache files are excluded from Android cloud backup via `backup_rules.xml` and `data_extraction_rules.xml`.
 - You can delete all local data at any time by clearing app cache/storage in Android Settings or uninstalling the app.
+
+#### 2.4 On-Device AI Weather Summary & Outfit Suggestions (Optional)
+- If you enable the optional **AI Weather Summary** feature, weather summaries and outfit suggestions are generated **entirely on your device** using Android AICore (Gemini Nano / ML Kit GenAI Prompt API) on supported devices or an on-device local rules engine.
+- Weather context used for AI generation is **never sent to any external AI server or cloud LLM** by the app.
 
 ### 3. Third-Party Services & Data Recipients
 To deliver weather data, maps, and warnings, the app sends HTTP requests directly from your device (including your IP address, standard request headers, and requested coordinates or tile indexes) to the following third-party services, each governed by its own privacy policy:
@@ -88,6 +92,10 @@ Expressive Weather はオープンソースの天気予報・防災情報アプ�
 #### 2.3 端末内保存データ
 - 保存都市、検索履歴、天気・レーダーのキャッシュ、アプリ設定はユーザーの端末内のみに保存されます（Room DB / SharedPreferences / アプリキャッシュ）。
 - これらは Android クラウドバックアップの対象から除外されています。端末のアプリ設定からストレージ消去またはアンインストールを行うことで、いつでも完全に削除できます。
+
+#### 2.4 オンデバイス AI 天気サマリー・服装サジェスト（任意機能）
+- 任意の **AI 天気サマリー** 機能を有効にした場合、天気の要約およびおすすめの服装の提案は、対応端末では Android AICore（Gemini Nano / ML Kit GenAI Prompt API）、非対応端末ではアプリ内蔵のローカルエンジンにより **すべて端末内のみで生成** されます。
+- AI 生成のための天気データやプロンプトが外部の AI サーバーやクラウド LLM へ送信されることはありません。
 
 ### 3. 外部送信先（サードパーティサービス）
 天気予報・地図・防災情報の取得のため、端末から以下の各提供元へ直接通信を行います（通信時には IP アドレス、リクエスト座標またはタイル座標等が各サービスへ送信され、各サービスのプライバシーポリシーが適用されます）：

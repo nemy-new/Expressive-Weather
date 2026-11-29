@@ -157,6 +157,7 @@ fun TodayDetailScreen(
                         AppLanguage.FRENCH -> "Les données météo ne sont pas disponibles"
                         AppLanguage.PORTUGUESE -> "Os dados do tempo não estão disponíveis"
                         AppLanguage.RUSSIAN -> "Данные о погоде сейчас недоступны"
+                        AppLanguage.VIETNAMESE -> "Hiện không có dữ liệu thời tiết"
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -173,6 +174,7 @@ fun TodayDetailScreen(
                             AppLanguage.FRENCH -> "Retour"
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
+                            AppLanguage.VIETNAMESE -> "Quay lại"
                         }
                     )
                 }
@@ -290,6 +292,7 @@ fun TodayDetailScreen(
                                         AppLanguage.FRENCH -> "Détails météo sur 7 jours"
                                         AppLanguage.PORTUGUESE -> "Detalhes do tempo para 7 dias"
                                         AppLanguage.RUSSIAN -> "Прогноз на 7 дней"
+                                        AppLanguage.VIETNAMESE -> "Chi tiết thời tiết 7 ngày"
                                     },
                                     fontFamily = GoogleSansFlex,
                                     fontWeight = FontWeight.Bold,
@@ -388,7 +391,8 @@ fun TodayDetailScreen(
                             hourlyList = dayHourlyList,
                             temperatureUnit = temperatureUnit,
                             windSpeedUnit = windSpeedUnit,
-                            initialSelectedHour = if (isToday) initialSelectedHour else null,
+                            initialSelectedHour = if (isToday) initialSelectedHour else 12,
+                            dayKey = selectedDayIndex,
                             language = language
                         )
 
@@ -606,6 +610,7 @@ private fun HeroDaySection(
                                 AppLanguage.FRENCH -> "Pluie ${day.precipProb} %"
                                 AppLanguage.PORTUGUESE -> "Chuva ${day.precipProb}%"
                                 AppLanguage.RUSSIAN -> "Осадки ${day.precipProb}%"
+                                AppLanguage.VIETNAMESE -> "Mưa ${day.precipProb}%"
                             }
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -841,6 +846,7 @@ private fun InteractiveHourlyWeatherChart(
     temperatureUnit: TemperatureUnit,
     windSpeedUnit: WindSpeedUnit = WindSpeedUnit.FOLLOW_LANGUAGE,
     initialSelectedHour: Int? = null,
+    dayKey: Int = 0,
     language: AppLanguage
 ) {
     if (hourlyList.isEmpty()) return
@@ -848,7 +854,7 @@ private fun InteractiveHourlyWeatherChart(
     val colorScheme = MaterialTheme.colorScheme
     val strings = language.strings
 
-    var selectedIndex by remember(hourlyList) {
+    var selectedIndex by remember(dayKey, hourlyList) {
         val initialIdx = if (initialSelectedHour != null) {
             hourlyList.indexOfFirst { it.hour == initialSelectedHour }.coerceAtLeast(0)
         } else {
@@ -1039,7 +1045,7 @@ private fun InteractiveHourlyWeatherChart(
                 Box(
                     modifier = Modifier
                         .width(totalWidthDp)
-                        .height(180.dp)
+                        .height(210.dp)
                         .pointerInput(displayItems) {
                             detectTapGestures { offset ->
                                 val clickedIdx = (offset.x / columnWidthPx).toInt().coerceIn(0, displayItems.size - 1)
@@ -1048,8 +1054,8 @@ private fun InteractiveHourlyWeatherChart(
                         }
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
-                        val chartHeight = 110.dp.toPx()
-                        val topPadding = 26.dp.toPx()
+                        val chartHeight = 140.dp.toPx()
+                        val topPadding = 54.dp.toPx()
                         val bottomPadding = 16.dp.toPx()
                         val usableHeight = chartHeight - topPadding - bottomPadding
 
@@ -1167,6 +1173,18 @@ private fun InteractiveHourlyWeatherChart(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (isSelected) primaryColor else onSurfaceVariant,
                                     modifier = Modifier.padding(top = 4.dp)
+                                )
+
+                                // 各時間の天気アイコンをタップなしで一覧視認できるように表示 (#22)
+                                Icon(
+                                    painter = painterResource(
+                                        WeatherIconHelper.getConditionDrawable(item.condition, item.isDay)
+                                    ),
+                                    contentDescription = null,
+                                    tint = WeatherIconHelper.getConditionIconTint(item.condition),
+                                    modifier = Modifier
+                                        .padding(top = 3.dp)
+                                        .size(20.dp)
                                 )
 
                                 Spacer(modifier = Modifier.weight(1f))
@@ -1368,6 +1386,7 @@ private fun DetailedWeatherMetricsSection(
             AppLanguage.FRENCH -> "Aucune donnée"
             AppLanguage.PORTUGUESE -> "Sem dados"
             AppLanguage.RUSSIAN -> "Нет данных"
+            AppLanguage.VIETNAMESE -> "Không có dữ liệu"
         }
     }
 
@@ -1629,6 +1648,18 @@ private fun generateDaySmartSummary(
                 "Прохладно в течение всего дня. Оденьтесь потеплее — куртка или пальто пригодятся."
             else ->
                 "Мягкая и приятная погода. Отличный день для прогулок и дел на свежем воздухе."
+        }
+        AppLanguage.VIETNAMESE -> when {
+            maxProb >= 60 || sumMm >= 5.0 ->
+                "Dự báo có mưa nhiều đợt. Hãy nhớ mang theo ô hoặc áo mưa khi ra ngoài."
+            maxProb in 25..59 ->
+                "Có thể xuất hiện mưa rào rải rác. Nên mang theo một chiếc ô gấp gọn."
+            maxTemp >= 28 ->
+                "Trời nóng với nền nhiệt ban ngày cao. Hãy uống đủ nước và che nắng cẩn thận."
+            maxTemp <= 12 ->
+                "Trời se lạnh cả ngày. Hãy mặc nhiều lớp với áo khoác ấm."
+            else ->
+                "Thời tiết ôn hòa và dễ chịu. Rất thích hợp cho các kế hoạch và hoạt động ngoài trời."
         }
     }
 }

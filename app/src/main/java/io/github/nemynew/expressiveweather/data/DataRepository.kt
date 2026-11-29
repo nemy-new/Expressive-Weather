@@ -405,6 +405,38 @@ class WeatherRepository(
         notifySettingsChanged()
     }
 
+    fun getHiddenBentoCards(): Set<BentoCardType> {
+        val raw = getPrefString("hidden_bento_cards", null) ?: return emptySet()
+        if (raw.isBlank()) return emptySet()
+        return raw.split(",").mapNotNull { name ->
+            runCatching { BentoCardType.valueOf(name) }.getOrNull()
+        }.toSet()
+    }
+
+    fun setHiddenBentoCards(hidden: Set<BentoCardType>) {
+        val encoded = hidden.joinToString(",") { it.name }
+        putPrefString("hidden_bento_cards", encoded)
+        notifySettingsChanged()
+    }
+
+    fun isHomeHourlyVisible(): Boolean = getPrefBoolean("home_show_hourly", true)
+    fun setHomeHourlyVisible(visible: Boolean) {
+        putPrefBoolean("home_show_hourly", visible)
+        notifySettingsChanged()
+    }
+
+    fun isHomeWeeklyVisible(): Boolean = getPrefBoolean("home_show_weekly", true)
+    fun setHomeWeeklyVisible(visible: Boolean) {
+        putPrefBoolean("home_show_weekly", visible)
+        notifySettingsChanged()
+    }
+
+    fun isHomeRadarVisible(): Boolean = getPrefBoolean("home_show_radar", true)
+    fun setHomeRadarVisible(visible: Boolean) {
+        putPrefBoolean("home_show_radar", visible)
+        notifySettingsChanged()
+    }
+
     fun getThemePreset(): ThemePreset {
         val savedId = getPrefString("theme_preset", null)
         if (savedId != null) {
@@ -488,6 +520,17 @@ class WeatherRepository(
         notifySettingsChanged()
     }
 
+    fun getFrostedGlassOpacity(): Float {
+        val raw = getPrefString("frosted_glass_opacity", null)?.toFloatOrNull()
+        return (raw ?: 0.72f).coerceIn(0.40f, 0.95f)
+    }
+
+    fun setFrostedGlassOpacity(opacity: Float) {
+        val clamped = opacity.coerceIn(0.40f, 0.95f)
+        putPrefString("frosted_glass_opacity", String.format(Locale.US, "%.2f", clamped))
+        notifySettingsChanged()
+    }
+
     fun getAccentColorMode(): AccentColorMode {
         val savedId = getPrefString("accent_color_mode", null)
         AccentColorMode.fromId(savedId)?.let { return it }
@@ -535,6 +578,33 @@ class WeatherRepository(
 
     fun setShowAllJapanRadarLayers(enabled: Boolean) {
         putPrefBoolean("radar_debug_show_all_japan_layers", enabled)
+        notifySettingsChanged()
+    }
+
+    fun getWindRadarEnabled(): Boolean {
+        return getPrefBoolean("experimental_wind_radar_enabled", true)
+    }
+
+    fun setWindRadarEnabled(enabled: Boolean) {
+        putPrefBoolean("experimental_wind_radar_enabled", enabled)
+        notifySettingsChanged()
+    }
+
+    fun getAqiMapEnabled(): Boolean {
+        return getPrefBoolean("experimental_aqi_map_enabled", true)
+    }
+
+    fun setAqiMapEnabled(enabled: Boolean) {
+        putPrefBoolean("experimental_aqi_map_enabled", enabled)
+        notifySettingsChanged()
+    }
+
+    fun getAiWeatherSummaryEnabled(): Boolean {
+        return getPrefBoolean("experimental_ai_weather_summary_enabled", false)
+    }
+
+    fun setAiWeatherSummaryEnabled(enabled: Boolean) {
+        putPrefBoolean("experimental_ai_weather_summary_enabled", enabled)
         notifySettingsChanged()
     }
 
@@ -1355,6 +1425,7 @@ class WeatherRepository(
                 AppLanguage.FRENCH -> "fr"
                 AppLanguage.PORTUGUESE -> "default"
                 AppLanguage.RUSSIAN -> "default"
+                AppLanguage.VIETNAMESE -> "default"
             }
             val photonResults = PhotonGeocodingService.search(
                 query = trimmed,
@@ -1439,7 +1510,7 @@ class WeatherRepository(
                 "&minutely_15=precipitation,weather_code" +
                 "&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,surface_pressure,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,daylight_duration,sunshine_duration,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant" +
-                "&timezone=auto&forecast_days=7"
+                "&timezone=auto&forecast_days=7&past_days=1"
 
         return httpGetJson(urlStr)
     }
@@ -1487,7 +1558,8 @@ class WeatherRepository(
 
         val condition = mapWmoCode(weatherCode, isDay)
 
-        // Daily Arrays
+        // Daily Arrays (past_days=1 により先頭に昨日の日付が入るため、日付一致で今日のインデックスを特定)
+        val dailyTimeList = daily.optJSONArray("time")
         val dailyMaxList = daily.getJSONArray("temperature_2m_max")
         val dailyMinList = daily.getJSONArray("temperature_2m_min")
         val dailyCodeList = daily.getJSONArray("weather_code")
@@ -1501,17 +1573,41 @@ class WeatherRepository(
         val uvMaxList = daily.optJSONArray("uv_index_max")
         val daylightList = daily.optJSONArray("daylight_duration")
 
-        val maxTemp = dailyMaxList.optDouble(0, currentTemp.toDouble()).takeIf { it.isFinite() }?.roundToInt() ?: currentTemp
-        val minTemp = dailyMinList.optDouble(0, currentTemp.toDouble()).takeIf { it.isFinite() }?.roundToInt() ?: currentTemp
-        val todayUvMaxFallback = uvMaxList?.optDouble(0, Double.NaN)?.takeIf { it.isFinite() }?.coerceAtLeast(0.0)
-        val precipSumToday = dailyPrecipSumList?.optDouble(0, 0.0)?.takeIf { it.isFinite() } ?: 0.0
-        val precipProbToday = dailyPrecipList?.optInt(0, 0) ?: 0
+        val todayDateIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = cityTimeZone }.format(Date())
+        val todayDailyIdx = if (dailyTimeList != null) {
+            (0 until dailyTimeList.length()).firstOrNull { dailyTimeList.optString(it).startsWith(todayDateIso) }
+                ?: if (dailyMaxList.length() >= 8) 1 else 0
+        } else {
+            if (dailyMaxList.length() >= 8) 1 else 0
+        }
 
-        val sunriseIso = sunriseList.optString(0, "")
-        val sunsetIso = sunsetList.optString(0, "")
+        val yesterdayWeather: YesterdayWeatherSummary? = if (todayDailyIdx > 0) {
+            val yIdx = todayDailyIdx - 1
+            val yMax = dailyMaxList.optDouble(yIdx, Double.NaN).takeIf { it.isFinite() }?.roundToInt()
+            val yMin = dailyMinList.optDouble(yIdx, Double.NaN).takeIf { it.isFinite() }?.roundToInt()
+            val yCode = dailyCodeList.optInt(yIdx, -1)
+            if (yMax != null && yMin != null && yCode >= 0) {
+                YesterdayWeatherSummary(
+                    condition = mapWmoCode(yCode, true),
+                    maxTempC = yMax,
+                    minTempC = yMin,
+                    precipitationSumMm = dailyPrecipSumList?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0,
+                    windSpeedMaxKmH = dailyWindMaxList?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0
+                )
+            } else null
+        } else null
+
+        val maxTemp = dailyMaxList.optDouble(todayDailyIdx, currentTemp.toDouble()).takeIf { it.isFinite() }?.roundToInt() ?: currentTemp
+        val minTemp = dailyMinList.optDouble(todayDailyIdx, currentTemp.toDouble()).takeIf { it.isFinite() }?.roundToInt() ?: currentTemp
+        val todayUvMaxFallback = uvMaxList?.optDouble(todayDailyIdx, Double.NaN)?.takeIf { it.isFinite() }?.coerceAtLeast(0.0)
+        val precipSumToday = dailyPrecipSumList?.optDouble(todayDailyIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0
+        val precipProbToday = dailyPrecipList?.optInt(todayDailyIdx, 0) ?: 0
+
+        val sunriseIso = sunriseList.optString(todayDailyIdx, "")
+        val sunsetIso = sunsetList.optString(todayDailyIdx, "")
         val sunriseTime = formatTimeFromIso(sunriseIso)
         val sunsetTime = formatTimeFromIso(sunsetIso)
-        val daylightSeconds = daylightList?.optDouble(0, 43200.0)?.takeIf { it.isFinite() }?.toLong() ?: 43200L
+        val daylightSeconds = daylightList?.optDouble(todayDailyIdx, 43200.0)?.takeIf { it.isFinite() }?.toLong() ?: 43200L
         val daylightHoursStr = formatDaylightDuration(daylightSeconds)
 
         // Parse Hourly
@@ -1598,13 +1694,12 @@ class WeatherRepository(
             )
         }
 
-        // Parse 7-Day Forecast
+        // Parse 7-Day Forecast (todayDailyIdx から 7 日分)
         val dailyForecast = mutableListOf<DailyForecast>()
         val dailyWindList = mutableListOf<DailyWindItem>()
-        val dayCount = 7.coerceAtMost(dailyMaxList.length())
+        val dayCount = 7.coerceAtMost((dailyMaxList.length() - todayDailyIdx).coerceAtLeast(0))
         val dayOfWeekFormatter = SimpleDateFormat("E", Locale.JAPANESE).apply { timeZone = cityTimeZone }
         val dailyIsoDateParser = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = cityTimeZone }
-        val dailyTimeList = daily.optJSONArray("time")
 
         // DST 切替日（23時間/25時間日）でのインデックスずれを防ぐため日付プレフィックスでグループ化
         val hourlyIndicesByDate = HashMap<String, MutableList<Int>>()
@@ -1615,7 +1710,8 @@ class WeatherRepository(
             }
         }
 
-        for (i in 0 until dayCount) {
+        for (offset in 0 until dayCount) {
+            val i = todayDailyIdx + offset
             val dMax = dailyMaxList.optDouble(i, currentTemp.toDouble()).takeIf { it.isFinite() }?.roundToInt() ?: currentTemp
             val dMin = dailyMinList.optDouble(i, currentTemp.toDouble()).takeIf { it.isFinite() }?.roundToInt() ?: currentTemp
             val dCode = dailyCodeList.optInt(i, weatherCode)
@@ -1627,7 +1723,7 @@ class WeatherRepository(
             val dWindDir = dailyWindDirDominantList?.optDouble(i, windDegree.toDouble())?.takeIf { it.isFinite() }?.toFloat() ?: windDegree
 
             val dateIso = dailyTimeList?.optString(i, "") ?: ""
-            val dLabel = when (i) {
+            val dLabel = when (offset) {
                 0 -> "今日"
                 1 -> "明日"
                 else -> {
@@ -1635,7 +1731,7 @@ class WeatherRepository(
                     if (parsedDate != null) {
                         dayOfWeekFormatter.format(parsedDate)
                     } else {
-                        val fallbackCal = Calendar.getInstance(cityTimeZone).apply { add(Calendar.DAY_OF_YEAR, i) }
+                        val fallbackCal = Calendar.getInstance(cityTimeZone).apply { add(Calendar.DAY_OF_YEAR, offset) }
                         dayOfWeekFormatter.format(fallbackCal.time)
                     }
                 }
@@ -1812,7 +1908,8 @@ class WeatherRepository(
             windDetails = windDetails,
             dataSourceName = if (isUs) "気象データ提供元: NOAA ＆ Open-Meteo" else "気象データ提供元: Open-Meteo",
             precipitationNowcast = precipitationNowcast,
-            utcOffsetSeconds = utcOffsetSeconds
+            utcOffsetSeconds = utcOffsetSeconds,
+            yesterdayWeather = yesterdayWeather
         )
     }
 

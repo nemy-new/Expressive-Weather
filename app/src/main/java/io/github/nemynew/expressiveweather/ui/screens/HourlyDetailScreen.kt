@@ -36,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clip
 import io.github.nemynew.expressiveweather.ui.components.horizontalScrollFade
 import io.github.nemynew.expressiveweather.ui.haptics.ExpressiveHapticPattern
 import io.github.nemynew.expressiveweather.ui.haptics.LocalExpressiveHaptics
@@ -121,11 +122,12 @@ enum class HourlyChartMetric(
     val labelEs: String,
     val labelFr: String,
     val labelPt: String,
-    val labelRu: String
+    val labelRu: String,
+    val labelVi: String
 ) {
-    TEMPERATURE("気温", "기온", "Temperature", "气温", "氣溫", "Temperatura", "Température", "Temperatura", "Температура"),
-    PRECIPITATION("降水", "강수", "Precipitation", "降水", "降水", "Precipitación", "Précipitations", "Precipitação", "Осадки"),
-    WIND("風速", "풍속", "Wind Speed", "风速", "風速", "Viento", "Vent", "Vento", "Ветер");
+    TEMPERATURE("気温", "기온", "Temperature", "气温", "氣溫", "Temperatura", "Température", "Temperatura", "Температура", "Nhiệt độ"),
+    PRECIPITATION("降水", "강수", "Precipitation", "降水", "降水", "Precipitación", "Précipitations", "Precipitação", "Осадки", "Lượng mưa"),
+    WIND("風速", "풍속", "Wind Speed", "风速", "風速", "Viento", "Vent", "Vento", "Ветер", "Tốc độ gió");
 
     fun getLabel(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> labelJa
@@ -137,6 +139,7 @@ enum class HourlyChartMetric(
         AppLanguage.FRENCH -> labelFr
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
+        AppLanguage.VIETNAMESE -> labelVi
     }
 }
 
@@ -181,6 +184,7 @@ fun HourlyDetailScreen(
                         AppLanguage.FRENCH -> "Chargement des données météo..."
                         AppLanguage.PORTUGUESE -> "Carregando dados do tempo..."
                         AppLanguage.RUSSIAN -> "Загрузка данных о погоде..."
+                        AppLanguage.VIETNAMESE -> "Đang tải dữ liệu thời tiết..."
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -196,6 +200,7 @@ fun HourlyDetailScreen(
                             AppLanguage.FRENCH -> "Retour"
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
+                            AppLanguage.VIETNAMESE -> "Quay lại"
                         }
                     )
                 }
@@ -426,6 +431,7 @@ private fun HourlyTopBar(
                         AppLanguage.FRENCH -> "Retour"
                         AppLanguage.PORTUGUESE -> "Voltar"
                         AppLanguage.RUSSIAN -> "Назад"
+                        AppLanguage.VIETNAMESE -> "Quay lại"
                     },
                     tint = colorScheme.onSurface,
                     modifier = Modifier.size(24.dp)
@@ -448,6 +454,7 @@ private fun HourlyTopBar(
                     AppLanguage.FRENCH -> "Prévisions sur 24 h"
                     AppLanguage.PORTUGUESE -> "Previsão de 24 horas"
                     AppLanguage.RUSSIAN -> "Прогноз на 24 часа"
+                    AppLanguage.VIETNAMESE -> "Dự báo 24 giờ"
                 },
                 fontFamily = GoogleSansFlex,
                 fontWeight = FontWeight.Bold,
@@ -550,6 +557,7 @@ private fun SelectedHourHeroCard(
                                     AppLanguage.FRENCH -> "Jour"
                                     AppLanguage.PORTUGUESE -> "Dia"
                                     AppLanguage.RUSSIAN -> "День"
+                                    AppLanguage.VIETNAMESE -> "Ban ngày"
                                 }
                             } else {
                                 when (language) {
@@ -562,6 +570,7 @@ private fun SelectedHourHeroCard(
                                     AppLanguage.FRENCH -> "Nuit"
                                     AppLanguage.PORTUGUESE -> "Noite"
                                     AppLanguage.RUSSIAN -> "Ночь"
+                                    AppLanguage.VIETNAMESE -> "Ban đêm"
                                 }
                             },
                             fontFamily = GoogleSansFlex,
@@ -617,6 +626,7 @@ private fun SelectedHourHeroCard(
                         AppLanguage.FRENCH -> "Humidité"
                         AppLanguage.PORTUGUESE -> "Umidade"
                         AppLanguage.RUSSIAN -> "Влажность"
+                        AppLanguage.VIETNAMESE -> "Độ ẩm"
                     },
                     value = "${item.humidity}%",
                     modifier = Modifier.weight(1f)
@@ -633,6 +643,7 @@ private fun SelectedHourHeroCard(
                         AppLanguage.FRENCH -> "Vent"
                         AppLanguage.PORTUGUESE -> "Vento"
                         AppLanguage.RUSSIAN -> "Ветер"
+                        AppLanguage.VIETNAMESE -> "Gió"
                     },
                     value = windSpeedUnit.formatCompact(item.windSpeedKmH, language),
                     modifier = Modifier.weight(1f)
@@ -649,6 +660,7 @@ private fun SelectedHourHeroCard(
                         AppLanguage.FRENCH -> "Pluie"
                         AppLanguage.PORTUGUESE -> "Chuva"
                         AppLanguage.RUSSIAN -> "Осадки"
+                        AppLanguage.VIETNAMESE -> "Mưa"
                     },
                     value = "${item.precipProb}%",
                     modifier = Modifier.weight(1f)
@@ -753,6 +765,7 @@ private fun HourlyInteractiveTimelineCard(
                         AppLanguage.FRENCH -> "Chronologie"
                         AppLanguage.PORTUGUESE -> "Linha do tempo"
                         AppLanguage.RUSSIAN -> "Шкала времени"
+                        AppLanguage.VIETNAMESE -> "Dòng thời gian"
                     },
                     fontFamily = GoogleSansFlex,
                     fontSize = 17.sp,
@@ -814,11 +827,80 @@ private fun HourlyInteractiveTimelineCard(
 
             // 風速の固定基準スケール（最大風速または40km/h）
             val maxWind = maxOf(40.0, hourlyList.maxOfOrNull { it.windSpeedKmH } ?: 30.0)
+            // 降水量のスケール（棒グラフ用: 最大降水量または 2.0mm/h）
+            val maxPrecipMm = maxOf(2.0, hourlyList.maxOfOrNull { it.precipitationMm } ?: 2.0)
 
             val primaryColor = colorScheme.primary
+            val precipBarColor = currentAccentPalette().precipitation.accent
             val surfaceColor = colorScheme.surface
             val onSurface = colorScheme.onSurface
             val onSurfaceVariant = colorScheme.onSurfaceVariant
+
+            // 降水タブ選択時: 折れ線＝降水確率(%) / 棒＝降水量(mm) の凡例を明示 (#6)
+            if (selectedMetric == HourlyChartMetric.PRECIPITATION) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 14.dp, height = 3.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(primaryColor)
+                        )
+                        Text(
+                            text = when (language) {
+                                AppLanguage.JAPANESE -> "折れ線: 降水確率 (%)"
+                                AppLanguage.KOREAN -> "선: 강수 확률 (%)"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "折线：降水概率 (%)"
+                                AppLanguage.TRADITIONAL_CHINESE -> "折線：降雨機率 (%)"
+                                AppLanguage.SPANISH -> "Línea: Probabilidad (%)"
+                                AppLanguage.FRENCH -> "Courbe : Probabilité (%)"
+                                AppLanguage.PORTUGUESE -> "Linha: Probabilidade (%)"
+                                AppLanguage.RUSSIAN -> "Линия: Вероятность (%)"
+                                AppLanguage.ENGLISH -> "Line: Probability (%)"
+                                AppLanguage.VIETNAMESE -> "Đường: Xác suất (%)"
+                            },
+                            fontFamily = GoogleSansFlex,
+                            fontSize = 11.sp,
+                            color = onSurfaceVariant
+                        )
+                    }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(width = 8.dp, height = 10.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(precipBarColor)
+                        )
+                        Text(
+                            text = when (language) {
+                                AppLanguage.JAPANESE -> "棒: 降水量 (mm)"
+                                AppLanguage.KOREAN -> "막대: 강수량 (mm)"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "柱状：降水量 (mm)"
+                                AppLanguage.TRADITIONAL_CHINESE -> "長條：降水量 (mm)"
+                                AppLanguage.SPANISH -> "Barras: Cantidad (mm)"
+                                AppLanguage.FRENCH -> "Barres : Quantité (mm)"
+                                AppLanguage.PORTUGUESE -> "Barras: Volume (mm)"
+                                AppLanguage.RUSSIAN -> "Столбцы: Осадки (мм)"
+                                AppLanguage.ENGLISH -> "Bars: Amount (mm)"
+                                AppLanguage.VIETNAMESE -> "Cột: Lượng mưa (mm)"
+                            },
+                            fontFamily = GoogleSansFlex,
+                            fontSize = 11.sp,
+                            color = onSurfaceVariant
+                        )
+                    }
+                }
+            }
 
             Row(
                 modifier = Modifier
@@ -956,12 +1038,13 @@ private fun HourlyInteractiveTimelineCard(
                                 )
                             }
 
-                            // 降水バー（降水メトリクス選択時のみ描画し、気温モード下部からは消去）
-                            if (selectedMetric == HourlyChartMetric.PRECIPITATION && item.precipProb > 0) {
-                                val barH = (item.precipProb / 100f) * maxBarHeight
+                            // 降水量バー（折れ線＝降水確率 %、棒＝降水量 mm で役割を分離 #6）
+                            if (selectedMetric == HourlyChartMetric.PRECIPITATION && item.precipitationMm > 0.0) {
+                                val mmFraction = (item.precipitationMm / maxPrecipMm).toFloat().coerceIn(0.12f, 1f)
+                                val barH = mmFraction * maxBarHeight
                                 val barW = 16.dp.toPx()
                                 drawRoundRect(
-                                    color = if (isSelected) primaryColor else primaryColor.copy(alpha = 0.45f),
+                                    color = if (isSelected) precipBarColor else precipBarColor.copy(alpha = 0.62f),
                                     topLeft = Offset(xCenter - barW / 2f, size.height - 26.dp.toPx() - barH),
                                     size = Size(barW, barH),
                                     cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
@@ -1062,6 +1145,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.FRENCH -> "Calme"
                                                 AppLanguage.PORTUGUESE -> "Calmo"
                                                 AppLanguage.RUSSIAN -> "Штиль"
+                                                AppLanguage.VIETNAMESE -> "Êm dịu"
                                             }
                                             windSpeed < 20.0 -> when (language) {
                                                 AppLanguage.JAPANESE -> "微風"
@@ -1073,6 +1157,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.FRENCH -> "Léger"
                                                 AppLanguage.PORTUGUESE -> "Fraco"
                                                 AppLanguage.RUSSIAN -> "Слабый"
+                                                AppLanguage.VIETNAMESE -> "Nhẹ"
                                             }
                                             windSpeed < 32.0 -> when (language) {
                                                 AppLanguage.JAPANESE -> "和風"
@@ -1084,6 +1169,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.FRENCH -> "Brise"
                                                 AppLanguage.PORTUGUESE -> "Brisa"
                                                 AppLanguage.RUSSIAN -> "Бриз"
+                                                AppLanguage.VIETNAMESE -> "Gió mát"
                                             }
                                             else -> when (language) {
                                                 AppLanguage.JAPANESE -> "強風"
@@ -1095,6 +1181,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.FRENCH -> "Fort"
                                                 AppLanguage.PORTUGUESE -> "Forte"
                                                 AppLanguage.RUSSIAN -> "Сильный"
+                                                AppLanguage.VIETNAMESE -> "Gió mạnh"
                                             }
                                         }
                                         Text(
@@ -1152,6 +1239,7 @@ private fun HourlyInsightsSection(
                 AppLanguage.FRENCH -> "Points clés sur 24 h"
                 AppLanguage.PORTUGUESE -> "Destaques de 24 horas"
                 AppLanguage.RUSSIAN -> "Сводка за 24 часа"
+                AppLanguage.VIETNAMESE -> "Điểm nổi bật 24 giờ"
             },
             fontFamily = GoogleSansFlex,
             fontSize = 17.sp,
@@ -1174,6 +1262,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.FRENCH -> "Max / Min"
                     AppLanguage.PORTUGUESE -> "Máx. / Mín."
                     AppLanguage.RUSSIAN -> "Макс. / Мин."
+                    AppLanguage.VIETNAMESE -> "Cao / Thấp"
                 },
                 mainText = if (maxTempItem != null && minTempItem != null) {
                     "${temperatureUnit.convert(maxTempItem.tempC)}° / ${temperatureUnit.convert(minTempItem.tempC)}°"
@@ -1189,6 +1278,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.FRENCH -> "Pic à ${maxTempItem.timeLabel}"
                         AppLanguage.PORTUGUESE -> "Máxima às ${maxTempItem.timeLabel}"
                         AppLanguage.RUSSIAN -> "Пик в ${maxTempItem.timeLabel}"
+                        AppLanguage.VIETNAMESE -> "Cao nhất lúc ${maxTempItem.timeLabel}"
                     }
                 } else "",
                 modifier = Modifier.weight(1f)
@@ -1206,6 +1296,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.FRENCH -> "Pic de pluie"
                     AppLanguage.PORTUGUESE -> "Pico de chuva"
                     AppLanguage.RUSSIAN -> "Пик осадков"
+                    AppLanguage.VIETNAMESE -> "Đỉnh mưa"
                 },
                 mainText = if (maxPrecipItem != null) "${maxPrecipItem.precipProb}%" else "0%",
                 subText = if (maxPrecipItem != null && maxPrecipItem.precipProb > 0) {
@@ -1219,6 +1310,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.FRENCH -> "Vers ${maxPrecipItem.timeLabel}"
                         AppLanguage.PORTUGUESE -> "Por volta das ${maxPrecipItem.timeLabel}"
                         AppLanguage.RUSSIAN -> "Около ${maxPrecipItem.timeLabel}"
+                        AppLanguage.VIETNAMESE -> "Khoảng ${maxPrecipItem.timeLabel}"
                     }
                 } else {
                     when (language) {
@@ -1231,6 +1323,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.FRENCH -> "Aucune pluie prévue"
                         AppLanguage.PORTUGUESE -> "Sem previsão de chuva"
                         AppLanguage.RUSSIAN -> "Осадки не ожидаются"
+                        AppLanguage.VIETNAMESE -> "Không dự kiến có mưa"
                     }
                 },
                 modifier = Modifier.weight(1f)
@@ -1253,6 +1346,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.FRENCH -> "Vent max"
                     AppLanguage.PORTUGUESE -> "Vento máx."
                     AppLanguage.RUSSIAN -> "Макс. ветер"
+                    AppLanguage.VIETNAMESE -> "Gió tối đa"
                 },
                 mainText = if (maxWindItem != null) {
                     windSpeedUnit.format(maxWindItem.windSpeedKmH, language)
@@ -1268,6 +1362,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.FRENCH -> "Pic à ${maxWindItem.timeLabel}"
                         AppLanguage.PORTUGUESE -> "Pico às ${maxWindItem.timeLabel}"
                         AppLanguage.RUSSIAN -> "Пик в ${maxWindItem.timeLabel}"
+                        AppLanguage.VIETNAMESE -> "Mạnh nhất lúc ${maxWindItem.timeLabel}"
                     }
                 } else "",
                 modifier = Modifier.weight(1f)
@@ -1285,6 +1380,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.FRENCH -> "Lever / Coucher"
                     AppLanguage.PORTUGUESE -> "Nascer e pôr do sol"
                     AppLanguage.RUSSIAN -> "Восход и закат"
+                    AppLanguage.VIETNAMESE -> "Bình minh & Hoàng hôn"
                 },
                 mainText = "$sunrise / $sunset",
                 subText = when (language) {
@@ -1297,6 +1393,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.FRENCH -> "$daylightHours de jour"
                     AppLanguage.PORTUGUESE -> "$daylightHours de luz"
                     AppLanguage.RUSSIAN -> "Световой день: $daylightHours"
+                    AppLanguage.VIETNAMESE -> "Ban ngày $daylightHours"
                 },
                 modifier = Modifier.weight(1f)
             )
@@ -1397,6 +1494,7 @@ private fun HourlyBreakdownListCard(
                         AppLanguage.FRENCH -> "Détail heure par heure"
                         AppLanguage.PORTUGUESE -> "Detalhes por hora"
                         AppLanguage.RUSSIAN -> "Почасовая сводка"
+                        AppLanguage.VIETNAMESE -> "Chi tiết theo giờ"
                     },
                     fontFamily = GoogleSansFlex,
                     fontSize = 17.sp,
@@ -1414,6 +1512,7 @@ private fun HourlyBreakdownListCard(
                         AppLanguage.FRENCH -> "24 heures"
                         AppLanguage.PORTUGUESE -> "24 horas"
                         AppLanguage.RUSSIAN -> "24 часа"
+                        AppLanguage.VIETNAMESE -> "24 giờ"
                     },
                     fontFamily = GoogleSansFlex,
                     fontSize = 12.sp,

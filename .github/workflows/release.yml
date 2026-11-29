@@ -35,7 +35,7 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: ./gradlew testPlayDebugUnitTest testGithubDebugUnitTest
+        run: ./gradlew :app:testPlayDebugUnitTest :app:testGithubDebugUnitTest --no-daemon
 
       - name: Build GitHub Release APK and Play Release AAB
         env:
@@ -48,7 +48,8 @@ jobs:
           if [[ "${GITHUB_REF:-}" == refs/tags/v* ]]; then
             export VERSION_NAME="${GITHUB_REF_NAME#v}"
           fi
-          ./gradlew assembleGithubRelease bundlePlayRelease --stacktrace
+          ./gradlew :app:assembleGithubRelease --no-daemon --stacktrace
+          ./gradlew :app:bundlePlayRelease --no-daemon --stacktrace
 
       - name: Clean up keystore
         if: always()
@@ -78,8 +79,19 @@ jobs:
             echo "IS_PRERELEASE=false" >> "$GITHUB_ENV"
           fi
 
-      - name: Create GitHub Release (on tag push)
+      - name: Check if GitHub Release already exists
         if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "RELEASE_EXISTS=true" >> "$GITHUB_ENV"
+          else
+            echo "RELEASE_EXISTS=false" >> "$GITHUB_ENV"
+          fi
+
+      - name: Create GitHub Release (on tag push, when not pre-published)
+        if: startsWith(github.ref, 'refs/tags/v') && env.RELEASE_EXISTS != 'true'
         uses: softprops/action-gh-release@v2
         with:
           prerelease: ${{ env.IS_PRERELEASE == 'true' }}

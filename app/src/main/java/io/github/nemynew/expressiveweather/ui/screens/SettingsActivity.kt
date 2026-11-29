@@ -97,6 +97,11 @@ class SettingsActivity : ComponentActivity() {
             val weatherAdaptiveThemeEnabled = themePreset == ThemePreset.WEATHER
             val themeMode = remember(settingsVersion) { repo.getThemeMode() }
             val isFrostedGlassEnabled = remember(settingsVersion) { repo.getFrostedGlassEnabled() }
+            val frostedGlassOpacity = remember(settingsVersion) { repo.getFrostedGlassOpacity() }
+            val hiddenBentoCards = remember(settingsVersion) { repo.getHiddenBentoCards() }
+            val isHomeHourlyVisible = remember(settingsVersion) { repo.isHomeHourlyVisible() }
+            val isHomeWeeklyVisible = remember(settingsVersion) { repo.isHomeWeeklyVisible() }
+            val isHomeRadarVisible = remember(settingsVersion) { repo.isHomeRadarVisible() }
             val accentColorMode = remember(settingsVersion) { repo.getAccentColorMode() }
             val isColorfulShapesEnabled = accentColorMode.isColorful
             val hapticIntensity = remember(settingsVersion) { repo.getHapticIntensity() }
@@ -104,6 +109,9 @@ class SettingsActivity : ComponentActivity() {
             val isRadarDebugZoomEnabled = remember(settingsVersion) { repo.getRadarDebugZoomEnabled() }
             val isRadarDebugSourceEnabled = remember(settingsVersion) { repo.getRadarDebugSourceEnabled() }
             val isShowAllJapanRadarLayersEnabled = remember(settingsVersion) { repo.getShowAllJapanRadarLayers() }
+            val isWindRadarEnabled = remember(settingsVersion) { repo.getWindRadarEnabled() }
+            val isAqiMapEnabled = remember(settingsVersion) { repo.getAqiMapEnabled() }
+            val isAiWeatherSummaryEnabled = remember(settingsVersion) { repo.getAiWeatherSummaryEnabled() }
             val isLiveAlertNotificationEnabled = remember(settingsVersion) { repo.isLiveAlertNotificationEnabled() }
             val alertNotificationThreshold = remember(settingsVersion) { repo.getAlertNotificationThreshold() }
             val isKikikuruTestEnabled = remember(settingsVersion) { repo.getKikikuruTestEnabled() }
@@ -127,6 +135,11 @@ class SettingsActivity : ComponentActivity() {
                 themePreset = themePreset,
                 themeMode = themeMode,
                 isFrostedGlassEnabled = isFrostedGlassEnabled,
+                frostedGlassOpacity = frostedGlassOpacity,
+                hiddenBentoCards = hiddenBentoCards,
+                isHomeHourlyVisible = isHomeHourlyVisible,
+                isHomeWeeklyVisible = isHomeWeeklyVisible,
+                isHomeRadarVisible = isHomeRadarVisible,
                 accentColorMode = accentColorMode,
                 isColorfulShapesEnabled = isColorfulShapesEnabled,
                 hapticIntensity = hapticIntensity,
@@ -134,6 +147,9 @@ class SettingsActivity : ComponentActivity() {
                 isRadarDebugZoomEnabled = isRadarDebugZoomEnabled,
                 isRadarDebugSourceEnabled = isRadarDebugSourceEnabled,
                 isShowAllJapanRadarLayersEnabled = isShowAllJapanRadarLayersEnabled,
+                isWindRadarEnabled = isWindRadarEnabled,
+                isAqiMapEnabled = isAqiMapEnabled,
+                isAiWeatherSummaryEnabled = isAiWeatherSummaryEnabled,
                 isLiveAlertNotificationEnabled = isLiveAlertNotificationEnabled,
                 alertNotificationThreshold = alertNotificationThreshold,
                 isKikikuruTestEnabled = isKikikuruTestEnabled,
@@ -164,6 +180,17 @@ class SettingsActivity : ComponentActivity() {
                     repo.setFrostedGlassEnabled(it)
                     SettingsDataHolder.onToggleFrostedGlass?.invoke(it)
                 },
+                onChangeFrostedGlassOpacity = { opacity ->
+                    repo.setFrostedGlassOpacity(opacity)
+                },
+                onToggleBentoCardVisibility = { card ->
+                    val current = repo.getHiddenBentoCards()
+                    val next = if (card in current) current - card else current + card
+                    repo.setHiddenBentoCards(next)
+                },
+                onToggleHomeHourly = { visible -> repo.setHomeHourlyVisible(visible) },
+                onToggleHomeWeekly = { visible -> repo.setHomeWeeklyVisible(visible) },
+                onToggleHomeRadar = { visible -> repo.setHomeRadarVisible(visible) },
                 onSelectAccentColorMode = { mode ->
                     repo.setAccentColorMode(mode)
                     SettingsDataHolder.onSelectAccentColorMode?.invoke(mode)
@@ -189,6 +216,15 @@ class SettingsActivity : ComponentActivity() {
                 onToggleShowAllJapanRadarLayers = {
                     repo.setShowAllJapanRadarLayers(it)
                     SettingsDataHolder.onToggleShowAllJapanRadarLayers?.invoke(it)
+                },
+                onToggleWindRadar = {
+                    repo.setWindRadarEnabled(it)
+                },
+                onToggleAqiMap = {
+                    repo.setAqiMapEnabled(it)
+                },
+                onToggleAiWeatherSummary = {
+                    repo.setAiWeatherSummaryEnabled(it)
                 },
                 onToggleLiveAlertNotification = { enabled ->
                     repo.setLiveAlertNotificationEnabled(enabled)

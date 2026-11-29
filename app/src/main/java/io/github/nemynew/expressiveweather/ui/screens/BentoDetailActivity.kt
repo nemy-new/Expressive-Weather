@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.nemynew.expressiveweather.data.WeatherRepository
+import io.github.nemynew.expressiveweather.data.localizedName
 import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
 import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
 import io.github.nemynew.expressiveweather.theme.ThemeMode
@@ -100,15 +101,49 @@ class BentoDetailActivity : ComponentActivity() {
                             onBack = { finish() }
                         )
 
-                        BentoCardType.AQI -> AirQualityDetailScreen(
-                            weather = weatherData,
-                            city = city,
-                            language = language,
-                            weatherAdaptiveThemeEnabled = weatherAdaptiveThemeEnabled,
-                            themePreset = themePreset,
-                            themeMode = themeMode,
-                            onBack = { finish() }
-                        )
+                        BentoCardType.AQI -> {
+                            val isAqiMapEnabled = repo.getAqiMapEnabled()
+                            AirQualityDetailScreen(
+                                weather = weatherData,
+                                city = city,
+                                language = language,
+                                weatherAdaptiveThemeEnabled = weatherAdaptiveThemeEnabled,
+                                themePreset = themePreset,
+                                themeMode = themeMode,
+                                onBack = { finish() },
+                                onOpenAqiMap = if (isAqiMapEnabled) {
+                                    {
+                                        io.github.nemynew.expressiveweather.ui.radar.RadarDataHolder.set(
+                                            city = city,
+                                            latitude = city.latitude,
+                                            longitude = city.longitude,
+                                            cityName = city.localizedName(language),
+                                            radarResponse = null,
+                                            language = language,
+                                            weatherAdaptiveThemeEnabled = weatherAdaptiveThemeEnabled,
+                                            themePreset = themePreset,
+                                            themeMode = themeMode,
+                                            country = city.country,
+                                            isDay = weatherData?.isDay ?: true,
+                                            isRadarDebugZoomEnabled = repo.getRadarDebugZoomEnabled(),
+                                            showAllJapanRadarLayers = repo.getShowAllJapanRadarLayers(),
+                                            weatherCondition = weatherData?.condition
+                                        )
+                                        val radarIntent = android.content.Intent(this@BentoDetailActivity, RadarDetailActivity::class.java).apply {
+                                            putExtra("initial_layer_id", "aqi")
+                                            putExtra(WeatherRepository.EXTRA_CITY_JSON, WeatherRepository.encodeCityJson(city))
+                                            putExtra("extra_lat", city.latitude)
+                                            putExtra("extra_lon", city.longitude)
+                                            putExtra("city_name", city.localizedName(language))
+                                            city.country.takeIf { it.isNotBlank() }?.let { putExtra("country", it) }
+                                        }
+                                        startActivity(radarIntent)
+                                    }
+                                } else {
+                                    null
+                                }
+                            )
+                        }
 
                         BentoCardType.HUMIDITY -> HumidityDetailScreen(
                             weather = weatherData,

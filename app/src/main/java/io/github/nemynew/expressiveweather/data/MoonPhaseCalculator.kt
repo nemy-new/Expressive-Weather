@@ -263,6 +263,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Nouvelle lune"
             AppLanguage.PORTUGUESE -> "Lua nova"
             AppLanguage.RUSSIAN -> "Новолуние"
+            AppLanguage.VIETNAMESE -> "Trăng mới"
         }
         MoonPhaseStage.WAXING_CRESCENT -> when (language) {
             AppLanguage.JAPANESE -> "三日月"
@@ -274,6 +275,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Premier croissant"
             AppLanguage.PORTUGUESE -> "Lua crescente"
             AppLanguage.RUSSIAN -> "Растущий серп"
+            AppLanguage.VIETNAMESE -> "Trăng lưỡi liềm đầu tháng"
         }
         MoonPhaseStage.FIRST_QUARTER -> when (language) {
             AppLanguage.JAPANESE -> "上弦の月"
@@ -285,6 +287,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Premier quartier"
             AppLanguage.PORTUGUESE -> "Quarto crescente"
             AppLanguage.RUSSIAN -> "Первая четверть"
+            AppLanguage.VIETNAMESE -> "Trăng bán nguyệt đầu tháng"
         }
         MoonPhaseStage.WAXING_GIBBOUS -> when (language) {
             AppLanguage.JAPANESE -> "十三夜"
@@ -296,6 +299,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Gibbeuse croissante"
             AppLanguage.PORTUGUESE -> "Gibosa crescente"
             AppLanguage.RUSSIAN -> "Растущая луна"
+            AppLanguage.VIETNAMESE -> "Trăng khuyết đầu tháng"
         }
         MoonPhaseStage.FULL_MOON -> when (language) {
             AppLanguage.JAPANESE -> "満月"
@@ -307,6 +311,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Pleine lune"
             AppLanguage.PORTUGUESE -> "Lua cheia"
             AppLanguage.RUSSIAN -> "Полнолуние"
+            AppLanguage.VIETNAMESE -> "Trăng tròn"
         }
         MoonPhaseStage.WANING_GIBBOUS -> when (language) {
             AppLanguage.JAPANESE -> "十六夜"
@@ -318,6 +323,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Gibbeuse décroissante"
             AppLanguage.PORTUGUESE -> "Gibosa minguante"
             AppLanguage.RUSSIAN -> "Убывающая луна"
+            AppLanguage.VIETNAMESE -> "Trăng khuyết cuối tháng"
         }
         MoonPhaseStage.THIRD_QUARTER -> when (language) {
             AppLanguage.JAPANESE -> "下弦の月"
@@ -329,6 +335,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Dernier quartier"
             AppLanguage.PORTUGUESE -> "Quarto minguante"
             AppLanguage.RUSSIAN -> "Последняя четверть"
+            AppLanguage.VIETNAMESE -> "Trăng bán nguyệt cuối tháng"
         }
         MoonPhaseStage.WANING_CRESCENT -> when (language) {
             AppLanguage.JAPANESE -> "有明月"
@@ -340,6 +347,7 @@ object MoonPhaseCalculator {
             AppLanguage.FRENCH -> "Dernier croissant"
             AppLanguage.PORTUGUESE -> "Lua minguante"
             AppLanguage.RUSSIAN -> "Убывающий серп"
+            AppLanguage.VIETNAMESE -> "Trăng lưỡi liềm cuối tháng"
         }
     }
 

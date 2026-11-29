@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-sdk tools:overrideLibrary="com.google.mlkit.genai.prompt,com.google.mlkit.genai.common,com.google.android.aicore,com.google.mlkit.genai.internal" />
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
@@ -14,6 +17,13 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
+    <!-- Xiaomi HyperOS SubScreen / Security Center visibility on Android 11+ -->
+    <queries>
+        <package android:name="com.xiaomi.subscreencenter" />
+        <package android:name="com.miui.securitycenter" />
+        <package android:name="com.miui.powerkeeper" />
+    </queries>
+
     <application
         android:name=".ExpressiveWeatherApp"
         android:allowBackup="true"
@@ -25,9 +35,21 @@
         android:supportsRtl="true"
         android:largeHeap="true"
         android:hardwareAccelerated="true"
+        android:resizeableActivity="true"
         android:windowSoftInputMode="adjustResize"
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.ExpressiveWeather">
+
+        <!-- Xiaomi HyperOS / MIUI 背面ディスプレイ (Xiaomi 18 Pro Max / 17 Pro 妙享背屏)・折りたたみ端末向け宣言 -->
+        <meta-data
+            android:name="miui.rear.policy"
+            android:value="1" />
+        <meta-data
+            android:name="miui.supportAppContinuity"
+            android:value="true" />
+        <meta-data
+            android:name="android.supports_size_changes"
+            android:value="true" />
 
         <!-- Google Maps API Key (Injected via Gradle manifestPlaceholders from local.properties / env) -->
         <meta-data
@@ -38,6 +60,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            android:resizeableActivity="true"
             android:label="@string/app_name"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -45,6 +68,38 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 背面ディスプレイ専用天気ダッシュボード (Xiaomi 18 Pro Max / 17 Pro / Flip / Fold) -->
+        <activity
+            android:name=".ui.rear.RearDisplayActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="io.github.nemynew.expressiveweather.rear"
+            android:excludeFromRecents="true"
+            android:allowEmbedded="true"
+            android:resizeableActivity="true"
+            android:supportsPictureInPicture="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode"
+            android:label="@string/app_name">
+            <meta-data
+                android:name="miui.rear.policy"
+                android:value="1" />
+            <meta-data
+                android:name="android.window.PROPERTY_COMPAT_ALLOW_RESIZEABLE_ACTIVITY_OVERRIDES"
+                android:value="true" />
+        </activity>
+
+        <activity
+            android:name=".ui.rear.RearDisplaySettingsActivity"
+            android:exported="false" />
+
+        <!-- Android DayDream（スクリーンセーバー）設定 Activity（OS 設定の歯車ボタンからも起動可能） -->
+        <activity
+            android:name=".ui.dream.DreamSettingsActivity"
+            android:exported="true"
+            android:label="@string/dream_name" />
 
         <activity
             android:name=".ui.screens.WindDetailActivity"
@@ -65,6 +120,14 @@
 
         <activity
             android:name=".ui.screens.LanguageSelectionActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.screens.AppInfoActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.screens.ExperimentalFeaturesActivity"
             android:exported="false" />
 
         <activity
@@ -105,6 +168,34 @@
             android:exported="false"
             android:foregroundServiceType="dataSync|location" />
 
+        <!-- 背面ディスプレイ ワンタップ起動 クイック設定タイル -->
+        <service
+            android:name=".ui.rear.RearDisplayTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_fluent_weather_partly_cloudy_day_24"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Android DayDream（スクリーンセーバー / 充電スタンド / Pixel Tablet ハブモード） -->
+        <service
+            android:name=".ui.dream.WeatherDreamService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/dream_name"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/weather_dream_info" />
+        </service>
+
         <!-- 雨雲接近通知のユーザー消去検知レシーバー (内部専用) -->
         <receiver
             android:name=".data.PrecipitationLiveDismissReceiver"
@@ -144,6 +235,9 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_compact" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/widget_info_samsung_cover" />
         </receiver>
 
         <!-- ホーム画面ウィジェット（ワイド中 4x2） -->
@@ -157,6 +251,9 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_medium" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/widget_info_samsung_cover" />
         </receiver>
 
         <!-- ホーム画面ウィジェット（ダッシュボード大 4x4） -->
@@ -172,6 +269,22 @@
                 android:resource="@xml/widget_info_large" />
         </receiver>
 
+        <!-- ホーム画面ウィジェット（週間予報 4x3） -->
+        <receiver
+            android:name=".ui.widget.WeatherWidgetWeeklyProvider"
+            android:exported="true"
+            android:label="@string/widget_name_weekly">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_weekly" />
+        </receiver>
+
         <!-- ホーム画面ウィジェット（Material Shape 2x2） -->
         <receiver
             android:name=".ui.widget.WeatherWidgetShapeProvider"
@@ -183,6 +296,9 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_shape" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/widget_info_samsung_cover" />
         </receiver>
 
         <!-- ホーム画面ウィジェット（Material You 雨雲レーダー 4x2） -->
@@ -196,7 +312,23 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_radar" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/widget_info_samsung_cover" />
         </receiver>
+
+        <!-- Wear OS コンパニオンからの更新リクエスト受信サービス -->
+        <service
+            android:name=".data.PhoneWearMessageListenerService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data
+                    android:host="*"
+                    android:pathPrefix="/expressive_weather/"
+                    android:scheme="wear" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

@@ -82,14 +82,24 @@ class WidgetUiModelBuilderTest {
         assertEquals(WidgetSizeTier.COMPACT, WidgetSizeTier.fromSizeDp(280f, 130f, WidgetSizeTier.COMPACT))
         assertEquals(WidgetSizeTier.COMPACT, WidgetSizeTier.fromSizeDp(390f, 260f, WidgetSizeTier.COMPACT))
 
-        // 中・大ウィジェットは従来通りレスポンシブにレイアウトを切り替える
+        // 中ウィジェットは高さが増えても大ウィジェット（日別予報あり）へ昇格しない
         assertEquals(WidgetSizeTier.WIDE_HOURLY, WidgetSizeTier.fromSizeDp(630f, 105f, WidgetSizeTier.MEDIUM))
         assertEquals(WidgetSizeTier.WIDE_HOURLY, WidgetSizeTier.fromSizeDp(520f, 128f, WidgetSizeTier.MEDIUM))
         assertEquals(WidgetSizeTier.COMPACT, WidgetSizeTier.fromSizeDp(140f, 130f, WidgetSizeTier.MEDIUM))
         assertEquals(WidgetSizeTier.MEDIUM, WidgetSizeTier.fromSizeDp(280f, 130f, WidgetSizeTier.MEDIUM))
-        assertEquals(WidgetSizeTier.LARGE, WidgetSizeTier.fromSizeDp(280f, 240f, WidgetSizeTier.MEDIUM))
+        assertEquals(WidgetSizeTier.MEDIUM, WidgetSizeTier.fromSizeDp(280f, 240f, WidgetSizeTier.MEDIUM))
+        assertEquals(WidgetSizeTier.MEDIUM, WidgetSizeTier.fromSizeDp(320f, 320f, WidgetSizeTier.MEDIUM))
+
+        // 大ウィジェットはサイズに関わらず常に大ダッシュボード（時間別＋日別）として描画する
         assertEquals(WidgetSizeTier.LARGE, WidgetSizeTier.fromSizeDp(280f, 320f, WidgetSizeTier.LARGE))
+        assertEquals(WidgetSizeTier.LARGE, WidgetSizeTier.fromSizeDp(280f, 180f, WidgetSizeTier.LARGE))
         assertEquals(WidgetSizeTier.LARGE, WidgetSizeTier.fromSizeDp(0f, 0f, WidgetSizeTier.LARGE))
+
+        // 週間予報ウィジェット (#20) はサイズに関わらず常に週間予報専用レイアウトとして描画する
+        assertEquals(WidgetSizeTier.WEEKLY, WidgetSizeTier.fromSizeDp(280f, 220f, WidgetSizeTier.WEEKLY))
+        assertEquals(WidgetSizeTier.WEEKLY, WidgetSizeTier.fromSizeDp(180f, 150f, WidgetSizeTier.WEEKLY))
+        assertEquals(WidgetSizeTier.WEEKLY, WidgetSizeTier.fromSizeDp(420f, 360f, WidgetSizeTier.WEEKLY))
+        assertEquals(WidgetSizeTier.WEEKLY, WidgetSizeTier.fromSizeDp(0f, 0f, WidgetSizeTier.WEEKLY))
     }
 
     @Test
@@ -161,27 +171,67 @@ class WidgetUiModelBuilderTest {
     }
 
     @Test
-    fun build_omitsKikikuruAndDisasterAlertBannersFromWidgets() {
+    fun build_populatesAlertBannerWhenWarningsAreActiveAndNullOtherwise() {
         val cfg = WidgetConfig(appWidgetId = 12, showAlertsAndNowcast = true)
-        val nowcast = PrecipitationNowcast(
-            status = RainStatus.RAIN_APPROACHING,
-            headline = "あと15分で雨が降り出します",
-            subText = "傘をお持ちください",
-            minutelyPoints = listOf(
-                MinutelyRainPoint("13:35", 0L, 0.2),
-                MinutelyRainPoint("13:45", 0L, 1.5),
-                MinutelyRainPoint("13:55", 0L, 3.0)
-            )
+
+        // 1. 警報・注意報がない平常時はバナーなし
+        val calmModel = WidgetUiModelBuilder.build(
+            config = cfg,
+            weather = sampleWeather(),
+            language = AppLanguage.JAPANESE,
+            temperatureUnit = TemperatureUnit.CELSIUS,
+            windSpeedUnit = WindSpeedUnit.MS,
+            fallbackCity = tokyo
         )
+        assertNull(calmModel.alertBanner)
+
+        // 2. 気象庁 警報＋注意報が複数発表中 → 警報を優先し件数サフィックス付きで表示 (#25)
         val jmaAlert = MunicipalityAlertInfo(
             municipalityName = "千代田区",
             alertLevel = AlertLevel.LEVEL_3,
-            activeWarnings = listOf(MunicipalityWarningItem("03", "大雨警報", "発表", isWarning = true))
+            activeWarnings = listOf(
+                MunicipalityWarningItem("10", "雷注意報", "発表", isWarning = false),
+                MunicipalityWarningItem("03", "大雨警報", "発表", isWarning = true)
+            )
         )
-        val model = WidgetUiModelBuilder.build(
+        val jmaModel = WidgetUiModelBuilder.build(
+            config = cfg,
+            weather = sampleWeather(alertInfo = jmaAlert),
+            language = AppLanguage.JAPANESE,
+            temperatureUnit = TemperatureUnit.CELSIUS,
+            windSpeedUnit = WindSpeedUnit.MS,
+            fallbackCity = tokyo
+        )
+        val jmaBanner = jmaModel.alertBanner
+        assertNotNull(jmaBanner)
+        assertEquals("大雨警報 ほか1件", jmaBanner?.headline)
+        assertTrue(jmaBanner?.isDisasterAlert == true)
+        assertEquals(0xFFD32F2F.toInt(), jmaBanner?.badgeColorArgb)
+
+        // 3. 注意報のみ (レベル2) → 濃橙バナー・isDisasterAlert=false
+        val advisoryInfo = MunicipalityAlertInfo(
+            municipalityName = "千代田区",
+            alertLevel = AlertLevel.LEVEL_2,
+            activeWarnings = listOf(
+                MunicipalityWarningItem("10", "雷注意報", "発表", isWarning = false)
+            )
+        )
+        val advisoryModel = WidgetUiModelBuilder.build(
+            config = cfg,
+            weather = sampleWeather(alertInfo = advisoryInfo),
+            language = AppLanguage.JAPANESE,
+            temperatureUnit = TemperatureUnit.CELSIUS,
+            windSpeedUnit = WindSpeedUnit.MS,
+            fallbackCity = tokyo
+        )
+        assertEquals("雷注意報", advisoryModel.alertBanner?.headline)
+        assertFalse(advisoryModel.alertBanner?.isDisasterAlert == true)
+        assertEquals(0xFFE65100.toInt(), advisoryModel.alertBanner?.badgeColorArgb)
+
+        // 4. 海外アラート (NWS) のフォールバック表示
+        val globalModel = WidgetUiModelBuilder.build(
             config = cfg,
             weather = sampleWeather(
-                alertInfo = jmaAlert,
                 globalAlerts = listOf(
                     GlobalAlertItem(
                         id = "nws1",
@@ -192,15 +242,16 @@ class WidgetUiModelBuilderTest {
                         headline = "Storm incoming",
                         description = "Details"
                     )
-                ),
-                nowcast = nowcast
+                )
             ),
-            language = AppLanguage.JAPANESE,
-            temperatureUnit = TemperatureUnit.CELSIUS,
-            windSpeedUnit = WindSpeedUnit.MS,
+            language = AppLanguage.ENGLISH,
+            temperatureUnit = TemperatureUnit.FAHRENHEIT,
+            windSpeedUnit = WindSpeedUnit.MPH,
             fallbackCity = tokyo
         )
-        assertNull(model.alertBanner)
+        assertNotNull(globalModel.alertBanner)
+        assertEquals("Severe Thunderstorm Warning", globalModel.alertBanner?.headline)
+        assertTrue(globalModel.alertBanner?.isDisasterAlert == true)
     }
 
     @Test
@@ -221,6 +272,23 @@ class WidgetUiModelBuilderTest {
         assertEquals(MaterialWidgetShape.PILL, decoded.shapeType)
         assertFalse(decoded.showCityOnShape)
         assertEquals(0.72f, decoded.glassOpacity, 0.001f)
+        assertTrue(decoded.showLocationIcon)
+
+        val hiddenLocCfg = WidgetConfig(
+            appWidgetId = 78,
+            useCurrentLocation = true,
+            showLocationIcon = false
+        )
+        val hiddenLocModel = WidgetUiModelBuilder.build(
+            config = hiddenLocCfg,
+            weather = sampleWeather(),
+            language = AppLanguage.JAPANESE,
+            temperatureUnit = TemperatureUnit.CELSIUS,
+            windSpeedUnit = WindSpeedUnit.MS,
+            fallbackCity = tokyo
+        )
+        assertTrue(hiddenLocModel.isCurrentLocation)
+        assertFalse(hiddenLocModel.showLocationIcon)
 
         val frostedCfg = WidgetConfig(
             appWidgetId = 77,

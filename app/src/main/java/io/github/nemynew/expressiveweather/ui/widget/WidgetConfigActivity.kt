@@ -140,6 +140,8 @@ class WidgetConfigActivity : ComponentActivity() {
         val providerInfo = AppWidgetManager.getInstance(applicationContext)?.getAppWidgetInfo(appWidgetId)
         val isCompactWidget = (providerInfo?.provider?.className == WeatherWidgetCompactProvider::class.java.name) ||
             (io.github.nemynew.expressiveweather.BuildConfig.DEBUG && intent?.getBooleanExtra("preview_compact", false) == true)
+        val isWeeklyWidget = (providerInfo?.provider?.className == WeatherWidgetWeeklyProvider::class.java.name) ||
+            (io.github.nemynew.expressiveweather.BuildConfig.DEBUG && intent?.getBooleanExtra("preview_weekly", false) == true)
         val isShapeWidget = (providerInfo?.provider?.className == WeatherWidgetShapeProvider::class.java.name) ||
             (io.github.nemynew.expressiveweather.BuildConfig.DEBUG && intent?.getBooleanExtra("preview_shape", false) == true)
         val isRadarWidget = (providerInfo?.provider?.className == WeatherWidgetRadarProvider::class.java.name) ||
@@ -160,6 +162,7 @@ class WidgetConfigActivity : ComponentActivity() {
                 WidgetConfigScreen(
                     initialConfig = initialConfig,
                     isCompactWidget = isCompactWidget,
+                    isWeeklyWidget = isWeeklyWidget,
                     isShapeWidget = isShapeWidget,
                     isRadarWidget = isRadarWidget,
                     language = language,
@@ -194,6 +197,7 @@ class WidgetConfigActivity : ComponentActivity() {
 private fun WidgetConfigScreen(
     initialConfig: WidgetConfig,
     isCompactWidget: Boolean,
+    isWeeklyWidget: Boolean,
     isShapeWidget: Boolean,
     isRadarWidget: Boolean,
     language: AppLanguage,
@@ -210,6 +214,7 @@ private fun WidgetConfigScreen(
     var selectedStyle by remember { mutableStateOf(initialConfig.style) }
     var glassOpacity by remember { mutableFloatStateOf(initialConfig.glassOpacity.coerceIn(0.15f, 0.95f)) }
     var selectedShape by remember { mutableStateOf(initialConfig.shapeType) }
+    var showLocationIcon by remember { mutableStateOf(initialConfig.showLocationIcon) }
 
     var savedCities by remember { mutableStateOf<List<City>>(emptyList()) }
     var searchQuery by remember { mutableStateOf("") }
@@ -248,7 +253,8 @@ private fun WidgetConfigScreen(
         showRefreshButton = false,
         shapeType = selectedShape,
         showCityOnShape = false,
-        glassOpacity = glassOpacity
+        glassOpacity = glassOpacity,
+        showLocationIcon = showLocationIcon
     )
 
     val titleText = when (language) {
@@ -261,6 +267,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Paramètres du widget"
         AppLanguage.PORTUGUESE -> "Configurações do widget"
         AppLanguage.RUSSIAN -> "Настройки виджета"
+        AppLanguage.VIETNAMESE -> "Cài đặt tiện ích"
     }
     val locationSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "表示する地域"
@@ -272,6 +279,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Lieu"
         AppLanguage.PORTUGUESE -> "Localização"
         AppLanguage.RUSSIAN -> "Местоположение"
+        AppLanguage.VIETNAMESE -> "Vị trí"
     }
     val currentLocLabel = when (language) {
         AppLanguage.JAPANESE -> "現在地 (GPS自動追従)"
@@ -283,6 +291,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Position actuelle (GPS auto)"
         AppLanguage.PORTUGUESE -> "Localização atual (GPS automático)"
         AppLanguage.RUSSIAN -> "Текущее место (Авто GPS)"
+        AppLanguage.VIETNAMESE -> "Vị trí hiện tại (Tự động GPS)"
     }
     val styleSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "外観スタイル"
@@ -294,6 +303,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Style d'apparence"
         AppLanguage.PORTUGUESE -> "Estilo de aparência"
         AppLanguage.RUSSIAN -> "Стиль оформления"
+        AppLanguage.VIETNAMESE -> "Kiểu giao diện"
     }
     val optionsSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "表示オプション"
@@ -305,6 +315,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Options d'affichage"
         AppLanguage.PORTUGUESE -> "Opções de exibição"
         AppLanguage.RUSSIAN -> "Параметры отображения"
+        AppLanguage.VIETNAMESE -> "Tùy chọn hiển thị"
     }
     val alertToggleLabel = when (language) {
         AppLanguage.JAPANESE -> "雨雲接近・キキクル警報を表示"
@@ -316,6 +327,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Afficher alertes et pluie imminente"
         AppLanguage.PORTUGUESE -> "Mostrar alertas e previsão de chuva"
         AppLanguage.RUSSIAN -> "Показывать осадки и оповещения"
+        AppLanguage.VIETNAMESE -> "Hiển thị dự báo mưa & cảnh báo"
     }
     val refreshToggleLabel = when (language) {
         AppLanguage.JAPANESE -> "クイック更新ボタンを表示"
@@ -327,6 +339,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Afficher le bouton d'actualisation rapide"
         AppLanguage.PORTUGUESE -> "Mostrar botão de atualização rápida"
         AppLanguage.RUSSIAN -> "Кнопка быстрого обновления"
+        AppLanguage.VIETNAMESE -> "Hiển thị nút làm mới nhanh"
     }
     val searchPlaceholder = when (language) {
         AppLanguage.JAPANESE -> "都市名を検索して固定…"
@@ -338,6 +351,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Rechercher une ville à épingler…"
         AppLanguage.PORTUGUESE -> "Pesquisar uma cidade para fixar…"
         AppLanguage.RUSSIAN -> "Поиск города для закрепления…"
+        AppLanguage.VIETNAMESE -> "Tìm thành phố để ghim…"
     }
     val applyText = when (language) {
         AppLanguage.JAPANESE -> "ウィジェットを適用"
@@ -349,6 +363,7 @@ private fun WidgetConfigScreen(
         AppLanguage.FRENCH -> "Appliquer le widget"
         AppLanguage.PORTUGUESE -> "Aplicar widget"
         AppLanguage.RUSSIAN -> "Применить виджет"
+        AppLanguage.VIETNAMESE -> "Áp dụng tiện ích"
     }
 
     Scaffold(
@@ -373,6 +388,7 @@ private fun WidgetConfigScreen(
                             AppLanguage.FRENCH -> "Fermer"
                             AppLanguage.PORTUGUESE -> "Fechar"
                             AppLanguage.RUSSIAN -> "Закрыть"
+                            AppLanguage.VIETNAMESE -> "Đóng"
                         }
                         Icon(Icons.Rounded.Close, contentDescription = closeDesc)
                     }
@@ -454,6 +470,16 @@ private fun WidgetConfigScreen(
                             windUnit = windUnit
                         )
                     }
+                    isWeeklyWidget -> {
+                        WidgetWeeklyLivePreviewCard(
+                            config = draftConfig,
+                            weather = previewWeather,
+                            fallbackCity = activeTargetCity,
+                            language = language,
+                            tempUnit = tempUnit,
+                            windUnit = windUnit
+                        )
+                    }
                     else -> {
                         WidgetLivePreviewCard(
                             config = draftConfig,
@@ -480,6 +506,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.FRENCH -> "Forme Material"
                         AppLanguage.PORTUGUESE -> "Forma Material"
                         AppLanguage.RUSSIAN -> "Форма Material"
+                        AppLanguage.VIETNAMESE -> "Hình khối Material"
                     }
                     SectionHeader(icon = Icons.Rounded.AutoAwesome, title = shapeSectionTitle)
                     Spacer(Modifier.height(8.dp))
@@ -562,6 +589,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.FRENCH -> "Opacité translucide"
                         AppLanguage.PORTUGUESE -> "Opacidade translúcida"
                         AppLanguage.RUSSIAN -> "Непрозрачность"
+                        AppLanguage.VIETNAMESE -> "Độ mờ đục"
                     }
                     val opacityHint = when (language) {
                         AppLanguage.JAPANESE -> "Material You カラーの濃さと透明度を調整します（左：透明寄り / 右：濃いめ）"
@@ -573,6 +601,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.FRENCH -> "Ajuste l'intensité et la transparence de la teinte Material You"
                         AppLanguage.PORTUGUESE -> "Ajuste a intensidade e a transparência da cor Material You"
                         AppLanguage.RUSSIAN -> "Настройте насыщенность и прозрачность оттенка Material You"
+                        AppLanguage.VIETNAMESE -> "Điều chỉnh độ đậm màu và độ trong suốt của Material You"
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
@@ -634,6 +663,73 @@ private fun WidgetConfigScreen(
                     }
                 )
 
+                // 現在地アイコン表示トグル（現在地選択時のみ・Shapeウィジェット以外）
+                AnimatedVisibility(visible = useCurrentLocation && !isShapeWidget) {
+                    val locationIconToggleTitle = when (language) {
+                        AppLanguage.JAPANESE -> "現在地アイコンを表示"
+                        AppLanguage.KOREAN -> "현재 위치 아이콘 표시"
+                        AppLanguage.ENGLISH -> "Show current location icon"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "显示当前位置图标"
+                        AppLanguage.TRADITIONAL_CHINESE -> "顯示目前位置圖示"
+                        AppLanguage.SPANISH -> "Mostrar icono de ubicación actual"
+                        AppLanguage.FRENCH -> "Afficher l'icône de position actuelle"
+                        AppLanguage.PORTUGUESE -> "Mostrar ícone de localização atual"
+                        AppLanguage.RUSSIAN -> "Показывать значок геолокации"
+                        AppLanguage.VIETNAMESE -> "Hiển thị biểu tượng vị trí hiện tại"
+                    }
+                    val locationIconToggleDesc = when (language) {
+                        AppLanguage.JAPANESE -> "オフにすると都市名の横の現在地マークを非表示にします"
+                        AppLanguage.KOREAN -> "끄면 도시 이름 옆의 현재 위치 아이콘을 숨깁니다"
+                        AppLanguage.ENGLISH -> "Turn off to hide the GPS icon next to the city name"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "关闭后将隐藏城市名旁边的定位图标"
+                        AppLanguage.TRADITIONAL_CHINESE -> "關閉後將隱藏城市名稱旁的定位圖示"
+                        AppLanguage.SPANISH -> "Desactívalo para ocultar el icono GPS junto a la ciudad"
+                        AppLanguage.FRENCH -> "Désactivez pour masquer l'icône GPS à côté de la ville"
+                        AppLanguage.PORTUGUESE -> "Desative para ocultar o ícone de GPS ao lado da cidade"
+                        AppLanguage.RUSSIAN -> "Выключите, чтобы скрыть значок GPS рядом с городом"
+                        AppLanguage.VIETNAMESE -> "Tắt để ẩn biểu tượng GPS bên cạnh tên thành phố"
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.MyLocation,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = locationIconToggleTitle,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = locationIconToggleDesc,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Switch(
+                                checked = showLocationIcon,
+                                onCheckedChange = { showLocationIcon = it }
+                            )
+                        }
+                    }
+                }
+
                 Spacer(Modifier.height(8.dp))
 
                 // 都市検索バー
@@ -657,6 +753,7 @@ private fun WidgetConfigScreen(
                                     AppLanguage.FRENCH -> "Effacer la recherche"
                                     AppLanguage.PORTUGUESE -> "Limpar pesquisa"
                                     AppLanguage.RUSSIAN -> "Очистить поиск"
+                                    AppLanguage.VIETNAMESE -> "Xóa tìm kiếm"
                                 }
                                 Icon(Icons.Rounded.Close, contentDescription = clearDesc)
                             }
@@ -722,6 +819,7 @@ private fun WidgetConfigScreen(
         }
     }
 }
+
 
 @Composable
 private fun SectionHeader(
@@ -1091,7 +1189,7 @@ private fun WidgetRadarLivePreviewCard(
                     .padding(start = 10.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (model.isCurrentLocation) {
+                    if (model.showLocationIcon) {
                         Icon(
                             Icons.Rounded.MyLocation,
                             contentDescription = null,
@@ -1186,6 +1284,7 @@ private fun WidgetRadarLivePreviewCard(
     }
 }
 
+
 @Composable
 private fun WidgetCompactLivePreviewCard(
     config: WidgetConfig,
@@ -1264,7 +1363,7 @@ private fun WidgetCompactLivePreviewCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (model.isCurrentLocation) {
+                    if (model.showLocationIcon) {
                         Icon(
                             Icons.Rounded.MyLocation,
                             contentDescription = null,
@@ -1411,7 +1510,7 @@ private fun WidgetLivePreviewCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (model.isCurrentLocation) {
+                        if (model.showLocationIcon) {
                             Icon(
                                 Icons.Rounded.MyLocation,
                                 contentDescription = null,
@@ -1448,6 +1547,24 @@ private fun WidgetLivePreviewCard(
                     fontWeight = FontWeight.Medium,
                     fontSize = 38.sp
                 )
+            }
+
+            model.alertBanner?.let { banner ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(banner.badgeColorArgb).copy(alpha = 0.90f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "⚠ ${banner.headline}",
+                        color = Color.White,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             val previewHours = model.hourlyItems.take(5)
@@ -1497,6 +1614,203 @@ private fun WidgetLivePreviewCard(
                                 color = itemPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetWeeklyLivePreviewCard(
+    config: WidgetConfig,
+    weather: WeatherData?,
+    fallbackCity: City,
+    language: AppLanguage,
+    tempUnit: TemperatureUnit,
+    windUnit: WindSpeedUnit
+) {
+    val context = LocalContext.current
+    val isDark = isSystemInDarkTheme()
+    val model = remember(config, weather, fallbackCity, language, tempUnit, windUnit) {
+        WidgetUiModelBuilder.build(
+            config = config,
+            weather = weather,
+            language = language,
+            temperatureUnit = tempUnit,
+            windSpeedUnit = windUnit,
+            fallbackCity = fallbackCity
+        )
+    }
+
+    val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+    val myPalette = remember(context, isDark) {
+        WidgetCanvasRenderer.resolveMaterialYouPalette(context, isDark)
+    }
+    val colors = remember(myPalette, config.style, config.glassOpacity, isDark) {
+        resolvePreviewSurfaceColors(myPalette, config, isDark)
+    }
+    val bgBitmap = remember(config.style, glassOpacity, model.condition, model.isDay, isDark, myPalette) {
+        WidgetCanvasRenderer.renderBackgroundBitmap(
+            context = context,
+            sizeTier = WidgetSizeTier.WEEKLY,
+            style = config.style,
+            condition = model.condition,
+            isDay = model.isDay,
+            isSystemDark = isDark,
+            myPalette = myPalette,
+            glassOpacity = glassOpacity
+        )
+    }
+
+    val fgPrimary = colors.fgPrimary
+    val fgSecondary = colors.fgSecondary
+    val accentColor = Color(myPalette.accentColor)
+    val weekRange = (model.weekMaxTemp - model.weekMinTemp).coerceAtLeast(1).toFloat()
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(
+                if (colors.isFrosted) {
+                    Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.32f)
+                } else {
+                    Color.Transparent
+                }
+            )
+    ) {
+        Image(
+            bitmap = bgBitmap.asImageBitmap(),
+            contentDescription = null,
+            modifier = Modifier.matchParentSize(),
+            contentScale = ContentScale.FillBounds
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (model.showLocationIcon) {
+                    Icon(
+                        Icons.Rounded.MyLocation,
+                        contentDescription = null,
+                        tint = fgPrimary,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    text = model.cityName,
+                    color = fgPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Icon(
+                    painter = painterResource(WeatherIconHelper.getConditionDrawable(model.condition, model.isDay)),
+                    contentDescription = null,
+                    tint = Color(WidgetCanvasRenderer.getConditionIconTint(model.condition, model.isDay, colors.isLightSurface)),
+                    modifier = Modifier.size(22.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = model.currentTempText,
+                    color = fgPrimary,
+                    fontFamily = GoogleSansFlex,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp
+                )
+            }
+
+            model.alertBanner?.let { banner ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color(banner.badgeColorArgb).copy(alpha = 0.90f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "⚠ ${banner.headline}",
+                        color = Color.White,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            val previewDays = model.dailyItems.take(7)
+            if (previewDays.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    previewDays.forEach { day ->
+                        val startFrac = ((day.minTempVal - model.weekMinTemp) / weekRange).coerceIn(0f, 0.9f)
+                        val endFrac = ((day.maxTempVal - model.weekMinTemp) / weekRange).coerceIn(startFrac + 0.1f, 1f)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = day.dayLabel,
+                                color = fgSecondary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                modifier = Modifier.width(42.dp),
+                                maxLines = 1
+                            )
+                            Icon(
+                                painter = painterResource(WeatherIconHelper.getConditionDrawable(day.condition, isDay = true)),
+                                contentDescription = null,
+                                tint = Color(WidgetCanvasRenderer.getConditionIconTint(day.condition, isDay = true, colors.isLightSurface)),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = "${day.minTempVal}°",
+                                color = fgSecondary,
+                                fontSize = 12.sp,
+                                modifier = Modifier.width(30.dp)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(5.dp)
+                                    .clip(CircleShape)
+                                    .background(accentColor.copy(alpha = 0.25f))
+                            ) {
+                                Row(modifier = Modifier.fillMaxSize()) {
+                                    if (startFrac > 0.01f) {
+                                        Spacer(modifier = Modifier.weight(startFrac))
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .weight((endFrac - startFrac).coerceAtLeast(0.08f))
+                                            .fillMaxHeight()
+                                            .clip(CircleShape)
+                                            .background(accentColor)
+                                    )
+                                    if (1f - endFrac > 0.01f) {
+                                        Spacer(modifier = Modifier.weight(1f - endFrac))
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "${day.maxTempVal}°",
+                                color = fgPrimary,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.width(30.dp)
                             )
                         }
                     }

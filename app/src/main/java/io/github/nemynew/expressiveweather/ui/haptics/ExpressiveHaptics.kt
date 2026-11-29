@@ -42,6 +42,7 @@ enum class HapticDeviceProfile(
     val labelFr: String,
     val labelPt: String,
     val labelRu: String,
+    val labelVi: String,
     val labelEn: String
 ) {
     /** Google Pixel 等のプリミティブ完全対応 LRA (線形共振アクチュエータ) */
@@ -55,6 +56,7 @@ enum class HapticDeviceProfile(
         "LRA haute définition (primitives)",
         "LRA de alta definição (primitivas)",
         "Высокоточный LRA (примитивы)",
+        "LRA độ nét cao (hiệu ứng gốc)",
         "High-Def LRA (Composition Primitives)"
     ),
 
@@ -68,6 +70,7 @@ enum class HapticDeviceProfile(
         "LRA HD Samsung Galaxy",
         "LRA HD Samsung Galaxy",
         "LRA HD Samsung Galaxy",
+        "Samsung Galaxy HD LRA",
         "Samsung Galaxy HD LRA",
         "Samsung Galaxy HD LRA"
     ),
@@ -83,6 +86,7 @@ enum class HapticDeviceProfile(
         "Forme d'onde à amplitude contrôlée",
         "Forma de onda com controle de amplitude",
         "Волновая форма с контролем амплитуды",
+        "Dạng sóng điều khiển biên độ",
         "Amplitude-Controlled Waveform"
     ),
 
@@ -97,6 +101,7 @@ enum class HapticDeviceProfile(
         "Impulsion temporisée (ERM)",
         "Pulso temporizado (ERM)",
         "Временной импульс (ERM)",
+        "Xung hẹn giờ (ERM)",
         "Timed Pulse (ERM)"
     ),
 
@@ -111,6 +116,7 @@ enum class HapticDeviceProfile(
         "Aucun matériel de vibration",
         "Sem hardware de vibração",
         "Нет вибромотора",
+        "Không có phần cứng rung",
         "No Vibrator Hardware"
     )
     ;
@@ -124,6 +130,7 @@ enum class HapticDeviceProfile(
         AppLanguage.FRENCH -> labelFr
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
+        AppLanguage.VIETNAMESE -> labelVi
         AppLanguage.ENGLISH -> labelEn
     }
 }

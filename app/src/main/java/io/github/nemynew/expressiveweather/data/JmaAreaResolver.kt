@@ -33,14 +33,15 @@ object JmaAreaResolver {
 
     val OFFICES = listOf(
         // 北海道 (8管区・地方気象台・測候所)
-        JmaOffice("011000", "宗谷地方", "稚内地方気象台", 45.415, 141.678, listOf("宗谷", "稚内", "利尻", "礼文")),
-        JmaOffice("012000", "上川・留萌地方", "旭川地方気象台", 43.771, 142.365, listOf("上川", "留萌", "旭川", "富良野", "名寄")),
-        JmaOffice("013000", "網走・北見・紋別地方", "網走地方気象台", 44.018, 144.272, listOf("網走", "北見", "紋別", "オホーツク")),
-        JmaOffice("014030", "十勝地方", "帯広測候所", 42.924, 143.205, listOf("十勝", "帯広")),
-        JmaOffice("014100", "釧路・根室地方", "釧路地方気象台", 42.985, 144.385, listOf("釧路", "根室")),
-        JmaOffice("015000", "胆振・日高地方", "室蘭地方気象台", 42.315, 140.974, listOf("胆振", "日高", "室蘭", "苫小牧", "浦河")),
-        JmaOffice("016000", "石狩・空知・後志地方", "札幌管区気象台", 43.060, 141.329, listOf("北海道", "札幌", "石狩", "空知", "後志", "小樽", "岩見沢")),
-        JmaOffice("017000", "渡島・檜山地方", "函館地方気象台", 41.817, 140.753, listOf("渡島", "檜山", "函館", "江差")),
+        // ※「北海道」全域キーワードを札幌に置くと道内他都市（旭川・函館・釧路等）の country="日本 北海道" を誤爆上書きするため置かない
+        JmaOffice("011000", "宗谷地方", "稚内地方気象台", 45.415, 141.678, listOf("宗谷", "稚内", "利尻", "礼文", "Wakkanai")),
+        JmaOffice("012000", "上川・留萌地方", "旭川地方気象台", 43.771, 142.365, listOf("上川", "留萌", "旭川", "富良野", "名寄", "Asahikawa", "Furano")),
+        JmaOffice("013000", "網走・北見・紋別地方", "網走地方気象台", 44.018, 144.272, listOf("網走", "北見", "紋別", "オホーツク", "Abashiri", "Kitami")),
+        JmaOffice("014030", "十勝地方", "帯広測候所", 42.924, 143.205, listOf("十勝", "帯広", "Obihiro")),
+        JmaOffice("014100", "釧路・根室地方", "釧路地方気象台", 42.985, 144.385, listOf("釧路", "根室", "Kushiro")),
+        JmaOffice("015000", "胆振・日高地方", "室蘭地方気象台", 42.315, 140.974, listOf("胆振", "日高", "室蘭", "苫小牧", "浦河", "Muroran", "Tomakomai")),
+        JmaOffice("016000", "石狩・空知・後志地方", "札幌管区気象台", 43.060, 141.329, listOf("札幌", "石狩", "空知", "後志", "小樽", "岩見沢", "Sapporo", "Otaru")),
+        JmaOffice("017000", "渡島・檜山地方", "函館地方気象台", 41.817, 140.753, listOf("渡島", "檜山", "函館", "江差", "Hakodate")),
 
         // 東北
         JmaOffice("020000", "青森県", "青森地方気象台", 40.822, 140.747, listOf("青森", "Aomori", "八戸", "弘前")),
@@ -438,13 +439,13 @@ object JmaAreaResolver {
      */
     fun resolve(latitude: Double, longitude: Double, cityName: String = "", country: String = ""): JmaAreaInfo {
         // 1. 地名・国名文字列による予報区（オフィス）のマッチング
-        // 短縮語 ("津", "Tsu") による誤爆（大津・唐津・Matsuyama等）を防ぐため、
-        // 短いキーワードはトークン完全一致とし、最も長く一致するキーワードを優先する
-        val query = (cityName + " " + country).trim()
-        var matchedOffice: JmaOffice? = null
-        var bestMatchLen = 0
-        if (query.isNotBlank()) {
-            val tokens = query.split(" ", ",", "·", "/", "-", "(", ")").map { it.trim() }.filter { it.isNotEmpty() }
+        // 都市名（cityName）での一致を最優先し、都市名で一致しない場合のみ country を参照する
+        // （広域な都道府県名によって道内などの別管区都市が上書きされる誤爆を防止）
+        fun findBestOfficeMatch(target: String): JmaOffice? {
+            if (target.isBlank()) return null
+            var best: JmaOffice? = null
+            var bestLen = 0
+            val tokens = target.split(" ", ",", "·", "/", "-", "(", ")").map { it.trim() }.filter { it.isNotEmpty() }
             val strippedTokens = tokens.map { token ->
                 if (token.length >= 2) {
                     token.removeSuffix("都道府県").removeSuffix("都").removeSuffix("府").removeSuffix("県")
@@ -474,16 +475,19 @@ object JmaAreaResolver {
                             } || strippedTokens.any { it.equals(kw, ignoreCase = true) }
                         }
                         else -> {
-                            query.contains(kw, ignoreCase = true)
+                            target.contains(kw, ignoreCase = true)
                         }
                     }
-                    if (matched && kw.length > bestMatchLen) {
-                        bestMatchLen = kw.length
-                        matchedOffice = office
+                    if (matched && kw.length > bestLen) {
+                        bestLen = kw.length
+                        best = office
                     }
                 }
             }
+            return best
         }
+
+        val matchedOffice = findBestOfficeMatch(cityName.trim()) ?: findBestOfficeMatch(country.trim())
 
         // 2. 文字列で未特定の場合、座標から最近傍の予報区オフィスを特定
         val selectedOffice = matchedOffice ?: OFFICES.minByOrNull { office ->

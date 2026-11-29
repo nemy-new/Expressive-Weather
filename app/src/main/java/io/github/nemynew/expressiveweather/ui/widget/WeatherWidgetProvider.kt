@@ -126,5 +126,6 @@ abstract class BaseWeatherWidgetProvider(
 class WeatherWidgetCompactProvider : BaseWeatherWidgetProvider(WidgetSizeTier.COMPACT)
 class WeatherWidgetMediumProvider : BaseWeatherWidgetProvider(WidgetSizeTier.MEDIUM)
 class WeatherWidgetLargeProvider : BaseWeatherWidgetProvider(WidgetSizeTier.LARGE)
+class WeatherWidgetWeeklyProvider : BaseWeatherWidgetProvider(WidgetSizeTier.WEEKLY)
 class WeatherWidgetShapeProvider : BaseWeatherWidgetProvider(WidgetSizeTier.COMPACT)
 class WeatherWidgetRadarProvider : BaseWeatherWidgetProvider(WidgetSizeTier.MEDIUM)

@@ -127,14 +127,16 @@ fun WeatherBentoGrid(
     val effectiveCondition = condition ?: weather.condition
     val isSnowing = effectiveCondition == io.github.nemynew.expressiveweather.data.WeatherCondition.SNOW
 
+    if (cardOrder.isEmpty()) return
+
     // 現在のタイル順序リスト（リアクティブ状態）
     val currentOrder = remember {
         mutableStateListOf<BentoCardType>().apply {
-            addAll(cardOrder.ifEmpty { BentoCardType.DEFAULT_ORDER })
+            addAll(cardOrder)
         }
     }
     LaunchedEffect(cardOrder) {
-        if (cardOrder.isNotEmpty() && currentOrder.toList() != cardOrder) {
+        if (currentOrder.toList() != cardOrder) {
             currentOrder.clear()
             currentOrder.addAll(cardOrder)
         }
@@ -194,7 +196,7 @@ fun WeatherBentoGrid(
                 .fillMaxWidth()
                 .height(totalHeight)
         ) {
-            BentoCardType.entries.forEach { card ->
+            currentOrder.toList().forEach { card ->
                 key(card.id) {
                     val isDragging = draggingCard == card
                     val isSettling = settlingCard == card
@@ -593,6 +595,7 @@ private fun WindCard(
                 AppLanguage.FRENCH -> "Rafales"
                 AppLanguage.PORTUGUESE -> "Rajadas"
                 AppLanguage.RUSSIAN -> "Порывы"
+                AppLanguage.VIETNAMESE -> "Gió giật"
             }
             val gustFormatted = windSpeedUnit.formatFromMs(gustsMs, language)
             Text(
@@ -2002,6 +2005,7 @@ private fun PrecipitationCard(
                             AppLanguage.FRENCH -> "Actuel $mmStr mm/h"
                             AppLanguage.PORTUGUESE -> "Agora $mmStr mm/h"
                             AppLanguage.RUSSIAN -> "Сейчас $mmStr мм/ч"
+                            AppLanguage.VIETNAMESE -> "Hiện tại $mmStr mm/h"
                         }
                     } else {
                         strings.todayTotalPrecip
@@ -2358,6 +2362,7 @@ private fun MoonPhaseCard(
         AppLanguage.FRENCH -> "${moonInfo.ageDays} j"
         AppLanguage.PORTUGUESE -> "${moonInfo.ageDays} d"
         AppLanguage.RUSSIAN -> "${moonInfo.ageDays} дн."
+        AppLanguage.VIETNAMESE -> "${moonInfo.ageDays} ngày"
     }
     val badgeText = when (moonInfo.stage) {
         MoonPhaseStage.FULL_MOON, MoonPhaseStage.NEW_MOON -> "${moonInfo.phaseName} · $ageShortText"

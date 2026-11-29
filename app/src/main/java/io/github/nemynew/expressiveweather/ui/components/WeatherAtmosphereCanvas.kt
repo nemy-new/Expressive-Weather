@@ -32,23 +32,6 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-private data class Raindrop(
-    var xRatio: Float,
-    var yRatio: Float,
-    var speed: Float,
-    var length: Float,
-    var alpha: Float,
-    var strokeWidth: Float
-)
-
-private data class WaterRipple(
-    var xRatio: Float,
-    var yRatio: Float,
-    var maxRadius: Float,
-    var phaseOffset: Float,
-    var alpha: Float
-)
-
 private data class Snowflake(
     var xRatio: Float,
     var yRatio: Float,
@@ -99,12 +82,22 @@ fun WeatherAtmosphereCanvas(
     condition: WeatherCondition,
     atmosphere: WeatherAtmosphereTheme? = null,
     tiltState: DeviceTiltState? = null,
+    windSpeedKmH: Double = 0.0,
+    precipitationMm: Double = 0.0,
     modifier: Modifier = Modifier
 ) {
     val activeTilt = tiltState ?: LocalDeviceTiltState.current ?: rememberDeviceTiltState()
     val isDark = atmosphere?.isDark == true
     if (condition.hasRainAtmosphere) {
-        RainAtmosphere(condition = condition, isDark = isDark, tiltState = activeTilt, modifier = modifier)
+        RainAtmosphere(
+            condition = condition,
+            isDark = isDark,
+            atmosphere = atmosphere,
+            tiltState = activeTilt,
+            windSpeedKmH = windSpeedKmH,
+            precipitationMm = precipitationMm,
+            modifier = modifier
+        )
         return
     }
     if (condition == WeatherCondition.SNOW) {
@@ -1004,118 +997,6 @@ private fun DrawScope.drawRealisticClouds(
             isDark = isDark
         )
     }
-}
-
-/**
- * リアルな雨筋 ＋ タイル底面に着弾して広がる同心円状水滴波紋
- */
-private fun DrawScope.drawRealisticRain(
-    drops: List<Raindrop>,
-    ripples: List<WaterRipple>,
-    progress: Float,
-    isHeavy: Boolean,
-    tiltX: Float = 0f,
-    tiltY: Float = 0f
-) {
-    val dynamicSlant = (-0.22f + tiltX * 0.65f).coerceIn(-1.25f, 1.25f)
-    val rainColor = if (isHeavy) Color(0xA0B0BEC5) else Color(0x9081D4FA)
-    val speedMult = (1f - tiltY * 0.20f).coerceIn(0.6f, 1.6f)
-    val lengthMult = (1f - tiltY * 0.20f).coerceIn(0.6f, 1.4f)
-
-    // 1. Rain streaks
-    drops.forEach { drop ->
-        val y = ((drop.yRatio + progress * drop.speed * speedMult * (if (isHeavy) 3.5f else 2.8f)) % 1f) * size.height
-        val x = ((drop.xRatio * size.width + y * dynamicSlant) % size.width + size.width) % size.width
-        val len = drop.length * lengthMult
-        val endX = x + dynamicSlant * len
-        val endY = y + len
-
-        drawLine(
-            color = rainColor.copy(alpha = drop.alpha),
-            start = Offset(x, y),
-            end = Offset(endX, endY),
-            strokeWidth = drop.strokeWidth
-        )
-    }
-
-    // 2. Floor ripples (雨粒の着弾波紋)
-    ripples.forEach { ripple ->
-        val cycle = ((progress * 2.5f + ripple.phaseOffset) % 1f)
-        val currentRadius = ripple.maxRadius * cycle
-        val currentAlpha = (ripple.alpha * (1f - cycle)).coerceIn(0f, 1f)
-
-        drawOval(
-            color = Color.White.copy(alpha = currentAlpha),
-            topLeft = Offset(ripple.xRatio * size.width - currentRadius + tiltX * 10f, ripple.yRatio * size.height - currentRadius * 0.4f + tiltY * 6f),
-            size = Size(currentRadius * 2f, currentRadius * 0.8f),
-            style = Stroke(width = 1.5f)
-        )
-    }
-}
-
-/**
- * 雷雨: 枝分かれするプロシージャル稲妻 ＋ 環境フラッシュ ＋ 豪雨
- */
-private fun DrawScope.drawRealisticThunderstorm(
-    drops: List<Raindrop>,
-    ripples: List<WaterRipple>,
-    progress: Float,
-    lightningClock: Float,
-    tiltX: Float = 0f,
-    tiltY: Float = 0f
-) {
-    // 1. Rain & Ripples
-    drawRealisticRain(drops, ripples, progress, isHeavy = true, tiltX = tiltX, tiltY = tiltY)
-
-    // 2. Lightning bolt and flash trigger
-    if (lightningClock in 0.80f..0.92f) {
-        val flashNorm = (lightningClock - 0.80f) / 0.12f
-        val flashAlpha = (sin(flashNorm * PI.toFloat() * 3f).coerceIn(0f, 1f) * 0.35f)
-
-        // Ambient screen flash
-        drawRect(
-            color = Color(0xFFD1C4E9).copy(alpha = flashAlpha),
-            size = size
-        )
-
-        // Forked Lightning Path with tilt parallax
-        if (lightningClock in 0.82f..0.88f) {
-            drawLightningBolt(startX = size.width * 0.65f + tiltX * 22f, startY = tiltY * 12f, depth = 0)
-        }
-    }
-}
-
-/**
- * 再帰的にジグザグと枝分かれする稲妻を描画
- */
-private fun DrawScope.drawLightningBolt(startX: Float, startY: Float, depth: Int) {
-    val boltPath = Path()
-    boltPath.moveTo(startX, startY)
-
-    var currentX = startX
-    var currentY = startY
-    val targetY = size.height * 0.65f
-    val random = Random(42 + depth)
-
-    while (currentY < targetY) {
-        val segLength = 25f + random.nextFloat() * 35f
-        currentY += segLength
-        currentX += (random.nextFloat() - 0.5f) * 45f
-        boltPath.lineTo(currentX, currentY)
-    }
-
-    // Outer glow
-    drawPath(
-        path = boltPath,
-        color = Color(0xFFB388FF).copy(alpha = 0.55f),
-        style = Stroke(width = 6f)
-    )
-    // Core white bolt
-    drawPath(
-        path = boltPath,
-        color = Color.White,
-        style = Stroke(width = 2.5f)
-    )
 }
 
 /**

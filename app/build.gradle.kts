@@ -29,12 +29,12 @@ val appVersionCode: Int = (project.findProperty("VERSION_CODE")?.toString()
     ?: System.getenv("VERSION_CODE"))
     ?.toIntOrNull()
     ?.coerceAtLeast(1)
-    ?: 5
+    ?: 6
 
 val appVersionName: String = (project.findProperty("VERSION_NAME")?.toString()
     ?: System.getenv("VERSION_NAME"))
     ?.takeIf { it.isNotBlank() }
-    ?: "0.1.2"
+    ?: "0.2.0"
 
 val explicitBugReportFlag: String? = project.findProperty("ENABLE_BUG_REPORT")?.toString()
     ?: System.getenv("ENABLE_BUG_REPORT")
@@ -109,12 +109,14 @@ android {
             buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "true")
             buildConfigField("boolean", "ENABLE_EXTERNAL_DONATION_LINKS", "false")
             buildConfigField("boolean", "ALLOW_BATTERY_OPTIMIZATION_REQUEST_DIALOG", "false")
+            buildConfigField("boolean", "ENABLE_SHIZUKU_REAR_PERSISTENCE", "false")
         }
         create("github") {
             dimension = "distribution"
             buildConfigField("boolean", "IS_PLAY_DISTRIBUTION", "false")
             buildConfigField("boolean", "ENABLE_EXTERNAL_DONATION_LINKS", "true")
             buildConfigField("boolean", "ALLOW_BATTERY_OPTIMIZATION_REQUEST_DIALOG", "true")
+            buildConfigField("boolean", "ENABLE_SHIZUKU_REAR_PERSISTENCE", "true")
         }
     }
 
@@ -122,6 +124,9 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -134,7 +139,7 @@ android {
     }
     buildFeatures {
       compose = true
-      aidl = false
+      aidl = true
       buildConfig = true
       shaders = false
     }
@@ -214,6 +219,28 @@ dependencies {
 
   // WorkManager (Persistent, doze-proof background scheduling)
   implementation(libs.androidx.work)
+
+  // Jetpack WindowManager (Official Android Rear Display / WindowAreaController support)
+  implementation(libs.androidx.window)
+
+  // Shizuku (GitHub flavor only: optional opt-in Rear Display keep-alive & HyperOS AOD watchdog)
+  "githubImplementation"(libs.shizuku.api)
+  "githubImplementation"(libs.shizuku.provider)
+
+  // Android AICore / Gemini Nano (ML Kit GenAI Prompt API for on-device weather summary)
+  implementation(libs.mlkit.genai.prompt)
+
+  // Wear OS Companion Sync (Shared payload contract + Wearable Data Layer API)
+  implementation(project(":wear-sync"))
+  implementation(libs.play.services.wearable)
+  implementation(libs.kotlinx.coroutines.play.services)
+
+  // Upgrade transitive androidx.fragment:fragment (pulled by Play Services / AppCompat) to satisfy Play Console SDK checks
+  constraints {
+    implementation(libs.androidx.fragment) {
+      because("Play Services transitively declares fragment 1.1.0 which triggers Play Console outdated SDK warnings")
+    }
+  }
 }
 
 ksp {

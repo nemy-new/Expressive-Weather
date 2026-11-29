@@ -29,6 +29,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Humide"
             AppLanguage.PORTUGUESE -> "Úmido"
             AppLanguage.RUSSIAN -> "Влажно"
+            AppLanguage.VIETNAMESE -> "Ẩm mượt"
         }
         SLIGHTLY_DRY -> when (language) {
             AppLanguage.JAPANESE -> "やや乾燥"
@@ -40,6 +41,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Légèrement sec"
             AppLanguage.PORTUGUESE -> "Levemente seco"
             AppLanguage.RUSSIAN -> "Слегка сухо"
+            AppLanguage.VIETNAMESE -> "Hơi khô"
         }
         DRY -> when (language) {
             AppLanguage.JAPANESE -> "乾燥"
@@ -51,6 +53,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Sec"
             AppLanguage.PORTUGUESE -> "Seco"
             AppLanguage.RUSSIAN -> "Сухо"
+            AppLanguage.VIETNAMESE -> "Khô"
         }
         VERY_DRY -> when (language) {
             AppLanguage.JAPANESE -> "カラカラ"
@@ -62,6 +65,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Très sec"
             AppLanguage.PORTUGUESE -> "Muito seco"
             AppLanguage.RUSSIAN -> "Очень сухо"
+            AppLanguage.VIETNAMESE -> "Rất khô"
         }
         EXTREME_DRY -> when (language) {
             AppLanguage.JAPANESE -> "超カラカラ"
@@ -73,6 +77,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Extrêmement sec"
             AppLanguage.PORTUGUESE -> "Extremamente seco"
             AppLanguage.RUSSIAN -> "Крайне сухо"
+            AppLanguage.VIETNAMESE -> "Cực kỳ khô"
         }
     }
 
@@ -87,6 +92,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Humidité suffisante ; aucune mesure anti-sécheresse nécessaire"
             AppLanguage.PORTUGUESE -> "Umidade suficiente; não é necessário cuidado contra ressecamento"
             AppLanguage.RUSSIAN -> "В воздухе достаточно влаги; меры против сухости не требуются"
+            AppLanguage.VIETNAMESE -> "Độ ẩm không khí dồi dào, không cần biện pháp chống khô"
         }
         SLIGHTLY_DRY -> when (language) {
             AppLanguage.JAPANESE -> "概ね快適だが敏感肌は保湿を意識したい"
@@ -98,6 +104,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Globalement confortable, mais les peaux sensibles gagnent à s'hydrater"
             AppLanguage.PORTUGUESE -> "Geralmente confortável, mas peles sensíveis se beneficiam de hidratação"
             AppLanguage.RUSSIAN -> "В целом комфортно, но чувствительной коже полезно увлажнение"
+            AppLanguage.VIETNAMESE -> "Nhìn chung dễ chịu, nhưng da nhạy cảm nên chú ý dưỡng ẩm"
         }
         DRY -> when (language) {
             AppLanguage.JAPANESE -> "肌や喉の乾きを感じ始める標準的な注意域"
@@ -109,6 +116,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Seuil de vigilance : la peau et la gorge commencent à s'assécher"
             AppLanguage.PORTUGUESE -> "Faixa de atenção: pele e garganta começam a ressecar"
             AppLanguage.RUSSIAN -> "Порог внимания: кожа и горло начинают ощущать сухость, стоит увлажнять"
+            AppLanguage.VIETNAMESE -> "Bắt đầu thấy khô da và khô họng; nên uống đủ nước và dưỡng ẩm"
         }
         VERY_DRY -> when (language) {
             AppLanguage.JAPANESE -> "肌荒れや感染症リスクが高く加湿と保湿が必要"
@@ -120,6 +128,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Risque élevé de sécheresse cutanée et d'irritation ; humidifiez et hydratez"
             AppLanguage.PORTUGUESE -> "Alto risco de pele ressecada e irritação; umidifique e hidrate"
             AppLanguage.RUSSIAN -> "Высокий риск сухости кожи и раздражения; нужны увлажнитель и уход"
+            AppLanguage.VIETNAMESE -> "Nguy cơ cao khô da và kích ứng hô hấp; cần tạo ẩm và dưỡng ẩm"
         }
         EXTREME_DRY -> when (language) {
             AppLanguage.JAPANESE -> "真冬の強風・低湿などの極端な乾燥状態"
@@ -131,6 +140,7 @@ enum class DrynessRank(
             AppLanguage.FRENCH -> "Sécheresse extrême liée à l'air sec, au vent fort ou à une très faible humidité"
             AppLanguage.PORTUGUESE -> "Secura extrema causada por ar seco, vento forte ou umidade muito baixa"
             AppLanguage.RUSSIAN -> "Экстремальная сухость из-за морозного воздуха, сильного ветра или очень низкой влажности"
+            AppLanguage.VIETNAMESE -> "Không khí cực kỳ hanh khô do gió mạnh, không khí lạnh hoặc độ ẩm rất thấp"
         }
     }
 

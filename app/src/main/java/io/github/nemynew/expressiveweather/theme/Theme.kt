@@ -112,9 +112,22 @@ fun ExpressiveWeatherTheme(
     weatherAdaptiveColor: Boolean = true,
     themePreset: ThemePreset = if (weatherAdaptiveColor) ThemePreset.WEATHER else ThemePreset.SYSTEM,
     accentColorMode: AccentColorMode = LocalAccentColorMode.current,
+    frostedGlassOpacity: Float? = null,
     language: AppLanguage = LocalAppLanguage.current,
     content: @Composable () -> Unit
 ) {
+    val themeContext = LocalContext.current
+    val resolvedFrostedOpacity = frostedGlassOpacity ?: remember(themeContext) {
+        runCatching {
+            val prefs = themeContext.applicationContext
+                .getSharedPreferences("expressive_weather_prefs", android.content.Context.MODE_PRIVATE)
+            when (val raw = prefs.all["frosted_glass_opacity"]) {
+                is Number -> raw.toFloat()
+                is String -> raw.toFloatOrNull()
+                else -> null
+            } ?: 0.72f
+        }.getOrDefault(0.72f).coerceIn(0.40f, 0.95f)
+    }
     val colorScheme = when (themePreset) {
         ThemePreset.WEATHER -> {
             if (weatherAdaptiveColor && weatherCondition != null) {
@@ -171,6 +184,7 @@ fun ExpressiveWeatherTheme(
         LocalDarkTheme provides darkTheme,
         LocalAccentColorMode provides accentColorMode,
         LocalMaterialYouPalette provides accentPalette,
+        io.github.nemynew.expressiveweather.ui.components.LocalFrostedGlassOpacity provides resolvedFrostedOpacity,
         LocalAppLanguage provides language,
         LocalConfiguration provides localizedConfiguration,
         LocalExpressiveHaptics provides expressHaptics,

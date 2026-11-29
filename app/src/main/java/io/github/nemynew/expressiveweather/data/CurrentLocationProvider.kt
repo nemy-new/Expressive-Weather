@@ -282,6 +282,7 @@ class CurrentLocationProvider(context: Context) {
             AppLanguage.FRENCH -> Locale.FRANCE
             AppLanguage.PORTUGUESE -> Locale("pt", "BR")
             AppLanguage.RUSSIAN -> Locale("ru", "RU")
+            AppLanguage.VIETNAMESE -> Locale.forLanguageTag("vi-VN")
         }
         val fallbackCurrentName = when (savedLanguage) {
             AppLanguage.JAPANESE -> "現在地"
@@ -293,6 +294,7 @@ class CurrentLocationProvider(context: Context) {
             AppLanguage.FRENCH -> "Position actuelle"
             AppLanguage.PORTUGUESE -> "Localização atual"
             AppLanguage.RUSSIAN -> "Текущее местоположение"
+            AppLanguage.VIETNAMESE -> "Vị trí hiện tại"
         }
 
         var displayName = ""
@@ -306,6 +308,7 @@ class CurrentLocationProvider(context: Context) {
                 AppLanguage.FRENCH -> "Japon"
                 AppLanguage.PORTUGUESE -> "Japão"
                 AppLanguage.RUSSIAN -> "Япония"
+                AppLanguage.VIETNAMESE -> "Nhật Bản"
             }
         } else ""
 

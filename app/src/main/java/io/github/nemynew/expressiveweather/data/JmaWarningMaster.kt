@@ -634,6 +634,38 @@ object JmaWarningMaster {
         "着雪注意報" to "Оповещение о налипании снега"
     )
 
+    private val warningTranslationsVi = mapOf(
+        "大雨特別警報" to "Cảnh báo đặc biệt về mưa rất lớn",
+        "暴風特別警報" to "Cảnh báo đặc biệt về gió bão dữ dội",
+        "暴風雪特別警報" to "Cảnh báo đặc biệt về bão tuyết dữ dội",
+        "大雪特別警報" to "Cảnh báo đặc biệt về tuyết rơi dày",
+        "波浪特別警報" to "Cảnh báo đặc biệt về sóng cực lớn",
+        "高潮特別警報" to "Cảnh báo đặc biệt về nước dâng do bão",
+        "大雨警報" to "Cảnh báo mưa lớn",
+        "洪水警報" to "Cảnh báo lũ lụt",
+        "暴風警報" to "Cảnh báo gió bão",
+        "暴風雪警報" to "Cảnh báo bão tuyết",
+        "大雪警報" to "Cảnh báo tuyết rơi dày",
+        "波浪警報" to "Cảnh báo sóng lớn",
+        "高潮警報" to "Cảnh báo nước dâng do bão",
+        "大雨注意報" to "Lưu ý mưa lớn",
+        "洪水注意報" to "Lưu ý lũ lụt",
+        "強風注意報" to "Lưu ý gió mạnh",
+        "風雪注意報" to "Lưu ý gió tuyết",
+        "大雪注意報" to "Lưu ý tuyết rơi dày",
+        "波浪注意報" to "Lưu ý sóng lớn",
+        "高潮注意報" to "Lưu ý triều cường",
+        "雷注意報" to "Lưu ý giông sét",
+        "融雪注意報" to "Lưu ý tuyết tan",
+        "濃霧注意報" to "Lưu ý sương mù dày đặc",
+        "乾燥注意報" to "Lưu ý không khí hanh khô",
+        "なだれ注意報" to "Lưu ý tuyết lở",
+        "低温注意報" to "Lưu ý nhiệt độ thấp",
+        "霜注意報" to "Lưu ý sương giá",
+        "着氷注意報" to "Lưu ý đóng băng",
+        "着雪注意報" to "Lưu ý tuyết bám"
+    )
+
     fun getLocalizedWarningName(name: String, language: AppLanguage): String {
         return when (language) {
             AppLanguage.ENGLISH -> warningTranslationsEn[name] ?: name
@@ -644,6 +676,7 @@ object JmaWarningMaster {
             AppLanguage.FRENCH -> warningTranslationsFr[name] ?: name
             AppLanguage.PORTUGUESE -> warningTranslationsPt[name] ?: name
             AppLanguage.RUSSIAN -> warningTranslationsRu[name] ?: name
+            AppLanguage.VIETNAMESE -> warningTranslationsVi[name] ?: name
             AppLanguage.JAPANESE -> name
         }
     }
@@ -773,6 +806,21 @@ object JmaWarningMaster {
                 name.contains("なだれ") -> "Неустойчивый снежный покров создаёт высокий риск схода лавин на крутых склонах."
                 else -> "Японское метеорологическое агентство выпустило: ${getLocalizedWarningName(name, AppLanguage.RUSSIAN)}. Будьте внимательны к резким изменениям погоды."
             }
+            AppLanguage.VIETNAMESE -> when {
+                name.contains("特別") -> "Tình huống cực kỳ nguy hiểm hiếm gặp trong nhiều thập kỷ. Thiên tai nghiêm trọng như sạt lở đất hoặc ngập lụt lớn sắp xảy ra hoặc đã xảy ra."
+                name.contains("大雨") -> "Mưa lớn có thể gây sạt lở đất nghiêm trọng, lũ sông và ngập úng tại các khu vực trũng thấp."
+                name.contains("洪水") -> "Mực nước sông có khả năng dâng cao nhanh chóng, tiềm ẩn nguy cơ lũ lụt nguy hiểm."
+                name.contains("暴風雪") -> "Bão tuyết dữ dội kèm tầm nhìn gần như bằng không và tuyết dồn có thể làm tê liệt giao thông."
+                name.contains("暴風") -> "Gió bão rất mạnh có thể làm hư hại nhà cửa, quật đổ cây xanh và gây mất điện diện rộng."
+                name.contains("大雪") -> "Tuyết rơi dày gây nguy cơ tuyết lở, tắc nghẽn đường sá và gián đoạn giao thông."
+                name.contains("高潮") -> "Mực nước biển dâng cao nguy hiểm có thể gây ngập mặn diện rộng ở khu vực ven biển."
+                name.contains("波浪") -> "Sóng rất lớn và biển động dữ dội gây nguy hiểm cho công trình ven bờ và tàu thuyền."
+                name.contains("雷") -> "Có thể xảy ra mưa rào đột ngột, sét đánh, mưa đá và gió giật mạnh."
+                name.contains("濃霧") -> "Sương mù dày đặc làm giảm mạnh tầm nhìn và ảnh hưởng đến giao thông."
+                name.contains("乾燥") -> "Không khí rất hanh khô làm gia tăng nguy cơ cháy nổ và lan rộng đám cháy."
+                name.contains("なだれ") -> "Lớp tuyết mất ổn định làm tăng cao nguy cơ tuyết lở trên các sườn dốc."
+                else -> "Cơ quan Khí tượng Nhật Bản đã phát ${getLocalizedWarningName(name, AppLanguage.VIETNAMESE)}. Hãy chú ý theo dõi diễn biến thời tiết."
+            }
             AppLanguage.JAPANESE -> fallback
         }
     }
@@ -845,6 +893,14 @@ object JmaWarningMaster {
                 name.contains("波浪") || name.contains("高潮") -> "Держитесь подальше от побережья, волнорезов и портов. При проживании в прибрежных низинах эвакуируйтесь немедленно."
                 name.contains("雷") -> "Услышав гром, немедленно укройтесь в прочном здании или автомобиле. Избегайте деревьев и открытых пространств."
                 else -> "Следите за официальными оповещениями и радаром. Обеспечьте безопасность и подготовьте предметы первой необходимости."
+            }
+            AppLanguage.VIETNAMESE -> when {
+                name.contains("特別") -> "Hành động ngay lập tức để bảo vệ tính mạng. Nếu di chuyển ra ngoài nguy hiểm, hãy lên tầng 2 trở lên của tòa nhà kiên cố và tránh xa sườn dốc."
+                name.contains("大雨") || name.contains("洪水") -> "Kiểm tra lệnh sơ tán và bản đồ rủi ro địa phương. Di chuyển sớm đến nơi cao ráo hoặc điểm trú ẩn an toàn trước khi đường bị ngập."
+                name.contains("暴風") || name.contains("暴風雪") -> "Tránh mọi chuyến đi không cần thiết. Ở trong nhà kiên cố, tránh xa cửa sổ cho đến khi gió bão hoặc bão tuyết lắng xuống."
+                name.contains("波浪") || name.contains("高潮") -> "Tuyệt đối tránh xa bờ biển, đê chắn sóng và cảng. Sơ tán ngay nếu sống tại khu vực ven biển trũng thấp."
+                name.contains("雷") -> "Tìm nơi trú ẩn trong tòa nhà kiên cố hoặc ô tô ngay khi nghe tiếng sấm. Tránh xa cây cao và khu vực trống trải."
+                else -> "Theo dõi các cảnh báo chính thức của địa phương và radar thời tiết. Đảm bảo an toàn và chuẩn bị vật dụng cần thiết."
             }
             AppLanguage.JAPANESE -> fallback
         }
@@ -943,6 +999,17 @@ object JmaWarningMaster {
                 name.contains("雷") -> listOf("Удары молнии в землю", "Внезапные шквалы и порывы ветра", "Град, повреждающий имущество и посевы")
                 else -> listOf("Резкое ухудшение погоды", "Оповещения местных властей об эвакуации")
             }
+            AppLanguage.VIETNAMESE -> when {
+                name.contains("大雨") -> listOf("Sạt lở đất và trượt mái dốc", "Ngập đường và hầm chui", "Tràn nhanh hệ thống thoát nước và kênh rạch")
+                name.contains("洪水") -> listOf("Mực nước sông dâng nhanh", "Xói lở và vỡ đê", "Ngập lụt vùng trũng ven sông")
+                name.contains("暴風") -> listOf("Vật thể bay do gió bão cực mạnh", "Cây đổ và hư hại công trình", "Mất điện trên diện rộng")
+                name.contains("暴風雪") -> listOf("Tầm nhìn gần như bằng không do bão tuyết", "Xe cộ mắc kẹt trong tuyết", "Cô lập khu vực miền núi và nông thôn")
+                name.contains("大雪") -> listOf("Tuyết tích tụ nặng làm hư hại mái nhà", "Đường đóng băng trơn trượt nguy hiểm", "Tuyết lở tại các sườn dốc")
+                name.contains("波浪") -> listOf("Sóng lớn tràn qua đê chắn sóng", "Hư hại tàu thuyền và cầu cảng", "Sóng đánh mạnh ven bờ")
+                name.contains("高潮") -> listOf("Mực nước biển dâng cao đột biến", "Nước biển tràn qua đê ven biển", "Ngập công trình ngầm và vùng trũng")
+                name.contains("雷") -> listOf("Sét đánh xuống mặt đất", "Gió giật mạnh và dông lốc đột ngột", "Mưa đá gây thiệt hại tài sản và mùa màng")
+                else -> listOf("Thời tiết diễn biến xấu nhanh chóng", "Thông báo sơ tán từ chính quyền địa phương")
+            }
             AppLanguage.JAPANESE -> fallback
         }
     }
@@ -1012,6 +1079,7 @@ object JmaWarningMaster {
             AppLanguage.FRENCH -> "$topName et $otherCount autre${if (otherCount > 1) "s" else ""}"
             AppLanguage.PORTUGUESE -> "$topName e mais $otherCount"
             AppLanguage.RUSSIAN -> "$topName и ещё $otherCount"
+            AppLanguage.VIETNAMESE -> "$topName và $otherCount cảnh báo khác"
         }
     }
 }

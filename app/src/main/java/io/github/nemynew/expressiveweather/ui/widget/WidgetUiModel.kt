@@ -47,6 +47,7 @@ data class WidgetAlertBanner(
 data class WidgetUiModel(
     val targetCity: City?,
     val isCurrentLocation: Boolean,
+    val showLocationIcon: Boolean = isCurrentLocation,
     val cityName: String,
     val condition: WeatherCondition,
     val isDay: Boolean,
@@ -108,10 +109,12 @@ object WidgetUiModelBuilder {
                 AppLanguage.FRENCH -> if (isRefreshing) "Mise à jour…" else "Appuyer pour charger la météo"
                 AppLanguage.PORTUGUESE -> if (isRefreshing) "Atualizando…" else "Toque para carregar o clima"
                 AppLanguage.RUSSIAN -> if (isRefreshing) "Обновление…" else "Нажмите для загрузки погоды"
+                AppLanguage.VIETNAMESE -> if (isRefreshing) "Đang cập nhật…" else "Chạm để tải thời tiết"
             }
             return WidgetUiModel(
                 targetCity = targetCity,
                 isCurrentLocation = config.useCurrentLocation,
+                showLocationIcon = config.useCurrentLocation && config.showLocationIcon,
                 cityName = cityName,
                 condition = WeatherCondition.CLEAR,
                 isDay = true,
@@ -148,6 +151,7 @@ object WidgetUiModelBuilder {
             AppLanguage.FRENCH -> "Ressenti"
             AppLanguage.PORTUGUESE -> "Sensação"
             AppLanguage.RUSSIAN -> "Ощущ."
+            AppLanguage.VIETNAMESE -> "Cảm giác"
         }
         val feelsLikeText = "$feelsPrefix ${feelsLikeTemp}°"
         val highLowText = "↑${maxTemp}° ↓${minTemp}°"
@@ -162,6 +166,7 @@ object WidgetUiModelBuilder {
             AppLanguage.FRENCH -> "Humidité"
             AppLanguage.PORTUGUESE -> "Umidade"
             AppLanguage.RUSSIAN -> "Влажность"
+            AppLanguage.VIETNAMESE -> "Độ ẩm"
         }
         val windLabel = when (language) {
             AppLanguage.JAPANESE -> "風"
@@ -173,6 +178,7 @@ object WidgetUiModelBuilder {
             AppLanguage.FRENCH -> "Vent"
             AppLanguage.PORTUGUESE -> "Vento"
             AppLanguage.RUSSIAN -> "Ветер"
+            AppLanguage.VIETNAMESE -> "Gió"
         }
         val windFormatted = windSpeedUnit.formatCompact(weather.windSpeedKmH, language)
         val dotSep = when (language) {
@@ -180,7 +186,8 @@ object WidgetUiModelBuilder {
             AppLanguage.SPANISH,
             AppLanguage.FRENCH,
             AppLanguage.PORTUGUESE,
-            AppLanguage.RUSSIAN -> " • "
+            AppLanguage.RUSSIAN,
+            AppLanguage.VIETNAMESE -> " • "
             AppLanguage.KOREAN -> " · "
             AppLanguage.JAPANESE,
             AppLanguage.SIMPLIFIED_CHINESE,
@@ -198,6 +205,7 @@ object WidgetUiModelBuilder {
             AppLanguage.FRENCH -> "Mise à jour…"
             AppLanguage.PORTUGUESE -> "Atualizando…"
             AppLanguage.RUSSIAN -> "Обновление…"
+            AppLanguage.VIETNAMESE -> "Đang cập nhật…"
         }
         val updatedTimeText = if (isRefreshing) {
             updatingSuffix
@@ -205,7 +213,7 @@ object WidgetUiModelBuilder {
             weather.lastUpdatedTime.ifBlank { "" }
         }
 
-        val alertBanner: WidgetAlertBanner? = null
+        val alertBanner: WidgetAlertBanner? = buildWidgetAlertBanner(weather, language)
 
         val compactSubtitle = "$conditionLabel$dotSep$highLowText"
 
@@ -234,6 +242,7 @@ object WidgetUiModelBuilder {
         return WidgetUiModel(
             targetCity = targetCity,
             isCurrentLocation = config.useCurrentLocation,
+            showLocationIcon = config.useCurrentLocation && config.showLocationIcon,
             cityName = cityName,
             condition = weather.condition,
             isDay = weather.isDay,
@@ -252,6 +261,109 @@ object WidgetUiModelBuilder {
             hasData = true,
             isRefreshing = isRefreshing
         )
+    }
+
+    /**
+     * 発令中の警報・注意報・海外気象アラートからウィジェット用の簡潔なアラートバナーを生成する (#25)。
+     * 発令中の情報がなければ null を返す。
+     */
+    internal fun buildWidgetAlertBanner(
+        weather: WeatherData,
+        language: AppLanguage
+    ): WidgetAlertBanner? {
+        fun formatMoreSuffix(extraCount: Int): String {
+            if (extraCount <= 0) return ""
+            return when (language) {
+                AppLanguage.JAPANESE -> " ほか${extraCount}件"
+                AppLanguage.KOREAN -> " 외 ${extraCount}건"
+                AppLanguage.SIMPLIFIED_CHINESE -> " 等${extraCount + 1}项"
+                AppLanguage.TRADITIONAL_CHINESE -> " 等${extraCount + 1}項"
+                else -> " +$extraCount"
+            }
+        }
+
+        // 1. 気象庁 自治体単位の警報・注意報 / キキクル情報
+        val info = weather.alertInfo
+        if (info != null && info.hasAnyDisasterInfo) {
+            val activeWarnings = info.activeWarnings.sortedWith(
+                compareByDescending<io.github.nemynew.expressiveweather.data.MunicipalityWarningItem> { it.isSpecial }
+                    .thenByDescending { it.isWarning }
+            )
+            val primary = activeWarnings.firstOrNull()
+            val headline = if (primary != null) {
+                primary.name + formatMoreSuffix(activeWarnings.size - 1)
+            } else {
+                info.alertLevel.getTitle(language)
+            }
+            val isSpecial = primary?.isSpecial == true || info.alertLevel == AlertLevel.LEVEL_5
+            val isSevere = isSpecial || primary?.isWarning == true || info.alertLevel.level >= 3
+            val badgeColor = when {
+                isSpecial -> 0xFF4A148C.toInt() // 特別警報・レベル5（濃紫）
+                info.alertLevel == AlertLevel.LEVEL_4 -> 0xFF8E24AA.toInt() // レベル4（紫）
+                isSevere -> 0xFFD32F2F.toInt() // 警報・レベル3（赤）
+                else -> 0xFFE65100.toInt() // 注意報・レベル2（高コントラスト濃橙）
+            }
+            return WidgetAlertBanner(
+                headline = headline,
+                subText = info.headlineText?.take(80).orEmpty(),
+                badgeColorArgb = badgeColor,
+                isDisasterAlert = isSevere
+            )
+        }
+
+        // 2. 気象庁 警報・注意報文字列フォールバック
+        val rawWarnings = weather.jmaWarnings.map { it.trim() }.filter { it.isNotEmpty() }
+        if (rawWarnings.isNotEmpty()) {
+            val sorted = rawWarnings.sortedWith(
+                compareByDescending<String> { it.contains("特別警報") }
+                    .thenByDescending { it.contains("警報") }
+            )
+            val top = sorted.first()
+            val isSpecial = top.contains("特別警報")
+            val isSevere = isSpecial || top.contains("警報")
+            val badgeColor = when {
+                isSpecial -> 0xFF4A148C.toInt()
+                isSevere -> 0xFFD32F2F.toInt()
+                else -> 0xFFE65100.toInt()
+            }
+            return WidgetAlertBanner(
+                headline = top + formatMoreSuffix(sorted.size - 1),
+                subText = "",
+                badgeColorArgb = badgeColor,
+                isDisasterAlert = isSevere
+            )
+        }
+
+        // 3. 海外アラート (NWS / MeteoAlarm / WMO / GDACS)
+        if (weather.globalAlerts.isNotEmpty()) {
+            fun severityRank(s: AlertSeverity): Int = when (s) {
+                AlertSeverity.EXTREME -> 4
+                AlertSeverity.SEVERE -> 3
+                AlertSeverity.MODERATE -> 2
+                AlertSeverity.MINOR -> 1
+                AlertSeverity.UNKNOWN -> 0
+            }
+            val sorted = weather.globalAlerts.sortedByDescending { severityRank(it.severity) }
+            val top = sorted.first()
+            val title = top.getLocalizedTitle(language).ifBlank { top.eventName }
+            if (title.isNotBlank()) {
+                val isSevere = top.severity == AlertSeverity.EXTREME || top.severity == AlertSeverity.SEVERE
+                val badgeColor = when (top.severity) {
+                    AlertSeverity.EXTREME -> 0xFF7B1FA2.toInt()
+                    AlertSeverity.SEVERE -> 0xFFD32F2F.toInt()
+                    AlertSeverity.MODERATE -> 0xFFE65100.toInt()
+                    else -> 0xFFEF6C00.toInt()
+                }
+                return WidgetAlertBanner(
+                    headline = title + formatMoreSuffix(sorted.size - 1),
+                    subText = top.getLocalizedDescription(language).take(80),
+                    badgeColorArgb = badgeColor,
+                    isDisasterAlert = isSevere
+                )
+            }
+        }
+
+        return null
     }
 
     private fun resolveDailyItems(

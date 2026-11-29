@@ -83,6 +83,7 @@ fun AlertDetailScreen(
         AppLanguage.FRENCH -> "Alertes et vigilances météo"
         AppLanguage.PORTUGUESE -> "Alertas e avisos meteorológicos"
         AppLanguage.RUSSIAN -> "Предупреждения и оповещения"
+        AppLanguage.VIETNAMESE -> "Cảnh báo & Thông báo thời tiết"
     }
 
     // 1. 気象庁 (JMA) の有効な警報一覧
@@ -181,6 +182,7 @@ fun AlertDetailScreen(
                                 AppLanguage.FRENCH -> "Aucune alerte météo en cours"
                                 AppLanguage.PORTUGUESE -> "Nenhum alerta meteorológico ativo no momento"
                                 AppLanguage.RUSSIAN -> "Активных предупреждений нет"
+                                AppLanguage.VIETNAMESE -> "Hiện không có cảnh báo thời tiết nào"
                             },
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
@@ -198,6 +200,7 @@ fun AlertDetailScreen(
                                 AppLanguage.FRENCH -> "Surveillance continue des alertes officielles de la JMA, NOAA/NWS, OMM et GDACS."
                                 AppLanguage.PORTUGUESE -> "Monitoramento contínuo de alertas oficiais da JMA, NOAA/NWS, OMM e GDACS."
                                 AppLanguage.RUSSIAN -> "Постоянный мониторинг официальных оповещений JMA, NOAA/NWS, ВМО и GDACS."
+                                AppLanguage.VIETNAMESE -> "Liên tục theo dõi cảnh báo chính thức từ JMA, NOAA/NWS, WMO và GDACS."
                             },
                             fontSize = 12.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -218,13 +221,14 @@ fun AlertDetailScreen(
                     AppLanguage.FRENCH -> "Alertes de l'Agence météorologique du Japon"
                     AppLanguage.PORTUGUESE -> "Alertas da Agência Meteorológica do Japão"
                     AppLanguage.RUSSIAN -> "Оповещения Метеоагентства Японии"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo Cơ quan Khí tượng Nhật Bản"
                 }
                 val jmaSourceBadge = when (language) {
                     AppLanguage.JAPANESE -> "気象庁 (JMA)"
                     AppLanguage.KOREAN -> "일본 기상청 (JMA)"
                     AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 (JMA)"
                     AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 (JMA)"
-                    AppLanguage.ENGLISH, AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.RUSSIAN -> "JMA"
+                    AppLanguage.ENGLISH, AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.RUSSIAN, AppLanguage.VIETNAMESE -> "JMA"
                 }
 
                 AlertSourceSectionHeader(
@@ -301,6 +305,7 @@ fun AlertDetailScreen(
                     AppLanguage.FRENCH -> "Alertes du National Weather Service (É.-U.)"
                     AppLanguage.PORTUGUESE -> "Alertas do Serviço Meteorológico dos EUA"
                     AppLanguage.RUSSIAN -> "Оповещения Метеослужбы США (NWS)"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo Cơ quan Thời tiết Quốc gia Mỹ"
                 }
                 val nwsSourceBadge = "NOAA / NWS"
 
@@ -331,6 +336,7 @@ fun AlertDetailScreen(
                     AppLanguage.FRENCH -> "Vigilances météo européennes (MeteoAlarm)"
                     AppLanguage.PORTUGUESE -> "Avisos meteorológicos europeus (MeteoAlarm)"
                     AppLanguage.RUSSIAN -> "Европейские оповещения (MeteoAlarm)"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết châu Âu (MeteoAlarm)"
                 }
                 val meteoAlarmSourceBadge = "EUMETNET / MeteoAlarm"
 
@@ -361,6 +367,7 @@ fun AlertDetailScreen(
                     AppLanguage.FRENCH -> "Alertes de l'Organisation météorologique mondiale"
                     AppLanguage.PORTUGUESE -> "Alertas da Organização Meteorológica Mundial"
                     AppLanguage.RUSSIAN -> "Оповещения Всемирной метеоорганизации"
+                    AppLanguage.VIETNAMESE -> "Cảnh báo Tổ chức Khí tượng Thế giới"
                 }
                 val wmoSourceBadge = "WMO (SWIC)"
 
@@ -391,6 +398,7 @@ fun AlertDetailScreen(
                     AppLanguage.FRENCH -> "Système mondial d'alerte et de coordination des catastrophes"
                     AppLanguage.PORTUGUESE -> "Sistema Global de Alerta e Coordenação de Desastres"
                     AppLanguage.RUSSIAN -> "Глобальная система оповещения о ЧС"
+                    AppLanguage.VIETNAMESE -> "Hệ thống Cảnh báo & Điều phối Thiên tai Toàn cầu"
                 }
                 val gdacsSourceBadge = "UN / EC (GDACS)"
 

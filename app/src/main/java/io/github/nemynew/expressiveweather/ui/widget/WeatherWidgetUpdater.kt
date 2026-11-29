@@ -66,6 +66,7 @@ object WeatherWidgetUpdater {
             ProviderSpec(WeatherWidgetCompactProvider::class.java, WidgetSizeTier.COMPACT),
             ProviderSpec(WeatherWidgetMediumProvider::class.java, WidgetSizeTier.MEDIUM),
             ProviderSpec(WeatherWidgetLargeProvider::class.java, WidgetSizeTier.LARGE),
+            ProviderSpec(WeatherWidgetWeeklyProvider::class.java, WidgetSizeTier.WEEKLY),
             ProviderSpec(WeatherWidgetShapeProvider::class.java, WidgetSizeTier.COMPACT, isShape = true),
             ProviderSpec(WeatherWidgetRadarProvider::class.java, WidgetSizeTier.MEDIUM, isRadar = true)
         )
@@ -264,6 +265,8 @@ object WeatherWidgetUpdater {
         refreshingIds: Set<Int> = emptySet(),
         allowEnqueueRefresh: Boolean = true
     ) = withContext(Dispatchers.IO) {
+        // ウィジェット未配置でも Wear OS コンパニオンへ最新スナップショットを自動同期
+        io.github.nemynew.expressiveweather.data.WearWeatherSyncPublisher.publishFromCacheAsync(context)
         val entries = getActiveWidgets(context)
         if (entries.isEmpty()) return@withContext
         updateWidgetsFromCache(
@@ -566,6 +569,9 @@ object WeatherWidgetUpdater {
                             WidgetSizeTier.LARGE -> {
                                 add(SizeF(230f, 230f) to WidgetSizeTier.LARGE)
                             }
+                            WidgetSizeTier.WEEKLY -> {
+                                add(SizeF(230f, 190f) to WidgetSizeTier.WEEKLY)
+                            }
                         }
                         if (minW > 0f && maxH > 0f) {
                             val currentTier = WidgetSizeTier.fromSizeDp(minW, maxH, entry.defaultTier)
@@ -658,6 +664,10 @@ object WeatherWidgetUpdater {
                 append(", ")
                 append(model.highLowText)
             }
+            model.alertBanner?.headline?.takeIf { it.isNotBlank() }?.let { alert ->
+                append(", ")
+                append(alert)
+            }
         }
     }
 
@@ -676,6 +686,7 @@ object WeatherWidgetUpdater {
             WidgetSizeTier.COMPACT -> R.layout.widget_weather_compact
             WidgetSizeTier.MEDIUM -> R.layout.widget_weather_medium
             WidgetSizeTier.LARGE -> R.layout.widget_weather_large
+            WidgetSizeTier.WEEKLY -> R.layout.widget_weather_weekly
         }
         val views = RemoteViews(context.packageName, layoutRes)
 
@@ -701,10 +712,11 @@ object WeatherWidgetUpdater {
             WidgetSizeTier.COMPACT -> 104f
             WidgetSizeTier.MEDIUM -> 116f
             WidgetSizeTier.LARGE -> 168f
+            WidgetSizeTier.WEEKLY -> 144f
         }
         val citySizeSp = when (tier) {
             WidgetSizeTier.LARGE -> 17f
-            WidgetSizeTier.MEDIUM -> 16f
+            WidgetSizeTier.MEDIUM, WidgetSizeTier.WEEKLY -> 16f
             WidgetSizeTier.WIDE_HOURLY -> 14f
             else -> 15f
         }
@@ -726,8 +738,13 @@ object WeatherWidgetUpdater {
             WidgetSizeTier.WIDE_HOURLY -> 30f
             WidgetSizeTier.COMPACT, WidgetSizeTier.MEDIUM -> 40f
             WidgetSizeTier.LARGE -> 44f
+            WidgetSizeTier.WEEKLY -> 22f
         }
-        val heroTempWeight = if (tier == WidgetSizeTier.COMPACT_WIDE || tier == WidgetSizeTier.WIDE_HOURLY) 420 else 380
+        val heroTempWeight = when (tier) {
+            WidgetSizeTier.WEEKLY -> 600
+            WidgetSizeTier.COMPACT_WIDE, WidgetSizeTier.WIDE_HOURLY -> 420
+            else -> 380
+        }
         views.setImageViewBitmap(
             R.id.widget_current_temp,
             WidgetCanvasRenderer.renderGoogleSansTextBitmap(
@@ -743,7 +760,7 @@ object WeatherWidgetUpdater {
         )
         views.setViewVisibility(
             R.id.widget_location_icon,
-            if (model.isCurrentLocation) View.VISIBLE else View.GONE
+            if (model.showLocationIcon) View.VISIBLE else View.GONE
         )
         views.setInt(R.id.widget_location_icon, "setColorFilter", primaryTextColor)
 
@@ -863,6 +880,12 @@ object WeatherWidgetUpdater {
                         softShadow = softShadow
                     )
                 )
+                bindAlertBanner(
+                    context = context,
+                    views = views,
+                    alertBanner = model.alertBanner,
+                    maxWidthDp = 260f
+                )
                 bindHourlyTray(
                     context = context,
                     views = views,
@@ -926,6 +949,13 @@ object WeatherWidgetUpdater {
                 views.setInt(R.id.widget_btn_settings, "setColorFilter", iconControlTint)
                 views.setOnClickPendingIntent(R.id.widget_btn_settings, createSettingsPendingIntent(context, appWidgetId))
 
+                bindAlertBanner(
+                    context = context,
+                    views = views,
+                    alertBanner = model.alertBanner,
+                    maxWidthDp = 280f
+                )
+
                 bindHourlyTray(
                     context = context,
                     views = views,
@@ -942,6 +972,46 @@ object WeatherWidgetUpdater {
                     isLightSurface = isLightSurface,
                     activeIsLightSurface = activeHourlyIsLight,
                     softShadow = softShadow
+                )
+                bindDailyTray(
+                    context = context,
+                    views = views,
+                    items = model.dailyItems,
+                    weekMin = model.weekMinTemp,
+                    weekMax = model.weekMaxTemp,
+                    style = config.style,
+                    myPalette = myPalette,
+                    isSystemDark = isSystemDark,
+                    primaryTextColor = primaryTextColor,
+                    mutedTextColor = mutedTextColor,
+                    isLightSurface = isLightSurface,
+                    softShadow = softShadow
+                )
+            }
+
+            WidgetSizeTier.WEEKLY -> {
+                views.setImageViewBitmap(
+                    R.id.widget_updated_time,
+                    WidgetCanvasRenderer.renderGoogleSansTextBitmap(
+                        context = context,
+                        text = model.updatedTimeText,
+                        textSizeSp = 11f,
+                        colorArgb = mutedTextColor,
+                        fontWeight = 400,
+                        maxWidthDp = 46f,
+                        densityDpi = DisplayMetrics.DENSITY_HIGH,
+                        softShadow = softShadow
+                    )
+                )
+
+                views.setInt(R.id.widget_btn_settings, "setColorFilter", iconControlTint)
+                views.setOnClickPendingIntent(R.id.widget_btn_settings, createSettingsPendingIntent(context, appWidgetId))
+
+                bindAlertBanner(
+                    context = context,
+                    views = views,
+                    alertBanner = model.alertBanner,
+                    maxWidthDp = 280f
                 )
                 bindDailyTray(
                     context = context,
@@ -1024,7 +1094,7 @@ object WeatherWidgetUpdater {
 
             views.setViewVisibility(
                 R.id.widget_location_icon,
-                if (model.isCurrentLocation) View.VISIBLE else View.GONE
+                if (model.showLocationIcon) View.VISIBLE else View.GONE
             )
             views.setInt(R.id.widget_location_icon, "setColorFilter", primaryTextColor)
             views.setImageViewBitmap(
@@ -1213,6 +1283,38 @@ object WeatherWidgetUpdater {
         views.setImageViewResource(imageViewId, drawableRes)
         views.setInt(imageViewId, "setColorFilter", opaqueRgb)
         views.setInt(imageViewId, "setImageAlpha", Color.alpha(fillColorArgb))
+    }
+
+    private fun bindAlertBanner(
+        context: Context,
+        views: RemoteViews,
+        alertBanner: WidgetAlertBanner?,
+        maxWidthDp: Float
+    ) {
+        if (alertBanner == null || alertBanner.headline.isBlank()) {
+            views.setViewVisibility(R.id.widget_alert_banner, View.GONE)
+            return
+        }
+        views.setViewVisibility(R.id.widget_alert_banner, View.VISIBLE)
+        applyShapeSurfaceTint(
+            views = views,
+            imageViewId = R.id.widget_alert_bg,
+            drawableRes = R.drawable.widget_pill_alert,
+            fillColorArgb = WidgetCanvasRenderer.withAlpha(alertBanner.badgeColorArgb, 230)
+        )
+        views.setImageViewBitmap(
+            R.id.widget_alert_text,
+            WidgetCanvasRenderer.renderGoogleSansTextBitmap(
+                context = context,
+                text = "⚠ ${alertBanner.headline}",
+                textSizeSp = 11f,
+                colorArgb = Color.WHITE,
+                fontWeight = 700,
+                maxWidthDp = maxWidthDp,
+                densityDpi = DisplayMetrics.DENSITY_XHIGH,
+                softShadow = false
+            )
+        )
     }
 
     private fun bindHourlyTray(

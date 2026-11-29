@@ -155,6 +155,7 @@ fun DetailScaffold(
     themeMode: ThemeMode = ThemeMode.WEATHER,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    topBarAction: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isSystemDark = isSystemInDarkTheme()
@@ -311,6 +312,11 @@ fun DetailScaffold(
                                     fontSize = 13.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
+                            }
+
+                            if (topBarAction != null) {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                topBarAction()
                             }
                         }
                     }

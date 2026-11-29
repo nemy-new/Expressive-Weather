@@ -36,6 +36,7 @@ data class WeatherUiState(
     val themePreset: ThemePreset = ThemePreset.WEATHER,
     val themeMode: ThemeMode = ThemeMode.WEATHER,
     val isFrostedGlassEnabled: Boolean = true,
+    val frostedGlassOpacity: Float = 0.72f,
     val accentColorMode: AccentColorMode = AccentColorMode.CLASSIC_VIVID,
     val isColorfulShapesEnabled: Boolean = true,
     val isRadarDebugZoomEnabled: Boolean = false,
@@ -57,6 +58,11 @@ data class WeatherUiState(
     val currentAlert: MunicipalityAlertInfo? = null,
     val savedCitiesMaxAlert: MunicipalityAlertInfo? = null,
     val bentoCardOrder: List<BentoCardType> = BentoCardType.DEFAULT_ORDER,
+    val hiddenBentoCards: Set<BentoCardType> = emptySet(),
+    val isHomeHourlyVisible: Boolean = true,
+    val isHomeWeeklyVisible: Boolean = true,
+    val isHomeRadarVisible: Boolean = true,
+    val isAiWeatherSummaryEnabled: Boolean = false,
     val selectedDetailCard: BentoCardType? = null,
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
@@ -87,6 +93,7 @@ class MainScreenViewModel(
             themePreset = repository.getThemePreset(),
             themeMode = repository.getThemeMode(),
             isFrostedGlassEnabled = repository.getFrostedGlassEnabled(),
+            frostedGlassOpacity = repository.getFrostedGlassOpacity(),
             accentColorMode = repository.getAccentColorMode(),
             isColorfulShapesEnabled = repository.getColorfulShapesEnabled(),
             isRadarDebugZoomEnabled = repository.getRadarDebugZoomEnabled(),
@@ -103,7 +110,12 @@ class MainScreenViewModel(
             isMeteoAlarmAlertsEnabled = repository.getMeteoAlarmAlertsEnabled(),
             isMeteoAlarmTestEnabled = repository.getMeteoAlarmTestEnabled(),
             isKikikuruTestEnabled = repository.getKikikuruTestEnabled(),
-            bentoCardOrder = repository.getBentoCardOrder()
+            bentoCardOrder = repository.getBentoCardOrder(),
+            hiddenBentoCards = repository.getHiddenBentoCards(),
+            isHomeHourlyVisible = repository.isHomeHourlyVisible(),
+            isHomeWeeklyVisible = repository.isHomeWeeklyVisible(),
+            isHomeRadarVisible = repository.isHomeRadarVisible(),
+            isAiWeatherSummaryEnabled = repository.getAiWeatherSummaryEnabled()
         )
     )
     val uiState: StateFlow<WeatherUiState> = _uiState.asStateFlow()
@@ -201,6 +213,7 @@ class MainScreenViewModel(
                 weatherAdaptiveThemeEnabled = preset == ThemePreset.WEATHER,
                 themeMode = repository.getThemeMode(),
                 isFrostedGlassEnabled = repository.getFrostedGlassEnabled(),
+                frostedGlassOpacity = repository.getFrostedGlassOpacity(),
                 accentColorMode = repository.getAccentColorMode(),
                 isColorfulShapesEnabled = repository.getColorfulShapesEnabled(),
                 isRadarDebugZoomEnabled = repository.getRadarDebugZoomEnabled(),
@@ -218,6 +231,11 @@ class MainScreenViewModel(
                 isWmoTestEnabled = repository.getWmoTestEnabled(),
                 isMeteoAlarmTestEnabled = repository.getMeteoAlarmTestEnabled(),
                 bentoCardOrder = repository.getBentoCardOrder(),
+                hiddenBentoCards = repository.getHiddenBentoCards(),
+                isHomeHourlyVisible = repository.isHomeHourlyVisible(),
+                isHomeWeeklyVisible = repository.isHomeWeeklyVisible(),
+                isHomeRadarVisible = repository.isHomeRadarVisible(),
+                isAiWeatherSummaryEnabled = repository.getAiWeatherSummaryEnabled(),
                 weatherData = filteredWeather
             )
         }
@@ -422,6 +440,12 @@ class MainScreenViewModel(
             repository.setFrostedGlassEnabled(enabled)
             _uiState.update { it.copy(isFrostedGlassEnabled = enabled) }
         }
+    }
+
+    fun setFrostedGlassOpacity(opacity: Float) {
+        val clamped = opacity.coerceIn(0.40f, 0.95f)
+        repository.setFrostedGlassOpacity(clamped)
+        _uiState.update { it.copy(frostedGlassOpacity = clamped) }
     }
 
     fun toggleFrostedGlassEnabled() {
@@ -1075,6 +1099,7 @@ class MainScreenViewModel(
                         AppLanguage.FRENCH -> "Échec de la mise à jour des données météo : ${e.localizedMessage ?: "Erreur réseau"}"
                         AppLanguage.PORTUGUESE -> "Falha ao atualizar os dados meteorológicos: ${e.localizedMessage ?: "Erro de rede"}"
                         AppLanguage.RUSSIAN -> "Не удалось обновить данные о погоде: ${e.localizedMessage ?: "Ошибка сети"}"
+                        AppLanguage.VIETNAMESE -> "Không thể cập nhật dữ liệu thời tiết: ${e.localizedMessage ?: "Lỗi mạng"}"
                         AppLanguage.ENGLISH -> "Failed to refresh weather data: ${e.localizedMessage ?: "Network error"}"
                     }
                     current.copy(
@@ -1186,11 +1211,33 @@ class MainScreenViewModel(
     }
 
     /**
-     * ベントグリッドのタイル並び順を更新
+     * ベントグリッドのタイル並び順を更新（非表示中タイルの順序も保持）
      */
-    fun updateBentoOrder(newOrder: List<BentoCardType>) {
-        repository.setBentoCardOrder(newOrder)
-        _uiState.update { it.copy(bentoCardOrder = newOrder) }
+    fun updateBentoOrder(newVisibleOrder: List<BentoCardType>) {
+        val existingHidden = _uiState.value.bentoCardOrder.filter { it !in newVisibleOrder }
+        val merged = (newVisibleOrder + existingHidden).distinct()
+        repository.setBentoCardOrder(merged)
+        _uiState.update { it.copy(bentoCardOrder = merged) }
+    }
+
+    fun toggleBentoCardVisibility(card: BentoCardType) {
+        val currentHidden = _uiState.value.hiddenBentoCards
+        val nextHidden = if (card in currentHidden) currentHidden - card else currentHidden + card
+        repository.setHiddenBentoCards(nextHidden)
+        _uiState.update { it.copy(hiddenBentoCards = nextHidden) }
+    }
+
+    fun setHomeSectionVisibility(hourly: Boolean? = null, weekly: Boolean? = null, radar: Boolean? = null) {
+        hourly?.let { repository.setHomeHourlyVisible(it) }
+        weekly?.let { repository.setHomeWeeklyVisible(it) }
+        radar?.let { repository.setHomeRadarVisible(it) }
+        _uiState.update {
+            it.copy(
+                isHomeHourlyVisible = hourly ?: it.isHomeHourlyVisible,
+                isHomeWeeklyVisible = weekly ?: it.isHomeWeeklyVisible,
+                isHomeRadarVisible = radar ?: it.isHomeRadarVisible
+            )
+        }
     }
 
     /**

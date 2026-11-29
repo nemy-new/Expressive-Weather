@@ -113,6 +113,12 @@ enum class UsRadarLayerFilter(
             EXTRAPOLATION_ONLY -> "Краткосрочная экстраполяция (0–60 мин)"
             HRRR_FORECAST_ONLY -> "Прогнозный радар (Модель HRRR)"
         }
+        AppLanguage.VIETNAMESE -> when (this) {
+            ALL -> "Dòng thời gian hợp nhất (Quan trắc + Cực ngắn + Dự báo)"
+            OBSERVATION_ONLY -> "Radar quan trắc (NEXRAD / MRMS)"
+            EXTRAPOLATION_ONLY -> "Dự báo cực ngắn ngoại suy (0–60 phút)"
+            HRRR_FORECAST_ONLY -> "Radar dự báo (Mô phỏng HRRR)"
+        }
         else -> titleEn
     }
     fun description(language: AppLanguage): String = when (language) {
@@ -141,6 +147,12 @@ enum class UsRadarLayerFilter(
             OBSERVATION_ONLY -> "Наблюдения высокого разрешения за последние 2 часа"
             EXTRAPOLATION_ONLY -> "Наукаст по векторам движения на ближайшие 60 минут"
             HRRR_FORECAST_ONLY -> "Численный прогноз погоды на 18 часов вперёд"
+        }
+        AppLanguage.VIETNAMESE -> when (this) {
+            ALL -> "Phát liên tục từ quan trắc 2 giờ trước đến dự báo 18 giờ tới"
+            OBSERVATION_ONLY -> "Theo dõi quan trắc độ phân giải cao trong 2 giờ qua"
+            EXTRAPOLATION_ONLY -> "Dự báo cực ngắn theo vector di chuyển cho 60 phút tới"
+            HRRR_FORECAST_ONLY -> "Mô phỏng dự báo khí tượng số lên đến 18 giờ tới"
         }
         else -> descriptionEn
     }
@@ -230,6 +242,12 @@ enum class UsLayerCategory(
             NOWCAST -> "Наукаст (0–60 мин)"
             OBSERVATION -> "Радар наблюдений"
         }
+        AppLanguage.VIETNAMESE -> when (this) {
+            UNIFIED -> "Dòng thời gian hợp nhất"
+            HRRR_FORECAST -> "Dự báo HRRR"
+            NOWCAST -> "Dự báo cực ngắn (0–60 phút)"
+            OBSERVATION -> "Radar quan trắc"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -276,6 +294,12 @@ enum class UsLayerCategory(
             HRRR_FORECAST -> "18-часовые симуляции высокоточной модели NOAA HRRR"
             NOWCAST -> "Краткосрочный прогноз по векторам радиоэха NEXRAD (60 мин)"
             OBSERVATION -> "Наблюдения сети радаров NEXRAD и MRMS по всей территории США"
+        }
+        AppLanguage.VIETNAMESE -> when (this) {
+            UNIFIED -> "Phát liên tục từ quan trắc quá khứ đến dự báo HRRR 18 giờ"
+            HRRR_FORECAST -> "Mô phỏng 18 giờ từ mô hình độ phân giải cao NOAA HRRR"
+            NOWCAST -> "Dự báo cực ngắn 60 phút theo vector phản hồi radar NEXRAD"
+            OBSERVATION -> "Quan trắc đa radar NEXRAD & MRMS trên toàn nước Mỹ"
         }
     }
 }
@@ -561,6 +585,20 @@ enum class UsRadarLayerType(
             MRMS_ECHO_TOPS -> "Верхняя граница эха MRMS (18 / 50 dBZ)"
             MRMS_QPE_1H -> "Оценка осадков MRMS за 1 час (QPE)"
         }
+        AppLanguage.VIETNAMESE -> when (this) {
+            UNIFIED_ALL -> "Radar hợp nhất (Quan trắc + Cực ngắn + HRRR)"
+            HRRR_COMPOSITE_REFL -> "Phản hồi radar mô phỏng HRRR 1 km"
+            HRRR_PRECIP_TYPE -> "Loại giáng thủy HRRR (Mưa/Tuyết/Băng)"
+            HRRR_TOTAL_PRECIP -> "Tổng lượng mưa tích lũy HRRR (18 giờ)"
+            HRRR_WIND_GUSTS -> "Gió giật mặt đất HRRR"
+            HRRR_TORNADO_POTENTIAL -> "Chỉ số lốc xoáy & xoáy dòng thăng HRRR (STP/UH)"
+            HRRR_CLOUD_COVER -> "Mô phỏng độ che phủ mây & sương mù HRRR"
+            NEXRAD_NOWCAST_EXTRAPOLATION -> "Dự báo ngoại suy NEXRAD (0–60 phút)"
+            NEXRAD_STORM_MOTION -> "Hướng di chuyển & theo dõi bão NEXRAD"
+            MRMS_BASE_REFLECTIVITY -> "Phản hồi radar mặt đất MRMS"
+            MRMS_ECHO_TOPS -> "Độ cao đỉnh phản hồi MRMS (18 / 50 dBZ)"
+            MRMS_QPE_1H -> "Ước tính lượng mưa radar MRMS 1 giờ (QPE)"
+        }
     }
 
     fun shortName(language: AppLanguage): String = when (language) {
@@ -664,6 +702,20 @@ enum class UsRadarLayerType(
             MRMS_ECHO_TOPS -> "Верх эха"
             MRMS_QPE_1H -> "MRMS 1 ч"
         }
+        AppLanguage.VIETNAMESE -> when (this) {
+            UNIFIED_ALL -> "Hợp nhất"
+            HRRR_COMPOSITE_REFL -> "Phản hồi HRRR"
+            HRRR_PRECIP_TYPE -> "Loại mưa HRRR"
+            HRRR_TOTAL_PRECIP -> "Tổng mưa HRRR"
+            HRRR_WIND_GUSTS -> "Gió giật HRRR"
+            HRRR_TORNADO_POTENTIAL -> "Lốc xoáy/UH"
+            HRRR_CLOUD_COVER -> "Mây/Sương mù"
+            NEXRAD_NOWCAST_EXTRAPOLATION -> "NEXRAD Cực ngắn"
+            NEXRAD_STORM_MOTION -> "Theo dõi bão"
+            MRMS_BASE_REFLECTIVITY -> "MRMS Cơ sở"
+            MRMS_ECHO_TOPS -> "Đỉnh phản hồi"
+            MRMS_QPE_1H -> "MRMS 1 giờ"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -766,6 +818,20 @@ enum class UsRadarLayerType(
             MRMS_BASE_REFLECTIVITY -> "Национальная карта базовой отражаемости сети NEXRAD"
             MRMS_ECHO_TOPS -> "Высота вершин облаков для отслеживания быстрой конвекции"
             MRMS_QPE_1H -> "Количественная оценка осадков мультисенсорным радаром за 1 час"
+        }
+        AppLanguage.VIETNAMESE -> when (this) {
+            UNIFIED_ALL -> "Phát liên tục từ quan trắc 2 giờ qua đến dự báo HRRR 18 giờ tới"
+            HRRR_COMPOSITE_REFL -> "Dự báo phản hồi radar mô phỏng ở độ cao 1 km lên đến 18 giờ"
+            HRRR_PRECIP_TYPE -> "Phân loại giáng thủy mô phỏng: mưa, tuyết, mưa tuyết và mưa đóng băng"
+            HRRR_TOTAL_PRECIP -> "Mô phỏng tổng lượng mưa tích lũy trong 18 giờ tới"
+            HRRR_WIND_GUSTS -> "Dự báo gió giật mặt đất và nguy cơ luồng gió giáng mạnh"
+            HRRR_TORNADO_POTENTIAL -> "Mô phỏng xoáy dòng thăng và chỉ số nguy cơ lốc xoáy"
+            HRRR_CLOUD_COVER -> "Dự báo tổng độ che phủ mây, sương mù và vùng tầm nhìn thấp"
+            NEXRAD_NOWCAST_EXTRAPOLATION -> "Dự báo cực ngắn bằng ngoại suy vector radar cho 60 phút tới"
+            NEXRAD_STORM_MOTION -> "Theo dõi các ổ giông và dự báo hướng di chuyển"
+            MRMS_BASE_REFLECTIVITY -> "Quan trắc phản hồi mặt đất đa cảm biến NEXRAD toàn quốc"
+            MRMS_ECHO_TOPS -> "Theo dõi độ cao đỉnh mây đối lưu phát triển nhanh"
+            MRMS_QPE_1H -> "Ước tính lượng mưa định lượng đa cảm biến bằng radar trong 1 giờ"
         }
     }
 }
@@ -907,6 +973,15 @@ data class DbzColorLevel(
             55 -> "Проливной ливень"
             else -> "Сильная гроза / Град"
         }
+        AppLanguage.VIETNAMESE -> when (dbzValue) {
+            5 -> "Mưa phùn / Rất nhẹ"
+            15 -> "Mưa nhẹ"
+            25 -> "Mưa vừa"
+            35 -> "Mưa to"
+            45 -> "Mưa rất to"
+            55 -> "Mưa xối xả"
+            else -> "Giông dữ dội / Mưa đá"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -982,6 +1057,15 @@ data class DbzColorLevel(
             45 -> "Сильный ливень с грозой (15–30 мм/ч)"
             55 -> "Проливной ливень, риск локальных подтоплений (30–60 мм/ч)"
             else -> "Максимальная отражаемость; высокий риск суперъячеек и крупного града (60+ мм/ч)"
+        }
+        AppLanguage.VIETNAMESE -> when (dbzValue) {
+            5 -> "Mưa phùn cực nhẹ hoặc lất phất (0,1–0,5 mm/h)"
+            15 -> "Mưa nhỏ, cần mang theo ô (1–2 mm/h)"
+            25 -> "Mưa đều hạt, đường ướt (2–5 mm/h)"
+            35 -> "Mưa lớn tạo vũng nước trên đường (5–15 mm/h)"
+            45 -> "Mưa rất to kèm sấm sét (15–30 mm/h)"
+            55 -> "Mưa xối xả, nguy cơ ngập cục bộ (30–60 mm/h)"
+            else -> "Phản hồi cực đại; nguy cơ cao siêu ổ giông và mưa đá lớn (60+ mm/h)"
         }
     }
 }
@@ -1091,6 +1175,7 @@ fun isLocationOrCountryInUnitedStates(country: String?, latitude: Double, longit
             lower.contains("estados unidos") ||
             lower.contains("états-unis") ||
             lower.contains("etats-unis") ||
+            lower.contains("hoa kỳ") ||
             Regex("\\bu\\.?s\\.?a\\.?\\b").containsMatchIn(lower) ||
             trimmed.equals("US", ignoreCase = true) ||
             trimmed.equals("EUA", ignoreCase = true) ||

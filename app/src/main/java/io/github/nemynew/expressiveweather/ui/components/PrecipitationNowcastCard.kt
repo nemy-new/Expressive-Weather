@@ -104,6 +104,7 @@ fun PrecipitationNowcastCard(
         AppLanguage.FRENCH -> "Ouvrir le radar de précipitations"
         AppLanguage.PORTUGUESE -> "Abrir radar de precipitação"
         AppLanguage.RUSSIAN -> "Открыть радар осадков"
+        AppLanguage.VIETNAMESE -> "Mở radar mưa"
         AppLanguage.JAPANESE -> "雨雲レーダーを開く"
     }
 
@@ -168,6 +169,7 @@ fun PrecipitationNowcastCard(
                             AppLanguage.FRENCH -> "APERÇU TEST"
                             AppLanguage.PORTUGUESE -> "PRÉVIA DE TESTE"
                             AppLanguage.RUSSIAN -> "ТЕСТОВЫЙ ПРОСМОТР"
+                            AppLanguage.VIETNAMESE -> "XEM THỬ"
                             AppLanguage.JAPANESE -> "テスト表示"
                         }
                         Surface(
@@ -232,6 +234,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.FRENCH -> "Début"
                                     AppLanguage.PORTUGUESE -> "Começa"
                                     AppLanguage.RUSSIAN -> "Начало"
+                                    AppLanguage.VIETNAMESE -> "Bắt đầu mưa"
                                     AppLanguage.JAPANESE -> "降り始め"
                                 }
                                 nowcast.isPeak -> when (language) {
@@ -243,6 +246,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.FRENCH -> "Pic"
                                     AppLanguage.PORTUGUESE -> "Pico"
                                     AppLanguage.RUSSIAN -> "Пик"
+                                    AppLanguage.VIETNAMESE -> "Đỉnh điểm"
                                     AppLanguage.JAPANESE -> "ピーク"
                                 }
                                 mins > 90 -> when (language) {
@@ -254,6 +258,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.FRENCH -> "Durée"
                                     AppLanguage.PORTUGUESE -> "Duração"
                                     AppLanguage.RUSSIAN -> "Длительн."
+                                    AppLanguage.VIETNAMESE -> "Thời lượng"
                                     AppLanguage.JAPANESE -> "継続予想"
                                 }
                                 else -> when (language) {
@@ -265,6 +270,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.FRENCH -> "Fin"
                                     AppLanguage.PORTUGUESE -> "Termina"
                                     AppLanguage.RUSSIAN -> "Конец"
+                                    AppLanguage.VIETNAMESE -> "Tạnh mưa"
                                     AppLanguage.JAPANESE -> "降り止み"
                                 }
                             }
@@ -288,6 +294,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.FRENCH -> "~"
                                         AppLanguage.PORTUGUESE -> "~"
                                         AppLanguage.RUSSIAN -> "~"
+                                        AppLanguage.VIETNAMESE -> "~"
                                         AppLanguage.JAPANESE -> "約"
                                     }
                                 } else {
@@ -300,6 +307,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.FRENCH -> "dans "
                                         AppLanguage.PORTUGUESE -> "em "
                                         AppLanguage.RUSSIAN -> "через "
+                                        AppLanguage.VIETNAMESE -> "sau "
                                         AppLanguage.JAPANESE -> "あと"
                                     }
                                 }
@@ -323,6 +331,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.FRENCH -> "h"
                                         AppLanguage.PORTUGUESE -> "h"
                                         AppLanguage.RUSSIAN -> "ч"
+                                        AppLanguage.VIETNAMESE -> " giờ"
                                         AppLanguage.JAPANESE -> "時間"
                                     }
                                     Text(
@@ -349,6 +358,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.FRENCH -> "min"
                                         AppLanguage.PORTUGUESE -> "min"
                                         AppLanguage.RUSSIAN -> "мин"
+                                        AppLanguage.VIETNAMESE -> " phút"
                                         AppLanguage.JAPANESE -> "分"
                                     }
                                     Text(
@@ -382,6 +392,7 @@ fun PrecipitationNowcastCard(
                                 AppLanguage.FRENCH -> "Durée"
                                 AppLanguage.PORTUGUESE -> "Duração"
                                 AppLanguage.RUSSIAN -> "Длительн."
+                                AppLanguage.VIETNAMESE -> "Thời lượng"
                                 AppLanguage.JAPANESE -> "継続予想"
                             }
                             Text(
@@ -400,6 +411,7 @@ fun PrecipitationNowcastCard(
                                 AppLanguage.FRENCH -> "6h+"
                                 AppLanguage.PORTUGUESE -> "6h+"
                                 AppLanguage.RUSSIAN -> "6 ч+"
+                                AppLanguage.VIETNAMESE -> "6 giờ+"
                                 AppLanguage.JAPANESE -> "6時間+"
                             }
                             Text(
@@ -425,6 +437,7 @@ fun PrecipitationNowcastCard(
                                 AppLanguage.FRENCH -> "Risque pluie"
                                 AppLanguage.PORTUGUESE -> "Prob. chuva"
                                 AppLanguage.RUSSIAN -> "Шанс дождя"
+                                AppLanguage.VIETNAMESE -> "Khả năng mưa"
                                 AppLanguage.JAPANESE -> "降水確率"
                             }
                             Text(
@@ -539,6 +552,7 @@ fun PrecipitationTimelineChart(
                 AppLanguage.FRENCH -> "Tendance pluie (60 min)"
                 AppLanguage.PORTUGUESE -> "Tendência de chuva (60 min)"
                 AppLanguage.RUSSIAN -> "Осадки на 60 мин"
+                AppLanguage.VIETNAMESE -> "Xu hướng mưa 60 phút"
                 AppLanguage.JAPANESE -> "今後60分間の雨雲推移"
             }
             Row(
@@ -570,6 +584,7 @@ fun PrecipitationTimelineChart(
                     AppLanguage.FRENCH -> "Pic ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
                     AppLanguage.PORTUGUESE -> "Pico ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
                     AppLanguage.RUSSIAN -> "Пик ~${String.format(Locale.US, "%.1f", peakPrecip)} мм/ч"
+                    AppLanguage.VIETNAMESE -> "Đỉnh ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
                     AppLanguage.JAPANESE -> "最大 約${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
                 }
                 Surface(
@@ -782,6 +797,7 @@ fun PrecipitationTimelineChart(
                 AppLanguage.FRENCH -> "Maint."
                 AppLanguage.PORTUGUESE -> "Agora"
                 AppLanguage.RUSSIAN -> "Сейчас"
+                AppLanguage.VIETNAMESE -> "Hiện tại"
                 AppLanguage.JAPANESE -> "現在"
             }
             val labelSuffix = when (language) {
@@ -793,6 +809,7 @@ fun PrecipitationTimelineChart(
                 AppLanguage.FRENCH -> "m"
                 AppLanguage.PORTUGUESE -> "m"
                 AppLanguage.RUSSIAN -> "м"
+                AppLanguage.VIETNAMESE -> "p"
                 AppLanguage.JAPANESE -> "分"
             }
             val timeLabels = listOf(labelNow, "15$labelSuffix", "30$labelSuffix", "45$labelSuffix", "60$labelSuffix")
@@ -835,6 +852,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.FRENCH -> "Source : Agence météorologique du Japon (JMA)"
                         AppLanguage.PORTUGUESE -> "Fonte: Agência Meteorológica do Japão (JMA)"
                         AppLanguage.RUSSIAN -> "Источник: Японское метеорологическое агентство (JMA)"
+                        AppLanguage.VIETNAMESE -> "Nguồn: Cơ quan Khí tượng Nhật Bản (JMA)"
                         AppLanguage.JAPANESE -> "情報源: 気象庁 高解像度降水ナウキャスト"
                     }
                 }
@@ -848,6 +866,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.FRENCH -> "Source : National Weather Service (NOAA/NWS)"
                         AppLanguage.PORTUGUESE -> "Fonte: Serviço Nacional de Meteorologia (NOAA/NWS)"
                         AppLanguage.RUSSIAN -> "Источник: Национальная метеослужба США (NOAA/NWS)"
+                        AppLanguage.VIETNAMESE -> "Nguồn: Cơ quan Thời tiết Quốc gia Hoa Kỳ (NOAA/NWS)"
                         AppLanguage.JAPANESE -> "情報源: 米国気象局 高解像度数値予報 (NOAA/NWS)"
                     }
                 }
@@ -861,6 +880,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.FRENCH -> "Source : ECMWF / Services météo européens (via Open-Meteo)"
                         AppLanguage.PORTUGUESE -> "Fonte: ECMWF / Serviços Met. Europeus (via Open-Meteo)"
                         AppLanguage.RUSSIAN -> "Источник: ECMWF / Метеослужбы Европы (через Open-Meteo)"
+                        AppLanguage.VIETNAMESE -> "Nguồn: ECMWF / Cơ quan khí tượng châu Âu (qua Open-Meteo)"
                         AppLanguage.JAPANESE -> "情報源: 欧州中期予報センター (ECMWF) / 各気象機関"
                     }
                 }
@@ -874,6 +894,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.FRENCH -> "Source : Modèles numériques ECMWF & NOAA (via Open-Meteo)"
                         AppLanguage.PORTUGUESE -> "Fonte: Modelos numéricos ECMWF e NOAA (via Open-Meteo)"
                         AppLanguage.RUSSIAN -> "Источник: Модели ECMWF и NOAA (через Open-Meteo)"
+                        AppLanguage.VIETNAMESE -> "Nguồn: Mô hình số ECMWF & NOAA (qua Open-Meteo)"
                         AppLanguage.JAPANESE -> "情報源: ECMWF・NOAA 国際数値気象モデル"
                     }
                 }

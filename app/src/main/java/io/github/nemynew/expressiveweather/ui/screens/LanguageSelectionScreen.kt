@@ -67,6 +67,7 @@ fun LanguageSelectionScreen(
             AppLanguage.FRENCH,
             AppLanguage.PORTUGUESE,
             AppLanguage.RUSSIAN,
+            AppLanguage.VIETNAMESE,
             AppLanguage.KOREAN,
             AppLanguage.SIMPLIFIED_CHINESE,
             AppLanguage.TRADITIONAL_CHINESE,
