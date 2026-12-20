@@ -131,6 +131,14 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.screens.StationSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.screens.StationDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.screens.RadarDetailActivity"
             android:launchMode="singleTop"
             android:exported="false" />

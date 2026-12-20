@@ -63,6 +63,8 @@ class StationRepository private constructor(
 
     fun hasCredentials(): Boolean = credentialStore.hasCredentials()
 
+    fun loadCredentials(): StationCredentials? = credentialStore.load()
+
     fun saveConfiguration(
         credentials: StationCredentials,
         refreshIntervalMinutes: Int,

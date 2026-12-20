@@ -1070,6 +1070,32 @@ fun SettingsScreen(
                         )
                     }
 
+                    // --- 2b. パーソナル気象観測所 (My station) ---
+                    SettingsSectionGroup(
+                        title = StationStringsProvider.get(currentLang).title
+                    ) {
+                        Android15SettingsCard(
+                            title = StationStringsProvider.get(currentLang).title,
+                            subtitle = StationStringsProvider.get(currentLang).settingsSubtitle,
+                            icon = Icons.Rounded.Sensors,
+                            iconBackgroundColor = colorScheme.secondaryContainer,
+                            iconTintColor = colorScheme.onSecondaryContainer,
+                            position = ConnectedCardPosition.Single,
+                            trailing = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                            },
+                            onClick = {
+                                context.startActivity(
+                                    Intent(context, StationSettingsActivity::class.java)
+                                )
+                            }
+                        )
+                    }
+
                     // --- 3. 警報と通知 ---
                     SettingsSectionGroup(
                         title = when (currentLang) {

@@ -58,6 +58,8 @@ import io.github.nemynew.expressiveweather.ui.components.BackgroundPreviewPill
 import io.github.nemynew.expressiveweather.ui.components.BackgroundPreviewSettings
 import io.github.nemynew.expressiveweather.ui.screens.SettingsActivity
 import io.github.nemynew.expressiveweather.ui.screens.SettingsDataHolder
+import io.github.nemynew.expressiveweather.ui.screens.StationDetailActivity
+import io.github.nemynew.expressiveweather.ui.screens.StationSettingsActivity
 import io.github.nemynew.expressiveweather.ui.radar.RadarCardSection
 import io.github.nemynew.expressiveweather.ui.radar.RadarTileHttpClient
 import io.github.nemynew.expressiveweather.theme.ThemeMode
@@ -124,6 +126,7 @@ import io.github.nemynew.expressiveweather.data.BugReportSnapshot
 import io.github.nemynew.expressiveweather.data.RadarRepository
 import io.github.nemynew.expressiveweather.ui.components.BugReportCardSection
 import io.github.nemynew.expressiveweather.ui.components.WeatherFooterStatusSection
+import io.github.nemynew.expressiveweather.ui.components.StationCard
 import io.github.nemynew.expressiveweather.ui.components.TabletNavigationRail
 import io.github.nemynew.expressiveweather.ui.components.TabletNavigationDrawer
 import io.github.nemynew.expressiveweather.ui.components.TabletWeatherHeader
@@ -828,6 +831,25 @@ fun MainScreen(
                                                 )
                                             }
 
+                                            StationCard(
+                                                language = uiState.language,
+                                                temperatureUnit = uiState.temperatureUnit,
+                                                windSpeedUnit = uiState.windSpeedUnit,
+                                                isDark = isDark,
+                                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                                hazeState = backgroundHazeState,
+                                                onClick = {
+                                                    context.startActivity(
+                                                        Intent(context, StationDetailActivity::class.java)
+                                                    )
+                                                },
+                                                onSetupClick = {
+                                                    context.startActivity(
+                                                        Intent(context, StationSettingsActivity::class.java)
+                                                    )
+                                                }
+                                            )
+
                                             // Radar Card Section
                                             if (uiState.isHomeRadarVisible) {
                                                 val tabletCity = uiState.selectedCity
@@ -1193,6 +1215,25 @@ fun MainScreen(
                                     hazeState = backgroundHazeState
                                 )
                             }
+
+                            StationCard(
+                                language = uiState.language,
+                                temperatureUnit = uiState.temperatureUnit,
+                                windSpeedUnit = uiState.windSpeedUnit,
+                                isDark = isDark,
+                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
+                                hazeState = backgroundHazeState,
+                                onClick = {
+                                    context.startActivity(
+                                        Intent(context, StationDetailActivity::class.java)
+                                    )
+                                },
+                                onSetupClick = {
+                                    context.startActivity(
+                                        Intent(context, StationSettingsActivity::class.java)
+                                    )
+                                }
+                            )
 
                             // Panel 2: 7-Day Weekly Forecast (Rounded Rectangle matching mockup panel 2)
                             if (uiState.isHomeWeeklyVisible) {
