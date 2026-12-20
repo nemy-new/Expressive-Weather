@@ -77,14 +77,22 @@ class StationSettingsActivity : ComponentActivity() {
                         initialCredentials = initialCredentials,
                         onSave = { credentials, minutes, enabled ->
                             stationRepo.saveConfiguration(credentials, minutes, enabled)
-                            scope.launch { stationRepo.refreshNow() }
+                            scope.launch {
+                                stationRepo.refreshNow()
+                                io.github.nemynew.expressiveweather.ui.widget.StationWidgetUpdater.updateAll(applicationContext)
+                            }
                         },
                         onTestConnection = { credentials -> stationRepo.testConnection(credentials) },
                         onRemove = {
                             stationRepo.clearConfiguration()
                             finish()
                         },
-                        onRefreshNow = { scope.launch { stationRepo.refreshNow() } },
+                        onRefreshNow = {
+                            scope.launch {
+                                stationRepo.refreshNow()
+                                io.github.nemynew.expressiveweather.ui.widget.StationWidgetUpdater.updateAll(applicationContext)
+                            }
+                        },
                         onBack = { finish() },
                         modifier = Modifier.fillMaxSize()
                     )

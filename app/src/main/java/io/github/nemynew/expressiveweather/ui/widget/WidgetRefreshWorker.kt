@@ -39,6 +39,10 @@ class WidgetRefreshWorker(
         var succeeded = false
         return try {
             val specificId = if (targetWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) targetWidgetId else null
+            io.github.nemynew.expressiveweather.data.station.StationRepository
+                .getInstance(applicationContext)
+                .refreshIfDue()
+            StationWidgetUpdater.updateAll(applicationContext)
             WeatherWidgetUpdater.refreshWidgetsFromNetwork(applicationContext, specificWidgetId = specificId)
             succeeded = true
             Result.success()
@@ -49,7 +53,9 @@ class WidgetRefreshWorker(
             WeatherWidgetUpdater.updateAllFromCache(applicationContext)
             if (runAttemptCount < BackgroundSchedulePolicy.WIDGET_WORKER_MAX_ATTEMPTS) Result.retry() else Result.failure()
         } finally {
-            if (WeatherWidgetUpdater.getActiveWidgets(applicationContext).isNotEmpty()) {
+            if (WeatherWidgetUpdater.getActiveWidgets(applicationContext).isNotEmpty() ||
+                StationWidgetUpdater.hasActiveWidgets(applicationContext)
+            ) {
                 if (succeeded) {
                     scheduleNextWidgetAlarm(applicationContext)
                 } else {
@@ -71,7 +77,9 @@ class WidgetRefreshWorker(
 
         fun ensurePeriodicSchedule(context: Context) {
             val appCtx = context.applicationContext
-            if (WeatherWidgetUpdater.getActiveWidgets(appCtx).isEmpty()) {
+            if (WeatherWidgetUpdater.getActiveWidgets(appCtx).isEmpty() &&
+                !StationWidgetUpdater.hasActiveWidgets(appCtx)
+            ) {
                 cancelPeriodicSchedule(appCtx)
                 return
             }
@@ -104,7 +112,8 @@ class WidgetRefreshWorker(
          */
         fun syncWidgetAlarmWithWeatherSchedule(context: Context) {
             val appCtx = context.applicationContext
-            val hasWidgets = WeatherWidgetUpdater.getActiveWidgets(appCtx).isNotEmpty()
+            val hasWidgets = WeatherWidgetUpdater.getActiveWidgets(appCtx).isNotEmpty() ||
+                StationWidgetUpdater.hasActiveWidgets(appCtx)
             val weatherInterval = WeatherRepository.getWeatherUpdateInterval(appCtx)
             val shouldRunDedicatedAlarm = BackgroundSchedulePolicy.shouldScheduleDedicatedWidgetAlarm(
                 isPlayDistribution = BuildConfig.IS_PLAY_DISTRIBUTION,
@@ -139,7 +148,8 @@ class WidgetRefreshWorker(
 
         fun scheduleNextWidgetAlarm(context: Context) {
             val appCtx = context.applicationContext
-            val hasWidgets = WeatherWidgetUpdater.getActiveWidgets(appCtx).isNotEmpty()
+            val hasWidgets = WeatherWidgetUpdater.getActiveWidgets(appCtx).isNotEmpty() ||
+                StationWidgetUpdater.hasActiveWidgets(appCtx)
             val weatherInterval = WeatherRepository.getWeatherUpdateInterval(appCtx)
             if (!BackgroundSchedulePolicy.shouldScheduleDedicatedWidgetAlarm(
                     isPlayDistribution = BuildConfig.IS_PLAY_DISTRIBUTION,

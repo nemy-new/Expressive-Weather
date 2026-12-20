@@ -77,7 +77,12 @@ class StationDetailActivity : ComponentActivity() {
                         state = stationState,
                         temperatureUnit = temperatureUnit,
                         windSpeedUnit = windSpeedUnit,
-                        onRefresh = { scope.launch { stationRepo.refreshNow() } },
+                        onRefresh = {
+                            scope.launch {
+                                stationRepo.refreshNow()
+                                io.github.nemynew.expressiveweather.ui.widget.StationWidgetUpdater.updateAll(applicationContext)
+                            }
+                        },
                         onOpenSettings = {
                             startActivity(android.content.Intent(this, StationSettingsActivity::class.java))
                         },

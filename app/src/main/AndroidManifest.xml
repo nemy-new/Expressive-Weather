@@ -325,6 +325,22 @@
                 android:resource="@xml/widget_info_samsung_cover" />
         </receiver>
 
+        <!-- ホーム画面ウィジェット（パーソナル気象観測所 2x2） -->
+        <receiver
+            android:name=".ui.widget.StationWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name_station">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_station" />
+        </receiver>
+
         <!-- Wear OS コンパニオンからの更新リクエスト受信サービス -->
         <service
             android:name=".data.PhoneWearMessageListenerService"

@@ -42,6 +42,7 @@ import io.github.nemynew.expressiveweather.data.station.StationRepository
 import io.github.nemynew.expressiveweather.data.station.StationUiState
 import io.github.nemynew.expressiveweather.ui.screens.stationErrorMessage
 import io.github.nemynew.expressiveweather.ui.screens.stationUpdatedText
+import io.github.nemynew.expressiveweather.ui.widget.StationWidgetUpdater
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -66,6 +67,7 @@ fun StationCard(
     LaunchedEffect(repository) {
         while (true) {
             repository.refreshIfDue()
+            StationWidgetUpdater.updateAll(context)
             delay(60_000L)
         }
     }

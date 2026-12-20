@@ -26,4 +26,11 @@
     <string name="widget_preview_d5">Thu</string>
     <string name="widget_preview_d6">Fri</string>
     <string name="dream_name">Weather Screen Saver</string>
+    <string name="widget_name_station">My Station</string>
+    <string name="widget_desc_station">Current outdoor temperature, humidity, wind, pressure and rain from your personal weather station.</string>
+    <string name="widget_station_label">Station</string>
+    <string name="widget_station_preview_updated">Updated 2 min ago</string>
+    <string name="widget_station_preview_temp">4.2 °C</string>
+    <string name="widget_station_preview_feels">Feels like 2.1 °C</string>
+    <string name="widget_station_preview_details">82 % · 12.6 km/h</string>
 </resources>

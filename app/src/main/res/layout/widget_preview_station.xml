@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_material_you"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/google_sans_flex"
+        android:text="@string/widget_station_label"
+        android:textColor="@color/widget_my_text_primary"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/google_sans_flex"
+        android:text="@string/widget_station_preview_updated"
+        android:textColor="@color/widget_my_text_secondary"
+        android:textSize="10sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/google_sans_flex"
+        android:gravity="center_vertical"
+        android:text="@string/widget_station_preview_temp"
+        android:textColor="@color/widget_my_text_primary"
+        android:textSize="32sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/google_sans_flex"
+        android:text="@string/widget_station_preview_feels"
+        android:textColor="@color/widget_my_text_secondary"
+        android:textSize="10sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/google_sans_flex"
+        android:text="@string/widget_station_preview_details"
+        android:textColor="@color/widget_my_text_primary"
+        android:textSize="10sp" />
+</LinearLayout>
