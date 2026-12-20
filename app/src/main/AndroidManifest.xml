@@ -25,6 +25,7 @@
     </queries>
 
     <application
+        android:localeConfig="@xml/locales_config"
         android:name=".ExpressiveWeatherApp"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
