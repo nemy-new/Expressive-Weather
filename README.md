@@ -68,7 +68,7 @@ Jump directly to the section you need:
 
 | Section | Description |
 | :--- | :--- |
-| [**Features**](docs/FEATURES.md) | Material 3 Expressive UI, on-device AI summary & outfit tips, Wind/AQI/regional radars, DayDream, Rear Display, alerts, 6 widgets & 10 languages |
+| [**Features**](docs/FEATURES.md) | Material 3 Expressive UI, on-device AI summary & outfit tips, Wind/AQI/regional radars, DayDream, Rear Display, alerts, 7 widgets & 11 languages |
 | [**Build & Setup**](docs/BUILD.md) | Prerequisites, `MAPS_API_KEY` setup, debug/release Gradle commands, signing, and unit tests |
 | [**Data Sources & Attributions**](docs/DATA_SOURCES.md) | Regional routing (Japan / US / Europe / Global) and complete meteorological data provider credits |
 | [**Privacy Policy**](PRIVACY_POLICY.md) | No backend server, no ads/tracking, and optional location usage details (EN / JA) |
@@ -79,7 +79,7 @@ Jump directly to the section you need:
 
 ## Overview
 
-**Expressive Weather** combines Material 3 Expressive UI (real-time Haze frosted glass, customizable tile/button opacity, 3-mode Material You accent colors, and tilt-responsive rain/snow atmosphere effects), **on-device AI Weather Summary & Outfit Suggestions** (Android AICore / Gemini Nano), high-resolution regional weather radars (**Wind Radar**, **High-Precision AQI Radar**, Japan JMA, US NEXRAD/MRMS/HRRR, Global RainViewer), **6 home-screen widgets** (plus Samsung Cover Screen support), **Android DayDream screensaver**, **foldable & rear display mode**, official multi-region severe weather warnings (JMA Kikikuru, NOAA/NWS, European MeteoAlarm, WMO, GDACS), and **10 full languages** into a single privacy-respecting Android application.
+**Expressive Weather** combines Material 3 Expressive UI (real-time Haze frosted glass, customizable tile/button opacity, 3-mode Material You accent colors, and tilt-responsive rain/snow atmosphere effects), **on-device AI Weather Summary & Outfit Suggestions** (Android AICore / Gemini Nano), high-resolution regional weather radars (**Wind Radar**, **High-Precision AQI Radar**, Japan JMA, US NEXRAD/MRMS/HRRR, Global RainViewer), **7 home-screen widgets** (plus Samsung Cover Screen support), **Android DayDream screensaver**, **foldable & rear display mode**, official multi-region severe weather warnings (JMA Kikikuru, NOAA/NWS, European MeteoAlarm, WMO, GDACS), and **11 full languages** into a single privacy-respecting Android application.
 
 > **Disclaimer**: Expressive Weather is an **unofficial third-party open-source application** and is not affiliated with or endorsed by JMA, GSI, NOAA/NWS, MeteoAlarm, WMO, GDACS, or any government entity. In emergencies, always follow official announcements from local authorities.
 

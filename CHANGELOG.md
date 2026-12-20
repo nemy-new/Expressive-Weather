@@ -4,6 +4,12 @@ All notable changes to **Expressive Weather** will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Added **Ecowitt personal weather station** support through the ecowitt.net cloud API (Application Key, API Key and MAC, encrypted storage, connection test, 5-minute default refresh) with outdoor temperature, feels like, dew point, humidity, wind, pressure, rain, UV and solar readings.
+- Added a **My station** card and detail screen in the existing Material 3 Expressive style, plus a station home-screen widget.
+- Added full **Czech (`AppLanguage.CZECH` / `cs`)** localization across the app UI, weather descriptions, warnings, radar, widgets, notifications, station screens, city search and `values-cs/strings.xml`, expanding total language support to **11 languages**.
+- Added a unit test that checks `values-cs/strings.xml` has no missing keys and that Czech language, weather, wind, day and station strings are populated.
+
 ## [0.2.0] - 2026-11-29 (Pre-release)
 
 ### Added
