@@ -167,6 +167,7 @@ fun SettingsBottomSheet(
                             AppLanguage.RUSSIAN -> "Язык, единицы, оповещения и виброотклик"
                             AppLanguage.VIETNAMESE -> "Ngôn ngữ, đơn vị, cảnh báo & rung phản hồi"
                             AppLanguage.ENGLISH -> "Language, units, alerts & haptics"
+                            else -> "Jazyk, jednotky, výstrahy a haptika"
                         },
                         leadingIcon = Icons.Rounded.Tune,
                         iconBackground = colorScheme.primaryContainer,
@@ -197,6 +198,7 @@ fun SettingsBottomSheet(
                             AppLanguage.RUSSIAN -> "Тема, стекло и формы"
                             AppLanguage.VIETNAMESE -> "Chủ đề, kính mờ & hình khối"
                             AppLanguage.ENGLISH -> "Theme, glass & shapes"
+                            else -> "Téma, sklo a tvary"
                         },
                         leadingIcon = Icons.Rounded.Palette,
                         iconBackground = colorScheme.secondaryContainer,
@@ -227,6 +229,7 @@ fun SettingsBottomSheet(
                             AppLanguage.RUSSIAN -> "Радар, мировые оповещения и кэш"
                             AppLanguage.VIETNAMESE -> "Radar, cảnh báo toàn cầu & bộ nhớ đệm"
                             AppLanguage.ENGLISH -> "Radar, global alerts & cache"
+                            else -> "Radar, globální výstrahy a mezipaměť"
                         },
                         leadingIcon = Icons.Rounded.Storage,
                         iconBackground = colorScheme.tertiaryContainer,

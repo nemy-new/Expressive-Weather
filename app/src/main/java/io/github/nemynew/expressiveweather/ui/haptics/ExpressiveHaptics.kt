@@ -132,6 +132,7 @@ enum class HapticDeviceProfile(
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
         AppLanguage.ENGLISH -> labelEn
+        else -> labelEn
     }
 }
 

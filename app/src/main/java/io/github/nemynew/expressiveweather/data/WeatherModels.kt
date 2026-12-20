@@ -54,6 +54,7 @@ enum class WeatherUpdateInterval(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        else -> labelEn
     }
 
     companion object {
@@ -99,6 +100,7 @@ enum class HapticIntensity(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        else -> labelEn
     }
 
     companion object {
@@ -218,6 +220,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Avisos e superiores (Nível 2+)"
             AppLanguage.RUSSIAN -> "Предупреждения и выше (Уровень 2+)"
             AppLanguage.VIETNAMESE -> "Lưu ý trở lên (Mức 2+)"
+            else -> "Rady a výše (úroveň 2+)"
         }
         WARNING_AND_ABOVE -> when (language) {
             AppLanguage.JAPANESE -> "警報以上（レベル3以上）"
@@ -230,6 +233,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Alertas e superiores (Nível 3+)"
             AppLanguage.RUSSIAN -> "Тревоги и выше (Уровень 3+)"
             AppLanguage.VIETNAMESE -> "Cảnh báo trở lên (Mức 3+)"
+            else -> "Upozornění a vyšší (úroveň 3+)"
         }
         EMERGENCY_ONLY -> when (language) {
             AppLanguage.JAPANESE -> "特別警報・危険のみ（レベル4以上）"
@@ -242,6 +246,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Apenas emergência / crítico (Nível 4+)"
             AppLanguage.RUSSIAN -> "Только экстренные (Уровень 4+)"
             AppLanguage.VIETNAMESE -> "Chỉ khẩn cấp / Nguy hiểm (Mức 4+)"
+            else -> "Nouzové / pouze kritické (úroveň 4+)"
         }
         OFF -> when (language) {
             AppLanguage.JAPANESE -> "通知オフ"
@@ -254,6 +259,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Desativado"
             AppLanguage.RUSSIAN -> "Выкл"
             AppLanguage.VIETNAMESE -> "Tắt"
+            else -> "Vypnuto"
         }
     }
 
@@ -269,6 +275,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Notifica todos os alertas a partir do nível de aviso"
             AppLanguage.RUSSIAN -> "Уведомлять обо всех оповещениях начиная с уровня внимания"
             AppLanguage.VIETNAMESE -> "Thông báo mọi cảnh báo bắt đầu từ mức lưu ý"
+            else -> "Upozorňuje na všechny výstrahy počínaje úrovní poradenství"
         }
         WARNING_AND_ABOVE -> when (language) {
             AppLanguage.JAPANESE -> "大雨・洪水・暴風等の警報、高齢者等避難（レベル3）以上を通知"
@@ -281,6 +288,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Notifica alertas severos e avisos de evacuação (Nível 3+)"
             AppLanguage.RUSSIAN -> "Уведомлять о серьёзных тревогах и рекомендациях эвакуации (Уровень 3+)"
             AppLanguage.VIETNAMESE -> "Thông báo cảnh báo nghiêm trọng và khuyến nghị sơ tán (Mức 3+)"
+            else -> "Upozorňuje na závažná varování a evakuační upozornění (úroveň 3+)"
         }
         EMERGENCY_ONLY -> when (language) {
             AppLanguage.JAPANESE -> "避難指示（レベル4）や特別警報・氾濫発生（レベル5）のみ通知"
@@ -293,6 +301,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Notifica apenas ordens de emergência e alertas especiais (Nível 4+)"
             AppLanguage.RUSSIAN -> "Уведомлять только о приказах об эвакуации и особых тревогах (Уровень 4+)"
             AppLanguage.VIETNAMESE -> "Chỉ thông báo lệnh sơ tán khẩn cấp và cảnh báo đặc biệt (Mức 4+)"
+            else -> "Upozorňuje pouze na nouzové příkazy a zvláštní varování (úroveň 4+)"
         }
         OFF -> when (language) {
             AppLanguage.JAPANESE -> "警戒レベル・キキクル通知を行いません"
@@ -305,6 +314,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Nenhuma notificação de alerta de desastre será enviada"
             AppLanguage.RUSSIAN -> "Уведомления о стихийных бедствиях не будут отправляться"
             AppLanguage.VIETNAMESE -> "Không gửi thông báo cảnh báo thiên tai"
+            else -> "Nebudou odesílána žádná upozornění na katastrofu"
         }
     }
 
@@ -520,6 +530,7 @@ enum class BeaufortScale(
         AppLanguage.PORTUGUESE -> namePt
         AppLanguage.RUSSIAN -> nameRu
         AppLanguage.VIETNAMESE -> nameVi
+        else -> nameEn
     }
 
     fun getDescription(language: AppLanguage): String = when (language) {
@@ -533,6 +544,7 @@ enum class BeaufortScale(
         AppLanguage.PORTUGUESE -> descPt
         AppLanguage.RUSSIAN -> descRu
         AppLanguage.VIETNAMESE -> descVi
+        else -> descEn
     }
 
     companion object {

@@ -25,6 +25,7 @@ enum class RearDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Céu ao vivo"
             AppLanguage.RUSSIAN -> "Живое небо"
             AppLanguage.VIETNAMESE -> "Bầu trời sống động"
+            else -> "Živé počasí Sky"
         }
         OLED_BLACK -> when (language) {
             AppLanguage.JAPANESE -> "ピュアブラック (OLED省電力)"
@@ -37,6 +38,7 @@ enum class RearDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Preto puro (OLED)"
             AppLanguage.RUSSIAN -> "Чисто чёрный (OLED)"
             AppLanguage.VIETNAMESE -> "Đen thuần (Tiết kiệm OLED)"
+            else -> "Čistě černá (OLED)"
         }
         WEATHER_CLOCK -> when (language) {
             AppLanguage.JAPANESE -> "デスク時計フォーカス"
@@ -49,6 +51,7 @@ enum class RearDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Relógio de mesa"
             AppLanguage.RUSSIAN -> "Настольные часы"
             AppLanguage.VIETNAMESE -> "Đồng hồ để bàn"
+            else -> "Stolní Hodiny Zaměření"
         }
     }
 
@@ -79,6 +82,7 @@ enum class RearCameraAvoidance(val id: String) {
             AppLanguage.PORTUGUESE -> "Automático (Recorte OS)"
             AppLanguage.RUSSIAN -> "Авто (вырез ОС)"
             AppLanguage.VIETNAMESE -> "Tự động (Theo khuyết camera)"
+            else -> "Automaticky (výřez operačního systému)"
         }
         AVOID_LEFT -> when (language) {
             AppLanguage.JAPANESE -> "左カメラ回避 (Xiaomi 18 Pro Max推奨)"
@@ -91,6 +95,7 @@ enum class RearCameraAvoidance(val id: String) {
             AppLanguage.PORTUGUESE -> "Evitar câmeras esq. (Xiaomi 18 Pro Max)"
             AppLanguage.RUSSIAN -> "Обход камер слева (Xiaomi 18 Pro Max)"
             AppLanguage.VIETNAMESE -> "Tránh camera trái (Xiaomi 18 Pro Max)"
+            else -> "Vyhněte se levým fotoaparátům (Xiaomi 18 Pro Max)"
         }
         AVOID_RIGHT -> when (language) {
             AppLanguage.JAPANESE -> "右カメラ回避"
@@ -103,6 +108,7 @@ enum class RearCameraAvoidance(val id: String) {
             AppLanguage.PORTUGUESE -> "Evitar câmeras direitas"
             AppLanguage.RUSSIAN -> "Обход камер справа"
             AppLanguage.VIETNAMESE -> "Tránh camera phải"
+            else -> "Vyhněte se správným kamerám"
         }
         NONE -> when (language) {
             AppLanguage.JAPANESE -> "全面表示 (回避なし)"
@@ -115,6 +121,7 @@ enum class RearCameraAvoidance(val id: String) {
             AppLanguage.PORTUGUESE -> "Tela cheia"
             AppLanguage.RUSSIAN -> "На весь экран"
             AppLanguage.VIETNAMESE -> "Toàn màn hình"
+            else -> "Plné krvácení (žádné)"
         }
     }
 
@@ -145,6 +152,7 @@ enum class RearDisplayStartPage(val id: String, val pageIndex: Int) {
             AppLanguage.PORTUGUESE -> "Clima atual"
             AppLanguage.RUSSIAN -> "Текущая погода"
             AppLanguage.VIETNAMESE -> "Thời tiết hiện tại"
+            else -> "Aktuální počasí"
         }
         HOURLY -> when (language) {
             AppLanguage.JAPANESE -> "時間別予報"
@@ -157,6 +165,7 @@ enum class RearDisplayStartPage(val id: String, val pageIndex: Int) {
             AppLanguage.PORTUGUESE -> "Por hora"
             AppLanguage.RUSSIAN -> "По часам"
             AppLanguage.VIETNAMESE -> "Theo giờ"
+            else -> "Hodinová předpověď"
         }
         METRICS -> when (language) {
             AppLanguage.JAPANESE -> "風・湿度・UV"
@@ -169,6 +178,7 @@ enum class RearDisplayStartPage(val id: String, val pageIndex: Int) {
             AppLanguage.PORTUGUESE -> "Vento, umidade e UV"
             AppLanguage.RUSSIAN -> "Ветер, влажность и УФ"
             AppLanguage.VIETNAMESE -> "Gió, độ ẩm & UV"
+            else -> "Vítr, vlhkost a UV záření"
         }
         CLOCK -> when (language) {
             AppLanguage.JAPANESE -> "時計＆天気"
@@ -181,6 +191,7 @@ enum class RearDisplayStartPage(val id: String, val pageIndex: Int) {
             AppLanguage.PORTUGUESE -> "Relógio e clima"
             AppLanguage.RUSSIAN -> "Часы и погода"
             AppLanguage.VIETNAMESE -> "Đồng hồ & Thời tiết"
+            else -> "Hodiny a počasí"
         }
     }
 

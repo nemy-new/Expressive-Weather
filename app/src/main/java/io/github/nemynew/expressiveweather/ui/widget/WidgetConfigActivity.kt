@@ -268,6 +268,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Configurações do widget"
         AppLanguage.RUSSIAN -> "Настройки виджета"
         AppLanguage.VIETNAMESE -> "Cài đặt tiện ích"
+        else -> "Nastavení widgetu"
     }
     val locationSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "表示する地域"
@@ -280,6 +281,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Localização"
         AppLanguage.RUSSIAN -> "Местоположение"
         AppLanguage.VIETNAMESE -> "Vị trí"
+        else -> "Umístění"
     }
     val currentLocLabel = when (language) {
         AppLanguage.JAPANESE -> "現在地 (GPS自動追従)"
@@ -292,6 +294,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Localização atual (GPS automático)"
         AppLanguage.RUSSIAN -> "Текущее место (Авто GPS)"
         AppLanguage.VIETNAMESE -> "Vị trí hiện tại (Tự động GPS)"
+        else -> "Aktuální poloha (automatická GPS)"
     }
     val styleSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "外観スタイル"
@@ -304,6 +307,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Estilo de aparência"
         AppLanguage.RUSSIAN -> "Стиль оформления"
         AppLanguage.VIETNAMESE -> "Kiểu giao diện"
+        else -> "Styl vzhledu"
     }
     val optionsSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "表示オプション"
@@ -316,6 +320,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Opções de exibição"
         AppLanguage.RUSSIAN -> "Параметры отображения"
         AppLanguage.VIETNAMESE -> "Tùy chọn hiển thị"
+        else -> "Možnosti zobrazení"
     }
     val alertToggleLabel = when (language) {
         AppLanguage.JAPANESE -> "雨雲接近・キキクル警報を表示"
@@ -328,6 +333,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Mostrar alertas e previsão de chuva"
         AppLanguage.RUSSIAN -> "Показывать осадки и оповещения"
         AppLanguage.VIETNAMESE -> "Hiển thị dự báo mưa & cảnh báo"
+        else -> "Zobrazit déšť Nowcast & Alerts"
     }
     val refreshToggleLabel = when (language) {
         AppLanguage.JAPANESE -> "クイック更新ボタンを表示"
@@ -340,6 +346,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Mostrar botão de atualização rápida"
         AppLanguage.RUSSIAN -> "Кнопка быстрого обновления"
         AppLanguage.VIETNAMESE -> "Hiển thị nút làm mới nhanh"
+        else -> "Zobrazit tlačítko rychlé aktualizace"
     }
     val searchPlaceholder = when (language) {
         AppLanguage.JAPANESE -> "都市名を検索して固定…"
@@ -352,6 +359,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Pesquisar uma cidade para fixar…"
         AppLanguage.RUSSIAN -> "Поиск города для закрепления…"
         AppLanguage.VIETNAMESE -> "Tìm thành phố để ghim…"
+        else -> "Vyhledejte město, které chcete připnout…"
     }
     val applyText = when (language) {
         AppLanguage.JAPANESE -> "ウィジェットを適用"
@@ -364,6 +372,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Aplicar widget"
         AppLanguage.RUSSIAN -> "Применить виджет"
         AppLanguage.VIETNAMESE -> "Áp dụng tiện ích"
+        else -> "Použít widget"
     }
 
     Scaffold(
@@ -389,6 +398,7 @@ private fun WidgetConfigScreen(
                             AppLanguage.PORTUGUESE -> "Fechar"
                             AppLanguage.RUSSIAN -> "Закрыть"
                             AppLanguage.VIETNAMESE -> "Đóng"
+                            else -> "Blízko"
                         }
                         Icon(Icons.Rounded.Close, contentDescription = closeDesc)
                     }
@@ -507,6 +517,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Forma Material"
                         AppLanguage.RUSSIAN -> "Форма Material"
                         AppLanguage.VIETNAMESE -> "Hình khối Material"
+                        else -> "Tvar materiálu"
                     }
                     SectionHeader(icon = Icons.Rounded.AutoAwesome, title = shapeSectionTitle)
                     Spacer(Modifier.height(8.dp))
@@ -590,6 +601,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Opacidade translúcida"
                         AppLanguage.RUSSIAN -> "Непрозрачность"
                         AppLanguage.VIETNAMESE -> "Độ mờ đục"
+                        else -> "Průhledná neprůhlednost"
                     }
                     val opacityHint = when (language) {
                         AppLanguage.JAPANESE -> "Material You カラーの濃さと透明度を調整します（左：透明寄り / 右：濃いめ）"
@@ -602,6 +614,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Ajuste a intensidade e a transparência da cor Material You"
                         AppLanguage.RUSSIAN -> "Настройте насыщенность и прозрачность оттенка Material You"
                         AppLanguage.VIETNAMESE -> "Điều chỉnh độ đậm màu và độ trong suốt của Material You"
+                        else -> "Upravit materiál Hustotu tónování a průhlednost"
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
@@ -676,6 +689,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Mostrar ícone de localização atual"
                         AppLanguage.RUSSIAN -> "Показывать значок геолокации"
                         AppLanguage.VIETNAMESE -> "Hiển thị biểu tượng vị trí hiện tại"
+                        else -> "Zobrazit ikonu aktuální polohy"
                     }
                     val locationIconToggleDesc = when (language) {
                         AppLanguage.JAPANESE -> "オフにすると都市名の横の現在地マークを非表示にします"
@@ -688,6 +702,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Desative para ocultar o ícone de GPS ao lado da cidade"
                         AppLanguage.RUSSIAN -> "Выключите, чтобы скрыть значок GPS рядом с городом"
                         AppLanguage.VIETNAMESE -> "Tắt để ẩn biểu tượng GPS bên cạnh tên thành phố"
+                        else -> "Vypnutím skryjete ikonu GPS vedle názvu města"
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
@@ -754,6 +769,7 @@ private fun WidgetConfigScreen(
                                     AppLanguage.PORTUGUESE -> "Limpar pesquisa"
                                     AppLanguage.RUSSIAN -> "Очистить поиск"
                                     AppLanguage.VIETNAMESE -> "Xóa tìm kiếm"
+                                    else -> "Vymazat vyhledávání"
                                 }
                                 Icon(Icons.Rounded.Close, contentDescription = clearDesc)
                             }

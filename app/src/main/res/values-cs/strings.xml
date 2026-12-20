@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Počasí</string>
+    <string name="widget_name_compact">Počasí (kompaktní)</string>
+    <string name="widget_desc_compact">Aktuální počasí, teplota a maxima/minima v čisté kompaktní dlaždici.</string>
+    <string name="widget_name_medium">Počasí a hodinová předpověď (střední)</string>
+    <string name="widget_desc_medium">Aktuální podmínky a pětihodinová předpověď na první pohled.</string>
+    <string name="widget_name_large">Přehled počasí (velký)</string>
+    <string name="widget_desc_large">Expresivní přehled s aktuálními podmínkami, hodinovými boxy a předpovědí na 7 dní.</string>
+    <string name="widget_name_weekly">Týdenní předpověď (7 dní)</string>
+    <string name="widget_desc_weekly">Samostatný widget s předpovědí na 7 dní, denními ikonami, teplotními rozpětími a aktivními výstrahami.</string>
+    <string name="widget_name_shape">Počasí (Material Shape)</string>
+    <string name="widget_desc_shape">Minimalistický organický tvar Material 3 Expressive s aktuální teplotou a tvarovou ikonou počasí.</string>
+    <string name="widget_name_radar">Dešťový radar (Material You 4x2)</string>
+    <string name="widget_desc_radar">Živá mapa srážek ve stylu Material You s aktuální teplotou a hodinovým vývojem.</string>
+    <string name="widget_config_title">Nastavení widgetu</string>
+    <string name="widget_preview_city">Praha</string>
+    <string name="widget_preview_sunny">Jasno</string>
+    <string name="widget_preview_now">Nyní</string>
+    <string name="widget_preview_radar_live">17:10 živě</string>
+    <string name="widget_preview_d0">Dnes</string>
+    <string name="widget_preview_d1">Zítra</string>
+    <string name="widget_preview_d2">Po</string>
+    <string name="widget_preview_d3">Út</string>
+    <string name="widget_preview_d4">St</string>
+    <string name="widget_preview_d5">Čt</string>
+    <string name="widget_preview_d6">Pá</string>
+    <string name="dream_name">Spořič obrazovky s počasím</string>
+    <string name="widget_name_station">Moje stanice</string>
+    <string name="widget_desc_station">Aktuální venkovní teplota, vlhkost, vítr, tlak a srážky z vaší osobní meteorologické stanice.</string>
+    <string name="widget_station_label">Stanice</string>
+    <string name="widget_station_preview_updated">Aktualizováno před 2 min</string>
+    <string name="widget_station_preview_temp">4,2 °C</string>
+    <string name="widget_station_preview_feels">Pocitově 2,1 °C</string>
+    <string name="widget_station_preview_details">82 % · 12,6 km/h</string>
+</resources>

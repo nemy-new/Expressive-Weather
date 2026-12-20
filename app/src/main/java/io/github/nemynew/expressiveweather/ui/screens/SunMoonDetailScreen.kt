@@ -97,6 +97,7 @@ fun SunMoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer e pôr do sol"
         AppLanguage.RUSSIAN -> "Восход и закат"
         AppLanguage.VIETNAMESE -> "Bình minh & Hoàng hôn"
+        else -> "Východ a západ slunce"
     }
 
     val daylightLabel = when (language) {
@@ -110,6 +111,7 @@ fun SunMoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Luz do dia: ${sunSchedule.daylightHours}"
         AppLanguage.RUSSIAN -> "Световой день: ${sunSchedule.daylightHours}"
         AppLanguage.VIETNAMESE -> "Thời gian ban ngày: ${sunSchedule.daylightHours}"
+        else -> "Denní světlo: ${sunSchedule.daylightHours}"
     }
 
     val sunriseLabel = strings.sunrise
@@ -126,6 +128,7 @@ fun SunMoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer e pôr do sol (7 dias)"
         AppLanguage.RUSSIAN -> "Восход и закат (7 дней)"
         AppLanguage.VIETNAMESE -> "Lịch Mặt trời 7 ngày"
+        else -> "7denní nedělní plán"
     }
 
     DetailScaffold(

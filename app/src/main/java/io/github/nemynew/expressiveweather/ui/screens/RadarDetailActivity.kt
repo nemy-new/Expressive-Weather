@@ -56,6 +56,7 @@ class RadarDetailActivity : ComponentActivity() {
             io.github.nemynew.expressiveweather.data.AppLanguage.PORTUGUESE -> "Localização atual"
             io.github.nemynew.expressiveweather.data.AppLanguage.RUSSIAN -> "Текущее местоположение"
             io.github.nemynew.expressiveweather.data.AppLanguage.VIETNAMESE -> "Vị trí hiện tại"
+            io.github.nemynew.expressiveweather.data.AppLanguage.CZECH -> "Aktuální poloha"
         }
 
         val intentCityName = intent.getStringExtra("city_name")?.takeIf { it.isNotBlank() }

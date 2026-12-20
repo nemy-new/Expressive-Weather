@@ -744,6 +744,7 @@ private fun RearHourlyStripPage(
                                     AppLanguage.PORTUGUESE -> "Agora"
                                     AppLanguage.RUSSIAN -> "Сейч."
                                     AppLanguage.VIETNAMESE -> "Nay"
+                                    else -> "Teď"
                                 }
                             } else {
                                 item.timeLabel.take(5)
@@ -886,6 +887,7 @@ private fun RearCompactBentoPage(
                     AppLanguage.PORTUGUESE -> "Umidade"
                     AppLanguage.RUSSIAN -> "Влажность"
                     AppLanguage.VIETNAMESE -> "Độ ẩm"
+                    else -> "Vlhkost"
                 },
                 value = "${weather.humidity}%",
                 isNarrow = isNarrow,
@@ -922,6 +924,7 @@ private fun RearCompactBentoPage(
                     AppLanguage.PORTUGUESE -> "Sensação"
                     AppLanguage.RUSSIAN -> "Ощущается"
                     AppLanguage.VIETNAMESE -> "Cảm giác"
+                    else -> "Cítím se jako"
                 },
                 value = feelsText,
                 isNarrow = isNarrow,

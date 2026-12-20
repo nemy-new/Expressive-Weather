@@ -182,6 +182,7 @@ fun MunicipalityDisasterBanner(
                     AppLanguage.RUSSIAN -> "${topAlert.getLocalizedTitle(language)} и ещё ${nwsAlerts.size - 1}"
                     AppLanguage.VIETNAMESE -> "${topAlert.getLocalizedTitle(language)} và ${nwsAlerts.size - 1} cảnh báo khác"
                     AppLanguage.JAPANESE -> "${topAlert.getLocalizedTitle(language)} ほか${nwsAlerts.size - 1}件の警報・注意報"
+                    else -> "${topAlert.getLocalizedTitle(language)} a ${nwsAlerts.size - 1} další"
                 }
             }
             val headline = if (language == AppLanguage.ENGLISH) {
@@ -222,6 +223,7 @@ fun MunicipalityDisasterBanner(
                     AppLanguage.RUSSIAN -> "${topAlert.getLocalizedTitle(language)} и ещё ${wmoAlerts.size - 1}"
                     AppLanguage.VIETNAMESE -> "${topAlert.getLocalizedTitle(language)} và ${wmoAlerts.size - 1} cảnh báo khác"
                     AppLanguage.JAPANESE -> "${topAlert.getLocalizedTitle(language)} ほか${wmoAlerts.size - 1}件のWMO世界警報"
+                    else -> "${topAlert.getLocalizedTitle(language)} a ${wmoAlerts.size - 1} další"
                 }
             }
             val detailedText = if (topAlert.description.isNotBlank() && topAlert.description.trim() != topAlert.eventName.trim()) {
@@ -264,6 +266,7 @@ fun MunicipalityDisasterBanner(
                     AppLanguage.RUSSIAN -> "${topAlert.getLocalizedTitle(language)} и ещё ${meteoAlarmAlerts.size - 1}"
                     AppLanguage.VIETNAMESE -> "${topAlert.getLocalizedTitle(language)} và ${meteoAlarmAlerts.size - 1} cảnh báo khác"
                     AppLanguage.JAPANESE -> "${topAlert.getLocalizedTitle(language)} ほか${meteoAlarmAlerts.size - 1}件の欧州気象警報"
+                    else -> "${topAlert.getLocalizedTitle(language)} a ${meteoAlarmAlerts.size - 1} další"
                 }
             }
             val detailedText = if (topAlert.description.isNotBlank() && topAlert.description.trim() != topAlert.eventName.trim()) {
@@ -306,6 +309,7 @@ fun MunicipalityDisasterBanner(
                     AppLanguage.RUSSIAN -> "${topAlert.getLocalizedTitle(language)} и ещё ${gdacsAlerts.size - 1}"
                     AppLanguage.VIETNAMESE -> "${topAlert.getLocalizedTitle(language)} và ${gdacsAlerts.size - 1} cảnh báo khác"
                     AppLanguage.JAPANESE -> "${topAlert.getLocalizedTitle(language)} ほか${gdacsAlerts.size - 1}件の全球警報"
+                    else -> "${topAlert.getLocalizedTitle(language)} a ${gdacsAlerts.size - 1} další"
                 }
             }
             val titleText = topAlert.getLocalizedTitle(language).ifBlank { topAlert.eventName.trim() }
@@ -603,6 +607,7 @@ private fun NwsAccordionCard(
             AppLanguage.RUSSIAN -> "${topAlert.getLocalizedTitle(language)} и ещё ${alerts.size - 1}"
             AppLanguage.VIETNAMESE -> "${topAlert.getLocalizedTitle(language)} và ${alerts.size - 1} cảnh báo khác"
             AppLanguage.JAPANESE -> "${topAlert.getLocalizedTitle(language)} ほか${alerts.size - 1}件の警報・注意報"
+            else -> "${topAlert.getLocalizedTitle(language)} a ${alerts.size - 1} další"
         }
     }
 
@@ -792,6 +797,7 @@ private fun WmoAccordionCard(
             AppLanguage.RUSSIAN -> "${topAlert.getLocalizedTitle(language)} и ещё ${alerts.size - 1}"
             AppLanguage.VIETNAMESE -> "${topAlert.getLocalizedTitle(language)} và ${alerts.size - 1} cảnh báo khác"
             AppLanguage.JAPANESE -> "${topAlert.getLocalizedTitle(language)} ほか${alerts.size - 1}件のWMO世界警報"
+            else -> "${topAlert.getLocalizedTitle(language)} a ${alerts.size - 1} další"
         }
     }
 
@@ -978,6 +984,7 @@ fun MeteoAlarmIndividualAlertCard(
             AppLanguage.PORTUGUESE -> "Alerta vermelho (Perigo extremo)"
             AppLanguage.RUSSIAN -> "Красный уровень (Чрезвычайная опасность)"
             AppLanguage.VIETNAMESE -> "Cảnh báo đỏ (Nguy hiểm cực độ)"
+            else -> "Červené varování (extrémní nebezpečí)"
         }
         WeatherWarningType.WARNING -> when (language) {
             AppLanguage.JAPANESE -> "警戒 (Orange: Severe)"
@@ -990,6 +997,7 @@ fun MeteoAlarmIndividualAlertCard(
             AppLanguage.PORTUGUESE -> "Alerta laranja (Perigo severo)"
             AppLanguage.RUSSIAN -> "Оранжевый уровень (Серьёзная опасность)"
             AppLanguage.VIETNAMESE -> "Cảnh báo cam (Nguy hiểm nghiêm trọng)"
+            else -> "Oranžové varování (vážné nebezpečí)"
         }
         else -> when (language) {
             AppLanguage.JAPANESE -> "注意 (Yellow: Moderate)"
@@ -1002,6 +1010,7 @@ fun MeteoAlarmIndividualAlertCard(
             AppLanguage.PORTUGUESE -> "Alerta amarelo (Perigo moderado)"
             AppLanguage.RUSSIAN -> "Жёлтый уровень (Умеренная опасность)"
             AppLanguage.VIETNAMESE -> "Cảnh báo vàng (Nguy hiểm trung bình)"
+            else -> "Žluté varování (střední nebezpečí)"
         }
     }
 
@@ -1145,6 +1154,7 @@ fun MeteoAlarmIndividualAlertCard(
                             AppLanguage.PORTUGUESE -> "Imediato"
                             AppLanguage.RUSSIAN -> "Немедленно"
                             AppLanguage.VIETNAMESE -> "Ngay lập tức"
+                            else -> "Bezprostřední"
                         }
                         val tbdLabel = when (language) {
                             AppLanguage.JAPANESE -> "未定"
@@ -1157,6 +1167,7 @@ fun MeteoAlarmIndividualAlertCard(
                             AppLanguage.PORTUGUESE -> "A definir"
                             AppLanguage.RUSSIAN -> "Уточняется"
                             AppLanguage.VIETNAMESE -> "Chưa xác định"
+                            else -> "TBD"
                         }
                         val onsetStr = formatIsoAlertTimestamp(alert.effectiveTime) ?: immediateLabel
                         val expiresStr = formatIsoAlertTimestamp(alert.expiresTime) ?: tbdLabel
@@ -1171,6 +1182,7 @@ fun MeteoAlarmIndividualAlertCard(
                             AppLanguage.PORTUGUESE -> "【Período de vigência】"
                             AppLanguage.RUSSIAN -> "【Период действия】"
                             AppLanguage.VIETNAMESE -> "【Thời gian hiệu lực】"
+                            else -> "【Platné období】"
                         }
                         Column {
                             Text(
@@ -1205,6 +1217,7 @@ fun MeteoAlarmIndividualAlertCard(
                             AppLanguage.PORTUGUESE -> "Fonte: EUMETNET / MeteoAlarm e serviços met. europeus (NMHS)"
                             AppLanguage.RUSSIAN -> "Источник: EUMETNET / MeteoAlarm и метеослужбы Европы (NMHS)"
                             AppLanguage.VIETNAMESE -> "Nguồn: EUMETNET / MeteoAlarm & Cơ quan khí tượng châu Âu (NMHS)"
+                            else -> "Zdroj: EUMETNET / MeteoAlarm & European NMHSs"
                         }
                         Text(
                             text = creditText,
@@ -1253,6 +1266,7 @@ private fun GdacsAccordionCard(
             AppLanguage.RUSSIAN -> "${topAlert.getLocalizedTitle(language)} и ещё ${alerts.size - 1}"
             AppLanguage.VIETNAMESE -> "${topAlert.getLocalizedTitle(language)} và ${alerts.size - 1} cảnh báo khác"
             AppLanguage.JAPANESE -> "${topAlert.getLocalizedTitle(language)} ほか${alerts.size - 1}件の全球警報"
+            else -> "${topAlert.getLocalizedTitle(language)} a ${alerts.size - 1} další"
         }
     }
 
@@ -1399,6 +1413,7 @@ internal fun getJmaOverviewLabel(language: AppLanguage): String = when (language
     AppLanguage.PORTUGUESE -> "【Boletim meteorológico regional】"
     AppLanguage.RUSSIAN -> "【Региональная метеосводка】"
     AppLanguage.VIETNAMESE -> "【Bản tin thời tiết khu vực】"
+    else -> "【Komentář k regionálnímu počasí】"
 }
 
 internal fun getPhenomenonLabel(language: AppLanguage): String = when (language) {
@@ -1412,6 +1427,7 @@ internal fun getPhenomenonLabel(language: AppLanguage): String = when (language)
     AppLanguage.PORTUGUESE -> "【Riscos e impactos previstos】"
     AppLanguage.RUSSIAN -> "【Ожидаемые опасности и последствия】"
     AppLanguage.VIETNAMESE -> "【Hiện tượng & tác động dự kiến】"
+    else -> "【Očekávaná nebezpečí a dopady】"
 }
 
 internal fun getActionGuideLabel(language: AppLanguage): String = when (language) {
@@ -1425,6 +1441,7 @@ internal fun getActionGuideLabel(language: AppLanguage): String = when (language
     AppLanguage.PORTUGUESE -> "【Ações de segurança recomendadas】"
     AppLanguage.RUSSIAN -> "【Рекомендуемые меры безопасности】"
     AppLanguage.VIETNAMESE -> "【Hành động an toàn khuyến nghị】"
+    else -> "【Doporučená bezpečnostní opatření】"
 }
 
 internal fun getCautionPointsLabel(language: AppLanguage): String = when (language) {
@@ -1438,6 +1455,7 @@ internal fun getCautionPointsLabel(language: AppLanguage): String = when (langua
     AppLanguage.PORTUGUESE -> "【Pontos-chave de atenção】"
     AppLanguage.RUSSIAN -> "【Ключевые меры осторожности】"
     AppLanguage.VIETNAMESE -> "【Điểm cần lưu ý】"
+    else -> "【Klíčové body sledování】"
 }
 
 internal fun getNwsInstructionLabel(language: AppLanguage): String = when (language) {
@@ -1451,6 +1469,7 @@ internal fun getNwsInstructionLabel(language: AppLanguage): String = when (langu
     AppLanguage.PORTUGUESE -> "【Ações recomendadas】"
     AppLanguage.RUSSIAN -> "【Рекомендуемые действия】"
     AppLanguage.VIETNAMESE -> "【Hành động khuyến nghị】"
+    else -> "【Doporučené akce】"
 }
 
 internal fun getNwsDescriptionLabel(language: AppLanguage): String = when (language) {
@@ -1464,6 +1483,7 @@ internal fun getNwsDescriptionLabel(language: AppLanguage): String = when (langu
     AppLanguage.PORTUGUESE -> "【Descrição detalhada】"
     AppLanguage.RUSSIAN -> "【Подробное описание】"
     AppLanguage.VIETNAMESE -> "【Mô tả chi tiết】"
+    else -> "【Podrobný popis】"
 }
 
 internal fun getGdacsDescriptionLabel(language: AppLanguage): String = when (language) {
@@ -1477,6 +1497,7 @@ internal fun getGdacsDescriptionLabel(language: AppLanguage): String = when (lan
     AppLanguage.PORTUGUESE -> "【Resumo do desastre】"
     AppLanguage.RUSSIAN -> "【Сводка о бедствии】"
     AppLanguage.VIETNAMESE -> "【Tóm tắt thiên tai】"
+    else -> "【Shrnutí katastrof】"
 }
 
 internal fun getWmoOverviewLabel(language: AppLanguage): String = when (language) {
@@ -1490,6 +1511,7 @@ internal fun getWmoOverviewLabel(language: AppLanguage): String = when (language
     AppLanguage.PORTUGUESE -> "【Resumo e status do alerta】"
     AppLanguage.RUSSIAN -> "【Обзор и статус оповещения】"
     AppLanguage.VIETNAMESE -> "【Tổng quan & trạng thái cảnh báo】"
+    else -> "【Přehled a stav katastrofy】"
 }
 
 internal fun getWmoAreaLabel(language: AppLanguage): String = when (language) {
@@ -1503,6 +1525,7 @@ internal fun getWmoAreaLabel(language: AppLanguage): String = when (language) {
     AppLanguage.PORTUGUESE -> "【Área afetada】"
     AppLanguage.RUSSIAN -> "【Зона воздействия】"
     AppLanguage.VIETNAMESE -> "【Khu vực bị ảnh hưởng】"
+    else -> "【Dotčená oblast】"
 }
 
 internal fun getMeteoAlarmOverviewLabel(language: AppLanguage): String = when (language) {
@@ -1516,6 +1539,7 @@ internal fun getMeteoAlarmOverviewLabel(language: AppLanguage): String = when (l
     AppLanguage.PORTUGUESE -> "【Alerta meteorológico e detalhes】"
     AppLanguage.RUSSIAN -> "【Метеопредупреждение и детали】"
     AppLanguage.VIETNAMESE -> "【Cảnh báo thời tiết & chi tiết】"
+    else -> "【Výstraha a podrobnosti o počasí】"
 }
 
 internal fun getMeteoAlarmInstructionLabel(language: AppLanguage): String = when (language) {
@@ -1529,6 +1553,7 @@ internal fun getMeteoAlarmInstructionLabel(language: AppLanguage): String = when
     AppLanguage.PORTUGUESE -> "【Ações de segurança recomendadas】"
     AppLanguage.RUSSIAN -> "【Рекомендуемые меры безопасности】"
     AppLanguage.VIETNAMESE -> "【Hành động an toàn khuyến nghị】"
+    else -> "【Doporučená bezpečnostní opatření】"
 }
 
 internal fun getMeteoAlarmAreaLabel(language: AppLanguage): String = when (language) {
@@ -1542,6 +1567,7 @@ internal fun getMeteoAlarmAreaLabel(language: AppLanguage): String = when (langu
     AppLanguage.PORTUGUESE -> "【Região afetada】"
     AppLanguage.RUSSIAN -> "【Затронутый регион】"
     AppLanguage.VIETNAMESE -> "【Vùng bị ảnh hưởng】"
+    else -> "【Dotčená oblast】"
 }
 
 internal fun getExpandCollapseDescription(isExpanded: Boolean, language: AppLanguage): String = when (language) {
@@ -1555,6 +1581,7 @@ internal fun getExpandCollapseDescription(isExpanded: Boolean, language: AppLang
     AppLanguage.PORTUGUESE -> if (isExpanded) "Recolher" else "Ver detalhes"
     AppLanguage.RUSSIAN -> if (isExpanded) "Свернуть" else "Подробнее"
     AppLanguage.VIETNAMESE -> if (isExpanded) "Thu gọn" else "Xem chi tiết"
+    else -> if (isExpanded) "Collapse" else "View details"
 }
 
 /**
@@ -1758,6 +1785,25 @@ internal fun formatWarningDescription(
             rawTitle.contains("霜") -> "Dự kiến có sương giá. Bảo vệ cây trồng nhạy cảm."
             rawTitle.contains("低温") -> "Nhiệt độ xuống rất thấp. Đề phòng đóng băng đường ống nước và hại mùa màng."
             else -> "Đang có cảnh báo/lưu ý thời tiết nguy hiểm. Vui lòng chủ động phòng tránh."
+        }
+        else -> when {
+            rawTitle.contains("特別") -> "Life-threatening conditions are imminent. Take immediate shelter."
+            rawTitle.contains("大雨") && rawTitle.contains("洪水") -> "Flash flooding and dangerous river conditions are expected."
+            rawTitle.contains("大雨") -> "Stay alert for landslides and localized flooding in low-lying areas."
+            rawTitle.contains("洪水") -> "Stay alert for rising river water levels and potential flooding."
+            rawTitle.contains("暴風雪") -> "Severe blizzard conditions and heavy drifting snow expected."
+            rawTitle.contains("暴風") || rawTitle.contains("強風") -> "Dangerous winds and severe conditions are expected. Stay indoors."
+            rawTitle.contains("大雪") -> "Heavy snow and hazardous road conditions are expected."
+            rawTitle.contains("高潮") || rawTitle.contains("波浪") -> "High waves and coastal storm surge expected. Keep away from shores."
+            rawTitle.contains("雷") -> "Watch out for lightning, sudden downpours, and gusty winds."
+            rawTitle.contains("濃霧") -> "Dense fog warning. Be cautious of severely reduced visibility."
+            rawTitle.contains("乾燥") -> "Dry weather conditions. Take extra precautions against fires."
+            rawTitle.contains("なだれ") -> "Avalanche hazard in mountainous terrain. Avoid steep slopes."
+            rawTitle.contains("融雪") -> "Snowmelt risk. Beware of localized flooding and slope failures."
+            rawTitle.contains("着氷") || rawTitle.contains("着雪") -> "Freezing rain and snow accretion hazard."
+            rawTitle.contains("霜") -> "Frost conditions expected. Protect sensitive crops."
+            rawTitle.contains("低温") -> "Freezing temperatures. Beware of frozen water pipes and crop damage."
+            else -> "Severe weather warnings/advisories in effect. Please take necessary precautions."
         }
     }
 }

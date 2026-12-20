@@ -168,6 +168,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Fase da lua"
         AppLanguage.RUSSIAN -> "Фаза Луны"
         AppLanguage.VIETNAMESE -> "Pha Mặt trăng"
+        else -> "Měsíční fáze"
     }
 
     val lunarTrackTitle = when (language) {
@@ -181,6 +182,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer e pôr da lua"
         AppLanguage.RUSSIAN -> "Восход и заход Луны"
         AppLanguage.VIETNAMESE -> "Trăng mọc & Trăng lặn"
+        else -> "Východ a západ Měsíce"
     }
 
     val southernBadgeLabel = when (language) {
@@ -194,6 +196,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Hemisfério sul"
         AppLanguage.RUSSIAN -> "Южное полушарие"
         AppLanguage.VIETNAMESE -> "Nam bán cầu"
+        else -> "jižní polokoule"
     }
 
     val moonriseLabel = when (language) {
@@ -207,6 +210,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer da lua"
         AppLanguage.RUSSIAN -> "Восход Луны"
         AppLanguage.VIETNAMESE -> "Trăng mọc"
+        else -> "Východ měsíce"
     }
 
     val moonsetLabel = when (language) {
@@ -220,6 +224,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Pôr da lua"
         AppLanguage.RUSSIAN -> "Заход Луны"
         AppLanguage.VIETNAMESE -> "Trăng lặn"
+        else -> "Západ Měsíce"
     }
 
     val horizonStatusText = if (moonSchedule.isAboveHorizon) {
@@ -235,6 +240,7 @@ fun MoonDetailScreen(
             AppLanguage.PORTUGUESE -> "Acima do horizonte · ${altRounded}°"
             AppLanguage.RUSSIAN -> "Над горизонтом · ${altRounded}°"
             AppLanguage.VIETNAMESE -> "Trên đường chân trời · ${altRounded}°"
+            else -> "Nad horizontem · ${altRounded}°"
         }
     } else {
         when (language) {
@@ -248,6 +254,7 @@ fun MoonDetailScreen(
             AppLanguage.PORTUGUESE -> "Abaixo do horizonte"
             AppLanguage.RUSSIAN -> "Под горизонтом"
             AppLanguage.VIETNAMESE -> "Dưới đường chân trời"
+            else -> "Pod horizontem"
         }
     }
 
@@ -262,6 +269,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Calendário lunar (7 dias)"
         AppLanguage.RUSSIAN -> "Лунный календарь (7 дней)"
         AppLanguage.VIETNAMESE -> "Lịch Mặt trăng 7 ngày"
+        else -> "7denní měsíční plán"
     }
 
     val noEventNote = when (language) {
@@ -275,6 +283,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Como o dia lunar dura ~24h 50m, alguns dias não têm nascer ou pôr da lua (--:--)."
         AppLanguage.RUSSIAN -> "Лунные сутки длятся ~24 ч 50 мин, поэтому в некоторые дни восхода или захода Луны нет (--:--)."
         AppLanguage.VIETNAMESE -> "Vì một ngày Mặt trăng dài khoảng 24 giờ 50 phút, một số ngày có thể không có trăng mọc hoặc trăng lặn (--:--)."
+        else -> "Protože lunární den je ~24h 50m, některá kalendářní data nemají východ nebo západ měsíce (--:--)."
     }
 
     DetailScaffold(
@@ -375,6 +384,7 @@ fun MoonDetailScreen(
                         AppLanguage.PORTUGUESE -> "Idade lunar: ~${moonInfo.ageDays} d (${moonInfo.illumination}%)"
                         AppLanguage.RUSSIAN -> "Возраст Луны: ~${moonInfo.ageDays} дн. (освещ. ${moonInfo.illumination}%)"
                         AppLanguage.VIETNAMESE -> "Tuổi Trăng: ~${moonInfo.ageDays} ngày (${moonInfo.illumination}% sáng)"
+                        else -> "Věk měsíce: ~${moonInfo.ageDays}d (${moonInfo.illumination}% lit)"
                     }
 
                     val nextFullMoonLabel = when (language) {
@@ -388,6 +398,7 @@ fun MoonDetailScreen(
                         AppLanguage.PORTUGUESE -> "Próxima lua cheia: em ~${moonInfo.daysToFullMoon} d"
                         AppLanguage.RUSSIAN -> "Полнолуние: через ~${moonInfo.daysToFullMoon} дн."
                         AppLanguage.VIETNAMESE -> "Trăng tròn tiếp theo: sau ~${moonInfo.daysToFullMoon} ngày"
+                        else -> "Příští úplněk: za ~${moonInfo.daysToFullMoon}d"
                     }
 
                     val nextNewMoonLabel = when (language) {
@@ -401,6 +412,7 @@ fun MoonDetailScreen(
                         AppLanguage.PORTUGUESE -> "Próxima lua nova: em ~${moonInfo.daysToNewMoon} d"
                         AppLanguage.RUSSIAN -> "Новолуние: через ~${moonInfo.daysToNewMoon} дн."
                         AppLanguage.VIETNAMESE -> "Trăng non tiếp theo: sau ~${moonInfo.daysToNewMoon} ngày"
+                        else -> "Příští novoluní: za ~${moonInfo.daysToNewMoon}d"
                     }
 
                     Column(modifier = Modifier.weight(1f)) {

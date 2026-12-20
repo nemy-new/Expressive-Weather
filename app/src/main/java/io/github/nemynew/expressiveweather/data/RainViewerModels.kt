@@ -206,6 +206,15 @@ data class RainViewerColorLevel(
             50 -> "Mưa xối xả"
             else -> "Giông lốc dữ dội"
         }
+        else -> when (dbzValue) {
+            15 -> "Faint / Drizzle"
+            20 -> "Light Rain"
+            25 -> "Moderate Rain"
+            35 -> "Heavy Rain"
+            45 -> "Very Heavy Rain"
+            50 -> "Intense Downpour"
+            else -> "Severe Thunderstorm"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -290,6 +299,15 @@ data class RainViewerColorLevel(
             45 -> "Mưa như trút nước (15–30 mm/h)"
             50 -> "Mưa xối xả, nguy cơ ngập đường (30–60 mm/h)"
             else -> "Cường độ cực đại, nguy cơ giông mạnh và mưa đá (60+ mm/h)"
+        }
+        else -> when (dbzValue) {
+            15 -> "Very faint rain or drizzle (0.1-1 mm/h)"
+            20 -> "Light rain requiring an umbrella (1-2 mm/h)"
+            25 -> "Steady rain, feet get wet (2-5 mm/h)"
+            35 -> "Rustling continuous rain (5-15 mm/h)"
+            45 -> "Pours like bucketing down (15-30 mm/h)"
+            50 -> "Violent downpour, risk of street flooding (30-60 mm/h)"
+            else -> "Maximum intensity with risk of severe storms & hail (60+ mm/h)"
         }
     }
 }

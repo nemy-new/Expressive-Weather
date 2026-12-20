@@ -136,6 +136,7 @@ enum class RadarSourceMode(
         AppLanguage.RUSSIAN -> titleRu
         AppLanguage.VIETNAMESE -> titleVi
         AppLanguage.ENGLISH -> titleEn
+        else -> titleEn
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -149,6 +150,7 @@ enum class RadarSourceMode(
         AppLanguage.RUSSIAN -> descRu
         AppLanguage.VIETNAMESE -> descVi
         AppLanguage.ENGLISH -> descEn
+        else -> descEn
     }
 
     companion object {

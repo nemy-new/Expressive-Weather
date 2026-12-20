@@ -158,6 +158,7 @@ fun TodayDetailScreen(
                         AppLanguage.PORTUGUESE -> "Os dados do tempo não estão disponíveis"
                         AppLanguage.RUSSIAN -> "Данные о погоде сейчас недоступны"
                         AppLanguage.VIETNAMESE -> "Hiện không có dữ liệu thời tiết"
+                        else -> "Údaje o počasí jsou momentálně nedostupné"
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -175,6 +176,7 @@ fun TodayDetailScreen(
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
                             AppLanguage.VIETNAMESE -> "Quay lại"
+                            else -> "Zadní"
                         }
                     )
                 }
@@ -293,6 +295,7 @@ fun TodayDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Detalhes do tempo para 7 dias"
                                         AppLanguage.RUSSIAN -> "Прогноз на 7 дней"
                                         AppLanguage.VIETNAMESE -> "Chi tiết thời tiết 7 ngày"
+                                        else -> "Podrobnosti o počasí na 7 dní"
                                     },
                                     fontFamily = GoogleSansFlex,
                                     fontWeight = FontWeight.Bold,
@@ -611,6 +614,7 @@ private fun HeroDaySection(
                                 AppLanguage.PORTUGUESE -> "Chuva ${day.precipProb}%"
                                 AppLanguage.RUSSIAN -> "Осадки ${day.precipProb}%"
                                 AppLanguage.VIETNAMESE -> "Mưa ${day.precipProb}%"
+                                else -> "Srážky ${day.precipProb} %"
                             }
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -1387,6 +1391,7 @@ private fun DetailedWeatherMetricsSection(
             AppLanguage.PORTUGUESE -> "Sem dados"
             AppLanguage.RUSSIAN -> "Нет данных"
             AppLanguage.VIETNAMESE -> "Không có dữ liệu"
+            else -> "Žádná data"
         }
     }
 
@@ -1660,6 +1665,18 @@ private fun generateDaySmartSummary(
                 "Trời se lạnh cả ngày. Hãy mặc nhiều lớp với áo khoác ấm."
             else ->
                 "Thời tiết ôn hòa và dễ chịu. Rất thích hợp cho các kế hoạch và hoạt động ngoài trời."
+        }
+        else -> when {
+            maxProb >= 60 || sumMm >= 5.0 ->
+                "Periods of rain expected. Be sure to carry an umbrella or rain gear."
+            maxProb in 25..59 ->
+                "Scattered passing showers possible. A compact umbrella is recommended."
+            maxTemp >= 28 ->
+                "Warm conditions with high daytime temperatures. Stay hydrated and mind the sun."
+            maxTemp <= 12 ->
+                "Chilly conditions throughout the day. Layer up with a warm coat or jacket."
+            else ->
+                "Mild and pleasant conditions forecast. A great day for outdoor plans and activities."
         }
     }
 }

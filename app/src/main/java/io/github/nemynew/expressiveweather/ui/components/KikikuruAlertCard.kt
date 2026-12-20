@@ -232,6 +232,7 @@ fun KikikuruAlertCard(
             AppLanguage.RUSSIAN -> "Уровень угрозы $levelNum $levelTitle"
             AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum $levelTitle"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum $levelTitle"
+            else -> "Úroveň výstrahy $levelNum $levelTitle"
         }
     } else {
         when (language) {
@@ -245,6 +246,7 @@ fun KikikuruAlertCard(
             AppLanguage.RUSSIAN -> "Уровень угрозы $levelNum $levelTitle ($cityName)"
             AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum $levelTitle ($cityName)"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum $levelTitle（$cityName）"
+            else -> "Úroveň výstrahy $levelNum $levelTitle ($cityName)"
         }
     }
 
@@ -259,6 +261,7 @@ fun KikikuruAlertCard(
         AppLanguage.RUSSIAN -> "Карта рисков Kikikuru"
         AppLanguage.VIETNAMESE -> "Xem bản đồ rủi ro Kikikuru"
         AppLanguage.JAPANESE -> "キキクルマップを確認"
+        else -> "Podívejte se na mapu Kikikuru"
     }
 
     KikikuruAlertCard(

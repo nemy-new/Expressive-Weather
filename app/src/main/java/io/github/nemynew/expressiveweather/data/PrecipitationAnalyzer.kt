@@ -1630,6 +1630,12 @@ object PrecipitationAnalyzer {
                 in 12..17 -> Pair("Dự kiến mưa vào chiều mai", "Chiều mai")
                 else -> Pair("Cần mang ô vào tối mai", "Tối mai")
             }
+            else -> when (hour) {
+                in 0..5 -> Pair("Rain expected late tonight or early tomorrow", "Early Tomorrow")
+                in 6..11 -> Pair("Rain expected tomorrow morning", "Tomorrow Morning")
+                in 12..17 -> Pair("Rain expected tomorrow afternoon", "Tomorrow Afternoon")
+                else -> Pair("Umbrella needed tomorrow evening", "Tomorrow Evening")
+            }
         }
     }
 

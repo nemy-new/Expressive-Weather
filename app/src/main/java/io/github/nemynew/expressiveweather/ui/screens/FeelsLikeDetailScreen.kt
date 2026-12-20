@@ -103,6 +103,7 @@ fun FeelsLikeDetailScreen(
             AppLanguage.RUSSIAN -> "+${diffDisplay}${unitSymbol} теплее реальной"
             AppLanguage.JAPANESE -> "実気温より +${diffDisplay}${unitSymbol} 高い"
             AppLanguage.VIETNAMESE -> "Ấm hơn nhiệt độ thực +${diffDisplay}${unitSymbol}"
+            else -> "+${diffDisplay}${unitSymbol} teplejší než ve skutečnosti"
         }
         diffDisplay < 0 -> when (language) {
             AppLanguage.ENGLISH -> "${diffDisplay}${unitSymbol} cooler than actual"
@@ -115,6 +116,7 @@ fun FeelsLikeDetailScreen(
             AppLanguage.RUSSIAN -> "${diffDisplay}${unitSymbol} холоднее реальной"
             AppLanguage.JAPANESE -> "実気温より ${diffDisplay}${unitSymbol} 低い"
             AppLanguage.VIETNAMESE -> "Mát hơn nhiệt độ thực ${diffDisplay}${unitSymbol}"
+            else -> "${diffDisplay}${unitSymbol} chladnější než ve skutečnosti"
         }
         else -> when (language) {
             AppLanguage.ENGLISH -> "Similar to actual temperature"
@@ -127,6 +129,7 @@ fun FeelsLikeDetailScreen(
             AppLanguage.RUSSIAN -> "Близко к реальной температуре"
             AppLanguage.JAPANESE -> "実気温とほぼ同じ"
             AppLanguage.VIETNAMESE -> "Tương đương nhiệt độ thực"
+            else -> "Podobně jako skutečná teplota"
         }
     }
 
@@ -213,6 +216,7 @@ fun FeelsLikeDetailScreen(
                             AppLanguage.RUSSIAN -> "Ощущаемая температура (BOM)"
                             AppLanguage.JAPANESE -> "体感温度 (体感指数)"
                             AppLanguage.VIETNAMESE -> "Nhiệt độ cảm nhận (Chỉ số BOM)"
+                            else -> "Zdánlivá teplota (index kusovníku)"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -293,6 +297,7 @@ fun FeelsLikeDetailScreen(
                                 AppLanguage.RUSSIAN -> "Реальная температура"
                                 AppLanguage.JAPANESE -> "実際の気温"
                                 AppLanguage.VIETNAMESE -> "Nhiệt độ thực tế"
+                                else -> "Skutečná teplota"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -324,6 +329,7 @@ fun FeelsLikeDetailScreen(
                                 AppLanguage.RUSSIAN -> "Ощущается как"
                                 AppLanguage.JAPANESE -> "体感温度"
                                 AppLanguage.VIETNAMESE -> "Cảm giác như"
+                                else -> "Pocit jako"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -371,6 +377,7 @@ fun FeelsLikeDetailScreen(
                         AppLanguage.RUSSIAN -> "Ощущаемая температура сегодня"
                         AppLanguage.JAPANESE -> "本日の体感温度推移"
                         AppLanguage.VIETNAMESE -> "Xu hướng nhiệt độ cảm nhận hôm nay"
+                        else -> "Dnešní zdánlivý teplotní trend"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -454,6 +461,7 @@ fun FeelsLikeDetailScreen(
                             AppLanguage.RUSSIAN -> "Рекомендации по одежде"
                             AppLanguage.JAPANESE -> "服装指数とアドバイス"
                             AppLanguage.VIETNAMESE -> "Gợi ý trang phục"
+                            else -> "Doporučení pro oblečení a oblečení"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -503,6 +511,7 @@ fun FeelsLikeDetailScreen(
                                 AppLanguage.RUSSIAN -> "Рекомендации с учётом ветра, влажности и теплового комфорта."
                                 AppLanguage.JAPANESE -> "風速や湿度の影響を考慮した推奨スタイルです。"
                                 AppLanguage.VIETNAMESE -> "Trang phục gợi ý dựa trên gió lạnh, độ ẩm và mức độ thoải mái nhiệt."
+                                else -> "Doporučené oblékání na základě větru, vlhkosti a tepelného komfortu."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -541,6 +550,7 @@ fun FeelsLikeDetailScreen(
                             AppLanguage.RUSSIAN -> "Как рассчитывается ощущение"
                             AppLanguage.JAPANESE -> "体感温度の仕組み"
                             AppLanguage.VIETNAMESE -> "Hiểu về nhiệt độ cảm nhận"
+                            else -> "Pochopení zdánlivé teploty"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -572,6 +582,7 @@ fun FeelsLikeDetailScreen(
                             "体感温度は気温に加え、「湿度」と「風速」を総合して算出されます（オーストラリア気象局/Steadman基準）。風速が強まると風冷効果で体温が奪われ、湿度が高まると発汗による気化熱冷却が阻害されて蒸し暑く感じられます。"
                         AppLanguage.VIETNAMESE ->
                             "Nhiệt độ cảm nhận tính toán cảm giác nóng lạnh bằng cách kết hợp nhiệt độ môi trường, độ ẩm tương đối và tốc độ gió (công thức BOM Úc / Steadman). Gió làm cơ thể tỏa nhiệt nhanh hơn, còn độ ẩm cao cản trở bay hơi mồ hôi khiến trời oi bức hơn."
+                        else -> "Zdánlivá teplota vypočítává tepelný pocit syntetizací okolní teploty, relativní vlhkosti a rychlosti větru (australský BOM / Steadmanův vzorec). Vítr urychluje ochlazování odpařováním, zatímco vysoká vlhkost omezuje pocení."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -605,6 +616,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Повышенная влажность замедляет теплоотдачу, поэтому воздух кажется заметно теплее и душнее."
             AppLanguage.JAPANESE -> "湿度が高めのため、皮膚からの熱放散が抑えられ、実際よりも暖かく（蒸し暑く）感じられます。"
             AppLanguage.VIETNAMESE -> "Độ ẩm cao cản trở cơ thể tỏa nhiệt, khiến cảm giác nóng và oi bức rõ rệt hơn nhiệt độ thực."
+            else -> "Zvýšená vlhkost potlačuje odvod tělesného tepla, takže je znatelně teplejší a dusnější."
         }
         diff < 0 && windSpeedKmH > 15.0 -> when (language) {
             AppLanguage.ENGLISH -> "Active airflow enhances evaporative wind chill, creating a cooler sensation than the ambient temperature."
@@ -617,6 +629,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Ветер усиливает охлаждение, поэтому на улице ощущается холоднее фактической температуры."
             AppLanguage.JAPANESE -> "風が吹いているため、風冷効果（ウィンドチル）により実際の気温よりも涼しく（肌寒く）感じられます。"
             AppLanguage.VIETNAMESE -> "Gió thổi làm tăng hiệu ứng làm lạnh, tạo cảm giác mát hoặc se lạnh hơn nhiệt độ thực."
+            else -> "Aktivní proudění vzduchu zvyšuje odpařování chladu a vytváří chladnější pocit, než je okolní teplota."
         }
         else -> when (language) {
             AppLanguage.ENGLISH -> "Humidity and airflow are well-balanced; the apparent temperature closely tracks the thermometer."
@@ -629,6 +642,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Влажность и ветер сбалансированы — ощущения близки к показаниям термометра."
             AppLanguage.JAPANESE -> "湿度と風速のバランスが標準的で、ほぼ実際の気温に近い心地よさです。"
             AppLanguage.VIETNAMESE -> "Độ ẩm và gió ở mức cân bằng; nhiệt độ cảm nhận sát với nhiệt kế."
+            else -> "Vlhkost a proudění vzduchu jsou dobře vyvážené; zdánlivá teplota těsně sleduje teploměr."
         }
     }
 
@@ -644,6 +658,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Погода для футболки. Пейте больше воды и избегайте прямого солнца."
             AppLanguage.JAPANESE -> "半袖で快適にお過ごしいただけます。熱中症対策・水分補給を心がけてください。"
             AppLanguage.VIETNAMESE -> "Thích hợp mặc áo phông thoáng mát. Hãy uống đủ nước và tránh nắng gắt."
+            else -> "Tričko počasí. Zůstaňte hydratovaní a zůstaňte v chladu na přímém slunci."
         }
         feelsLike >= 23 -> when (language) {
             AppLanguage.ENGLISH -> "Short sleeves or light long sleeves are perfect for comfortable outings."
@@ -656,6 +671,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Отлично подойдут футболка или лёгкая рубашка с длинным рукавом."
             AppLanguage.JAPANESE -> "半袖または薄手の長袖シャツが快適な過ごしやすい気候です。"
             AppLanguage.VIETNAMESE -> "Áo ngắn tay hoặc áo dài tay mỏng rất thoải mái khi ra ngoài."
+            else -> "Krátké rukávy nebo lehké dlouhé rukávy jsou ideální pro pohodlné výlety."
         }
         feelsLike >= 17 -> when (language) {
             AppLanguage.ENGLISH -> "Long sleeves, casual sweaters, or light cardigans are ideal."
@@ -668,6 +684,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Подойдут лонгслив, лёгкий свитер или тонкий кардиган."
             AppLanguage.JAPANESE -> "長袖シャツやカットソー、薄手のカーディガンがあると安心です。"
             AppLanguage.VIETNAMESE -> "Áo dài tay, áo len mỏng hoặc cardigan nhẹ là lựa chọn lý tưởng."
+            else -> "Ideální jsou dlouhé rukávy, ležérní svetry nebo lehké kardigany."
         }
         feelsLike >= 12 -> when (language) {
             AppLanguage.ENGLISH -> "Jackets, trenches, knit sweaters, or windbreakers are recommended."
@@ -680,6 +697,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Рекомендуются куртка, плащ, вязаный свитер или ветровка."
             AppLanguage.JAPANESE -> "セーターやジャケット、トレンチコートなどの上着が必要です。"
             AppLanguage.VIETNAMESE -> "Nên mặc áo khoác, áo măng tô, áo len dệt kim hoặc áo khoác gió."
+            else -> "Doporučují se bundy, treky, pletené svetry nebo větrovky."
         }
         feelsLike >= 6 -> when (language) {
             AppLanguage.ENGLISH -> "Heavier winter coats, scarves, and insulated layers are necessary."
@@ -692,6 +710,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Понадобятся тёплое пальто, шарф и утеплённые слои одежды."
             AppLanguage.JAPANESE -> "冬物コートやマフラーなどのしっかりとした防寒着をお選びください。"
             AppLanguage.VIETNAMESE -> "Cần mặc áo khoác mùa đông dày, quàng khăn và mặc nhiều lớp giữ ấm."
+            else -> "Nutné jsou těžší zimní kabáty, šály a zateplené vrstvy."
         }
         else -> when (language) {
             AppLanguage.ENGLISH -> "Heavy down coat, thermal underlayers, gloves, and knit caps essential."
@@ -704,6 +723,7 @@ private fun getFeelsLikeAnalysis(
             AppLanguage.RUSSIAN -> "Обязательны тёплый пуховик, термобельё, перчатки и шапка."
             AppLanguage.JAPANESE -> "ダウンジャケットや手袋、万全の防寒対策が必須です。"
             AppLanguage.VIETNAMESE -> "Cần thiết mặc áo phao dày, đồ giữ nhiệt bên trong, găng tay và mũ len."
+            else -> "Nezbytností je těžký péřový kabát, termopodložky, rukavice a pletené čepice."
         }
     }
 

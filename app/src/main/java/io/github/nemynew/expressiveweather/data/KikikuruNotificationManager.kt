@@ -320,6 +320,7 @@ object KikikuruNotificationManager {
                 AppLanguage.RUSSIAN -> "Экстренные оповещения в реальном времени"
                 AppLanguage.VIETNAMESE -> "Cập nhật trực tiếp cảnh báo thiên tai"
                 AppLanguage.JAPANESE -> "警戒レベル・キキクル Live Updates"
+                else -> "Živé aktualizace upozornění na katastrofu"
             }
             val descriptionText = when (language) {
                 AppLanguage.ENGLISH -> "Real-time ongoing alerts when Level 2+ weather or disaster warnings are active"
@@ -332,6 +333,7 @@ object KikikuruNotificationManager {
                 AppLanguage.RUSSIAN -> "Непрерывные уведомления при активных предупреждениях о погоде или стихийных бедствиях уровня 2 и выше"
                 AppLanguage.VIETNAMESE -> "Thông báo trực tiếp liên tục khi có cảnh báo thời tiết hoặc thiên tai từ Mức 2 trở lên"
                 AppLanguage.JAPANESE -> "市区町村で警戒レベル2以上の警報・注意報が発表された際のリアルタイム警戒通知（ライブ通知）"
+                else -> "Průběžná upozornění v reálném čase, když jsou aktivní varování před počasím nebo katastrofou úrovně 2+"
             }
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
@@ -386,6 +388,7 @@ object KikikuruNotificationManager {
             AppLanguage.RUSSIAN -> primaryDetail.disasterType.shortLabelRu
             AppLanguage.VIETNAMESE -> primaryDetail.disasterType.shortLabelVi
             AppLanguage.JAPANESE -> primaryDetail.disasterType.shortLabelJa
+            else -> primaryDetail.disasterType.shortLabelEn
         }
         val chipText = when (language) {
             AppLanguage.ENGLISH -> "$primaryDisaster Lv.$levelNum"
@@ -398,6 +401,7 @@ object KikikuruNotificationManager {
             AppLanguage.RUSSIAN -> "$primaryDisaster Ур.$levelNum"
             AppLanguage.VIETNAMESE -> "$primaryDisaster Mức $levelNum"
             AppLanguage.JAPANESE -> "$primaryDisaster レベル$levelNum"
+            else -> "$primaryDisaster Lv.$levelNum"
         }
 
         val targetCity = alertInfo.municipalityName.ifBlank { cityName }
@@ -416,6 +420,7 @@ object KikikuruNotificationManager {
             AppLanguage.RUSSIAN -> "Уровень тревоги $levelNum [$levelTitle] $evacBadge"
             AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum [$levelTitle] $evacBadge"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum 【$levelTitle】 $evacBadge"
+            else -> "Úroveň výstrahy $levelNum [$levelTitle] $evacBadge"
         }.trim()
 
         val disasterBadgeText = if (alertInfo.disasterFlags.activeTypes.isNotEmpty()) {
@@ -431,6 +436,7 @@ object KikikuruNotificationManager {
                     AppLanguage.RUSSIAN -> it.labelRu
                     AppLanguage.VIETNAMESE -> it.labelVi
                     AppLanguage.JAPANESE -> it.labelJa
+                    else -> it.labelEn
                 }
             }
             when (language) {
@@ -444,6 +450,7 @@ object KikikuruNotificationManager {
                 AppLanguage.RUSSIAN -> "[Угрозы: $labels]"
                 AppLanguage.VIETNAMESE -> "[Nguy cơ: $labels]"
                 AppLanguage.JAPANESE -> "【警戒対象: $labels】"
+                else -> "[Nebezpečí: $labels]"
             }
         } else ""
 
@@ -451,6 +458,7 @@ object KikikuruNotificationManager {
             val separator = when (language) {
                 AppLanguage.JAPANESE, AppLanguage.SIMPLIFIED_CHINESE, AppLanguage.TRADITIONAL_CHINESE -> "、"
                 AppLanguage.ENGLISH, AppLanguage.KOREAN, AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.RUSSIAN, AppLanguage.VIETNAMESE -> ", "
+                else -> ","
             }
             alertInfo.activeWarnings.joinToString(separator) {
                 JmaWarningMaster.getLocalizedWarningName(it.name, language)
@@ -465,6 +473,7 @@ object KikikuruNotificationManager {
                 AppLanguage.RUSSIAN -> " (действует)"
                 AppLanguage.VIETNAMESE -> " đang có hiệu lực"
                 AppLanguage.JAPANESE -> " 発表中"
+                else -> "aktivní"
             }
         } else {
             when (language) {
@@ -478,6 +487,7 @@ object KikikuruNotificationManager {
                 AppLanguage.RUSSIAN -> "Действует погодное предупреждение"
                 AppLanguage.VIETNAMESE -> "Đang có lưu ý thời tiết"
                 AppLanguage.JAPANESE -> "注意報発表中"
+                else -> "Upozornění na počasí aktivní"
             }
         }
 
@@ -591,6 +601,7 @@ object KikikuruNotificationManager {
                     AppLanguage.RUSSIAN -> "Открыть"
                     AppLanguage.VIETNAMESE -> "Mở ứng dụng"
                     AppLanguage.JAPANESE -> "アプリを開く"
+                    else -> "Otevřete aplikaci"
                 },
                 mainAppPendingIntent
             )
@@ -607,6 +618,7 @@ object KikikuruNotificationManager {
                     AppLanguage.RUSSIAN -> "Скрыть"
                     AppLanguage.VIETNAMESE -> "Đóng"
                     AppLanguage.JAPANESE -> "閉じる"
+                    else -> "Propustit"
                 },
                 dismissPendingIntent
             )
@@ -678,6 +690,7 @@ object KikikuruNotificationManager {
             AppLanguage.RUSSIAN -> "Мониторинг погодных угроз"
             AppLanguage.VIETNAMESE -> "Đang theo dõi cảnh báo thời tiết"
             AppLanguage.JAPANESE -> "気象警戒情報を監視中"
+            else -> "Sledování upozornění na počasí"
         }
         val fgText = when (language) {
             AppLanguage.ENGLISH -> "Waiting for disaster risk updates"
@@ -690,6 +703,7 @@ object KikikuruNotificationManager {
             AppLanguage.RUSSIAN -> "Ожидание обновлений об уровне опасности"
             AppLanguage.VIETNAMESE -> "Đang chờ cập nhật mức độ rủi ro thiên tai"
             AppLanguage.JAPANESE -> "気象庁キキクル情報を待機しています"
+            else -> "Čekání na aktualizace rizika katastrofy"
         }
         val dismissPendingIntent = createDismissPendingIntent(
             context = context,

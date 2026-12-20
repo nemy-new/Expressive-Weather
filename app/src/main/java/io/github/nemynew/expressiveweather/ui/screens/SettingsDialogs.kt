@@ -186,6 +186,7 @@ private data class SimulationWeatherItem(
         AppLanguage.PORTUGUESE -> namePt
         AppLanguage.RUSSIAN -> nameRu
         AppLanguage.VIETNAMESE -> nameVi
+        else -> nameEn
     }
 }
 
@@ -226,6 +227,7 @@ fun WeatherSimulationDialog(
                     AppLanguage.PORTUGUESE -> "Simulação atmosférica"
                     AppLanguage.RUSSIAN -> "Симуляция погоды"
                     AppLanguage.VIETNAMESE -> "Mô phỏng thời tiết"
+                    else -> "Simulace atmosféry"
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold
@@ -361,6 +363,7 @@ fun MoonPhaseSimulationDialog(
         AppLanguage.PORTUGUESE -> "Simulador de fases da lua"
         AppLanguage.RUSSIAN -> "Симулятор фаз Луны"
         AppLanguage.VIETNAMESE -> "Mô phỏng tuần trăng"
+        else -> "Simulátor měsíční fáze"
     }
 
     val statusText = if (simulatedPhase != null) {
@@ -375,6 +378,7 @@ fun MoonPhaseSimulationDialog(
             AppLanguage.PORTUGUESE -> "Simulando"
             AppLanguage.RUSSIAN -> "Симуляция"
             AppLanguage.VIETNAMESE -> "Đang mô phỏng"
+            else -> "Simulování"
         }
     } else {
         when (language) {
@@ -388,6 +392,7 @@ fun MoonPhaseSimulationDialog(
             AppLanguage.PORTUGUESE -> "Fase astronômica real"
             AppLanguage.RUSSIAN -> "Текущая фаза Луны"
             AppLanguage.VIETNAMESE -> "Tuần trăng thực tế hiện tại"
+            else -> "Živá astronomická fáze"
         }
     }
 
@@ -402,6 +407,7 @@ fun MoonPhaseSimulationDialog(
         AppLanguage.PORTUGUESE -> "Idade ${activeMoonInfo.ageDays}d"
         AppLanguage.RUSSIAN -> "Возраст ${activeMoonInfo.ageDays} д."
         AppLanguage.VIETNAMESE -> "Tuổi trăng ${activeMoonInfo.ageDays} ngày"
+        else -> "Věk ${activeMoonInfo.ageDays}d"
     }
 
     val sliderHeaderLabel = when (language) {
@@ -415,6 +421,7 @@ fun MoonPhaseSimulationDialog(
         AppLanguage.PORTUGUESE -> "Ciclo lunar (0,0 – 29,5 d)"
         AppLanguage.RUSSIAN -> "Лунный цикл (0,0 – 29,5 д.)"
         AppLanguage.VIETNAMESE -> "Chu kỳ trăng (0,0 – 29,5 ngày)"
+        else -> "Posuvník lunárního cyklu (0,0 – 29,5 d)"
     }
 
     val presetsHeaderLabel = when (language) {
@@ -428,6 +435,7 @@ fun MoonPhaseSimulationDialog(
         AppLanguage.PORTUGUESE -> "Predefinições das 8 fases"
         AppLanguage.RUSSIAN -> "8 основных фаз"
         AppLanguage.VIETNAMESE -> "8 pha trăng chính"
+        else -> "8-fázové předvolby"
     }
 
     val southernLabel = when (language) {
@@ -441,6 +449,7 @@ fun MoonPhaseSimulationDialog(
         AppLanguage.PORTUGUESE -> "Visão do hemisfério sul"
         AppLanguage.RUSSIAN -> "Вид из Южного полушария"
         AppLanguage.VIETNAMESE -> "Góc nhìn từ Nam bán cầu"
+        else -> "Pohled na jižní polokouli"
     }
 
     val resetLabel = when (language) {
@@ -454,6 +463,7 @@ fun MoonPhaseSimulationDialog(
         AppLanguage.PORTUGUESE -> "Restaurar fase real"
         AppLanguage.RUSSIAN -> "Вернуть текущую фазу"
         AppLanguage.VIETNAMESE -> "Khôi phục tuần trăng thực tế"
+        else -> "Resetovat do živé fáze"
     }
 
     AlertDialog(
@@ -764,6 +774,7 @@ fun ThemePresetDialog(
                         AppLanguage.PORTUGUESE -> "Selecionar cor do tema"
                         AppLanguage.RUSSIAN -> "Выбор цвета темы"
                         AppLanguage.VIETNAMESE -> "Chọn màu chủ đề"
+                        else -> "Vyberte Barva motivu"
                     },
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold
@@ -780,6 +791,7 @@ fun ThemePresetDialog(
                         AppLanguage.PORTUGUESE -> "Escolha uma paleta fixa ou adaptada ao clima"
                         AppLanguage.RUSSIAN -> "Выберите фиксированную палитру или адаптацию к погоде"
                         AppLanguage.VIETNAMESE -> "Chọn bảng màu cố định hoặc tự động theo thời tiết"
+                        else -> "Vyberte si barevnou paletu, kterou chcete opravit nebo přizpůsobit počasí"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant
@@ -906,6 +918,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Agência Meteorológica do Japão (JMA)"
                     AppLanguage.RUSSIAN -> "Японское метеорологическое агентство (JMA)"
                     AppLanguage.VIETNAMESE -> "Cơ quan Khí tượng Nhật Bản (JMA)"
+                    else -> "Japonská meteorologická agentura (JMA)"
                 },
                 category = when (language) {
                     AppLanguage.JAPANESE -> "国内高精度実況・防災"
@@ -918,6 +931,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Radar e alertas do Japão"
                     AppLanguage.RUSSIAN -> "Радар и оповещения (Япония)"
                     AppLanguage.VIETNAMESE -> "Radar & cảnh báo Nhật Bản"
+                    else -> "Japonské radarové a katastrofální výstrahy"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "高解像度降水ナウキャスト(250m)、降水短時間予報(+15h)、キキクル(危険度分布)、気象衛星ひまわり、特別警報・警報・注意報"
@@ -930,6 +944,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Previsão imediata de alta resolução (250 m), precipitação (+15 h), Kikikuru, satélite Himawari e alertas meteorológicos"
                     AppLanguage.RUSSIAN -> "Сверхкраткосрочный прогноз осадков (250 м), прогноз (+15 ч), Kikikuru, спутник Himawari и штормовые предупреждения"
                     AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời độ phân giải cao (250 m), dự báo mưa (+15 giờ), Kikikuru, vệ tinh Himawari và cảnh báo thời tiết"
+                    else -> "Vysoké rozlišení Nowcast (250 m), Předpověď srážek (+15 h), Kikikuru, satelit Himawari, varování před počasím"
                 },
                 attribution = when (language) {
                     AppLanguage.JAPANESE -> "出典：気象庁（政府標準利用規約2.0準拠）"
@@ -942,6 +957,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Fonte: Agência Meteorológica do Japão (JMA)"
                     AppLanguage.RUSSIAN -> "Источник: Японское метеорологическое агентство (JMA)"
                     AppLanguage.VIETNAMESE -> "Nguồn: Cơ quan Khí tượng Nhật Bản (JMA)"
+                    else -> "Zdroj: Japonská meteorologická agentura"
                 },
                 url = "https://www.jma.go.jp/"
             ),
@@ -958,6 +974,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Previsão global e qualidade do ar"
                     AppLanguage.RUSSIAN -> "Глобальный прогноз и воздух"
                     AppLanguage.VIETNAMESE -> "Dự báo toàn cầu & không khí"
+                    else -> "Globální předpověď a kvalita ovzduší"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "週間・時間別天気予報、気温、降水量、湿度、風向風速、気圧、紫外線指数(UV)、大気質指数(AQI)"
@@ -970,6 +987,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Previsão semanal e horária, temperatura, precipitação, umidade, vento, pressão, UV e qualidade do ar (IQA)"
                     AppLanguage.RUSSIAN -> "Почасовой и недельный прогноз, температура, осадки, влажность, ветер, давление, УФ-индекс и качество воздуха (AQI)"
                     AppLanguage.VIETNAMESE -> "Dự báo theo giờ và hàng tuần, nhiệt độ, lượng mưa, độ ẩm, gió, áp suất, chỉ số UV và chất lượng không khí (AQI)"
+                    else -> "Týdenní a hodinová předpověď, teplota, srážky, vlhkost, vítr, tlak, UV, AQI"
                 },
                 attribution = "Weather & Copernicus CAMS Air Quality data by Open-Meteo.com (CC BY 4.0)",
                 url = "https://open-meteo.com/"
@@ -986,6 +1004,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Ministério do Meio Ambiente do Japão (Soramame)"
                     AppLanguage.RUSSIAN -> "Министерство окружающей среды Японии (Soramame)"
                     AppLanguage.VIETNAMESE -> "Bộ Môi trường Nhật Bản (Soramame)"
+                    else -> "Ministerstvo životního prostředí, Japonsko (Soramame)"
                 },
                 category = when (language) {
                     AppLanguage.JAPANESE -> "国内大気質実測データ同化"
@@ -998,6 +1017,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Estações terrestres de qualidade do ar (Japão)"
                     AppLanguage.RUSSIAN -> "Наземные станции качества воздуха (Япония)"
                     AppLanguage.VIETNAMESE -> "Trạm quan trắc chất lượng không khí Nhật Bản"
+                    else -> "Japonské pozemní stanice kvality ovzduší"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "日本国内の PM2.5・光化学オキシダント(OX)・NO₂・SO₂ 実測値を用いた空気質マップの局所高精度化（5km相当）"
@@ -1010,6 +1030,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Observações em tempo real de PM2.5, OX, NO₂ e SO₂ no Japão assimiladas no mapa de qualidade do ar (~5 km)"
                     AppLanguage.RUSSIAN -> "Наземные измерения PM2.5, OX, NO₂ и SO₂ в Японии, ассимилируемые в карту качества воздуха (~5 км)"
                     AppLanguage.VIETNAMESE -> "Dữ liệu quan trắc thực tế PM2.5, OX, NO₂, SO₂ tại Nhật Bản đồng hóa vào bản đồ chất lượng không khí (~5 km)"
+                    else -> "Japonská pozemní pozorování PM2,5, OX, NO₂ a SO₂ v reálném čase asimilována do mapy kvality ovzduší (~5 km)"
                 },
                 attribution = when (language) {
                     AppLanguage.JAPANESE -> "出典：環境省 そらまめくん（政府標準利用規約2.0準拠）"
@@ -1022,6 +1043,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Fonte: Ministério do Meio Ambiente do Japão (Soramame)"
                     AppLanguage.RUSSIAN -> "Источник: Министерство окружающей среды Японии (Soramame)"
                     AppLanguage.VIETNAMESE -> "Nguồn: Bộ Môi trường Nhật Bản (Soramame)"
+                    else -> "Zdroj: Ministerstvo životního prostředí, Japonsko (Soramame)"
                 },
                 url = "https://soramame.env.go.jp/"
             ),
@@ -1038,6 +1060,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Rede global de radar"
                     AppLanguage.RUSSIAN -> "Глобальная сеть радаров"
                     AppLanguage.VIETNAMESE -> "Mạng lưới radar toàn cầu"
+                    else -> "Globální radarová síť"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "世界各国の気象レーダー観測網を統合したシームレスな実況レーダータイルおよびタイムライン"
@@ -1050,6 +1073,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Mosaico global composto de radares meteorológicos e linha do tempo"
                     AppLanguage.RUSSIAN -> "Сводные глобальные тайлы метеорадаров и шкала времени"
                     AppLanguage.VIETNAMESE -> "Bản đồ radar thời tiết tổng hợp toàn cầu và dòng thời gian trực tiếp"
+                    else -> "Kompozitní dlaždice pro pozorování globálního meteorologického radaru a časová osa"
                 },
                 attribution = "Weather data provided by RainViewer",
                 url = "https://www.rainviewer.com/api.html"
@@ -1067,6 +1091,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Geocodificação e busca"
                     AppLanguage.RUSSIAN -> "Геокодирование и поиск"
                     AppLanguage.VIETNAMESE -> "Tìm kiếm địa điểm & mã hóa địa lý"
+                    else -> "Geokódování a vyhledávání polohy"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "全世界の都市・地名検索およびGPS座標からの逆ジオコーディング"
@@ -1079,6 +1104,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Busca global de cidades e geocodificação reversa a partir de coordenadas"
                     AppLanguage.RUSSIAN -> "Глобальный поиск городов и обратное геокодирование по координатам"
                     AppLanguage.VIETNAMESE -> "Tìm kiếm thành phố toàn cầu và định vị địa danh ngược từ tọa độ GPS"
+                    else -> "Globální vyhledávání měst a zpětné geokódování ze souřadnic"
                 },
                 attribution = "© OpenStreetMap contributors (ODbL) / Photon",
                 url = "https://www.openstreetmap.org/copyright"
@@ -1096,6 +1122,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Radar dos EUA e modelo HRRR"
                     AppLanguage.RUSSIAN -> "Радар США и модель HRRR"
                     AppLanguage.VIETNAMESE -> "Radar Hoa Kỳ & mô hình HRRR"
+                    else -> "Předpověď amerického radaru a HRRR"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "全米NEXRAD地上反射強度実況、MRMSモザイク、HRRR数値予報(+18h)・HRRR-Smoke煙霧PM2.5(3km)、NWS気象警報"
@@ -1108,6 +1135,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Refletividade NEXRAD dos EUA, composto MRMS, HRRR (+18 h), HRRR-Smoke PM2.5 (3 km) e alertas do NWS"
                     AppLanguage.RUSSIAN -> "Радарная отражаемость NEXRAD, мозаика MRMS, HRRR (+18 ч), HRRR-Smoke PM2.5 (3 км) и оповещения NWS"
                     AppLanguage.VIETNAMESE -> "Phản xạ radar NEXRAD Hoa Kỳ, tổng hợp MRMS, HRRR (+18 giờ), HRRR-Smoke PM2.5 (3 km) và cảnh báo NWS"
+                    else -> "US NEXRAD Reflectivity, MRMS Composite, HRRR (+18h) & HRRR-Smoke PM2.5 (3km), NWS Weather Alerts"
                 },
                 attribution = "Data provided by NOAA / National Weather Service (Public Domain)",
                 url = "https://www.weather.gov/"
@@ -1125,6 +1153,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Alertas globais de desastres"
                     AppLanguage.RUSSIAN -> "Глобальные оповещения о ЧС"
                     AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai toàn cầu"
+                    else -> "Upozornění na globální katastrofy"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "熱帯低気圧（台風・ハリケーン）、地震、津波、火山活動、洪水警報"
@@ -1137,6 +1166,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Ciclones tropicais, terremotos, tsunamis, erupções vulcânicas e enchentes"
                     AppLanguage.RUSSIAN -> "Тропические циклоны, землетрясения, цунами, извержения вулканов и наводнения"
                     AppLanguage.VIETNAMESE -> "Xoáy thuận nhiệt đới (bão), động đất, sóng thần, núi lửa phun trào và lũ lụt"
+                    else -> "Tropické cyklóny, zemětřesení, tsunami, sopečné erupce, povodně"
                 },
                 attribution = "Disaster alerts provided by GDACS (UN & European Commission)",
                 url = "https://www.gdacs.org/"
@@ -1154,6 +1184,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Alertas meteorológicos oficiais"
                     AppLanguage.RUSSIAN -> "Официальные метеопредупреждения"
                     AppLanguage.VIETNAMESE -> "Cảnh báo khí tượng chính thức"
+                    else -> "Oficiální varování před počasím"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "SWIC（Severe Weather Information Centre）を通じた各国気象当局の公式警報"
@@ -1166,6 +1197,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Alertas oficiais de tempo severo de serviços meteorológicos nacionais no mundo todo"
                     AppLanguage.RUSSIAN -> "Официальные предупреждения об опасных явлениях от национальных метеослужб мира"
                     AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết nguy hiểm chính thức từ các cơ quan khí tượng quốc gia trên thế giới qua SWIC"
+                    else -> "Oficiální varování před nepříznivým počasím od národních meteorologických služeb po celém světě"
                 },
                 attribution = "Official weather warnings provided by WMO",
                 url = "https://severeweather.wmo.int/"
@@ -1183,6 +1215,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Alertas meteorológicos da Europa"
                     AppLanguage.RUSSIAN -> "Метеопредупреждения Европы"
                     AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết châu Âu"
+                    else -> "Evropská varování před počasím"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "欧州39カ国・地域の公式気象警報（CAP / Atomフィード）"
@@ -1195,6 +1228,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Alertas meteorológicos oficiais em 39 países europeus (CAP / Atom)"
                     AppLanguage.RUSSIAN -> "Официальные метеопредупреждения в 39 странах Европы (CAP / Atom)"
                     AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết chính thức trên 39 quốc gia và vùng lãnh thổ châu Âu (CAP / Atom)"
+                    else -> "Oficiální varování před počasím ve 39 evropských zemích (CAP / Atom)"
                 },
                 attribution = "Alerts provided by MeteoAlarm / EUMETNET",
                 url = "https://meteoalarm.org/"
@@ -1212,6 +1246,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Serviço de mosaicos de radar dos EUA"
                     AppLanguage.RUSSIAN -> "Тайлы радаров США"
                     AppLanguage.VIETNAMESE -> "Dịch vụ bản đồ radar Hoa Kỳ"
+                    else -> "Služba amerických radarových dlaždic"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "NEXRAD / MRMS 合成レーダーおよび HRRR 数値予報タイル配信"
@@ -1224,6 +1259,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Mosaicos de radar composto NEXRAD / MRMS e do modelo HRRR"
                     AppLanguage.RUSSIAN -> "Композитные радарные карты NEXRAD / MRMS и тайлы модели HRRR"
                     AppLanguage.VIETNAMESE -> "Bản đồ radar tổng hợp NEXRAD / MRMS và lớp mô hình dự báo số HRRR"
+                    else -> "Kompozitní radar NEXRAD / MRMS a mapové dlaždice modelu HRRR"
                 },
                 attribution = "Tiles hosted by Iowa Environmental Mesonet (Iowa State University)",
                 url = "https://mesonet.agron.iastate.edu/"
@@ -1240,6 +1276,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Autoridade de Informação Geoespacial do Japão (GSI)"
                     AppLanguage.RUSSIAN -> "Управление геопространственной информации Японии (GSI)"
                     AppLanguage.VIETNAMESE -> "Cơ quan Thông tin Địa không gian Nhật Bản (GSI)"
+                    else -> "Geospatial Information Authority of Japan (GSI)"
                 },
                 category = when (language) {
                     AppLanguage.JAPANESE -> "背景地図・ハザードマップ"
@@ -1252,6 +1289,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Mapas base e áreas de risco"
                     AppLanguage.RUSSIAN -> "Базовые карты и зоны риска"
                     AppLanguage.VIETNAMESE -> "Bản đồ nền & vùng nguy cơ"
+                    else -> "Základní mapy a překryvy nebezpečí"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "日本域ウィジェット背景地図（淡色・白地図）および浸水想定区域オーバーレイ"
@@ -1264,6 +1302,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Mapas base de widgets para o Japão e camadas de risco de inundação"
                     AppLanguage.RUSSIAN -> "Базовые карты виджетов для Японии и слои зон возможного затопления"
                     AppLanguage.VIETNAMESE -> "Bản đồ nền tiện ích khu vực Nhật Bản và lớp bản đồ vùng nguy cơ ngập lụt"
+                    else -> "Základní dlaždice japonských widgetů (bledé/prázdné) a překryvy s nebezpečím povodní"
                 },
                 attribution = when (language) {
                     AppLanguage.JAPANESE -> "出典：国土地理院（地理院タイル）"
@@ -1276,6 +1315,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Fonte: Autoridade de Informação Geoespacial do Japão (GSI)"
                     AppLanguage.RUSSIAN -> "Источник: Управление геопространственной информации Японии (GSI)"
                     AppLanguage.VIETNAMESE -> "Nguồn: Cơ quan Thông tin Địa không gian Nhật Bản (GSI)"
+                    else -> "Zdroj: Geospatial Information Authority of Japan (GSI Tiles)"
                 },
                 url = "https://maps.gsi.go.jp/development/ichiran.html"
             ),
@@ -1292,6 +1332,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Mapas interativos"
                     AppLanguage.RUSSIAN -> "Интерактивные карты"
                     AppLanguage.VIETNAMESE -> "Bản đồ tương tác"
+                    else -> "Interaktivní mapy"
                 },
                 usage = when (language) {
                     AppLanguage.JAPANESE -> "雨雲レーダー・キキクル・台風進路表示用のベースマップ描画"
@@ -1304,6 +1345,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Mapa base interativo para radar meteorológico, Kikikuru e trajetórias de tufões"
                     AppLanguage.RUSSIAN -> "Интерактивная базовая карта для радара осадков, Kikikuru и траекторий тайфунов"
                     AppLanguage.VIETNAMESE -> "Hiển thị bản đồ nền tương tác cho radar mưa, Kikikuru và đường đi của bão"
+                    else -> "Interaktivní vykreslování základní mapy pro meteorologické radary, Kikikuru a stopy tajfunu"
                 },
                 attribution = "Map data © Google",
                 url = "https://www.google.com/help/terms_maps/"
@@ -1333,6 +1375,7 @@ fun DataSourcesCreditsDialog(
                     AppLanguage.PORTUGUESE -> "Fontes de dados e créditos"
                     AppLanguage.RUSSIAN -> "Источники данных и авторы"
                     AppLanguage.VIETNAMESE -> "Nguồn dữ liệu & ghi nhận"
+                    else -> "Zdroje dat a kredity"
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
@@ -1423,6 +1466,7 @@ fun DataSourcesCreditsDialog(
                                             AppLanguage.PORTUGUESE -> "Site"
                                             AppLanguage.RUSSIAN -> "Сайт"
                                             AppLanguage.VIETNAMESE -> "Trang web"
+                                            else -> "webové stránky"
                                         },
                                         fontSize = 11.sp
                                     )
@@ -1457,6 +1501,7 @@ fun DataSourcesCreditsDialog(
                             AppLanguage.PORTUGUESE -> "Aviso: Este é um aplicativo não oficial e não é afiliado a nenhuma agência meteorológica oficial. Em emergências, consulte os comunicados oficiais das autoridades."
                             AppLanguage.RUSSIAN -> "Примечание: это неофициальное приложение, не связанное с какими-либо метеорологическими ведомствами. В чрезвычайных ситуациях ориентируйтесь на официальные сообщения властей."
                             AppLanguage.VIETNAMESE -> "Lưu ý: Đây là ứng dụng không chính thức và không liên kết với bất kỳ cơ quan khí tượng hay tổ chức chính phủ nào. Thông tin chỉ mang tính tham khảo; trong trường hợp khẩn cấp, vui lòng theo dõi thông báo chính thức từ cơ quan chức năng."
+                            else -> "Poznámka: Toto je neoficiální aplikace a není spojena s žádnou oficiální meteorologickou agenturou. V naléhavých případech se prosím podívejte na oficiální vládní oznámení."
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = colorScheme.onTertiaryContainer,
@@ -1482,6 +1527,7 @@ fun DataSourcesCreditsDialog(
                         AppLanguage.PORTUGUESE -> "Fechar"
                         AppLanguage.RUSSIAN -> "Закрыть"
                         AppLanguage.VIETNAMESE -> "Đóng"
+                        else -> "Blízko"
                     }
                 )
             }
@@ -1521,6 +1567,7 @@ fun OpenSourceLicenseDialog(
                     AppLanguage.PORTUGUESE -> "Licença de código aberto"
                     AppLanguage.RUSSIAN -> "Лицензия открытого ПО"
                     AppLanguage.VIETNAMESE -> "Giấy phép mã nguồn mở"
+                    else -> "Licence Open Source"
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
@@ -1570,6 +1617,7 @@ fun OpenSourceLicenseDialog(
                         AppLanguage.PORTUGUESE -> "Copyright © Expressive Weather Contributors\n\nExpressive Weather é um software de código aberto licenciado sob a Licença Apache, versão 2.0. Este software é fornecido \"COMO ESTÁ\" (AS IS), SEM GARANTIAS OU CONDIÇÕES DE QUALQUER TIPO."
                         AppLanguage.RUSSIAN -> "Copyright © Expressive Weather Contributors\n\nExpressive Weather — ПО с открытым исходным кодом под лицензией Apache License 2.0. Программа предоставляется «КАК ЕСТЬ» (AS IS), БЕЗ КАКИХ-ЛИБО ГАРАНТИЙ ИЛИ УСЛОВИЙ."
                         AppLanguage.VIETNAMESE -> "Copyright © Expressive Weather Contributors\n\nExpressive Weather là phần mềm mã nguồn mở được phát hành theo giấy phép Apache License 2.0. Phần mềm này được cung cấp \"NGUYÊN TRẠNG\" (AS IS), KHÔNG ĐI KÈM BẤT KỲ BẢO ĐẢM HAY ĐIỀU KIỆN NÀO."
+                        else -> "Copyright © Expressive Weather Contributors\n\nExpressive Weather je software s otevřeným zdrojovým kódem licencovaný pod licencí Apache, verze 2.0. Tento software je poskytován \"TAK, JAK JE\", BEZ ZÁRUK NEBO PODMÍNEK JAKÉHOKOLI DRUHU."
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurface,
@@ -1597,6 +1645,7 @@ fun OpenSourceLicenseDialog(
                                 AppLanguage.PORTUGUESE -> "Licenças de terceiros (OSS e recursos)"
                                 AppLanguage.RUSSIAN -> "Сторонние компоненты и ресурсы"
                                 AppLanguage.VIETNAMESE -> "Giấy phép mã nguồn mở & tài nguyên bên thứ ba"
+                                else -> "Licence OSS a aktiv třetích stran"
                             },
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
@@ -1702,6 +1751,7 @@ fun OpenSourceLicenseDialog(
                                 AppLanguage.PORTUGUESE -> "Apoiar no Buy Me a Coffee"
                                 AppLanguage.RUSSIAN -> "Поддержать на Buy Me a Coffee"
                                 AppLanguage.VIETNAMESE -> "Ủng hộ trên Buy Me a Coffee"
+                                else -> "Kup mi kávu"
                             },
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -1731,6 +1781,7 @@ fun OpenSourceLicenseDialog(
                         AppLanguage.PORTUGUESE -> "Fechar"
                         AppLanguage.RUSSIAN -> "Закрыть"
                         AppLanguage.VIETNAMESE -> "Đóng"
+                        else -> "Blízko"
                     }
                 )
             }
@@ -1772,6 +1823,7 @@ fun BackgroundLocationDisclosureDialog(
                     AppLanguage.PORTUGUESE -> "Uso de localização em segundo plano"
                     AppLanguage.RUSSIAN -> "Доступ к геолокации в фоне"
                     AppLanguage.VIETNAMESE -> "Sử dụng vị trí trong nền"
+                    else -> "Zveřejnění umístění na pozadí"
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
@@ -1796,6 +1848,7 @@ fun BackgroundLocationDisclosureDialog(
                         AppLanguage.PORTUGUESE -> "O Expressive Weather coleta dados de localização para ativar os recursos a seguir mesmo quando o app está fechado ou fora de uso:"
                         AppLanguage.RUSSIAN -> "Expressive Weather собирает данные о местоположении для работы следующих функций, даже когда приложение закрыто или не используется:"
                         AppLanguage.VIETNAMESE -> "Expressive Weather thu thập dữ liệu vị trí ngay cả khi ứng dụng đã đóng hoặc không sử dụng để hỗ trợ các tính năng sau:"
+                        else -> "Expressive Weather shromažďuje údaje o poloze, aby umožnila následující funkce, i když je aplikace zavřená nebo se nepoužívá:"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurface
@@ -1861,6 +1914,11 @@ fun BackgroundLocationDisclosureDialog(
                                 "• Thông báo đếm ngược trực tiếp khi mưa sắp đến hoặc sắp tạnh theo vị trí hiện tại",
                                 "• Tự động cập nhật thời tiết và tiện ích màn hình chính trong nền cho khu vực của bạn"
                             )
+                            else -> listOf(
+                                "• Automatic severe weather & disaster alert monitoring as you travel",
+                                "• Live precipitation approach/stop countdown notifications following your location",
+                                "• Background weather and home-screen widget updates for your current area"
+                            )
                         }
                         bullets.forEach { bullet ->
                             Text(
@@ -1885,6 +1943,7 @@ fun BackgroundLocationDisclosureDialog(
                         AppLanguage.PORTUGUESE -> "Suas coordenadas são enviadas apenas aos provedores de clima e alertas para obter previsões e avisos locais. Elas nunca são vendidas nem usadas para publicidade. Essa permissão é opcional e pode ser revogada a qualquer momento nas configurações do Android."
                         AppLanguage.RUSSIAN -> "Ваши координаты передаются только поставщикам погодных данных и оповещений для получения локальных прогнозов и предупреждений. Они никогда не продаются и не используются для рекламы. Это разрешение необязательно и может быть отозвано в любой момент в настройках Android."
                         AppLanguage.VIETNAMESE -> "Tọa độ vị trí của bạn chỉ được gửi đến các nhà cung cấp dữ liệu thời tiết và cảnh báo để lấy dự báo địa phương. Dữ liệu không bao giờ được bán hay dùng cho quảng cáo. Quyền này là tùy chọn và bạn có thể thu hồi bất cứ lúc nào trong Cài đặt Android."
+                        else -> "Vaše souřadnice jsou odesílány výhradně poskytovatelům počasí a upozornění, aby získali místní předpovědi a varování. Nikdy se neprodávají ani nepoužívají k reklamě. Toto oprávnění je volitelné a lze jej kdykoli odvolat v Nastavení systému Android."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = colorScheme.onSurfaceVariant,
@@ -1906,6 +1965,7 @@ fun BackgroundLocationDisclosureDialog(
                         AppLanguage.PORTUGUESE -> "Continuar para Configurações"
                         AppLanguage.RUSSIAN -> "Перейти в настройки"
                         AppLanguage.VIETNAMESE -> "Đồng ý và mở Cài đặt"
+                        else -> "Pokračujte do Nastavení"
                     }
                 )
             }
@@ -1924,6 +1984,7 @@ fun BackgroundLocationDisclosureDialog(
                         AppLanguage.PORTUGUESE -> "Agora não"
                         AppLanguage.RUSSIAN -> "Не сейчас"
                         AppLanguage.VIETNAMESE -> "Để sau"
+                        else -> "Teď ne"
                     }
                 )
             }
@@ -1967,6 +2028,7 @@ fun PrivacyPolicyDialog(
                     AppLanguage.PORTUGUESE -> "Política de privacidade"
                     AppLanguage.RUSSIAN -> "Политика конфиденциальности"
                     AppLanguage.VIETNAMESE -> "Chính sách quyền riêng tư"
+                    else -> "Zásady ochrany osobních údajů"
                 },
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
@@ -1991,6 +2053,7 @@ fun PrivacyPolicyDialog(
                         AppLanguage.PORTUGUESE -> "O Expressive Weather não opera servidores próprios de análise ou rastreamento, não exige conta e não exibe anúncios."
                         AppLanguage.RUSSIAN -> "Expressive Weather не использует собственные серверы аналитики и отслеживания, не требует учётной записи и не показывает рекламу."
                         AppLanguage.VIETNAMESE -> "Expressive Weather không vận hành máy chủ thu thập hay theo dõi riêng của nhà phát triển, không yêu cầu tài khoản và không hiển thị quảng cáo."
+                        else -> "Expressive Weather neprovozuje žádné analytické nebo sledovací servery vlastněné vývojáři, nevyžaduje žádný účet a nezobrazuje žádné reklamy."
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurface
@@ -2066,6 +2129,12 @@ fun PrivacyPolicyDialog(
                                 "• Nhà cung cấp bên thứ ba: Open-Meteo, JMA, MOE Nhật Bản (Soramame), GSI, NOAA/NWS, IEM, MeteoAlarm, WMO, GDACS, RainViewer, Photon và Google Maps SDK.",
                                 "• Lưu trữ trên thiết bị: Danh sách thành phố đã lưu, bộ nhớ đệm thời tiết và tùy chọn cài đặt chỉ lưu cục bộ trên thiết bị của bạn."
                             )
+                            else -> listOf(
+                                "• Location (Optional): Used solely to fetch forecasts, nowcasts, disaster alerts, and reverse geocoding. Background access occurs only if explicitly enabled by you.",
+                                "• Search Queries: Sent to Photon (OpenStreetMap) for city lookup.",
+                                "• Third-Party Providers: Open-Meteo, JMA, MOE Japan (Soramame), GSI, NOAA/NWS, IEM, MeteoAlarm, WMO, GDACS, RainViewer, Photon, and Google Maps SDK.",
+                                "• On-Device Storage: Saved cities, weather caches, and preferences stay locally on your device."
+                            )
                         }
                         items.forEach { text ->
                             Text(
@@ -2101,6 +2170,7 @@ fun PrivacyPolicyDialog(
                             AppLanguage.PORTUGUESE -> "Ler política de privacidade completa"
                             AppLanguage.RUSSIAN -> "Читать полную политику"
                             AppLanguage.VIETNAMESE -> "Đọc toàn bộ chính sách quyền riêng tư"
+                            else -> "Přečtěte si úplné zásady ochrany osobních údajů"
                         },
                         fontSize = 12.sp
                     )
@@ -2128,6 +2198,7 @@ fun PrivacyPolicyDialog(
                         AppLanguage.PORTUGUESE -> "Fechar"
                         AppLanguage.RUSSIAN -> "Закрыть"
                         AppLanguage.VIETNAMESE -> "Đóng"
+                        else -> "Blízko"
                     }
                 )
             }
@@ -2162,6 +2233,7 @@ private data class HapticPreviewItem(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        else -> labelEn
     }
 }
 
@@ -2298,6 +2370,7 @@ fun HapticShowcaseDialog(
                         AppLanguage.PORTUGUESE -> "Estúdio e perfil tátil"
                         AppLanguage.RUSSIAN -> "Студия и профиль виброотклика"
                         AppLanguage.VIETNAMESE -> "Chẩn đoán & trải nghiệm rung"
+                        else -> "Haptic Studio & Profile"
                     },
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold
@@ -2345,6 +2418,7 @@ fun HapticShowcaseDialog(
                                 AppLanguage.PORTUGUESE -> "Sim"
                                 AppLanguage.RUSSIAN -> "Да"
                                 AppLanguage.VIETNAMESE -> "Có"
+                                else -> "Ano"
                             }
                             val no = when (language) {
                                 AppLanguage.JAPANESE -> "非対応"
@@ -2357,6 +2431,7 @@ fun HapticShowcaseDialog(
                                 AppLanguage.PORTUGUESE -> "Não"
                                 AppLanguage.RUSSIAN -> "Нет"
                                 AppLanguage.VIETNAMESE -> "Không"
+                                else -> "Žádný"
                             }
                             Text(
                                 text = when (language) {
@@ -2370,6 +2445,7 @@ fun HapticShowcaseDialog(
                                     AppLanguage.PORTUGUESE -> "Amplitude: ${if (capabilities.hasAmplitudeControl) yes else no} • Primitivas: ${capabilities.supportedPrimitivesCount}"
                                     AppLanguage.RUSSIAN -> "Амплитуда: ${if (capabilities.hasAmplitudeControl) yes else no} • Примитивы: ${capabilities.supportedPrimitivesCount}"
                                     AppLanguage.VIETNAMESE -> "Biên độ: ${if (capabilities.hasAmplitudeControl) yes else no} • Thành phần: ${capabilities.supportedPrimitivesCount}"
+                                    else -> "Amplituda: ${if (capabilities.hasAmplitudeControl) yes else no} • Primitiva: ${capabilities.supportedPrimitivesCount}"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colorScheme.onSurfaceVariant
@@ -2387,6 +2463,7 @@ fun HapticShowcaseDialog(
                                 AppLanguage.PORTUGUESE -> "Intensidade ativa: ${currentIntensity.getLabel(language)}"
                                 AppLanguage.RUSSIAN -> "Текущая сила: ${currentIntensity.getLabel(language)}"
                                 AppLanguage.VIETNAMESE -> "Cường độ hiện tại: ${currentIntensity.getLabel(language)}"
+                                else -> "Aktivní intenzita: ${currentIntensity.getLabel(language)}"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
@@ -2411,6 +2488,7 @@ fun HapticShowcaseDialog(
                         AppLanguage.PORTUGUESE -> "Interações de interface"
                         AppLanguage.RUSSIAN -> "Взаимодействия интерфейса"
                         AppLanguage.VIETNAMESE -> "Tương tác giao diện"
+                        else -> "Interakce uživatelského rozhraní"
                     },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
@@ -2460,6 +2538,7 @@ fun HapticShowcaseDialog(
                         AppLanguage.PORTUGUESE -> "Assinaturas de clima e alertas"
                         AppLanguage.RUSSIAN -> "Погода и оповещения"
                         AppLanguage.VIETNAMESE -> "Hiệu ứng thời tiết & cảnh báo"
+                        else -> "Počasí a podpisy výstrah"
                     },
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
@@ -2518,6 +2597,7 @@ fun HapticShowcaseDialog(
                         AppLanguage.PORTUGUESE -> "Fechar"
                         AppLanguage.RUSSIAN -> "Закрыть"
                         AppLanguage.VIETNAMESE -> "Đóng"
+                        else -> "Blízko"
                     }
                 )
             }

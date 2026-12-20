@@ -138,6 +138,7 @@ enum class FeatureRequestCategory(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        else -> labelEn
     }
 }
 
@@ -260,6 +261,7 @@ enum class BugReportCategory(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        else -> labelEn
     }
 }
 

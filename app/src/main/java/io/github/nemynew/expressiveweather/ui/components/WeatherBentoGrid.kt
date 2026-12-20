@@ -596,6 +596,7 @@ private fun WindCard(
                 AppLanguage.PORTUGUESE -> "Rajadas"
                 AppLanguage.RUSSIAN -> "Порывы"
                 AppLanguage.VIETNAMESE -> "Gió giật"
+                else -> "Poryvy"
             }
             val gustFormatted = windSpeedUnit.formatFromMs(gustsMs, language)
             Text(
@@ -2006,6 +2007,7 @@ private fun PrecipitationCard(
                             AppLanguage.PORTUGUESE -> "Agora $mmStr mm/h"
                             AppLanguage.RUSSIAN -> "Сейчас $mmStr мм/ч"
                             AppLanguage.VIETNAMESE -> "Hiện tại $mmStr mm/h"
+                            else -> "Nyní $mmStr mm/h"
                         }
                     } else {
                         strings.todayTotalPrecip
@@ -2363,6 +2365,7 @@ private fun MoonPhaseCard(
         AppLanguage.PORTUGUESE -> "${moonInfo.ageDays} d"
         AppLanguage.RUSSIAN -> "${moonInfo.ageDays} дн."
         AppLanguage.VIETNAMESE -> "${moonInfo.ageDays} ngày"
+        else -> "${moonInfo.ageDays}d"
     }
     val badgeText = when (moonInfo.stage) {
         MoonPhaseStage.FULL_MOON, MoonPhaseStage.NEW_MOON -> "${moonInfo.phaseName} · $ageShortText"

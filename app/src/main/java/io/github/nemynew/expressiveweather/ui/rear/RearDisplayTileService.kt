@@ -45,6 +45,7 @@ class RearDisplayTileService : TileService() {
             AppLanguage.PORTUGUESE -> "Clima traseiro"
             AppLanguage.RUSSIAN -> "Тыльный экран"
             AppLanguage.VIETNAMESE -> "Màn hình phụ"
+            else -> "Zadní počasí"
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when {
@@ -63,6 +64,7 @@ class RearDisplayTileService : TileService() {
                     AppLanguage.PORTUGUESE -> "Tela traseira"
                     AppLanguage.RUSSIAN -> "Настройки"
                     AppLanguage.VIETNAMESE -> "Cài đặt"
+                    else -> "Zadní displej"
                 }
             }
         }

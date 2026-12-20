@@ -228,6 +228,13 @@ internal fun getPopularSetupCities(language: AppLanguage): List<City> {
             City(id = "tokyo", name = "Tokyo", nameEn = "Tokyo", country = "Nhật Bản", latitude = 35.6762, longitude = 139.6503),
             City(id = "new_york", name = "New York", nameEn = "New York", country = "Hoa Kỳ", latitude = 40.7128, longitude = -74.0060)
         )
+        else -> listOf(
+            City(id = "new_york", name = "New York", nameEn = "New York", country = "United States", latitude = 40.7128, longitude = -74.0060),
+            City(id = "london", name = "London", nameEn = "London", country = "United Kingdom", latitude = 51.5072, longitude = -0.1276),
+            City(id = "tokyo", name = "東京", nameEn = "Tokyo", country = "Japan", latitude = 35.6762, longitude = 139.6503),
+            City(id = "los_angeles", name = "Los Angeles", nameEn = "Los Angeles", country = "United States", latitude = 34.0522, longitude = -118.2437),
+            City(id = "sydney", name = "Sydney", nameEn = "Sydney", country = "Australia", latitude = -33.8688, longitude = 151.2093)
+        )
     }
 }
 
@@ -329,6 +336,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Não foi possível salvar a cidade. Tente novamente."
             AppLanguage.RUSSIAN -> "Не удалось сохранить город. Попробуйте ещё раз."
             AppLanguage.VIETNAMESE -> "Không thể lưu thành phố. Vui lòng thử lại."
+            else -> "Město se nepodařilo uložit. Zkuste to prosím znovu."
         }
     }
 
@@ -447,6 +455,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Bem-vindo"
             AppLanguage.RUSSIAN -> "Добро пожаловать"
             AppLanguage.VIETNAMESE -> "Chào mừng"
+            else -> "Vítejte"
         }
     }
 
@@ -462,6 +471,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Clima ao vivo, radar de chuva e alertas num relance"
             AppLanguage.RUSSIAN -> "Погода, радар осадков и оповещения на одном экране"
             AppLanguage.VIETNAMESE -> "Xem nhanh thời tiết trực tiếp, radar mưa và cảnh báo"
+            else -> "Živé počasí, dešťový radar a výstrahy na první pohled"
         }
     }
 
@@ -477,6 +487,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Usar localização atual"
             AppLanguage.RUSSIAN -> "Текущее местоположение"
             AppLanguage.VIETNAMESE -> "Dùng vị trí hiện tại"
+            else -> "Použít aktuální polohu"
         }
     }
 
@@ -492,6 +503,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscar e adicionar cidade"
             AppLanguage.RUSSIAN -> "Найти и добавить город"
             AppLanguage.VIETNAMESE -> "Tìm & thêm thành phố"
+            else -> "Vyhledat a zaregistrovat město"
         }
     }
 
@@ -507,6 +519,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Digite uma cidade (ex. São Paulo, Lisboa)"
             AppLanguage.RUSSIAN -> "Введите город (напр. Москва, Токио)"
             AppLanguage.VIETNAMESE -> "Nhập tên thành phố (vd: Hà Nội, TP. Hồ Chí Minh)"
+            else -> "Zadejte název města (např. Tokio, Londýn)"
         }
     }
 
@@ -522,6 +535,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscas recentes"
             AppLanguage.RUSSIAN -> "Недавние поиски"
             AppLanguage.VIETNAMESE -> "Tìm kiếm gần đây"
+            else -> "Nedávná vyhledávání"
         }
     }
 
@@ -537,6 +551,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Cidades populares"
             AppLanguage.RUSSIAN -> "Популярные города"
             AppLanguage.VIETNAMESE -> "Thành phố phổ biến"
+            else -> "Populární města"
         }
     }
 
@@ -552,6 +567,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Obtendo localização atual..."
             AppLanguage.RUSSIAN -> "Определение местоположения..."
             AppLanguage.VIETNAMESE -> "Đang lấy vị trí hiện tại..."
+            else -> "Načítání aktuální polohy..."
         }
     }
 
@@ -567,6 +583,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Nenhuma cidade encontrada"
             AppLanguage.RUSSIAN -> "Города не найдены"
             AppLanguage.VIETNAMESE -> "Không tìm thấy thành phố nào"
+            else -> "Nebyla nalezena žádná města"
         }
     }
 
@@ -582,6 +599,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscando..."
             AppLanguage.RUSSIAN -> "Поиск..."
             AppLanguage.VIETNAMESE -> "Đang tìm kiếm..."
+            else -> "Hledání..."
         }
     }
 
@@ -597,6 +615,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "A localização é usada apenas para obter o clima e o radar"
             AppLanguage.RUSSIAN -> "Геолокация используется только для погоды и радара"
             AppLanguage.VIETNAMESE -> "Vị trí chỉ được dùng để lấy dữ liệu thời tiết và radar"
+            else -> "Poloha se používá pouze pro zjištění počasí a radaru"
         }
     }
 
@@ -612,6 +631,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Política de privacidade"
             AppLanguage.RUSSIAN -> "Политика конфиденциальности"
             AppLanguage.VIETNAMESE -> "Chính sách quyền riêng tư"
+            else -> "Zásady ochrany osobních údajů"
         }
     }
 
@@ -627,6 +647,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Fechar"
             AppLanguage.RUSSIAN -> "Закрыть"
             AppLanguage.VIETNAMESE -> "Đóng"
+            else -> "Blízko"
         }
     }
 
@@ -642,6 +663,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Limpar busca"
             AppLanguage.RUSSIAN -> "Очистить поиск"
             AppLanguage.VIETNAMESE -> "Xóa tìm kiếm"
+            else -> "Vymazat vyhledávání"
         }
     }
 
@@ -657,6 +679,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Fechar busca"
             AppLanguage.RUSSIAN -> "Закрыть поиск"
             AppLanguage.VIETNAMESE -> "Đóng tìm kiếm"
+            else -> "Zavřít vyhledávání"
         }
     }
 
@@ -672,6 +695,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Alterar idioma"
             AppLanguage.RUSSIAN -> "Сменить язык"
             AppLanguage.VIETNAMESE -> "Đổi ngôn ngữ"
+            else -> "Změnit jazyk"
         }
     }
 
@@ -687,6 +711,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Tentar novamente"
             AppLanguage.RUSSIAN -> "Повторить"
             AppLanguage.VIETNAMESE -> "Thử lại"
+            else -> "Zkuste to znovu"
         }
     }
 
@@ -702,6 +727,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscar cidade"
             AppLanguage.RUSSIAN -> "Найти город"
             AppLanguage.VIETNAMESE -> "Tìm thành phố"
+            else -> "Hledat město"
         }
     }
 
@@ -717,6 +743,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Abrir configurações do app"
             AppLanguage.RUSSIAN -> "Открыть настройки"
             AppLanguage.VIETNAMESE -> "Mở cài đặt ứng dụng"
+            else -> "Otevřete Nastavení aplikace"
         }
     }
 
@@ -1094,6 +1121,7 @@ fun SetupScreen(
                                 AppLanguage.PORTUGUESE -> "A permissão de localização foi negada. Você pode buscar uma cidade."
                                 AppLanguage.RUSSIAN -> "Доступ к геолокации запрещён. Вы можете найти город через поиск."
                                 AppLanguage.VIETNAMESE -> "Quyền truy cập vị trí đã bị từ chối. Bạn có thể tìm thành phố thay thế."
+                                else -> "Povolení k umístění bylo odepřeno. Místo toho můžete vyhledat město."
                             }
                             SetupLocationFeedback.PERMISSION_PERMANENTLY_DENIED -> when (currentLanguage) {
                                 AppLanguage.JAPANESE -> "位置情報が端末設定でオフになっています。アプリ設定から許可するか、地名検索をご利用ください。"
@@ -1106,6 +1134,7 @@ fun SetupScreen(
                                 AppLanguage.PORTUGUESE -> "O acesso à localização está desativado nas configurações do sistema. Ative nas configurações do app ou busque uma cidade."
                                 AppLanguage.RUSSIAN -> "Доступ к геолокации отключён в настройках системы. Включите его в настройках приложения или найдите город."
                                 AppLanguage.VIETNAMESE -> "Quyền vị trí đã tắt trong cài đặt hệ thống. Hãy bật trong Cài đặt ứng dụng hoặc tìm thành phố."
+                                else -> "Přístup k poloze je vypnutý v nastavení systému. Povolte jej v Nastavení aplikace nebo vyhledejte město."
                             }
                             SetupLocationFeedback.LOCATION_UNAVAILABLE -> when (currentLanguage) {
                                 AppLanguage.JAPANESE -> "現在地を取得できませんでした。位置情報サービスを確認して再試行するか、地名検索をご利用ください。"
@@ -1118,6 +1147,7 @@ fun SetupScreen(
                                 AppLanguage.PORTUGUESE -> "Não foi possível obter sua localização atual. Verifique os serviços de localização e tente novamente, ou busque uma cidade."
                                 AppLanguage.RUSSIAN -> "Не удалось определить местоположение. Проверьте службы геолокации и повторите попытку или найдите город."
                                 AppLanguage.VIETNAMESE -> "Không thể lấy vị trí hiện tại. Hãy kiểm tra dịch vụ vị trí rồi thử lại, hoặc tìm thành phố."
+                                else -> "Vaši aktuální polohu se nepodařilo zjistit. Zkontrolujte lokalizační služby a zkuste to znovu, nebo vyhledejte město."
                             }
                             SetupLocationFeedback.LOCATION_ERROR -> locationErrorDetail?.takeIf { it.isNotBlank() }
                                 ?: when (currentLanguage) {
@@ -1131,6 +1161,7 @@ fun SetupScreen(
                                     AppLanguage.PORTUGUESE -> "Ocorreu um erro ao obter sua localização. Tente novamente ou busque uma cidade."
                                     AppLanguage.RUSSIAN -> "Произошла ошибка при определении местоположения. Повторите попытку или найдите город."
                                     AppLanguage.VIETNAMESE -> "Đã xảy ra lỗi khi lấy vị trí của bạn. Vui lòng thử lại hoặc tìm thành phố."
+                                    else -> "Při získávání vaší polohy došlo k chybě. Zkuste to znovu nebo vyhledejte město."
                                 }
                             SetupLocationFeedback.NONE -> ""
                         }

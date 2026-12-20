@@ -516,6 +516,7 @@ fun MainScreen(
                         AppLanguage.RUSSIAN -> "Тиёда (Тест)"
                         AppLanguage.VIETNAMESE -> "Chiyoda (Thử nghiệm)"
                         AppLanguage.JAPANESE -> "千代田区 (テスト)"
+                        else -> "Chiyoda (test)"
                     }
                     val mockHeadline = when (uiState.language) {
                         AppLanguage.ENGLISH -> "【Alert Level 4 Equivalent】Extremely dangerous situation. Life-threatening disasters may occur at any moment."
@@ -528,6 +529,7 @@ fun MainScreen(
                         AppLanguage.RUSSIAN -> "【Соответствует уровню угрозы 4】Чрезвычайно опасная ситуация. Угрожающие жизни бедствия могут произойти в любой момент."
                         AppLanguage.VIETNAMESE -> "【Tương đương Mức cảnh báo 4】Tình huống cực kỳ nguy hiểm. Thiên tai đe dọa tính mạng có thể xảy ra bất cứ lúc nào."
                         AppLanguage.JAPANESE -> "【警戒レベル４相当】これは、命に危険が及ぶ土砂災害や浸水害がいつ発生してもおかしくない極めて危険な状況です。"
+                        else -> "【Ekvivalent úrovně výstrahy 4】 Mimořádně nebezpečná situace. Život ohrožující katastrofy mohou nastat kdykoli."
                     }
                     MunicipalityAlertInfo(
                         municipalityCode = "1310100",
@@ -1578,6 +1580,7 @@ private fun SavedCitiesAlertBanner(
         AppLanguage.PORTUGUESE -> "⚠️ Local salvo [$displayPlace]: [Nível ${savedMaxAlert.alertLevel.level}] ativo (Toque para ver)"
         AppLanguage.RUSSIAN -> "⚠️ Сохранённое место [$displayPlace]: [Уровень ${savedMaxAlert.alertLevel.level}] (Нажмите для просмотра)"
         AppLanguage.VIETNAMESE -> "⚠️ Địa điểm đã lưu [$displayPlace]: [Mức ${savedMaxAlert.alertLevel.level}] đang hoạt động (Chạm để xem)"
+        else -> "⚠️ Uložená poloha [$displayPlace]: [Úroveň ${savedMaxAlert.alertLevel.level}] aktivní (zobrazíte klepnutím)"
     }
 
     Surface(

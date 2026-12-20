@@ -272,6 +272,7 @@ fun TabletNavigationDrawer(
                             AppLanguage.RUSSIAN -> "Города"
                             AppLanguage.VIETNAMESE -> "Thành phố"
                             AppLanguage.ENGLISH -> "Cities"
+                            else -> "Města"
                         },
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
@@ -380,6 +381,7 @@ fun TabletNavigationDrawer(
                             AppLanguage.RUSSIAN -> "Результаты"
                             AppLanguage.VIETNAMESE -> "Kết quả tìm kiếm"
                             AppLanguage.ENGLISH -> "Search Results"
+                            else -> "Výsledky vyhledávání"
                         },
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,

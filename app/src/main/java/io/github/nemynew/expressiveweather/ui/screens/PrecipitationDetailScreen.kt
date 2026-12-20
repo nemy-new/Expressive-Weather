@@ -124,6 +124,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "降水量與雲雨狀態"
                             AppLanguage.JAPANESE -> "降水量・雨雲状況"
                             AppLanguage.VIETNAMESE -> "Lượng mưa & Mây"
+                            else -> "Srážky a mraky"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -152,6 +153,7 @@ fun PrecipitationDetailScreen(
                                 AppLanguage.TRADITIONAL_CHINESE -> "當前速率"
                                 AppLanguage.JAPANESE -> "現在の降水量"
                                 AppLanguage.VIETNAMESE -> "Cường độ hiện tại"
+                                else -> "Aktuální sazba"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -192,6 +194,7 @@ fun PrecipitationDetailScreen(
                                 AppLanguage.TRADITIONAL_CHINESE -> "預計總雨量"
                                 AppLanguage.JAPANESE -> "本日の予想総雨量"
                                 AppLanguage.VIETNAMESE -> "Tổng dự kiến"
+                                else -> "Očekávaný celkem"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -232,6 +235,7 @@ fun PrecipitationDetailScreen(
                                 AppLanguage.TRADITIONAL_CHINESE -> "最高降水機率"
                                 AppLanguage.JAPANESE -> "最大降水確率"
                                 AppLanguage.VIETNAMESE -> "Khả năng mưa tối đa"
+                                else -> "Maximální šance na déšť"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -256,6 +260,7 @@ fun PrecipitationDetailScreen(
                                 AppLanguage.TRADITIONAL_CHINESE -> "機率"
                                 AppLanguage.JAPANESE -> "確率"
                                 AppLanguage.VIETNAMESE -> "Khả năng"
+                                else -> "Šance"
                             },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -283,6 +288,7 @@ fun PrecipitationDetailScreen(
                                 AppLanguage.TRADITIONAL_CHINESE -> "降雨中"
                                 AppLanguage.JAPANESE -> "降雨中"
                                 AppLanguage.VIETNAMESE -> "Đang có mưa"
+                                else -> "Padající déšť"
                             }
                         } else if (maxProb >= 50) {
                             when (language) {
@@ -296,6 +302,7 @@ fun PrecipitationDetailScreen(
                                 AppLanguage.TRADITIONAL_CHINESE -> "有降雨可能"
                                 AppLanguage.JAPANESE -> "雨の可能性あり"
                                 AppLanguage.VIETNAMESE -> "Dự kiến có mưa"
+                                else -> "Očekávaný déšť"
                             }
                         } else {
                             when (language) {
@@ -309,6 +316,7 @@ fun PrecipitationDetailScreen(
                                 AppLanguage.TRADITIONAL_CHINESE -> "無降雨之虞"
                                 AppLanguage.JAPANESE -> "降水の心配なし"
                                 AppLanguage.VIETNAMESE -> "Không dự kiến có mưa"
+                                else -> "Neočekává se žádný déšť"
                             }
                         },
                         color = statusColor,
@@ -333,6 +341,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "當前區域正在降雨，外出請攜帶雨具。"
                             AppLanguage.JAPANESE -> "現在雨が観測されています。外出時は雨具を携帯してください。"
                             AppLanguage.VIETNAMESE -> "Khu vực hiện đang có mưa. Hãy nhớ mang theo ô khi ra ngoài."
+                            else -> "V oblasti je aktuálně detekován déšť. Když vyrazíte ven, nezapomeňte na svůj deštník."
                         }
                     } else if (maxProb >= 50) {
                         when (language) {
@@ -346,6 +355,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "今日有較高降雨機率，建議隨身攜帶摺疊雨傘以防陣雨。"
                             AppLanguage.JAPANESE -> "雨が降りやすい時間帯があります。折りたたみ傘の携行をおすすめします。"
                             AppLanguage.VIETNAMESE -> "Hôm nay có khả năng mưa cao. Nên mang theo ô gấp gọn."
+                            else -> "Dnes zvýšená pravděpodobnost srážek. Doporučuje se nosit kompaktní deštník."
                         }
                     } else {
                         when (language) {
@@ -359,6 +369,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "今日天氣平穩乾燥，無需攜帶雨具即可輕鬆外出。"
                             AppLanguage.JAPANESE -> "今日は安定した天気で、雨具の心配はほとんどありません。"
                             AppLanguage.VIETNAMESE -> "Thời tiết ổn định với khả năng mưa rất thấp trong suốt cả ngày."
+                            else -> "Podmínky jsou stabilní s minimální pravděpodobností deště po celý den."
                         }
                     },
                     style = MaterialTheme.typography.bodyMedium,
@@ -391,6 +402,7 @@ fun PrecipitationDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "逐小時降水機率變化"
                         AppLanguage.JAPANESE -> "時間別の降水確率推移"
                         AppLanguage.VIETNAMESE -> "Khả năng mưa theo giờ"
+                        else -> "Možnost hodinových srážek"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -469,6 +481,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "7天降水趨勢預報"
                             AppLanguage.JAPANESE -> "7日間の降水予報"
                             AppLanguage.VIETNAMESE -> "Dự báo lượng mưa 7 ngày"
+                            else -> "Výhled na 7denní srážky"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -573,6 +586,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "出行與雨具攜帶建議"
                             AppLanguage.JAPANESE -> "雨具・お出かけアドバイス"
                             AppLanguage.VIETNAMESE -> "Lời khuyên đi lại & Đồ đi mưa"
+                            else -> "Oblečení do deště a cestovní poradenství"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -595,6 +609,7 @@ fun PrecipitationDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "雨傘攜帶建議"
                         AppLanguage.JAPANESE -> "傘の必要性"
                         AppLanguage.VIETNAMESE -> "Gợi ý mang ô"
+                        else -> "Doporučení deštníku"
                     },
                     desc = if (isRaining || maxProb >= 70) {
                         when (language) {
@@ -608,6 +623,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "降雨明顯，建議隨身攜帶長柄雨傘或防風防雨外套。"
                             AppLanguage.JAPANESE -> "しっかりとした長傘の持参が推奨されます。"
                             AppLanguage.VIETNAMESE -> "Rất nên mang theo ô cán dài chắc chắn hoặc áo mưa chống thấm."
+                            else -> "Důrazně se doporučuje robustní deštník v plné velikosti nebo vodotěsná výbava do deště."
                         }
                     } else if (maxProb >= 40) {
                         when (language) {
@@ -621,6 +637,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "可能出現陣雨，隨身備一把輕便摺疊傘即可安心出行。"
                             AppLanguage.JAPANESE -> "折りたたみ傘があると急な雨でも安心です。"
                             AppLanguage.VIETNAMESE -> "Nên mang theo ô gấp gọn phòng trường hợp có mưa rào rải rác."
+                            else -> "V případě rozptýlených přeháněk se doporučuje kompaktní skládací deštník."
                         }
                     } else {
                         when (language) {
@@ -634,6 +651,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "無需攜帶雨傘，可輕裝自如出行。"
                             AppLanguage.JAPANESE -> "傘の持参は不要です。"
                             AppLanguage.VIETNAMESE -> "Không cần mang ô; trời khô ráo và thoáng đãng."
+                            else -> "Není potřeba žádný deštník; převládá jasno a sucho."
                         }
                     }
                 )
@@ -651,6 +669,7 @@ fun PrecipitationDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "鞋履與穿著搭配"
                         AppLanguage.JAPANESE -> "足元・服装"
                         AppLanguage.VIETNAMESE -> "Giày dép & Trang phục"
+                        else -> "Obuv a oblečení"
                     },
                     desc = if (totalPrecipSum >= 10.0) {
                         when (language) {
@@ -664,6 +683,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "積水量較大，請注意道路積水，建議穿著防水鞋靴或雨衣。"
                             AppLanguage.JAPANESE -> "路面冠水や泥はねにご注意ください。防水靴やレインコートが適しています。"
                             AppLanguage.VIETNAMESE -> "Cẩn thận vũng nước và nước bắn trên đường. Giày chống thấm và áo mưa là lựa chọn phù hợp nhất."
+                            else -> "Dávejte pozor na mokré louže a stříkance na silnici. Nejlépe se hodí nepromokavé boty a pláštěnky."
                         }
                     } else {
                         when (language) {
@@ -677,6 +697,7 @@ fun PrecipitationDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "日常便服與常規鞋履即可舒適輕鬆應對。"
                             AppLanguage.JAPANESE -> "普段通りの服装・靴で快適にお過ごしいただけます。"
                             AppLanguage.VIETNAMESE -> "Trang phục và giày dép hằng ngày hoàn toàn phù hợp."
+                            else -> "Standardní denní obuv a běžné oblečení je zcela v pořádku."
                         }
                     }
                 )

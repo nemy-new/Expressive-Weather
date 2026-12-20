@@ -96,6 +96,7 @@ fun UvDetailScreen(
         AppLanguage.PORTUGUESE -> "Índice UV atual"
         AppLanguage.RUSSIAN -> "Текущий УФ-индекс"
         AppLanguage.VIETNAMESE -> "Chỉ số UV hiện tại"
+        else -> "Aktuální UV index"
     }
 
     val hourlyUvTitle = when (language) {
@@ -109,6 +110,7 @@ fun UvDetailScreen(
         AppLanguage.PORTUGUESE -> "Índice UV por hora"
         AppLanguage.RUSSIAN -> "УФ-индекс по часам"
         AppLanguage.VIETNAMESE -> "Chỉ số UV theo giờ"
+        else -> "Hodinový UV index"
     }
 
     val dailyUvTitle = when (language) {
@@ -122,6 +124,7 @@ fun UvDetailScreen(
         AppLanguage.PORTUGUESE -> "Previsão UV para 7 dias"
         AppLanguage.RUSSIAN -> "Прогноз УФ на 7 дней"
         AppLanguage.VIETNAMESE -> "Dự báo UV 7 ngày"
+        else -> "Předpověď UV záření na 7 dní"
     }
 
     val guideTitle = when (language) {
@@ -135,6 +138,7 @@ fun UvDetailScreen(
         AppLanguage.PORTUGUESE -> "Guia de proteção solar (OMS)"
         AppLanguage.RUSSIAN -> "Защита от солнца (ВОЗ)"
         AppLanguage.VIETNAMESE -> "Hướng dẫn chống nắng (WHO)"
+        else -> "Průvodce ochranou proti slunci (WHO)"
     }
 
     DetailScaffold(
@@ -487,6 +491,7 @@ fun UvDetailScreen(
                     AppLanguage.PORTUGUESE -> "Uso de protetor solar" to if (uvIndex >= 6) "Aplique protetor solar de amplo espectro FPS 50+ a cada 2 horas." else "FPS 30 geralmente é suficiente para atividades rotineiras ao ar livre."
                     AppLanguage.RUSSIAN -> "Солнцезащитный крем" to if (uvIndex >= 6) "Наносите крем широкого спектра SPF 50+ каждые 2 часа." else "Для обычных прогулок обычно достаточно SPF 30."
                     AppLanguage.VIETNAMESE -> "Thoa kem chống nắng" to if (uvIndex >= 6) "Thoa kem chống nắng phổ rộng SPF 50+ và thoa lại mỗi 2 giờ." else "SPF 30 thường đủ cho các hoạt động ngoài trời hằng ngày."
+                    else -> "Sunscreen Application" to if (uvIndex >= 6) "Apply broad-spectrum SPF 50+ sunscreen every 2 hours." else "SPF 30 is generally sufficient for regular outdoor activities."
                 }
 
                 val (sunglassTitle, sunglassDesc) = when (language) {
@@ -500,6 +505,7 @@ fun UvDetailScreen(
                     AppLanguage.PORTUGUESE -> "Óculos de sol e chapéu" to "Use óculos de sol com proteção UV e chapéu de aba larga para proteger os olhos e o couro cabeludo."
                     AppLanguage.RUSSIAN -> "Очки и головной убор" to "Носите очки с УФ-фильтром и шляпу с широкими полями для защиты глаз и кожи головы."
                     AppLanguage.VIETNAMESE -> "Kính râm và mũ" to "Đeo kính râm chống tia UV và đội mũ rộng vành để bảo vệ mắt và da đầu."
+                    else -> "Sunglasses & Hat" to "Wear UV-blocking sunglasses and a wide-brimmed hat to protect eyes and scalp."
                 }
 
                 val (shadeTitle, shadeDesc) = when (language) {
@@ -513,6 +519,7 @@ fun UvDetailScreen(
                     AppLanguage.PORTUGUESE -> "Procure sombra" to "A radiação UV atinge o pico entre 10h e 14h; procure sombra sempre que possível."
                     AppLanguage.RUSSIAN -> "Держитесь в тени" to "Пик УФ-излучения приходится на 10:00–14:00 — по возможности оставайтесь в тени."
                     AppLanguage.VIETNAMESE -> "Tránh nắng trong bóng râm" to "Tia UV mạnh nhất từ 10:00 đến 14:00; hãy ưu tiên ở nơi râm mát khi có thể."
+                    else -> "Seek Shade" to "UV radiation peaks between 10:00 AM and 2:00 PM; seek shade whenever possible."
                 }
 
                 UvProtectionItem(title = sunscreenTitle, desc = sunscreenDesc)
@@ -580,6 +587,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Baixo"
             AppLanguage.RUSSIAN -> "Низкий"
             AppLanguage.VIETNAMESE -> "Thấp"
+            else -> "Nízký"
         }
         uv <= 5 -> when (language) {
             AppLanguage.JAPANESE -> "中程度"
@@ -592,6 +600,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Moderado"
             AppLanguage.RUSSIAN -> "Умеренный"
             AppLanguage.VIETNAMESE -> "Trung bình"
+            else -> "Mírný"
         }
         uv <= 7 -> when (language) {
             AppLanguage.JAPANESE -> "強い"
@@ -604,6 +613,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Alto"
             AppLanguage.RUSSIAN -> "Высокий"
             AppLanguage.VIETNAMESE -> "Cao"
+            else -> "Vysoký"
         }
         uv <= 10 -> when (language) {
             AppLanguage.JAPANESE -> "非常に強い"
@@ -616,6 +626,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Muito alto"
             AppLanguage.RUSSIAN -> "Очень высокий"
             AppLanguage.VIETNAMESE -> "Rất cao"
+            else -> "Velmi vysoká"
         }
         else -> when (language) {
             AppLanguage.JAPANESE -> "極端に強い"
@@ -628,6 +639,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Extremo"
             AppLanguage.RUSSIAN -> "Экстремальный"
             AppLanguage.VIETNAMESE -> "Cực cao"
+            else -> "Extrémní"
         }
     }
 
@@ -643,6 +655,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Risco solar mínimo. É seguro ficar ao ar livre com precauções básicas."
             AppLanguage.RUSSIAN -> "Минимальный риск. Можно спокойно находиться на улице с обычными мерами."
             AppLanguage.VIETNAMESE -> "Nguy cơ từ tia UV rất thấp. An toàn khi ở ngoài trời với biện pháp thông thường."
+            else -> "Minimální riziko slunce. Bezpečný pobyt venku se standardními opatřeními."
         }
         uv <= 5 -> when (language) {
             AppLanguage.JAPANESE -> "日中は日焼け止めや帽子などを着用して対策を行いましょう。"
@@ -655,6 +668,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Risco solar moderado. Use óculos de sol, chapéu e protetor solar."
             AppLanguage.RUSSIAN -> "Умеренный риск. Используйте очки, головной убор и солнцезащитный крем."
             AppLanguage.VIETNAMESE -> "Nguy cơ trung bình. Nên đeo kính râm, đội mũ và thoa kem chống nắng."
+            else -> "Střední riziko slunce. Noste sluneční brýle, čepici a opalovací krém."
         }
         uv <= 7 -> when (language) {
             AppLanguage.JAPANESE -> "肌への影響が強くなります。長袖の着用、日傘や日陰の利用を推奨します。"
@@ -667,6 +681,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Alto risco solar. Cubra-se, use chapéu e procure sombra ao meio-dia."
             AppLanguage.RUSSIAN -> "Высокий риск. Прикрывайте кожу, носите головной убор и ищите тень днём."
             AppLanguage.VIETNAMESE -> "Nguy cơ cao. Mặc áo dài tay, đội mũ và tìm bóng râm vào buổi trưa."
+            else -> "Vysoké riziko poškození. Přikrývejte se, noste klobouk a během poledne hledejte stín."
         }
         uv <= 10 -> when (language) {
             AppLanguage.JAPANESE -> "極力直射日光を避け、外出時は徹底したUV対策を行ってください。"
@@ -679,6 +694,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Risco muito alto. Minimize a exposição ao sol entre 10h e 16h."
             AppLanguage.RUSSIAN -> "Очень высокий риск. Ограничьте пребывание на солнце с 10:00 до 16:00."
             AppLanguage.VIETNAMESE -> "Nguy cơ rất cao. Hạn chế tiếp xúc ánh nắng từ 10:00 đến 16:00."
+            else -> "Velmi vysoké riziko. Minimalizujte pobyt na slunci mezi 10:00 a 16:00."
         }
         else -> when (language) {
             AppLanguage.JAPANESE -> "危険なレベルです。日中の不要不急な屋外活動はできるだけ控えてください。"
@@ -691,6 +707,7 @@ private fun getUvInfo(
             AppLanguage.PORTUGUESE -> "Risco extremo. Tome todas as precauções; a pele desprotegida pode queimar em minutos."
             AppLanguage.RUSSIAN -> "Экстремальный риск. Примите все меры защиты: незащищённая кожа обгорает за минуты."
             AppLanguage.VIETNAMESE -> "Nguy cơ cực cao. Thực hiện mọi biện pháp chống nắng; da không được bảo vệ có thể bị bỏng chỉ sau vài phút."
+            else -> "Extrémní riziko. Přijměte všechna opatření; nechráněná kůže se může spálit během několika minut."
         }
     }
 

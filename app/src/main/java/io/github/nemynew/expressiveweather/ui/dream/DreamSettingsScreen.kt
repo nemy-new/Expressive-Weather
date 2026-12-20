@@ -661,6 +661,7 @@ private fun dreamTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Protetor de tela (DayDream)"
     AppLanguage.RUSSIAN -> "Заставка (DayDream)"
     AppLanguage.VIETNAMESE -> "Trình bảo vệ màn hình (DayDream)"
+    else -> "Spořič obrazovky (DayDream)"
 }
 
 private tailrec fun Context.findDreamHostActivity(): Activity? = when (this) {
@@ -680,6 +681,7 @@ private fun dreamPreviewTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Prévia ao vivo"
     AppLanguage.RUSSIAN -> "Живой предпросмотр"
     AppLanguage.VIETNAMESE -> "Xem trước trực tiếp"
+    else -> "Živý náhled (synchronizováno s hlavní obrazovkou)"
 }
 
 private fun dreamLandscapeChip(lang: AppLanguage): String = when (lang) {
@@ -693,6 +695,7 @@ private fun dreamLandscapeChip(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Paisagem"
     AppLanguage.RUSSIAN -> "Альбомная"
     AppLanguage.VIETNAMESE -> "Ngang / Tablet"
+    else -> "Na šířku / Tablet"
 }
 
 private fun dreamPortraitChip(lang: AppLanguage): String = when (lang) {
@@ -706,6 +709,7 @@ private fun dreamPortraitChip(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Retrato"
     AppLanguage.RUSSIAN -> "Портретная"
     AppLanguage.VIETNAMESE -> "Dọc"
+    else -> "Telefon na výšku"
 }
 
 private fun dreamOpenOsSettingsBtnText(lang: AppLanguage): String = when (lang) {
@@ -719,6 +723,7 @@ private fun dreamOpenOsSettingsBtnText(lang: AppLanguage): String = when (lang) 
     AppLanguage.PORTUGUESE -> "Ativar nos ajustes"
     AppLanguage.RUSSIAN -> "Включить в настройках"
     AppLanguage.VIETNAMESE -> "Bật trong cài đặt OS"
+    else -> "Povolit v Nastavení OS"
 }
 
 private fun dreamFullPreviewBtnText(lang: AppLanguage): String = when (lang) {
@@ -732,6 +737,7 @@ private fun dreamFullPreviewBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Tela cheia"
     AppLanguage.RUSSIAN -> "На весь экран"
     AppLanguage.VIETNAMESE -> "Toàn màn hình"
+    else -> "Celá obrazovka"
 }
 
 private fun dreamStyleHeaderText(lang: AppLanguage): String = when (lang) {
@@ -745,6 +751,7 @@ private fun dreamStyleHeaderText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Estilo de exibição"
     AppLanguage.RUSSIAN -> "Стиль отображения"
     AppLanguage.VIETNAMESE -> "Kiểu hiển thị"
+    else -> "Styl zobrazení"
 }
 
 private fun dreamContentHeaderText(lang: AppLanguage): String = when (lang) {
@@ -758,6 +765,7 @@ private fun dreamContentHeaderText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Conteúdo e comportamento"
     AppLanguage.RUSSIAN -> "Содержимое и поведение"
     AppLanguage.VIETNAMESE -> "Nội dung & Hành vi"
+    else -> "Obsah a chování"
 }
 
 private fun dreamShowHourlyTitle(lang: AppLanguage): String = when (lang) {
@@ -771,6 +779,7 @@ private fun dreamShowHourlyTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Cartão por hora"
     AppLanguage.RUSSIAN -> "Карточка почасового прогноза"
     AppLanguage.VIETNAMESE -> "Thẻ dự báo theo giờ"
+    else -> "Karta s hodinovou předpovědí"
 }
 
 private fun dreamShowHourlySub(lang: AppLanguage): String = when (lang) {
@@ -784,6 +793,7 @@ private fun dreamShowHourlySub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe as próximas 5–6 horas em um cartão de vidro fosco"
     AppLanguage.RUSSIAN -> "Показывает прогноз на 5–6 часов в карточке из матового стекла"
     AppLanguage.VIETNAMESE -> "Hiển thị nhiệt độ và xác suất mưa 5–6 giờ tới dạng thẻ kính mờ"
+    else -> "Zobrazuje následujících 5–6 hodin teploty a pravděpodobnost deště na kartě z matného skla"
 }
 
 private fun dreamShowMetricsTitle(lang: AppLanguage): String = when (lang) {
@@ -797,6 +807,7 @@ private fun dreamShowMetricsTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Blocos Bento (Vento, umidade, UV, lua, etc.)"
     AppLanguage.RUSSIAN -> "Плитки Bento (Ветер, влажность, УФ, луна и др.)"
     AppLanguage.VIETNAMESE -> "Các ô Bento (Gió, độ ẩm, UV, tuần trăng...)"
+    else -> "Počasí Bento Tiles (vítr, UV, AQI, Měsíc atd.)"
 }
 
 private fun dreamShowMetricsSub(lang: AppLanguage): String = when (lang) {
@@ -810,6 +821,7 @@ private fun dreamShowMetricsSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe exatamente os mesmos blocos Bento da tela principal"
     AppLanguage.RUSSIAN -> "Показывает те же плитки Bento Material 3 Expressive, что и на главном экране"
     AppLanguage.VIETNAMESE -> "Hiển thị đầy đủ các ô Bento Material 3 Expressive giống hệt màn hình chính"
+    else -> "Zobrazí úplně stejné dlaždice Material 3 Expressive Bento jako hlavní obrazovka"
 }
 
 private fun dreamShowWeeklyTitle(lang: AppLanguage): String = when (lang) {
@@ -823,6 +835,7 @@ private fun dreamShowWeeklyTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Cartão de previsão 7 dias"
     AppLanguage.RUSSIAN -> "Карточка прогноза на 7 дней"
     AppLanguage.VIETNAMESE -> "Thẻ dự báo 7 ngày"
+    else -> "Karta 7denní týdenní předpovědi"
 }
 
 private fun dreamShowWeeklySub(lang: AppLanguage): String = when (lang) {
@@ -836,6 +849,7 @@ private fun dreamShowWeeklySub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe o mesmo cartão de 7 dias com gráfico de temperatura da tela principal"
     AppLanguage.RUSSIAN -> "Показывает ту же карточку на 7 дней с графиком температур, что и на главном экране"
     AppLanguage.VIETNAMESE -> "Hiển thị thẻ dự báo 7 ngày có biểu đồ nhiệt độ giống hệt màn hình chính"
+    else -> "Zobrazuje přesně stejnou kartu 7denní předpovědi s teplotním grafem jako hlavní obrazovka"
 }
 
 private fun dreamShowSecondsTitle(lang: AppLanguage): String = when (lang) {
@@ -849,6 +863,7 @@ private fun dreamShowSecondsTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Mostrar segundos no relógio"
     AppLanguage.RUSSIAN -> "Показывать секунды"
     AppLanguage.VIETNAMESE -> "Hiển thị giây trên đồng hồ"
+    else -> "Zobrazit sekundy na hodinách"
 }
 
 private fun dreamShowSecondsSub(lang: AppLanguage): String = when (lang) {
@@ -862,6 +877,7 @@ private fun dreamShowSecondsSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe a hora no formato HH:mm:ss"
     AppLanguage.RUSSIAN -> "Отображает время в формате ЧЧ:ММ:СС"
     AppLanguage.VIETNAMESE -> "Hiển thị đồng hồ định dạng HH:mm:ss"
+    else -> "Zobrazuje živý formát času HH:mm:ss"
 }
 
 private fun dreamRotateCitiesTitle(lang: AppLanguage): String = when (lang) {
@@ -875,6 +891,7 @@ private fun dreamRotateCitiesTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Alternar cidades salvas"
     AppLanguage.RUSSIAN -> "Автосмена сохранённых городов"
     AppLanguage.VIETNAMESE -> "Tự động xoay vòng thành phố đã lưu"
+    else -> "Automaticky otáčet uložená města"
 }
 
 private fun dreamRotateCitiesSub(lang: AppLanguage): String = when (lang) {
@@ -888,6 +905,7 @@ private fun dreamRotateCitiesSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Alterna suavemente entre as cidades salvas a cada 30 segundos"
     AppLanguage.RUSSIAN -> "Плавно переключает сохранённые города каждые 30 секунд"
     AppLanguage.VIETNAMESE -> "Chuyển mượt giữa các thành phố đã lưu mỗi 30 giây"
+    else -> "Plynule prochází uložená města každých 30 sekund"
 }
 
 private fun dreamBurnInTitle(lang: AppLanguage): String = when (lang) {
@@ -901,6 +919,7 @@ private fun dreamBurnInTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Deslocamento anti-burn-in OLED"
     AppLanguage.RUSSIAN -> "Сдвиг пикселей (защита OLED)"
     AppLanguage.VIETNAMESE -> "Dịch điểm ảnh chống lưu ảnh OLED"
+    else -> "OLED Burn-in Pixel Shift"
 }
 
 private fun dreamBurnInSub(lang: AppLanguage): String = when (lang) {
@@ -914,6 +933,7 @@ private fun dreamBurnInSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Desloca suavemente ±6dp a cada 60 s para proteger a tela OLED"
     AppLanguage.RUSSIAN -> "Плавно сдвигает контент на ±6dp каждые 60 с для защиты OLED"
     AppLanguage.VIETNAMESE -> "Nhẹ nhàng dịch ±6dp mỗi 60 giây để bảo vệ màn hình OLED khi sạc đêm"
+    else -> "Jemně posunuje obsah o ±6 dp každých 60 sekund, aby se zabránilo vypálení OLED přes noc"
 }
 
 private fun dreamInteractiveTitle(lang: AppLanguage): String = when (lang) {
@@ -927,6 +947,7 @@ private fun dreamInteractiveTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Modo interativo"
     AppLanguage.RUSSIAN -> "Интерактивный режим"
     AppLanguage.VIETNAMESE -> "Chế độ tương tác"
+    else -> "Režim interaktivního ovládání"
 }
 
 private fun dreamInteractiveSub(lang: AppLanguage): String = when (lang) {
@@ -940,6 +961,7 @@ private fun dreamInteractiveSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "OFF: Tocar encerra na hora • ON: Mostra botões de cidade, atualizar e fechar"
     AppLanguage.RUSSIAN -> "ВЫКЛ: касание сразу закрывает • ВКЛ: кнопки смены города, обновления и выхода"
     AppLanguage.VIETNAMESE -> "TẮT: Chạm để thoát ngay • BẬT: Hiện nút đổi thành phố, làm mới & đóng"
+    else -> "VYPNUTO: Jakékoli klepnutí se okamžitě ukončí (výchozí nastavení operačního systému) • ZAPNUTO: Zobrazuje přepínače města vpravo nahoře, obnovení a zavření"
 }
 
 private fun dreamGuideTitle(lang: AppLanguage): String = when (lang) {
@@ -953,6 +975,7 @@ private fun dreamGuideTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Como ativar o protetor de tela"
     AppLanguage.RUSSIAN -> "Как включить заставку"
     AppLanguage.VIETNAMESE -> "Cách bật trình bảo vệ màn hình"
+    else -> "Jak povolit spořič obrazovky"
 }
 
 private fun dreamGuideBody(lang: AppLanguage): String = when (lang) {
@@ -966,6 +989,7 @@ private fun dreamGuideBody(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Toque em 'Ativar nos ajustes' e selecione Weather na lista de protetores de tela do Android para usar ao carregar ou no dock."
     AppLanguage.RUSSIAN -> "Нажмите «Включить в настройках» и выберите Weather в списке заставок Android для запуска во время зарядки или на док-станции."
     AppLanguage.VIETNAMESE -> "Nhấn 'Bật trong cài đặt OS' và chọn Weather trong danh sách trình bảo vệ màn hình Android khi sạc hoặc gắn đế."
+    else -> "Klepněte na 'Povolit v nastavení OS' výše a vyberte Počasí ze seznamu spořičů obrazovky systému Android. Funguje automaticky při nabíjení, v doku nebo v režimu Pixel Tablet Hub."
 }
 
 private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (id) {
@@ -980,6 +1004,7 @@ private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (i
         AppLanguage.PORTUGUESE -> "Atual"
         AppLanguage.RUSSIAN -> "Сейчас"
         AppLanguage.VIETNAMESE -> "Hiện tại"
+        else -> "Žít"
     }
     "clear" -> when (lang) {
         AppLanguage.JAPANESE -> "快晴"
@@ -992,6 +1017,7 @@ private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (i
         AppLanguage.PORTUGUESE -> "Limpo"
         AppLanguage.RUSSIAN -> "Ясно"
         AppLanguage.VIETNAMESE -> "Quang"
+        else -> "Jasný"
     }
     "cloudy" -> when (lang) {
         AppLanguage.JAPANESE -> "曇り"
@@ -1004,6 +1030,7 @@ private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (i
         AppLanguage.PORTUGUESE -> "Nublado"
         AppLanguage.RUSSIAN -> "Облачно"
         AppLanguage.VIETNAMESE -> "Nhiều mây"
+        else -> "Zataženo"
     }
     "rain" -> when (lang) {
         AppLanguage.JAPANESE -> "雨"
@@ -1016,6 +1043,7 @@ private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (i
         AppLanguage.PORTUGUESE -> "Chuva"
         AppLanguage.RUSSIAN -> "Дождь"
         AppLanguage.VIETNAMESE -> "Mưa"
+        else -> "Déšť"
     }
     "thunder" -> when (lang) {
         AppLanguage.JAPANESE -> "雷雨"
@@ -1028,6 +1056,7 @@ private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (i
         AppLanguage.PORTUGUESE -> "Tempestade"
         AppLanguage.RUSSIAN -> "Гроза"
         AppLanguage.VIETNAMESE -> "Giông"
+        else -> "Bouře"
     }
     "snow" -> when (lang) {
         AppLanguage.JAPANESE -> "雪"
@@ -1040,6 +1069,7 @@ private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (i
         AppLanguage.PORTUGUESE -> "Neve"
         AppLanguage.RUSSIAN -> "Снег"
         AppLanguage.VIETNAMESE -> "Tuyết"
+        else -> "Sněžení"
     }
     else -> when (lang) {
         AppLanguage.JAPANESE -> "夜空"
@@ -1052,5 +1082,6 @@ private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (i
         AppLanguage.PORTUGUESE -> "Noite"
         AppLanguage.RUSSIAN -> "Ночь"
         AppLanguage.VIETNAMESE -> "Đêm"
+        else -> "Noc"
     }
 }

@@ -446,6 +446,7 @@ object JmaTyphoonRepository {
             AppLanguage.PORTUGUESE -> directionsRomance[index]
             AppLanguage.RUSSIAN -> directionsRu[index]
             AppLanguage.VIETNAMESE -> directionsVi[index]
+            else -> directionsEn[index]
         }
     }
 

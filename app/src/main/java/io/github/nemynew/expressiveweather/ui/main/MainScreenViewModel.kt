@@ -1101,6 +1101,7 @@ class MainScreenViewModel(
                         AppLanguage.RUSSIAN -> "Не удалось обновить данные о погоде: ${e.localizedMessage ?: "Ошибка сети"}"
                         AppLanguage.VIETNAMESE -> "Không thể cập nhật dữ liệu thời tiết: ${e.localizedMessage ?: "Lỗi mạng"}"
                         AppLanguage.ENGLISH -> "Failed to refresh weather data: ${e.localizedMessage ?: "Network error"}"
+                        else -> "Failed to refresh weather data: ${e.localizedMessage ?: "Network error"}"
                     }
                     current.copy(
                         isRefreshing = false,

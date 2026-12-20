@@ -822,6 +822,7 @@ private fun ZoomLevelBadge(
                 AppLanguage.PORTUGUESE -> "🔍 Zoom: %.2f (Nv %d)"
                 AppLanguage.RUSSIAN -> "🔍 Масштаб: %.2f (Ур. %d)"
                 AppLanguage.VIETNAMESE -> "🔍 Thu phóng: %.2f (Mức %d)"
+                else -> "🔍 Lupa: %.2f (Lv %d)"
             }
             Text(
                 text = zoomFormat.format(currentZoom, currentZoom.toInt()),

@@ -248,6 +248,7 @@ enum class UsLayerCategory(
             NOWCAST -> "Dự báo cực ngắn (0–60 phút)"
             OBSERVATION -> "Radar quan trắc"
         }
+        else -> displayNameEn
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -301,6 +302,7 @@ enum class UsLayerCategory(
             NOWCAST -> "Dự báo cực ngắn 60 phút theo vector phản hồi radar NEXRAD"
             OBSERVATION -> "Quan trắc đa radar NEXRAD & MRMS trên toàn nước Mỹ"
         }
+        else -> descriptionEn
     }
 }
 
@@ -599,6 +601,7 @@ enum class UsRadarLayerType(
             MRMS_ECHO_TOPS -> "Độ cao đỉnh phản hồi MRMS (18 / 50 dBZ)"
             MRMS_QPE_1H -> "Ước tính lượng mưa radar MRMS 1 giờ (QPE)"
         }
+        else -> displayNameEn
     }
 
     fun shortName(language: AppLanguage): String = when (language) {
@@ -716,6 +719,7 @@ enum class UsRadarLayerType(
             MRMS_ECHO_TOPS -> "Đỉnh phản hồi"
             MRMS_QPE_1H -> "MRMS 1 giờ"
         }
+        else -> shortNameEn
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -833,6 +837,7 @@ enum class UsRadarLayerType(
             MRMS_ECHO_TOPS -> "Theo dõi độ cao đỉnh mây đối lưu phát triển nhanh"
             MRMS_QPE_1H -> "Ước tính lượng mưa định lượng đa cảm biến bằng radar trong 1 giờ"
         }
+        else -> descriptionEn
     }
 }
 
@@ -982,6 +987,15 @@ data class DbzColorLevel(
             55 -> "Mưa xối xả"
             else -> "Giông dữ dội / Mưa đá"
         }
+        else -> when (dbzValue) {
+            5 -> "Faint / Drizzle"
+            15 -> "Light Rain"
+            25 -> "Moderate Rain"
+            35 -> "Heavy Rain"
+            45 -> "Very Heavy Rain"
+            55 -> "Intense Downpour"
+            else -> "Severe Storm / Hail"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -1066,6 +1080,15 @@ data class DbzColorLevel(
             45 -> "Mưa rất to kèm sấm sét (15–30 mm/h)"
             55 -> "Mưa xối xả, nguy cơ ngập cục bộ (30–60 mm/h)"
             else -> "Phản hồi cực đại; nguy cơ cao siêu ổ giông và mưa đá lớn (60+ mm/h)"
+        }
+        else -> when (dbzValue) {
+            5 -> "Extremely light drizzle / sprinkling (0.1-0.5 mm/h)"
+            15 -> "Light rain requiring an umbrella (1-2 mm/h)"
+            25 -> "Steady rain, feet get wet (2-5 mm/h)"
+            35 -> "Pouring rain forming puddles (5-15 mm/h)"
+            45 -> "Heavy driving rain with thunder (15-30 mm/h)"
+            55 -> "Violent downpour, risk of localized flooding (30-60 mm/h)"
+            else -> "Maximum reflectivity; high risk of supercells & large hail (60+ mm/h)"
         }
     }
 }

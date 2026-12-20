@@ -98,6 +98,7 @@ enum class JmaTyphoonIntensity(
         AppLanguage.PORTUGUESE -> ptName
         AppLanguage.RUSSIAN -> ruName
         AppLanguage.VIETNAMESE -> viName
+        else -> enName
     }
 
     companion object {
@@ -184,6 +185,7 @@ enum class JmaTyphoonScale(
         AppLanguage.PORTUGUESE -> ptName
         AppLanguage.RUSSIAN -> ruName
         AppLanguage.VIETNAMESE -> viName
+        else -> enName
     }
 
     companion object {
@@ -425,6 +427,19 @@ data class JmaTyphoonPoint(
                     else -> base
                 }
             }
+            else -> {
+                val base = when {
+                    categoryName.contains("温帯") -> "Extratropical Low"
+                    categoryName.contains("熱帯低気圧") -> "Tropical Depression"
+                    else -> "Typhoon"
+                }
+                when {
+                    hasScale && hasIntensity -> "${scale.enName} & ${intensity.enName} $base"
+                    hasScale -> "${scale.enName} $base"
+                    hasIntensity -> "${intensity.enName} $base"
+                    else -> base
+                }
+            }
         }
     }
 }
@@ -483,6 +498,7 @@ data class JmaTyphoonItem(
             AppLanguage.PORTUGUESE -> if (num != null) "Tufão nº $num ($nameEn)" else "Tufão $formattedNumber ($nameEn)"
             AppLanguage.RUSSIAN -> if (num != null) "Тайфун № $num ($nameEn)" else "Тайфун $formattedNumber ($nameEn)"
             AppLanguage.VIETNAMESE -> if (num != null) "Bão số $num ($nameEn)" else "Bão $formattedNumber ($nameEn)"
+            else -> if (num != null) "Typhoon No.$num ($nameEn)" else "Typhoon $formattedNumber ($nameEn)"
         }
     }
 
@@ -499,6 +515,7 @@ data class JmaTyphoonItem(
             AppLanguage.PORTUGUESE -> if (num != null) "Nº $num $nameEn" else "$formattedNumber $nameEn"
             AppLanguage.RUSSIAN -> if (num != null) "№ $num $nameEn" else "$formattedNumber $nameEn"
             AppLanguage.VIETNAMESE -> if (num != null) "Số $num $nameEn" else "$formattedNumber $nameEn"
+            else -> if (num != null) "No.$num $nameEn" else "$formattedNumber $nameEn"
         }
     }
 }

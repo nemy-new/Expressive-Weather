@@ -135,6 +135,7 @@ fun PressureDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "地面氣壓 (氣壓計)"
                             AppLanguage.JAPANESE -> "現地気圧 (バロメーター)"
                             AppLanguage.VIETNAMESE -> "Áp suất bề mặt (Khí áp kế)"
+                            else -> "Povrchový tlak (barometr)"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -281,6 +282,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "參考海平面氣壓"
                         AppLanguage.JAPANESE -> "基準海面気圧の目安"
                         AppLanguage.VIETNAMESE -> "Áp suất mực nước biển tham chiếu"
+                        else -> "Referenční tlak na úrovni moře"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -301,6 +303,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "目前資料來源未提供逐小時氣壓預測序列，以下以最新實測海平面氣壓作為參考基準。"
                         AppLanguage.JAPANESE -> "現在のデータソースでは時間別気圧予測が提供されていないため、最新の実測海面気圧を基準値として表示しています。"
                         AppLanguage.VIETNAMESE -> "Nguồn dữ liệu hiện tại không cung cấp dự báo áp suất theo giờ; áp suất mực nước biển quan trắc gần nhất được hiển thị để tham khảo."
+                        else -> "Hodinové řady předpovědi tlaku nejsou poskytovány aktuálním zdrojem dat; poslední pozorovaný tlak na hladině moře je uveden jako referenční."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -382,6 +385,7 @@ fun PressureDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "氣壓變化與健康關懷"
                             AppLanguage.JAPANESE -> "気圧変化と健康アドバイス"
                             AppLanguage.VIETNAMESE -> "Nhạy cảm khí áp & Sức khỏe"
+                            else -> "Barometric Sensitivity & Wellness"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -404,6 +408,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> if (isWarning) "低氣壓不適提醒" else "氣壓平穩正常"
                         AppLanguage.JAPANESE -> if (isWarning) "気圧低下に伴う体調への配慮" else "気圧は安定推移"
                         AppLanguage.VIETNAMESE -> if (isWarning) "Cảnh báo áp suất thấp" else "Xu hướng khí áp ổn định"
+                        else -> if (isWarning) "Low Pressure Alert" else "Stable Barometric Trend"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> if (isWarning)
@@ -446,6 +451,10 @@ fun PressureDetailScreen(
                             "Áp suất khí quyển giảm có thể gây đau đầu, mệt mỏi hoặc đau nhức khớp. Hãy uống đủ nước và nghỉ ngơi khi cần."
                         else
                             "Áp suất khí quyển duy trì ở mức chuẩn; ít ảnh hưởng đến sức khỏe thể chất."
+                        else -> if (isWarning)
+                            "Decreased barometric pressure may induce headaches, fatigue, or joint sensitivity. Keep well-hydrated and rest as needed."
+                        else
+                            "Standard atmospheric pressure is maintained; environmental effects on physical comfort remain minimal."
                     }
                 )
 
@@ -462,6 +471,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "標準大氣壓基準"
                         AppLanguage.JAPANESE -> "標準大気圧との関係"
                         AppLanguage.VIETNAMESE -> "Mốc áp suất khí quyển chuẩn"
+                        else -> "Standardní atmosférická základní linie"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH ->
@@ -484,6 +494,7 @@ fun PressureDetailScreen(
                             "標準大気圧（1気圧）は 1013.25 hPa です。これより高い場合は高気圧で晴れやすく、低い場合は低気圧や前線が接近しやすくなります。"
                         AppLanguage.VIETNAMESE ->
                             "Áp suất khí quyển trung bình ở mực nước biển là 1013,25 hPa. Mức cao hơn thường mang lại trời quang và ổn định, còn mức thấp hơn báo hiệu rãnh áp thấp hoặc frông đang đi qua."
+                        else -> "Střední atmosférický tlak na hladině moře je 1013,25 hPa. Vyšší hodnoty obecně přinášejí jasnou a stabilní oblohu, zatímco nižší tlak značí míjející se koryta nebo fronty."
                     }
                 )
             }
@@ -541,6 +552,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "受高氣壓控制"
                 AppLanguage.JAPANESE -> "高気圧に覆われています"
                 AppLanguage.VIETNAMESE -> "Vùng áp suất cao"
+                else -> "Vysokotlaký systém"
             },
             palette.severity(0).accent,
             when (language) {
@@ -554,6 +566,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓較高且穩定。晴朗天氣居多，氣壓對身體幾乎無不良影響。"
                 AppLanguage.JAPANESE -> "気圧が高く安定しています。晴天が続きやすく、気圧による体調への影響はほとんどありません。"
                 AppLanguage.VIETNAMESE -> "Áp suất khí quyển cao và ổn định. Trời thường nắng ráo, hầu như không gây khó chịu do khí áp."
+                else -> "Atmosférický tlak je vysoký a stabilní. Očekávejte slunečné počasí bez nepohodlí způsobeného tlakem."
             },
             false
         )
@@ -569,6 +582,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "處於標準氣壓附近"
                 AppLanguage.JAPANESE -> "標準気圧付近で安定"
                 AppLanguage.VIETNAMESE -> "Áp suất bình thường và ổn định"
+                else -> "Normální a stabilní tlak"
             },
             palette.pressure.accent,
             when (language) {
@@ -582,6 +596,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓在標準大氣壓(1013hPa)附近波動，對身體無明顯額外負擔。"
                 AppLanguage.JAPANESE -> "標準大気圧(1013hPa)前後で推移しており、身体への急激な負荷は少ない環境です。"
                 AppLanguage.VIETNAMESE -> "Dao động quanh mức áp suất chuẩn (1013 hPa); ít gây áp lực lên cơ thể."
+                else -> "Kolísání kolem normálního tlaku (1013 hPa); očekává se minimální tělesný stres."
             },
             false
         )
@@ -597,6 +612,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓略微偏低"
                 AppLanguage.JAPANESE -> "気圧やや低め"
                 AppLanguage.VIETNAMESE -> "Áp suất hơi thấp"
+                else -> "Mírně nízký tlak"
             },
             palette.severity(2).accent,
             when (language) {
@@ -610,6 +626,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓略微偏低。敏感體質者可能會感到輕微頭痛或頸肩緊繃。"
                 AppLanguage.JAPANESE -> "気圧がやや低下しています。敏感な方は軽い頭痛や首肩のこりを感じる場合があります。"
                 AppLanguage.VIETNAMESE -> "Áp suất hơi giảm. Người nhạy cảm có thể bị đau đầu nhẹ hoặc mỏi mệt."
+                else -> "Tlak je mírně snížený. U citlivých jedinců se mohou objevit mírné bolesti hlavy nebo únava."
             },
             true
         )
@@ -625,6 +642,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "低氣壓接近 (注意)"
                 AppLanguage.JAPANESE -> "低気圧接近中 (警戒)"
                 AppLanguage.VIETNAMESE -> "Áp suất thấp (Chú ý)"
+                else -> "Nízkotlaký systém (Pozor)"
             },
             palette.severity(3).accent,
             when (language) {
@@ -638,6 +656,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓明顯偏低。容易引起偏頭痛、關節不適與倦怠感，請注意適度休息。"
                 AppLanguage.JAPANESE -> "気圧がかなり低くなっています。偏頭痛、関節痛、倦怠感が生じやすいため、十分な休息をお取りください。"
                 AppLanguage.VIETNAMESE -> "Áp suất giảm rõ rệt. Dễ gây đau đầu, cứng khớp và uể oải; nên ưu tiên nghỉ ngơi."
+                else -> "Tlak je výrazně snížen. Může vyvolat bolesti hlavy, ztuhlost kloubů a letargii; upřednostňovat odpočinek."
             },
             true
         )

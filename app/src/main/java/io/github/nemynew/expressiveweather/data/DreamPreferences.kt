@@ -25,6 +25,7 @@ enum class DreamDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Clima ao vivo (Tela principal)"
             AppLanguage.RUSSIAN -> "Живая погода (как на главном)"
             AppLanguage.VIETNAMESE -> "Thời tiết sống động (như màn chính)"
+            else -> "Živé počasí (hlavní obrazovka)"
         }
         NIGHT_DIM -> when (language) {
             AppLanguage.JAPANESE -> "ナイトディム（夜間自動減光）"
@@ -37,6 +38,7 @@ enum class DreamDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Modo noturno suave"
             AppLanguage.RUSSIAN -> "Ночное затемнение"
             AppLanguage.VIETNAMESE -> "Giảm sáng ban đêm"
+            else -> "Night Dim (vhodné u postele)"
         }
         OLED_BLACK -> when (language) {
             AppLanguage.JAPANESE -> "ピュアブラック (OLED省電力)"
@@ -49,6 +51,7 @@ enum class DreamDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Preto puro (OLED)"
             AppLanguage.RUSSIAN -> "Чисто чёрный (OLED)"
             AppLanguage.VIETNAMESE -> "Đen thuần (OLED)"
+            else -> "Čistě černá (OLED)"
         }
     }
 

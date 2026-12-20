@@ -148,6 +148,7 @@ fun WindDetailScreen(
                         AppLanguage.PORTUGUESE -> "Os dados do tempo não estão disponíveis"
                         AppLanguage.RUSSIAN -> "Данные о погоде временно недоступны"
                         AppLanguage.VIETNAMESE -> "Hiện không có dữ liệu thời tiết"
+                        else -> "Údaje o počasí jsou momentálně nedostupné"
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -165,6 +166,7 @@ fun WindDetailScreen(
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
                             AppLanguage.VIETNAMESE -> "Quay lại"
+                            else -> "Zadní"
                         }
                     )
                 }
@@ -309,6 +311,7 @@ fun WindDetailScreen(
                                                 AppLanguage.PORTUGUESE -> "Mapa de vento"
                                                 AppLanguage.RUSSIAN -> "Карта ветра"
                                                 AppLanguage.VIETNAMESE -> "Bản đồ gió"
+                                                else -> "Větrná mapa"
                                             },
                                             fontFamily = GoogleSansFlex,
                                             fontWeight = FontWeight.Bold,
@@ -993,6 +996,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Secagem lenta"
                             AppLanguage.RUSSIAN -> "Медленная сушка"
                             AppLanguage.VIETNAMESE -> "Lâu khô"
+                            else -> "Pomalé sušení"
                         } to colorScheme.onSurfaceVariant
                         windMs < 8.0 -> when (language) {
                             AppLanguage.JAPANESE -> "外干しに最適"
@@ -1005,6 +1009,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Ótimo para secar"
                             AppLanguage.RUSSIAN -> "Отлично для сушки"
                             AppLanguage.VIETNAMESE -> "Rất tốt để phơi"
+                            else -> "Skvělé na sušení"
                         } to colorScheme.primary
                         windMs < 10.8 -> when (language) {
                             AppLanguage.JAPANESE -> "飛ばされないよう留める"
@@ -1017,6 +1022,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Prender bem"
                             AppLanguage.RUSSIAN -> "Надёжно закрепите"
                             AppLanguage.VIETNAMESE -> "Kẹp cố định chắc chắn"
+                            else -> "Bezpečně upevněte"
                         } to colorScheme.tertiary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "部屋干し推奨"
@@ -1029,6 +1035,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Secar em ambiente interno"
                             AppLanguage.RUSSIAN -> "Сушите в помещении"
                             AppLanguage.VIETNAMESE -> "Nên phơi trong nhà"
+                            else -> "Sušte uvnitř"
                         } to colorScheme.error
                     }
                     InsightTile(
@@ -1052,6 +1059,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Uso seguro"
                             AppLanguage.RUSSIAN -> "Безопасно"
                             AppLanguage.VIETNAMESE -> "Dùng ô an toàn"
+                            else -> "Bezpečné použití"
                         } to colorScheme.primary
                         windMs < 10.8 -> when (language) {
                             AppLanguage.JAPANESE -> "両手でしっかり保持"
@@ -1064,6 +1072,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Segurar firme"
                             AppLanguage.RUSSIAN -> "Держите крепче"
                             AppLanguage.VIETNAMESE -> "Giữ chặt tay"
+                            else -> "Držte pevně"
                         } to colorScheme.tertiary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "傘破損・転倒の恐れ"
@@ -1076,6 +1085,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Ventos fortes"
                             AppLanguage.RUSSIAN -> "Опасный ветер"
                             AppLanguage.VIETNAMESE -> "Gió mạnh nguy hiểm"
+                            else -> "Škodlivé větry"
                         } to colorScheme.error
                     }
                     InsightTile(
@@ -1104,6 +1114,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Pedalada tranquila"
                             AppLanguage.RUSSIAN -> "Комфортная езда"
                             AppLanguage.VIETNAMESE -> "Đi xe êm ái"
+                            else -> "Hladká jízda"
                         } to colorScheme.primary
                         windMs < 13.9 -> when (language) {
                             AppLanguage.JAPANESE -> "横風に煽られ注意"
@@ -1116,6 +1127,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Atenção ao vento lateral"
                             AppLanguage.RUSSIAN -> "Осторожно: боковой ветер"
                             AppLanguage.VIETNAMESE -> "Cẩn thận gió ngang"
+                            else -> "Pozor na boční vítr"
                         } to colorScheme.tertiary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "転倒の恐れあり危険"
@@ -1128,6 +1140,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Perigoso"
                             AppLanguage.RUSSIAN -> "Опасно"
                             AppLanguage.VIETNAMESE -> "Nguy hiểm"
+                            else -> "Nebezpečný"
                         } to colorScheme.error
                     }
                     InsightTile(
@@ -1151,6 +1164,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Boa ventilação"
                             AppLanguage.RUSSIAN -> "Хорошее проветривание"
                             AppLanguage.VIETNAMESE -> "Thông thoáng tốt"
+                            else -> "Dobrá ventilace"
                         } to colorScheme.primary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "強風のため戸締まり推奨"
@@ -1163,6 +1177,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Mantenha as janelas fechadas"
                             AppLanguage.RUSSIAN -> "Держите окна закрытыми"
                             AppLanguage.VIETNAMESE -> "Nên đóng kín cửa sổ"
+                            else -> "Nechte okna zavřená"
                         } to colorScheme.error
                     }
                     InsightTile(

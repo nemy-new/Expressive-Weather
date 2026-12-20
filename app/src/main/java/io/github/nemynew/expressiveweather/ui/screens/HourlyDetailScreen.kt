@@ -140,6 +140,7 @@ enum class HourlyChartMetric(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        else -> labelEn
     }
 }
 
@@ -185,6 +186,7 @@ fun HourlyDetailScreen(
                         AppLanguage.PORTUGUESE -> "Carregando dados do tempo..."
                         AppLanguage.RUSSIAN -> "Загрузка данных о погоде..."
                         AppLanguage.VIETNAMESE -> "Đang tải dữ liệu thời tiết..."
+                        else -> "Načítání údajů o počasí..."
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -201,6 +203,7 @@ fun HourlyDetailScreen(
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
                             AppLanguage.VIETNAMESE -> "Quay lại"
+                            else -> "Zadní"
                         }
                     )
                 }
@@ -432,6 +435,7 @@ private fun HourlyTopBar(
                         AppLanguage.PORTUGUESE -> "Voltar"
                         AppLanguage.RUSSIAN -> "Назад"
                         AppLanguage.VIETNAMESE -> "Quay lại"
+                        else -> "Zadní"
                     },
                     tint = colorScheme.onSurface,
                     modifier = Modifier.size(24.dp)
@@ -455,6 +459,7 @@ private fun HourlyTopBar(
                     AppLanguage.PORTUGUESE -> "Previsão de 24 horas"
                     AppLanguage.RUSSIAN -> "Прогноз на 24 часа"
                     AppLanguage.VIETNAMESE -> "Dự báo 24 giờ"
+                    else -> "24hodinová předpověď"
                 },
                 fontFamily = GoogleSansFlex,
                 fontWeight = FontWeight.Bold,
@@ -558,6 +563,7 @@ private fun SelectedHourHeroCard(
                                     AppLanguage.PORTUGUESE -> "Dia"
                                     AppLanguage.RUSSIAN -> "День"
                                     AppLanguage.VIETNAMESE -> "Ban ngày"
+                                    else -> "Den"
                                 }
                             } else {
                                 when (language) {
@@ -571,6 +577,7 @@ private fun SelectedHourHeroCard(
                                     AppLanguage.PORTUGUESE -> "Noite"
                                     AppLanguage.RUSSIAN -> "Ночь"
                                     AppLanguage.VIETNAMESE -> "Ban đêm"
+                                    else -> "Noc"
                                 }
                             },
                             fontFamily = GoogleSansFlex,
@@ -627,6 +634,7 @@ private fun SelectedHourHeroCard(
                         AppLanguage.PORTUGUESE -> "Umidade"
                         AppLanguage.RUSSIAN -> "Влажность"
                         AppLanguage.VIETNAMESE -> "Độ ẩm"
+                        else -> "Vlhkost"
                     },
                     value = "${item.humidity}%",
                     modifier = Modifier.weight(1f)
@@ -644,6 +652,7 @@ private fun SelectedHourHeroCard(
                         AppLanguage.PORTUGUESE -> "Vento"
                         AppLanguage.RUSSIAN -> "Ветер"
                         AppLanguage.VIETNAMESE -> "Gió"
+                        else -> "Vítr"
                     },
                     value = windSpeedUnit.formatCompact(item.windSpeedKmH, language),
                     modifier = Modifier.weight(1f)
@@ -661,6 +670,7 @@ private fun SelectedHourHeroCard(
                         AppLanguage.PORTUGUESE -> "Chuva"
                         AppLanguage.RUSSIAN -> "Осадки"
                         AppLanguage.VIETNAMESE -> "Mưa"
+                        else -> "Srážky"
                     },
                     value = "${item.precipProb}%",
                     modifier = Modifier.weight(1f)
@@ -766,6 +776,7 @@ private fun HourlyInteractiveTimelineCard(
                         AppLanguage.PORTUGUESE -> "Linha do tempo"
                         AppLanguage.RUSSIAN -> "Шкала времени"
                         AppLanguage.VIETNAMESE -> "Dòng thời gian"
+                        else -> "Časová osa"
                     },
                     fontFamily = GoogleSansFlex,
                     fontSize = 17.sp,
@@ -865,6 +876,7 @@ private fun HourlyInteractiveTimelineCard(
                                 AppLanguage.RUSSIAN -> "Линия: Вероятность (%)"
                                 AppLanguage.ENGLISH -> "Line: Probability (%)"
                                 AppLanguage.VIETNAMESE -> "Đường: Xác suất (%)"
+                                else -> "Řádek: pravděpodobnost (%)"
                             },
                             fontFamily = GoogleSansFlex,
                             fontSize = 11.sp,
@@ -893,6 +905,7 @@ private fun HourlyInteractiveTimelineCard(
                                 AppLanguage.RUSSIAN -> "Столбцы: Осадки (мм)"
                                 AppLanguage.ENGLISH -> "Bars: Amount (mm)"
                                 AppLanguage.VIETNAMESE -> "Cột: Lượng mưa (mm)"
+                                else -> "Pruhy: množství (mm)"
                             },
                             fontFamily = GoogleSansFlex,
                             fontSize = 11.sp,
@@ -1146,6 +1159,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.PORTUGUESE -> "Calmo"
                                                 AppLanguage.RUSSIAN -> "Штиль"
                                                 AppLanguage.VIETNAMESE -> "Êm dịu"
+                                                else -> "Uklidnit"
                                             }
                                             windSpeed < 20.0 -> when (language) {
                                                 AppLanguage.JAPANESE -> "微風"
@@ -1158,6 +1172,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.PORTUGUESE -> "Fraco"
                                                 AppLanguage.RUSSIAN -> "Слабый"
                                                 AppLanguage.VIETNAMESE -> "Nhẹ"
+                                                else -> "Světlo"
                                             }
                                             windSpeed < 32.0 -> when (language) {
                                                 AppLanguage.JAPANESE -> "和風"
@@ -1170,6 +1185,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.PORTUGUESE -> "Brisa"
                                                 AppLanguage.RUSSIAN -> "Бриз"
                                                 AppLanguage.VIETNAMESE -> "Gió mát"
+                                                else -> "Vánek"
                                             }
                                             else -> when (language) {
                                                 AppLanguage.JAPANESE -> "強風"
@@ -1182,6 +1198,7 @@ private fun HourlyInteractiveTimelineCard(
                                                 AppLanguage.PORTUGUESE -> "Forte"
                                                 AppLanguage.RUSSIAN -> "Сильный"
                                                 AppLanguage.VIETNAMESE -> "Gió mạnh"
+                                                else -> "Silný"
                                             }
                                         }
                                         Text(
@@ -1240,6 +1257,7 @@ private fun HourlyInsightsSection(
                 AppLanguage.PORTUGUESE -> "Destaques de 24 horas"
                 AppLanguage.RUSSIAN -> "Сводка за 24 часа"
                 AppLanguage.VIETNAMESE -> "Điểm nổi bật 24 giờ"
+                else -> "24hodinový výběr"
             },
             fontFamily = GoogleSansFlex,
             fontSize = 17.sp,
@@ -1263,6 +1281,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.PORTUGUESE -> "Máx. / Mín."
                     AppLanguage.RUSSIAN -> "Макс. / Мин."
                     AppLanguage.VIETNAMESE -> "Cao / Thấp"
+                    else -> "Vysoká / Nízká"
                 },
                 mainText = if (maxTempItem != null && minTempItem != null) {
                     "${temperatureUnit.convert(maxTempItem.tempC)}° / ${temperatureUnit.convert(minTempItem.tempC)}°"
@@ -1279,6 +1298,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.PORTUGUESE -> "Máxima às ${maxTempItem.timeLabel}"
                         AppLanguage.RUSSIAN -> "Пик в ${maxTempItem.timeLabel}"
                         AppLanguage.VIETNAMESE -> "Cao nhất lúc ${maxTempItem.timeLabel}"
+                        else -> "Vrchol v ${maxTempItem.timeLabel}"
                     }
                 } else "",
                 modifier = Modifier.weight(1f)
@@ -1297,6 +1317,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.PORTUGUESE -> "Pico de chuva"
                     AppLanguage.RUSSIAN -> "Пик осадков"
                     AppLanguage.VIETNAMESE -> "Đỉnh mưa"
+                    else -> "Vrcholový déšť"
                 },
                 mainText = if (maxPrecipItem != null) "${maxPrecipItem.precipProb}%" else "0%",
                 subText = if (maxPrecipItem != null && maxPrecipItem.precipProb > 0) {
@@ -1311,6 +1332,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.PORTUGUESE -> "Por volta das ${maxPrecipItem.timeLabel}"
                         AppLanguage.RUSSIAN -> "Около ${maxPrecipItem.timeLabel}"
                         AppLanguage.VIETNAMESE -> "Khoảng ${maxPrecipItem.timeLabel}"
+                        else -> "Kolem ${maxPrecipItem.timeLabel}"
                     }
                 } else {
                     when (language) {
@@ -1324,6 +1346,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.PORTUGUESE -> "Sem previsão de chuva"
                         AppLanguage.RUSSIAN -> "Осадки не ожидаются"
                         AppLanguage.VIETNAMESE -> "Không dự kiến có mưa"
+                        else -> "Déšť se neočekává"
                     }
                 },
                 modifier = Modifier.weight(1f)
@@ -1347,6 +1370,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.PORTUGUESE -> "Vento máx."
                     AppLanguage.RUSSIAN -> "Макс. ветер"
                     AppLanguage.VIETNAMESE -> "Gió tối đa"
+                    else -> "Maximální vítr"
                 },
                 mainText = if (maxWindItem != null) {
                     windSpeedUnit.format(maxWindItem.windSpeedKmH, language)
@@ -1363,6 +1387,7 @@ private fun HourlyInsightsSection(
                         AppLanguage.PORTUGUESE -> "Pico às ${maxWindItem.timeLabel}"
                         AppLanguage.RUSSIAN -> "Пик в ${maxWindItem.timeLabel}"
                         AppLanguage.VIETNAMESE -> "Mạnh nhất lúc ${maxWindItem.timeLabel}"
+                        else -> "Vrchol v ${maxWindItem.timeLabel}"
                     }
                 } else "",
                 modifier = Modifier.weight(1f)
@@ -1381,6 +1406,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.PORTUGUESE -> "Nascer e pôr do sol"
                     AppLanguage.RUSSIAN -> "Восход и закат"
                     AppLanguage.VIETNAMESE -> "Bình minh & Hoàng hôn"
+                    else -> "Východ a západ slunce"
                 },
                 mainText = "$sunrise / $sunset",
                 subText = when (language) {
@@ -1394,6 +1420,7 @@ private fun HourlyInsightsSection(
                     AppLanguage.PORTUGUESE -> "$daylightHours de luz"
                     AppLanguage.RUSSIAN -> "Световой день: $daylightHours"
                     AppLanguage.VIETNAMESE -> "Ban ngày $daylightHours"
+                    else -> "$daylightHours denní světlo"
                 },
                 modifier = Modifier.weight(1f)
             )
@@ -1495,6 +1522,7 @@ private fun HourlyBreakdownListCard(
                         AppLanguage.PORTUGUESE -> "Detalhes por hora"
                         AppLanguage.RUSSIAN -> "Почасовая сводка"
                         AppLanguage.VIETNAMESE -> "Chi tiết theo giờ"
+                        else -> "Hodinové rozdělení"
                     },
                     fontFamily = GoogleSansFlex,
                     fontSize = 17.sp,
@@ -1513,6 +1541,7 @@ private fun HourlyBreakdownListCard(
                         AppLanguage.PORTUGUESE -> "24 horas"
                         AppLanguage.RUSSIAN -> "24 часа"
                         AppLanguage.VIETNAMESE -> "24 giờ"
+                        else -> "24 hodin"
                     },
                     fontFamily = GoogleSansFlex,
                     fontSize = 12.sp,

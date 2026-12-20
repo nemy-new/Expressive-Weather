@@ -545,6 +545,7 @@ object WidgetRadarMapRenderer {
             AppLanguage.PORTUGUESE -> "Radar"
             AppLanguage.RUSSIAN -> "Радар"
             AppLanguage.VIETNAMESE -> "Radar"
+            else -> "Radar"
         }
         val t = timeLabel?.trim()?.takeIf { it.isNotBlank() } ?: return live
         return when (language) {
@@ -558,6 +559,7 @@ object WidgetRadarMapRenderer {
             AppLanguage.PORTUGUESE -> "$t Ao vivo"
             AppLanguage.RUSSIAN -> "$t Онлайн"
             AppLanguage.VIETNAMESE -> "$t Trực tiếp"
+            else -> "$t Živě"
         }
     }
 

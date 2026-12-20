@@ -68,6 +68,7 @@ enum class AlertLevel(
             AppLanguage.RUSSIAN -> "Экстренная угроза"
             AppLanguage.VIETNAMESE -> "Khẩn cấp an toàn"
             AppLanguage.JAPANESE -> title
+            else -> "Nouzová bezpečnost"
         }
         LEVEL_4 -> when (language) {
             AppLanguage.ENGLISH -> "Danger"
@@ -80,6 +81,7 @@ enum class AlertLevel(
             AppLanguage.RUSSIAN -> "Опасность"
             AppLanguage.VIETNAMESE -> "Nguy hiểm"
             AppLanguage.JAPANESE -> title
+            else -> "Nebezpečí"
         }
         LEVEL_3 -> when (language) {
             AppLanguage.ENGLISH -> "Warning"
@@ -92,6 +94,7 @@ enum class AlertLevel(
             AppLanguage.RUSSIAN -> "Предупреждение"
             AppLanguage.VIETNAMESE -> "Cảnh báo"
             AppLanguage.JAPANESE -> title
+            else -> "Varování"
         }
         LEVEL_2 -> when (language) {
             AppLanguage.ENGLISH -> "Advisory"
@@ -104,6 +107,7 @@ enum class AlertLevel(
             AppLanguage.RUSSIAN -> "Внимание"
             AppLanguage.VIETNAMESE -> "Lưu ý"
             AppLanguage.JAPANESE -> title
+            else -> "Poradní"
         }
         LEVEL_1 -> when (language) {
             AppLanguage.ENGLISH -> "Early Caution"
@@ -116,6 +120,7 @@ enum class AlertLevel(
             AppLanguage.RUSSIAN -> "Раннее внимание"
             AppLanguage.VIETNAMESE -> "Chú ý sớm"
             AppLanguage.JAPANESE -> title
+            else -> "Včasná opatrnost"
         }
         LEVEL_0 -> when (language) {
             AppLanguage.ENGLISH -> "Normal"
@@ -128,6 +133,7 @@ enum class AlertLevel(
             AppLanguage.RUSSIAN -> "Норма"
             AppLanguage.VIETNAMESE -> "Bình thường"
             AppLanguage.JAPANESE -> title
+            else -> "Normální"
         }
     }
 
@@ -304,6 +310,7 @@ enum class DisasterType(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        else -> labelEn
     }
 
     fun getShortLabel(language: AppLanguage): String = when (language) {
@@ -317,6 +324,7 @@ enum class DisasterType(
         AppLanguage.PORTUGUESE -> shortLabelPt
         AppLanguage.RUSSIAN -> shortLabelRu
         AppLanguage.VIETNAMESE -> shortLabelVi
+        else -> shortLabelEn
     }
 }
 
@@ -345,6 +353,7 @@ data class KikikuruDisasterDetail(
             AppLanguage.RUSSIAN -> "Уровень тревоги $levelNum: $levelTitle"
             AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum: $levelTitle"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum $levelTitle"
+            else -> "Úroveň výstrahy $levelNum: $levelTitle"
         }
         return "$prefix ($typeLabel)"
     }

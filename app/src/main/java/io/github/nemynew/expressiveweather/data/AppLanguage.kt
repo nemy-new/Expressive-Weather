@@ -12,7 +12,8 @@ enum class AppLanguage(val code: String, val displayName: String) {
     FRENCH("fr", "Français"),
     PORTUGUESE("pt", "Português"),
     RUSSIAN("ru", "Русский"),
-    VIETNAMESE("vi", "Tiếng Việt");
+    VIETNAMESE("vi", "Tiếng Việt"),
+    CZECH("cs", "Čeština");
 
     val strings: AppStrings
         get() = when (this) {
@@ -26,6 +27,7 @@ enum class AppLanguage(val code: String, val displayName: String) {
             PORTUGUESE -> PortugueseStrings
             RUSSIAN -> RussianStrings
             VIETNAMESE -> VietnameseStrings
+            CZECH -> CzechStrings
         }
 
     val locale: java.util.Locale
@@ -40,6 +42,7 @@ enum class AppLanguage(val code: String, val displayName: String) {
             PORTUGUESE -> java.util.Locale.forLanguageTag("pt-BR")
             RUSSIAN -> java.util.Locale.forLanguageTag("ru-RU")
             VIETNAMESE -> java.util.Locale.forLanguageTag("vi-VN")
+            CZECH -> java.util.Locale.forLanguageTag("cs-CZ")
         }
 
     val composeLocale: androidx.compose.ui.text.intl.Locale
@@ -68,7 +71,8 @@ enum class AppLanguage(val code: String, val displayName: String) {
                 (code.startsWith("fr", ignoreCase = true) && it == FRENCH) ||
                 (code.startsWith("pt", ignoreCase = true) && it == PORTUGUESE) ||
                 (code.startsWith("ru", ignoreCase = true) && it == RUSSIAN) ||
-                (code.startsWith("vi", ignoreCase = true) && it == VIETNAMESE)
+                (code.startsWith("vi", ignoreCase = true) && it == VIETNAMESE) ||
+                (code.startsWith("cs", ignoreCase = true) && it == CZECH)
             } ?: JAPANESE
         }
     }
@@ -3005,6 +3009,25 @@ fun getLocalizedWindDirection(direction: String, language: AppLanguage): String 
             "北北西" -> "BTB"
             else -> direction
         }
+        AppLanguage.CZECH -> when (direction) {
+            "北" -> "S"
+            "北北東" -> "SSV"
+            "北東" -> "SV"
+            "東北東" -> "VSV"
+            "東" -> "V"
+            "東南東" -> "VJV"
+            "南東" -> "JV"
+            "南南東" -> "JJV"
+            "南" -> "J"
+            "南南西" -> "JJZ"
+            "南西" -> "JZ"
+            "西南西" -> "ZJZ"
+            "西" -> "Z"
+            "西北西" -> "ZSZ"
+            "北西" -> "SZ"
+            "北北西" -> "SSZ"
+            else -> direction
+        }
     }
 }
 
@@ -3029,15 +3052,15 @@ fun getLocalizedWindDirection(degree: Float, language: AppLanguage): String {
 fun getLocalizedDayLabel(dayLabel: String, language: AppLanguage): String {
     val trimmed = dayLabel.trim().removeSuffix(".")
     val dayKey = when {
-        trimmed.equals("Today", ignoreCase = true) || trimmed == "今日" || trimmed == "今天" || trimmed == "오늘" || trimmed.equals("Hoy", ignoreCase = true) || trimmed.equals("Aujourd'hui", ignoreCase = true) || trimmed.equals("Hoje", ignoreCase = true) || trimmed.equals("Сегодня", ignoreCase = true) || trimmed.equals("Hôm nay", ignoreCase = true) || trimmed.equals("Hom nay", ignoreCase = true) -> "TODAY"
-        trimmed.equals("Tomorrow", ignoreCase = true) || trimmed == "明日" || trimmed == "明天" || trimmed == "내일" || trimmed.equals("Mañana", ignoreCase = true) || trimmed.equals("Manana", ignoreCase = true) || trimmed.equals("Demain", ignoreCase = true) || trimmed.equals("Amanhã", ignoreCase = true) || trimmed.equals("Amanha", ignoreCase = true) || trimmed.equals("Завтра", ignoreCase = true) || trimmed.equals("Ngày mai", ignoreCase = true) || trimmed.equals("Ngay mai", ignoreCase = true) -> "TOMORROW"
-        trimmed.startsWith("Mon", ignoreCase = true) || trimmed.startsWith("月") || trimmed == "周一" || trimmed == "週一" || trimmed == "星期一" || trimmed == "禮拜一" || trimmed == "월" || trimmed == "월요일" || trimmed.startsWith("Lun", ignoreCase = true) || trimmed.startsWith("Seg", ignoreCase = true) || trimmed.equals("Пн", ignoreCase = true) || trimmed.startsWith("Пон", ignoreCase = true) || trimmed.equals("T2", ignoreCase = true) || trimmed.equals("Th 2", ignoreCase = true) || trimmed.equals("Thứ 2", ignoreCase = true) || trimmed.equals("Thứ hai", ignoreCase = true) -> "MON"
-        trimmed.startsWith("Tue", ignoreCase = true) || trimmed.startsWith("火") || trimmed == "周二" || trimmed == "週二" || trimmed == "星期二" || trimmed == "禮拜二" || trimmed == "화" || trimmed == "화요일" || trimmed.startsWith("Mar", ignoreCase = true) || trimmed.startsWith("Ter", ignoreCase = true) || trimmed.equals("Вт", ignoreCase = true) || trimmed.startsWith("Вто", ignoreCase = true) || trimmed.equals("T3", ignoreCase = true) || trimmed.equals("Th 3", ignoreCase = true) || trimmed.equals("Thứ 3", ignoreCase = true) || trimmed.equals("Thứ ba", ignoreCase = true) -> "TUE"
-        trimmed.startsWith("Wed", ignoreCase = true) || trimmed.startsWith("水") || trimmed == "周三" || trimmed == "週三" || trimmed == "星期三" || trimmed == "禮拜三" || trimmed == "수" || trimmed == "수요일" || trimmed.startsWith("Mié", ignoreCase = true) || trimmed.startsWith("Mie", ignoreCase = true) || trimmed.startsWith("Mer", ignoreCase = true) || trimmed.startsWith("Qua", ignoreCase = true) || trimmed.equals("Ср", ignoreCase = true) || trimmed.startsWith("Сре", ignoreCase = true) || trimmed.equals("T4", ignoreCase = true) || trimmed.equals("Th 4", ignoreCase = true) || trimmed.equals("Thứ 4", ignoreCase = true) || trimmed.equals("Thứ tư", ignoreCase = true) -> "WED"
-        trimmed.startsWith("Thu", ignoreCase = true) || trimmed.startsWith("木") || trimmed == "周四" || trimmed == "週四" || trimmed == "星期四" || trimmed == "禮拜四" || trimmed == "목" || trimmed == "목요일" || trimmed.startsWith("Jue", ignoreCase = true) || trimmed.startsWith("Jeu", ignoreCase = true) || trimmed.startsWith("Qui", ignoreCase = true) || trimmed.equals("Чт", ignoreCase = true) || trimmed.startsWith("Чет", ignoreCase = true) || trimmed.equals("T5", ignoreCase = true) || trimmed.equals("Th 5", ignoreCase = true) || trimmed.equals("Thứ 5", ignoreCase = true) || trimmed.equals("Thứ năm", ignoreCase = true) -> "THU"
-        trimmed.startsWith("Fri", ignoreCase = true) || trimmed.startsWith("金") || trimmed == "周五" || trimmed == "週五" || trimmed == "星期五" || trimmed == "禮拜五" || trimmed == "금" || trimmed == "금요일" || trimmed.startsWith("Vie", ignoreCase = true) || trimmed.startsWith("Ven", ignoreCase = true) || trimmed.startsWith("Sex", ignoreCase = true) || trimmed.equals("Пт", ignoreCase = true) || trimmed.startsWith("Пят", ignoreCase = true) || trimmed.equals("T6", ignoreCase = true) || trimmed.equals("Th 6", ignoreCase = true) || trimmed.equals("Thứ 6", ignoreCase = true) || trimmed.equals("Thứ sáu", ignoreCase = true) -> "FRI"
-        trimmed.startsWith("Sat", ignoreCase = true) || trimmed.startsWith("土") || trimmed == "周六" || trimmed == "週六" || trimmed == "星期六" || trimmed == "禮拜六" || trimmed == "토" || trimmed == "토요일" || trimmed.startsWith("Sáb", ignoreCase = true) || trimmed.startsWith("Sab", ignoreCase = true) || trimmed.startsWith("Sam", ignoreCase = true) || trimmed.equals("Сб", ignoreCase = true) || trimmed.startsWith("Суб", ignoreCase = true) || trimmed.equals("T7", ignoreCase = true) || trimmed.equals("Th 7", ignoreCase = true) || trimmed.equals("Thứ 7", ignoreCase = true) || trimmed.equals("Thứ bảy", ignoreCase = true) -> "SAT"
-        trimmed.startsWith("Sun", ignoreCase = true) || trimmed.startsWith("日") || trimmed == "周日" || trimmed == "週日" || trimmed == "星期日" || trimmed == "星期天" || trimmed == "周天" || trimmed == "週天" || trimmed == "禮拜天" || trimmed == "禮拜日" || trimmed == "일" || trimmed == "일요일" || trimmed.startsWith("Dom", ignoreCase = true) || trimmed.startsWith("Dim", ignoreCase = true) || trimmed.equals("Вс", ignoreCase = true) || trimmed.startsWith("Вос", ignoreCase = true) || trimmed.equals("CN", ignoreCase = true) || trimmed.equals("Chủ nhật", ignoreCase = true) -> "SUN"
+        trimmed.equals("Today", ignoreCase = true) || trimmed == "今日" || trimmed == "今天" || trimmed == "오늘" || trimmed.equals("Hoy", ignoreCase = true) || trimmed.equals("Aujourd'hui", ignoreCase = true) || trimmed.equals("Hoje", ignoreCase = true) || trimmed.equals("Сегодня", ignoreCase = true) || trimmed.equals("Hôm nay", ignoreCase = true) || trimmed.equals("Hom nay", ignoreCase = true) || trimmed.equals("Dnes", ignoreCase = true) -> "TODAY"
+        trimmed.equals("Tomorrow", ignoreCase = true) || trimmed == "明日" || trimmed == "明天" || trimmed == "내일" || trimmed.equals("Mañana", ignoreCase = true) || trimmed.equals("Manana", ignoreCase = true) || trimmed.equals("Demain", ignoreCase = true) || trimmed.equals("Amanhã", ignoreCase = true) || trimmed.equals("Amanha", ignoreCase = true) || trimmed.equals("Завтра", ignoreCase = true) || trimmed.equals("Ngày mai", ignoreCase = true) || trimmed.equals("Ngay mai", ignoreCase = true) || trimmed.equals("Zítra", ignoreCase = true) || trimmed.equals("Zitra", ignoreCase = true) -> "TOMORROW"
+        trimmed.startsWith("Mon", ignoreCase = true) || trimmed.startsWith("月") || trimmed == "周一" || trimmed == "週一" || trimmed == "星期一" || trimmed == "禮拜一" || trimmed == "월" || trimmed == "월요일" || trimmed.startsWith("Lun", ignoreCase = true) || trimmed.startsWith("Seg", ignoreCase = true) || trimmed.equals("Пн", ignoreCase = true) || trimmed.startsWith("Пон", ignoreCase = true) || trimmed.equals("T2", ignoreCase = true) || trimmed.equals("Th 2", ignoreCase = true) || trimmed.equals("Thứ 2", ignoreCase = true) || trimmed.equals("Thứ hai", ignoreCase = true) || trimmed == "Po" -> "MON"
+        trimmed.startsWith("Tue", ignoreCase = true) || trimmed.startsWith("火") || trimmed == "周二" || trimmed == "週二" || trimmed == "星期二" || trimmed == "禮拜二" || trimmed == "화" || trimmed == "화요일" || trimmed.startsWith("Mar", ignoreCase = true) || trimmed.startsWith("Ter", ignoreCase = true) || trimmed.equals("Вт", ignoreCase = true) || trimmed.startsWith("Вто", ignoreCase = true) || trimmed.equals("T3", ignoreCase = true) || trimmed.equals("Th 3", ignoreCase = true) || trimmed.equals("Thứ 3", ignoreCase = true) || trimmed.equals("Thứ ba", ignoreCase = true) || trimmed == "Út" || trimmed == "Ut" -> "TUE"
+        trimmed.startsWith("Wed", ignoreCase = true) || trimmed.startsWith("水") || trimmed == "周三" || trimmed == "週三" || trimmed == "星期三" || trimmed == "禮拜三" || trimmed == "수" || trimmed == "수요일" || trimmed.startsWith("Mié", ignoreCase = true) || trimmed.startsWith("Mie", ignoreCase = true) || trimmed.startsWith("Mer", ignoreCase = true) || trimmed.startsWith("Qua", ignoreCase = true) || trimmed.equals("Ср", ignoreCase = true) || trimmed.startsWith("Сре", ignoreCase = true) || trimmed.equals("T4", ignoreCase = true) || trimmed.equals("Th 4", ignoreCase = true) || trimmed.equals("Thứ 4", ignoreCase = true) || trimmed.equals("Thứ tư", ignoreCase = true) || trimmed == "St" -> "WED"
+        trimmed.startsWith("Thu", ignoreCase = true) || trimmed.startsWith("木") || trimmed == "周四" || trimmed == "週四" || trimmed == "星期四" || trimmed == "禮拜四" || trimmed == "목" || trimmed == "목요일" || trimmed.startsWith("Jue", ignoreCase = true) || trimmed.startsWith("Jeu", ignoreCase = true) || trimmed.startsWith("Qui", ignoreCase = true) || trimmed.equals("Чт", ignoreCase = true) || trimmed.startsWith("Чет", ignoreCase = true) || trimmed.equals("T5", ignoreCase = true) || trimmed.equals("Th 5", ignoreCase = true) || trimmed.equals("Thứ 5", ignoreCase = true) || trimmed.equals("Thứ năm", ignoreCase = true) || trimmed == "Čt" || trimmed == "Ct" -> "THU"
+        trimmed.startsWith("Fri", ignoreCase = true) || trimmed.startsWith("金") || trimmed == "周五" || trimmed == "週五" || trimmed == "星期五" || trimmed == "禮拜五" || trimmed == "금" || trimmed == "금요일" || trimmed.startsWith("Vie", ignoreCase = true) || trimmed.startsWith("Ven", ignoreCase = true) || trimmed.startsWith("Sex", ignoreCase = true) || trimmed.equals("Пт", ignoreCase = true) || trimmed.startsWith("Пят", ignoreCase = true) || trimmed.equals("T6", ignoreCase = true) || trimmed.equals("Th 6", ignoreCase = true) || trimmed.equals("Thứ 6", ignoreCase = true) || trimmed.equals("Thứ sáu", ignoreCase = true) || trimmed == "Pá" || trimmed == "Pa" -> "FRI"
+        trimmed.startsWith("Sat", ignoreCase = true) || trimmed.startsWith("土") || trimmed == "周六" || trimmed == "週六" || trimmed == "星期六" || trimmed == "禮拜六" || trimmed == "토" || trimmed == "토요일" || trimmed.startsWith("Sáb", ignoreCase = true) || trimmed.startsWith("Sab", ignoreCase = true) || trimmed.startsWith("Sam", ignoreCase = true) || trimmed.equals("Сб", ignoreCase = true) || trimmed.startsWith("Суб", ignoreCase = true) || trimmed.equals("T7", ignoreCase = true) || trimmed.equals("Th 7", ignoreCase = true) || trimmed.equals("Thứ 7", ignoreCase = true) || trimmed.equals("Thứ bảy", ignoreCase = true) || trimmed == "So" -> "SAT"
+        trimmed.startsWith("Sun", ignoreCase = true) || trimmed.startsWith("日") || trimmed == "周日" || trimmed == "週日" || trimmed == "星期日" || trimmed == "星期天" || trimmed == "周天" || trimmed == "週天" || trimmed == "禮拜天" || trimmed == "禮拜日" || trimmed == "일" || trimmed == "일요일" || trimmed.startsWith("Dom", ignoreCase = true) || trimmed.startsWith("Dim", ignoreCase = true) || trimmed.equals("Вс", ignoreCase = true) || trimmed.startsWith("Вос", ignoreCase = true) || trimmed.equals("CN", ignoreCase = true) || trimmed.equals("Chủ nhật", ignoreCase = true) || trimmed == "Ne" -> "SUN"
         else -> null
     }
 
@@ -3164,6 +3187,18 @@ fun getLocalizedDayLabel(dayLabel: String, language: AppLanguage): String {
             "SUN" -> "CN"
             else -> dayLabel
         }
+        AppLanguage.CZECH -> when (dayKey) {
+            "TODAY" -> "Dnes"
+            "TOMORROW" -> "Zítra"
+            "MON" -> "Po"
+            "TUE" -> "Út"
+            "WED" -> "St"
+            "THU" -> "Čt"
+            "FRI" -> "Pá"
+            "SAT" -> "So"
+            "SUN" -> "Ne"
+            else -> dayLabel
+        }
     }
 }
 
@@ -3172,7 +3207,7 @@ fun getLocalizedDayLabel(dayLabel: String, language: AppLanguage): String {
  */
 fun getLocalizedTimeLabel(timeLabel: String, language: AppLanguage): String {
     val trimmed = timeLabel.trim()
-    if (trimmed == "現在" || trimmed.equals("now", ignoreCase = true) || trimmed == "现在" || trimmed == "현재" || trimmed.equals("ahora", ignoreCase = true) || trimmed.equals("maintenant", ignoreCase = true) || trimmed.equals("agora", ignoreCase = true) || trimmed.equals("сейчас", ignoreCase = true) || trimmed.equals("hiện tại", ignoreCase = true) || trimmed.equals("hien tai", ignoreCase = true)) {
+    if (trimmed == "現在" || trimmed.equals("now", ignoreCase = true) || trimmed == "现在" || trimmed == "현재" || trimmed.equals("ahora", ignoreCase = true) || trimmed.equals("maintenant", ignoreCase = true) || trimmed.equals("agora", ignoreCase = true) || trimmed.equals("сейчас", ignoreCase = true) || trimmed.equals("hiện tại", ignoreCase = true) || trimmed.equals("hien tai", ignoreCase = true) || trimmed.equals("nyní", ignoreCase = true) || trimmed.equals("nyni", ignoreCase = true)) {
         return when (language) {
             AppLanguage.JAPANESE -> "現在"
             AppLanguage.KOREAN -> "현재"
@@ -3184,6 +3219,7 @@ fun getLocalizedTimeLabel(timeLabel: String, language: AppLanguage): String {
             AppLanguage.PORTUGUESE -> "Agora"
             AppLanguage.RUSSIAN -> "Сейчас"
             AppLanguage.VIETNAMESE -> "Hiện tại"
+            AppLanguage.CZECH -> "Nyní"
         }
     }
     return timeLabel
@@ -3273,6 +3309,16 @@ fun WeatherCondition.getLocalizedLabel(language: AppLanguage): String {
             WeatherCondition.THUNDERSTORM -> "Giông bão"
             WeatherCondition.SNOW -> "Tuyết"
             WeatherCondition.FOG -> "Sương mù"
+        }
+        AppLanguage.CZECH -> when (this) {
+            WeatherCondition.CLEAR -> "Jasno"
+            WeatherCondition.FEW_CLOUDS -> "Polojasno"
+            WeatherCondition.CLOUDY -> "Zataženo"
+            WeatherCondition.RAIN -> "Déšť"
+            WeatherCondition.HEAVY_RAIN -> "Silný déšť"
+            WeatherCondition.THUNDERSTORM -> "Bouřka"
+            WeatherCondition.SNOW -> "Sníh"
+            WeatherCondition.FOG -> "Mlha"
         }
     }
 }
@@ -3369,6 +3415,16 @@ fun WeatherCondition.getLocalizedTagline(language: AppLanguage): String {
             WeatherCondition.THUNDERSTORM -> "Thời tiết bất ổn. Đề phòng sấm sét và gió giật mạnh"
             WeatherCondition.SNOW -> "Đang có tuyết rơi. Hãy giữ ấm và cẩn thận trơn trượt"
             WeatherCondition.FOG -> "Sương mù làm giảm tầm nhìn. Hãy lái xe cẩn thận"
+        }
+        AppLanguage.CZECH -> when (this) {
+            WeatherCondition.CLEAR -> "Jasná obloha a příjemné sluneční světlo"
+            WeatherCondition.FEW_CLOUDS -> "Mezi jemnými mraky prosvítá slunce"
+            WeatherCondition.CLOUDY -> "Obloha je zatažená a klidná"
+            WeatherCondition.RAIN -> "Prší. Nezapomeňte si deštník"
+            WeatherCondition.HEAVY_RAIN -> "Prší velmi silně. Buďte při cestování opatrní"
+            WeatherCondition.THUNDERSTORM -> "Atmosféra je nestabilní. Pozor na bouřky a nárazy větru"
+            WeatherCondition.SNOW -> "Sněží. Oblečte se teple a dávejte pozor na kluzké cesty"
+            WeatherCondition.FOG -> "Mlha snižuje viditelnost. Při řízení i chůzi buďte opatrní"
         }
     }
 }
@@ -4201,6 +4257,7 @@ fun City.localizedName(language: AppLanguage): String {
         AppLanguage.PORTUGUESE -> EuropeanCityDictionary.translateToPortuguese(name, nameEn)
         AppLanguage.RUSSIAN -> RussianCityDictionary.translateToRussian(name, nameEn)
         AppLanguage.VIETNAMESE -> VietnameseCityDictionary.translateToVietnamese(name, nameEn)
+        AppLanguage.CZECH -> if (nameEn.isNotBlank()) nameEn else name
     }
 }
 
@@ -4216,6 +4273,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Japonês"
         AppLanguage.RUSSIAN -> "Японский"
         AppLanguage.VIETNAMESE -> "Tiếng Nhật"
+        AppLanguage.CZECH -> "Japonština"
     }
     AppLanguage.KOREAN -> when (language) {
         AppLanguage.JAPANESE -> "韓国語"
@@ -4228,6 +4286,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Coreano"
         AppLanguage.RUSSIAN -> "Корейский"
         AppLanguage.VIETNAMESE -> "Tiếng Hàn"
+        AppLanguage.CZECH -> "Korejština"
     }
     AppLanguage.ENGLISH -> when (language) {
         AppLanguage.JAPANESE -> "English"
@@ -4240,6 +4299,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Inglês"
         AppLanguage.RUSSIAN -> "Английский"
         AppLanguage.VIETNAMESE -> "Tiếng Anh"
+        AppLanguage.CZECH -> "Angličtina"
     }
     AppLanguage.SIMPLIFIED_CHINESE -> when (language) {
         AppLanguage.JAPANESE -> "中国語 (簡体字)"
@@ -4252,6 +4312,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Chinês (simplificado)"
         AppLanguage.RUSSIAN -> "Китайский (упрощённый)"
         AppLanguage.VIETNAMESE -> "Tiếng Trung (Giản thể)"
+        AppLanguage.CZECH -> "Čínština (zjednodušená)"
     }
     AppLanguage.TRADITIONAL_CHINESE -> when (language) {
         AppLanguage.JAPANESE -> "中国語 (繁体字)"
@@ -4264,6 +4325,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Chinês (tradicional)"
         AppLanguage.RUSSIAN -> "Китайский (традиционный)"
         AppLanguage.VIETNAMESE -> "Tiếng Trung (Phồn thể)"
+        AppLanguage.CZECH -> "Čínština (tradiční)"
     }
     AppLanguage.SPANISH -> when (language) {
         AppLanguage.JAPANESE -> "スペイン語"
@@ -4276,6 +4338,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Espanhol"
         AppLanguage.RUSSIAN -> "Испанский"
         AppLanguage.VIETNAMESE -> "Tiếng Tây Ban Nha"
+        AppLanguage.CZECH -> "Španělština"
     }
     AppLanguage.FRENCH -> when (language) {
         AppLanguage.JAPANESE -> "フランス語"
@@ -4288,6 +4351,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Francês"
         AppLanguage.RUSSIAN -> "Французский"
         AppLanguage.VIETNAMESE -> "Tiếng Pháp"
+        AppLanguage.CZECH -> "Francouzština"
     }
     AppLanguage.PORTUGUESE -> when (language) {
         AppLanguage.JAPANESE -> "ポルトガル語"
@@ -4300,6 +4364,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Português"
         AppLanguage.RUSSIAN -> "Португальский"
         AppLanguage.VIETNAMESE -> "Tiếng Bồ Đào Nha"
+        AppLanguage.CZECH -> "Portugalština"
     }
     AppLanguage.RUSSIAN -> when (language) {
         AppLanguage.JAPANESE -> "ロシア語"
@@ -4312,6 +4377,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Russo"
         AppLanguage.RUSSIAN -> "Русский"
         AppLanguage.VIETNAMESE -> "Tiếng Nga"
+        AppLanguage.CZECH -> "Ruština"
     }
     AppLanguage.VIETNAMESE -> when (language) {
         AppLanguage.JAPANESE -> "ベトナム語"
@@ -4324,6 +4390,20 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Vietnamita"
         AppLanguage.RUSSIAN -> "Вьетнамский"
         AppLanguage.VIETNAMESE -> "Tiếng Việt"
+        AppLanguage.CZECH -> "Vietnamština"
+    }
+    AppLanguage.CZECH -> when (language) {
+        AppLanguage.JAPANESE -> "チェコ語"
+        AppLanguage.KOREAN -> "체코어"
+        AppLanguage.ENGLISH -> "Czech"
+        AppLanguage.SIMPLIFIED_CHINESE -> "捷克语"
+        AppLanguage.TRADITIONAL_CHINESE -> "捷克語"
+        AppLanguage.SPANISH -> "Checo"
+        AppLanguage.FRENCH -> "Tchèque"
+        AppLanguage.PORTUGUESE -> "Tcheco"
+        AppLanguage.RUSSIAN -> "Чешский"
+        AppLanguage.VIETNAMESE -> "Tiếng Séc"
+        AppLanguage.CZECH -> "Čeština"
     }
 }
 

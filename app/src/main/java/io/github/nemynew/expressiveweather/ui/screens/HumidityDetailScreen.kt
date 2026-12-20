@@ -145,6 +145,7 @@ fun HumidityDetailScreen(
         AppLanguage.PORTUGUESE -> "Umidade relativa"
         AppLanguage.RUSSIAN -> "Относительная влажность"
         AppLanguage.VIETNAMESE -> "Độ ẩm tương đối"
+        else -> "Relativní vlhkost"
     }
 
     val dewPointLabel = when (language) {
@@ -158,6 +159,7 @@ fun HumidityDetailScreen(
         AppLanguage.PORTUGUESE -> "Ponto de orvalho atual"
         AppLanguage.RUSSIAN -> "Текущая точка росы"
         AppLanguage.VIETNAMESE -> "Điểm sương hiện tại"
+        else -> "Aktuální rosný bod"
     }
 
     val hourlyHumidityTitle = when (language) {
@@ -171,6 +173,7 @@ fun HumidityDetailScreen(
         AppLanguage.PORTUGUESE -> "Umidade e secura por hora"
         AppLanguage.RUSSIAN -> "Влажность и сухость по часам"
         AppLanguage.VIETNAMESE -> "Độ ẩm & Độ khô theo giờ"
+        else -> "Hodinová vlhkost a sucho"
     }
 
     val adviceSectionTitle = when (language) {
@@ -184,6 +187,7 @@ fun HumidityDetailScreen(
         AppLanguage.PORTUGUESE -> "Guia de conforto e bem-estar interno"
         AppLanguage.RUSSIAN -> "Рекомендации по комфорту в помещении"
         AppLanguage.VIETNAMESE -> "Hướng dẫn thoải mái & sức khỏe trong nhà"
+        else -> "Průvodce vnitřním komfortem a wellness"
     }
 
     DetailScaffold(
@@ -426,6 +430,7 @@ fun HumidityDetailScreen(
                             AppLanguage.PORTUGUESE -> "0% (Seco)"
                             AppLanguage.RUSSIAN -> "0% (Сухо)"
                             AppLanguage.VIETNAMESE -> "0% (Khô)"
+                            else -> "0% (Dry)"
                         }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(when (language) {
                             AppLanguage.JAPANESE -> "40-60% (快適ゾーン)"
@@ -438,6 +443,7 @@ fun HumidityDetailScreen(
                             AppLanguage.PORTUGUESE -> "40-60% (Zona ideal)"
                             AppLanguage.RUSSIAN -> "40–60% (Зона комфорта)"
                             AppLanguage.VIETNAMESE -> "40–60% (Vùng dễ chịu)"
+                            else -> "40-60% (Ckomfortní zóna)"
                         }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(when (language) {
                             AppLanguage.JAPANESE -> "100% (多湿)"
@@ -450,6 +456,7 @@ fun HumidityDetailScreen(
                             AppLanguage.PORTUGUESE -> "100% (Úmido)"
                             AppLanguage.RUSSIAN -> "100% (Влажно)"
                             AppLanguage.VIETNAMESE -> "100% (Ẩm)"
+                            else -> "100% (Humid)"
                         }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -579,6 +586,7 @@ fun HumidityDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Pico de secura hoje ($peakTime)"
                                     AppLanguage.RUSSIAN -> "Пик сухости сегодня ($peakTime)"
                                     AppLanguage.VIETNAMESE -> "Đỉnh độ khô hôm nay ($peakTime)"
+                                    else -> "Dnešní nejvyšší sucho ($peakTime)"
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -734,6 +742,11 @@ fun HumidityDetailScreen(
                         isModerateDryness -> "Không khí bắt đầu hanh khô. Giữ độ ẩm trong nhà 40–60% giúp bảo vệ niêm mạc và cổ họng."
                         else -> "Độ ẩm phù hợp giúp hít thở dễ chịu."
                     }
+                    else -> "Respiratory Health" to when {
+                        isHighDryness -> "High dryness score (${currentDryness.score}/100). Air holds very little moisture—use a humidifier to keep indoor RH at 40–60% and stay hydrated."
+                        isModerateDryness -> "Air is getting dry. Keeping indoor humidity between 40–60% helps protect mucosal tissues and throat comfort."
+                        else -> "Healthy moisture levels promote comfortable breathing."
+                    }
                 }
 
                 val (moldTitle, moldDesc) = when (language) {
@@ -747,6 +760,7 @@ fun HumidityDetailScreen(
                     AppLanguage.PORTUGUESE -> "Prevenção de mofo e umidade" to if (humidity > 65) "Umidade alta. Mantenha o ambiente ventilado ou use desumidificador para evitar mofo." else "Baixo risco de mofo e condensação."
                     AppLanguage.RUSSIAN -> "Защита от влаги и плесени" to if (humidity > 65) "Высокая влажность. Проветривайте помещение или используйте осушитель." else "Низкий риск плесени и конденсата."
                     AppLanguage.VIETNAMESE -> "Phòng chống ẩm mốc" to if (humidity > 65) "Độ ẩm cao. Hãy thông gió tốt hoặc dùng máy hút ẩm để tránh nấm mốc." else "Nguy cơ ẩm mốc và đọng sương thấp."
+                    else -> "Moisture & Mold Prevention" to if (humidity > 65) "High humidity. Maintain proper ventilation or use dehumidifiers to prevent mold." else "Low risk of mold and condensation."
                 }
 
                 val (skinTitle, skinDesc) = when (language) {
@@ -800,6 +814,11 @@ fun HumidityDetailScreen(
                         isModerateDryness -> "Da và môi dễ bị khô hơn bình thường. Nên dưỡng ẩm thường xuyên và uống đủ nước."
                         else -> "Độ ẩm không khí tự nhiên giúp duy trì độ ẩm cho da."
                     }
+                    else -> "Skin Hydration" to when {
+                        isHighDryness -> "Dry air and wind strip moisture quickly. Apply rich moisturizer and lip balm before heading outdoors."
+                        isModerateDryness -> "Skin and lips may dry out faster than usual. Moisturize regularly and stay hydrated."
+                        else -> "Atmospheric moisture naturally maintains skin hydration."
+                    }
                 }
 
                 HumidityAdviceRow(title = respiratoryTitle, desc = respiratoryDesc)
@@ -842,6 +861,7 @@ private fun DrynessScoreCard(
         AppLanguage.PORTUGUESE -> "Índice de secura"
         AppLanguage.RUSSIAN -> "Индекс сухости"
         AppLanguage.VIETNAMESE -> "Chỉ số độ khô"
+        else -> "Skóre suchosti"
     }
 
     val vhLabel = when (language) {
@@ -855,6 +875,7 @@ private fun DrynessScoreCard(
         AppLanguage.PORTUGUESE -> "Umidade absoluta"
         AppLanguage.RUSSIAN -> "Абсолютная влажность"
         AppLanguage.VIETNAMESE -> "Độ ẩm tuyệt đối"
+        else -> "Absolutní vlhkost"
     }
 
     val baseLabel = when (language) {
@@ -868,6 +889,7 @@ private fun DrynessScoreCard(
         AppLanguage.PORTUGUESE -> "Base (UA)"
         AppLanguage.RUSSIAN -> "База (АВ)"
         AppLanguage.VIETNAMESE -> "Gốc (ĐATĐ)"
+        else -> "Základna (VH)"
     }
 
     val windCorrLabel = when (language) {
@@ -881,6 +903,7 @@ private fun DrynessScoreCard(
         AppLanguage.PORTUGUESE -> "Aj. vento"
         AppLanguage.RUSSIAN -> "Попр. ветра"
         AppLanguage.VIETNAMESE -> "Hiệu chỉnh gió"
+        else -> "Vítr Adj."
     }
 
     val rhCorrLabel = when (language) {
@@ -894,6 +917,7 @@ private fun DrynessScoreCard(
         AppLanguage.PORTUGUESE -> "Aj. UR"
         AppLanguage.RUSSIAN -> "Попр. ОВ"
         AppLanguage.VIETNAMESE -> "Hiệu chỉnh ẩm"
+        else -> "RH Adj."
     }
 
     val rankGuideTitle = when (language) {
@@ -907,6 +931,7 @@ private fun DrynessScoreCard(
         AppLanguage.PORTUGUESE -> "Escala de secura (5 níveis)"
         AppLanguage.RUSSIAN -> "Шкала сухости (5 уровней)"
         AppLanguage.VIETNAMESE -> "Thang độ khô 5 cấp"
+        else -> "5stupňová stupnice suchosti"
     }
 
     Card(
@@ -1287,6 +1312,7 @@ private fun HourlyMetricToggle(
         AppLanguage.PORTUGUESE -> "UR %"
         AppLanguage.RUSSIAN -> "ОВ %"
         AppLanguage.VIETNAMESE -> "Độ ẩm %"
+        else -> "RH %"
     }
     val drynessTabLabel = when (language) {
         AppLanguage.JAPANESE -> "乾燥"
@@ -1299,6 +1325,7 @@ private fun HourlyMetricToggle(
         AppLanguage.PORTUGUESE -> "Secura"
         AppLanguage.RUSSIAN -> "Сухость"
         AppLanguage.VIETNAMESE -> "Độ khô"
+        else -> "Suchost"
     }
 
     Surface(
@@ -1396,6 +1423,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "Seco"
             AppLanguage.RUSSIAN -> "Сухо"
             AppLanguage.VIETNAMESE -> "Khô"
+            else -> "Schnout"
         }
         humidity <= 60 -> when (language) {
             AppLanguage.JAPANESE -> "快適"
@@ -1408,6 +1436,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "Confortável"
             AppLanguage.RUSSIAN -> "Комфортно"
             AppLanguage.VIETNAMESE -> "Dễ chịu"
+            else -> "Komfortní"
         }
         humidity <= 75 -> when (language) {
             AppLanguage.JAPANESE -> "やや多湿"
@@ -1420,6 +1449,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "Úmido"
             AppLanguage.RUSSIAN -> "Влажно"
             AppLanguage.VIETNAMESE -> "Hơi ẩm"
+            else -> "Vlhký"
         }
         else -> when (language) {
             AppLanguage.JAPANESE -> "高湿度"
@@ -1432,6 +1462,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "Muito úmido"
             AppLanguage.RUSSIAN -> "Очень влажно"
             AppLanguage.VIETNAMESE -> "Rất ẩm"
+            else -> "Velmi vlhké"
         }
     }
 
@@ -1447,6 +1478,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "O ar está seco. Hidrate-se bem e considere usar um umidificador em ambientes internos."
             AppLanguage.RUSSIAN -> "Воздух сухой. Пейте достаточно воды и используйте увлажнитель в помещении."
             AppLanguage.VIETNAMESE -> "Không khí khô. Hãy uống đủ nước và cân nhắc dùng máy tạo ẩm trong nhà."
+            else -> "Vzduch je suchý. Zůstaňte hydratovaní a zvažte použití zvlhčovače v interiéru."
         }
         humidity <= 60 -> when (language) {
             AppLanguage.JAPANESE -> "理想的な湿度環境です。肌や喉にも優しく過ごしやすい空気です。"
@@ -1459,6 +1491,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "Níveis ideais de umidade. Confortável para a pele e as vias respiratórias."
             AppLanguage.RUSSIAN -> "Идеальный уровень влажности. Комфортно для кожи и дыхательных путей."
             AppLanguage.VIETNAMESE -> "Mức độ ẩm lý tưởng. Dễ chịu cho đường hô hấp và làn da."
+            else -> "Ideální úroveň vlhkosti. Pohodlné pro dýchací cesty a pokožku."
         }
         humidity <= 75 -> when (language) {
             AppLanguage.JAPANESE -> "少し湿気を感じる状態です。除湿や風通しを良くするとより快適です。"
@@ -1471,6 +1504,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "Umidade perceptível no ar. Uma boa ventilação mantém o ambiente agradável."
             AppLanguage.RUSSIAN -> "Ощутимая влажность в воздухе. Хорошее проветривание сохранит свежесть."
             AppLanguage.VIETNAMESE -> "Không khí có độ ẩm rõ rệt. Thông gió tốt sẽ giúp không gian thoáng mát hơn."
+            else -> "Znatelná vlhkost ve vzduchu. Dobrá ventilace udržuje věci čerstvé."
         }
         else -> when (language) {
             AppLanguage.JAPANESE -> "湿度が非常に高い状態です。蒸し暑さやカビの発生にご注意ください。"
@@ -1483,6 +1517,7 @@ private fun getHumidityInfo(
             AppLanguage.PORTUGUESE -> "Umidade relativa muito alta. Atenção ao calor abafado e à condensação interna."
             AppLanguage.RUSSIAN -> "Очень высокая относительная влажность. Возможны духота и конденсат в помещении."
             AppLanguage.VIETNAMESE -> "Độ ẩm tương đối rất cao. Chú ý cảm giác oi bức và đọng ẩm trong nhà."
+            else -> "Vysoká relativní vlhkost. Dávejte pozor na dusno a vnitřní kondenzaci."
         }
     }
 

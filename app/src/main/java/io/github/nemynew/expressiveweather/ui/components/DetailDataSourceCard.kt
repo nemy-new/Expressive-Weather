@@ -103,6 +103,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Станции JMA AMeDAS и модели прогноза"
                     AppLanguage.VIETNAMESE -> "Trạm AMeDAS của JMA & Mô hình dự báo"
                     AppLanguage.ENGLISH -> "JMA AMeDAS Stations & Forecast Models"
+                    else -> "JMA AMeDAS stanice a modely předpovědi"
                 }
                 isUs -> when (language) {
                     AppLanguage.JAPANESE -> "米海洋大気庁 (NOAA) / NWS 地上観測網"
@@ -115,6 +116,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "NOAA / Национальная метеослужба США (NWS)"
                     AppLanguage.VIETNAMESE -> "NOAA / Cơ quan Thời tiết Quốc gia Hoa Kỳ (NWS)"
                     AppLanguage.ENGLISH -> "NOAA / National Weather Service (NWS)"
+                    else -> "NOAA / Národní meteorologická služba (NWS)"
                 }
                 else -> when (language) {
                     AppLanguage.JAPANESE -> "Open-Meteo 高解像度気象予報モデル (ECMWF / GFS)"
@@ -127,6 +129,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Высокоточные модели Open-Meteo (ECMWF/GFS)"
                     AppLanguage.VIETNAMESE -> "Mô hình độ phân giải cao Open-Meteo (ECMWF/GFS)"
                     AppLanguage.ENGLISH -> "Open-Meteo High-Resolution Models (ECMWF/GFS)"
+                    else -> "Open-Meteo modely s vysokým rozlišením (ECMWF/GFS)"
                 }
             }
             sourceSubtitle = when (language) {
@@ -140,6 +143,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Измерения приземного ветра и порывов"
                 AppLanguage.VIETNAMESE -> "Đo đạc gió bề mặt & gió giật"
                 AppLanguage.ENGLISH -> "Surface Wind Vector & Gust Measurements"
+                else -> "Měření vektorů a poryvů povrchového větru"
             }
             sourceDetail = when {
                 isJapan -> when (language) {
@@ -153,6 +157,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Скорость, порывы и направление приземного ветра в реальном времени с ~1 300 автоматических станций AMeDAS по всей Японии."
                     AppLanguage.VIETNAMESE -> "Dữ liệu tốc độ gió, gió giật và hướng gió bề mặt theo thời gian thực thu trực tiếp từ khoảng 1.300 trạm tự động AMeDAS trên toàn Nhật Bản."
                     AppLanguage.ENGLISH -> "Real-time surface wind speed, gusts, and direction directly retrieved from ~1,300 AMeDAS automated stations nationwide."
+                    else -> "Rychlost, poryvy a směr přízemního větru v reálném čase přímo načteny z ~1300 automatizovaných stanic AMeDAS po celé zemi."
                 }
                 else -> when (language) {
                     AppLanguage.JAPANESE -> "国際標準気象通報式 (METAR/SYNOP) および欧州中期予報センター (ECMWF) / 米国気象局 (GFS) 数値予報を統合しています。"
@@ -165,6 +170,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Объединяет официальные сводки станций METAR с глобальными численными моделями высокого разрешения ECMWF и GFS."
                     AppLanguage.VIETNAMESE -> "Tổng hợp báo cáo chính thức từ các trạm METAR cùng mô hình số toàn cầu độ phân giải cao ECMWF và GFS."
                     AppLanguage.ENGLISH -> "Synthesizing official METAR station reports with global high-resolution ECMWF and GFS numerical models."
+                    else -> "Syntetizuje oficiální zprávy stanice METAR s globálními numerickými modely ECMWF a GFS s vysokým rozlišením."
                 }
             }
         }
@@ -181,6 +187,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Open-Meteo и Copernicus Atmosphere (CAMS)"
                 AppLanguage.VIETNAMESE -> "Open-Meteo & Dịch vụ Giám sát Khí quyển Copernicus (CAMS)"
                 AppLanguage.ENGLISH -> "Open-Meteo & Copernicus Atmosphere (CAMS)"
+                else -> "Open-Meteo & Copernicus Atmosphere (CAMS)"
             }
             sourceSubtitle = when (language) {
                 AppLanguage.JAPANESE -> "世界気象機関 (WMO) 基準 紫外線放射モデル"
@@ -193,6 +200,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Модель солнечной УФ-радиации по стандарту ВМО (WMO)"
                 AppLanguage.VIETNAMESE -> "Mô hình bức xạ tia UV mặt trời chuẩn WMO"
                 AppLanguage.ENGLISH -> "WMO-Standard Solar UV Radiation Model"
+                else -> "WMO-Standardní model slunečního UV záření"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "太陽高度角、成層圏オゾン全量、雲量、エアロゾル光学的厚さから、世界保健機関 (WHO) / WMO ガイドラインに基づき地上到達UVインデックスを算出しています。"
@@ -205,6 +213,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Рассчитывает приземный УФ-индекс по рекомендациям ВОЗ/ВМО с учётом зенитного угла Солнца, общего содержания озона и ослабления облачностью."
                 AppLanguage.VIETNAMESE -> "Tính toán chỉ số UV bề mặt theo hướng dẫn của WHO/WMO, dựa trên góc thiên đỉnh mặt trời, tổng lượng tầng ôzôn và mức suy giảm do mây."
                 AppLanguage.ENGLISH -> "Calculates surface erythemal UV index according to WHO/WMO guidelines, factoring solar zenith angle, total column ozone, and cloud attenuation."
+                else -> "Vypočítává povrchový erytémový UV index podle směrnic WHO/WMO s faktorem slunečního zenitového úhlu, celkového sloupcového ozónu a zeslabení oblačnosti."
             }
         }
 
@@ -220,6 +229,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Copernicus (CAMS) и Open-Meteo Air Quality"
                 AppLanguage.VIETNAMESE -> "Copernicus (CAMS) & Open-Meteo Air Quality"
                 AppLanguage.ENGLISH -> "Copernicus (CAMS) & Open-Meteo Air Quality"
+                else -> "Copernicus (CAMS) & Open-Meteo Air Quality"
             }
             sourceSubtitle = when (language) {
                 AppLanguage.JAPANESE -> "全球大気化学輸送モデル ＆ 地上観測統合解析"
@@ -232,6 +242,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Глобальный анализ химического переноса в атмосфере"
                 AppLanguage.VIETNAMESE -> "Phân tích vận chuyển hóa học khí quyển toàn cầu"
                 AppLanguage.ENGLISH -> "Global Atmospheric Chemistry Transport Analysis"
+                else -> "Analýza transportu globální chemické chemie"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "微小粒子状物質 (PM2.5 / PM10)、二酸化窒素 (NO2)、オゾン (O3) の多層大気シミュレーションと地質観測値を統合し、米国AQIおよび欧州大気質指標をリアルタイム算出しています。"
@@ -244,6 +255,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Объединяет многослойное химико-транспортное моделирование с наземными наблюдениями для PM2.5, PM10, NO2 и приземного озона."
                 AppLanguage.VIETNAMESE -> "Kết hợp mô hình hóa học khí quyển đa tầng với quan trắc mặt đất cho PM2.5, PM10, NO2 và ôzôn tầng mặt."
                 AppLanguage.ENGLISH -> "Integrates multi-layer chemistry transport modeling with ground observations for PM2.5, PM10, NO2, and surface ozone."
+                else -> "Integruje vícevrstvé modelování chemického transportu s pozemním pozorováním PM2,5, PM10, NO2 a povrchového ozonu."
             }
         }
 
@@ -260,6 +272,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Измерения JMA AMeDAS и термодинамический анализ"
                     AppLanguage.VIETNAMESE -> "Quan trắc JMA AMeDAS & Phân tích nhiệt động học"
                     AppLanguage.ENGLISH -> "JMA AMeDAS Measurements & Thermodynamic Analysis"
+                    else -> "JMA AMeDAS měření a termodynamická analýza"
                 }
                 isUs -> when (language) {
                     AppLanguage.JAPANESE -> "米国海洋大気庁 (NOAA) / NWS 地上湿度観測"
@@ -272,6 +285,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Наземные станции влажности NOAA / NWS"
                     AppLanguage.VIETNAMESE -> "Trạm đo độ ẩm bề mặt NOAA / NWS"
                     AppLanguage.ENGLISH -> "NOAA / NWS Surface Humidity Stations"
+                    else -> "NOAA / NWS stanice pro povrchovou vlhkost"
                 }
                 else -> when (language) {
                     AppLanguage.JAPANESE -> "Open-Meteo 気象観測網 ＆ ECMWF 数値解析"
@@ -284,6 +298,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Приземный анализ Open-Meteo и ECMWF"
                     AppLanguage.VIETNAMESE -> "Phân tích bề mặt Open-Meteo & ECMWF"
                     AppLanguage.ENGLISH -> "Open-Meteo & ECMWF Surface Analysis"
+                    else -> "Open-Meteo a ECMWF povrchová analýza"
                 }
             }
             sourceSubtitle = when (language) {
@@ -297,6 +312,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Относительная влажность, точка росы и индекс сухости (абсолютная влажность)"
                 AppLanguage.VIETNAMESE -> "Độ ẩm tương đối, điểm sương & Chỉ số khô hanh (độ ẩm tuyệt đối)"
                 AppLanguage.ENGLISH -> "Relative Humidity, Dew Point & Dryness Score (Volumetric Humidity)"
+                else -> "Skóre relativní vlhkosti, rosného bodu a sucha (objemová vlhkost)"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "地上観測の相対湿度・気温・風速をもとに、マグナス・テテンス式で露点温度と容積絶対湿度（g/m³）を導出しています。乾燥スコア（0〜100）は容積絶対湿度による基礎点（最大80点）に風速補正と相対湿度補正を加減算して算出しています。"
@@ -309,6 +325,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Сочетает приземную относительную влажность, температуру и скорость ветра по формуле Магнуса–Тетенса для расчёта точки росы и абсолютной влажности (г/м³). Индекс сухости (0–100) объединяет базу абсолютной влажности (до 80) с поправками на ветер и влажность."
                 AppLanguage.VIETNAMESE -> "Kết hợp độ ẩm tương đối, nhiệt độ và tốc độ gió bề mặt theo công thức Magnus-Tetens để tính điểm sương và độ ẩm tuyệt đối theo thể tích (g/m³). Chỉ số khô hanh (0–100) tổng hợp điểm cơ sở theo độ ẩm tuyệt đối (tối đa 80 điểm) cùng hiệu chỉnh gió và độ ẩm tương đối."
                 AppLanguage.ENGLISH -> "Combines surface relative humidity, temperature, and wind speed using the Magnus-Tetens formulation to derive dew point and volumetric absolute humidity (g/m³). The Dryness Score (0–100) blends a volumetric humidity base (up to 80 pts) with wind and relative humidity corrections."
+                else -> "Kombinuje povrchovou relativní vlhkost, teplotu a rychlost větru pomocí složení Magnus-Tetens k odvození rosného bodu a objemové absolutní vlhkosti (g/m³). Skóre suchosti (0–100) kombinuje objemovou vlhkost (až 80 bodů) s korekcemi větru a relativní vlhkosti."
             }
         }
 
@@ -324,6 +341,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Расчёты положения Солнца NOAA"
                 AppLanguage.VIETNAMESE -> "Tính toán vị trí Mặt Trời NOAA"
                 AppLanguage.ENGLISH -> "NOAA Solar Position Calculations"
+                else -> "Výpočty polohy Slunce NOAA"
             }
             sourceSubtitle = when (language) {
                 AppLanguage.JAPANESE -> "緯度経度・太陽高度角・大気差（約34'）補正"
@@ -336,6 +354,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Местная солнечная геометрия и атмосферная рефракция (~34')"
                 AppLanguage.VIETNAMESE -> "Hình học mặt trời cục bộ & khúc xạ khí quyển (~34')"
                 AppLanguage.ENGLISH -> "Local Solar Geometry & Atmospheric Refraction (~34')"
+                else -> "Lokální sluneční geometrie a atmosférický lom (~34')"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "観測地点の緯度経度・タイムゾーンからNOAA太陽位置方程式と大気差補正（約34分角）をもとに、日の出・日の入り時刻および昼の長さ（日照時間）を高精度に算出しています。"
@@ -348,6 +367,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Вычисляется по местным координатам и часовому поясу с помощью уравнений положения Солнца NOAA с учётом атмосферной рефракции (~34 угл. мин) для точного расчёта восхода, заката и длины дня."
                 AppLanguage.VIETNAMESE -> "Được tính từ tọa độ và múi giờ địa phương bằng phương trình vị trí Mặt Trời của NOAA có hiệu chỉnh khúc xạ khí quyển (~34 phút cung) để xác định chính xác giờ bình minh, hoàng hôn và thời lượng ban ngày."
                 AppLanguage.ENGLISH -> "Computed from local coordinates and time zone using NOAA solar position equations with atmospheric refraction (~34 arcmin) to determine sunrise, sunset, and daylight duration."
+                else -> "Vypočítáno z místních souřadnic a časového pásma pomocí rovnic polohy Slunce NOAA s atmosférickým lomem (~34 arcmin) k určení východu, západu a trvání denního světla."
             }
         }
 
@@ -363,6 +383,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Лунные эфемериды на устройстве (Meeus / USNO)"
                 AppLanguage.VIETNAMESE -> "Lịch thiên văn Mặt Trăng trên thiết bị (Meeus / USNO)"
                 AppLanguage.ENGLISH -> "On-Device Lunar Ephemeris (Meeus / USNO)"
+                else -> "Lunární efemeridy na zařízení (Meeus / USNO)"
             }
             sourceSubtitle = when (language) {
                 AppLanguage.JAPANESE -> "月黄経摂動・地平視差・月視半径・大気差（34'）補正"
@@ -375,6 +396,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Эклиптические возмущения, параллакс и рефракция (34')"
                 AppLanguage.VIETNAMESE -> "Nhiễu loạn hoàng đạo, thị sai chân trời & khúc xạ (34')"
                 AppLanguage.ENGLISH -> "Lunar Ecliptic Perturbations, Parallax & Refraction (34')"
+                else -> "Lunární ekliptické poruchy, paralaxa a lom (34')"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "観測地点の緯度経度と現地タイムゾーンから、月の黄経・黄緯・地平視差・視半径・大気差補正をもとに月の出・月の入り時刻、見かけ高度、月齢・輝面比を端末内でリアルタイム演算しています。"
@@ -387,6 +409,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Рассчитывает локально на устройстве время восхода и захода Луны, видимую высоту, возраст и освещённость по координатам с учётом возмущений, горизонтального параллакса и рефракции."
                 AppLanguage.VIETNAMESE -> "Tính toán trực tiếp trên thiết bị thời điểm trăng mọc, trăng lặn, độ cao biểu kiến, tuổi trăng và độ chiếu sáng từ tọa độ địa phương có xét đến nhiễu loạn quỹ đạo, thị sai chân trời và khúc xạ khí quyển."
                 AppLanguage.ENGLISH -> "Computes local moonrise, moonset, apparent altitude, lunar age, and illumination directly on-device from location coordinates using lunar perturbations, horizontal parallax, and atmospheric refraction."
+                else -> "Vypočítá místní východ Měsíce, západ Měsíce, zdánlivou výšku, stáří Měsíce a osvětlení přímo na zařízení ze souřadnic polohy pomocí měsíčních poruch, horizontální paralaxy a atmosférického lomu."
             }
         }
 
@@ -403,6 +426,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Барометрические наблюдения JMA AMeDAS"
                     AppLanguage.VIETNAMESE -> "Quan trắc khí áp JMA AMeDAS"
                     AppLanguage.ENGLISH -> "JMA AMeDAS Barometric Observations"
+                    else -> "JMA AMeDAS Barometrická pozorování"
                 }
                 isUs -> when (language) {
                     AppLanguage.JAPANESE -> "米海洋大気庁 (NOAA) / NWS 気圧観測網"
@@ -415,6 +439,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Барометрические станции NOAA / NWS"
                     AppLanguage.VIETNAMESE -> "Trạm đo khí áp NOAA / NWS"
                     AppLanguage.ENGLISH -> "NOAA / NWS Barometric Stations"
+                    else -> "Barometrické stanice NOAA / NWS"
                 }
                 else -> when (language) {
                     AppLanguage.JAPANESE -> "Open-Meteo 気圧モデル ＆ ECMWF IFS 大気循環"
@@ -427,6 +452,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Модели приземного давления Open-Meteo и ECMWF"
                     AppLanguage.VIETNAMESE -> "Mô hình khí áp bề mặt Open-Meteo & ECMWF"
                     AppLanguage.ENGLISH -> "Open-Meteo & ECMWF Surface Pressure Models"
+                    else -> "Modely povrchového tlaku Open-Meteo a ECMWF"
                 }
             }
             sourceSubtitle = when (language) {
@@ -440,6 +466,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Давление на уровне моря по стандарту ISA (MSLP)"
                 AppLanguage.VIETNAMESE -> "Khí áp mực nước biển trung bình chuẩn ISA (MSLP)"
                 AppLanguage.ENGLISH -> "ISA-Standard Mean Sea Level Pressure (MSLP)"
+                else -> "ISA-Standard Mean Sea Level Pressure (MSLP)"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "地上気圧センサー実測値に観測地点の標高差補正を行い、国際標準大気 (ISA) モデルに基づいて海面気圧 (hPa) を算出しています。"
@@ -452,6 +479,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Показания барометров, скорректированные с учётом высоты станции по Международной стандартной атмосфере (ISA), для приведения к уровню моря."
                 AppLanguage.VIETNAMESE -> "Số đo từ cảm biến khí áp được hiệu chỉnh theo độ cao trạm dựa trên Khí quyển Tiêu chuẩn Quốc tế (ISA) để tính khí áp mực nước biển (MSLP)."
                 AppLanguage.ENGLISH -> "Sensor measurements adjusted for station elevation according to the International Standard Atmosphere to produce MSLP."
+                else -> "Senzorová měření upravená pro nadmořskou výšku stanice podle mezinárodní standardní atmosféry pro vytvoření MSLP."
             }
         }
 
@@ -468,6 +496,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Авиационные станции JMA и Open-Meteo"
                     AppLanguage.VIETNAMESE -> "Trạm khí tượng hàng không JMA & Open-Meteo"
                     AppLanguage.ENGLISH -> "JMA Aviation Stations & Open-Meteo"
+                    else -> "JMA letecké stanice a Open-Meteo"
                 }
                 isUs -> when (language) {
                     AppLanguage.JAPANESE -> "米航空気象 METAR 視程観測 ＆ NOAA / NWS"
@@ -480,6 +509,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Авиационная видимость METAR и NOAA / NWS"
                     AppLanguage.VIETNAMESE -> "Tầm nhìn hàng không METAR & NOAA / NWS"
                     AppLanguage.ENGLISH -> "Aviation METAR Visibility & NOAA / NWS"
+                    else -> "Viditelnost letectví METAR & NOAA / NWS"
                 }
                 else -> when (language) {
                     AppLanguage.JAPANESE -> "Open-Meteo 高解像度気象予報モデル (ECMWF)"
@@ -492,6 +522,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Высокоточная видимость Open-Meteo (ECMWF)"
                     AppLanguage.VIETNAMESE -> "Tầm nhìn độ phân giải cao Open-Meteo (ECMWF)"
                     AppLanguage.ENGLISH -> "Open-Meteo High-Resolution Visibility (ECMWF)"
+                    else -> "Open-Meteo Viditelnost ve vysokém rozlišení (ECMWF)"
                 }
             }
             sourceSubtitle = when (language) {
@@ -505,6 +536,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Трансмиссометр по стандарту ИКАО и аэрозольное ослабление"
                 AppLanguage.VIETNAMESE -> "Máy đo độ truyền sáng chuẩn ICAO & suy giảm do khí dung"
                 AppLanguage.ENGLISH -> "ICAO Standard Transmissometer & Aerosol Extinction"
+                else -> "Standardní transmisometr ICAO a extinkce aerosolu"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "地上透過度計（トランスミッソメーター）による実測値と、相対湿度・大気粒子消散係数を加味した水平有効視程（km）を表示しています。"
@@ -517,6 +549,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Рассчитывает эффективную горизонтальную видимость у земли по данным трансмиссометра, относительной влажности и аэрозольного ослабления."
                 AppLanguage.VIETNAMESE -> "Tính toán tầm nhìn ngang hiệu dụng trên mặt đất dựa trên số đo máy truyền sáng, độ ẩm tương đối và mức suy giảm do hạt khí dung."
                 AppLanguage.ENGLISH -> "Calculates effective horizontal ground visibility based on transmissometer measurements, relative humidity, and aerosol extinction."
+                else -> "Vypočítá efektivní horizontální viditelnost na základě transmisometrických měření, relativní vlhkosti a extinkce aerosolu."
             }
         }
 
@@ -533,6 +566,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Осадкомеры JMA AMeDAS и высокоточный nowcast"
                     AppLanguage.VIETNAMESE -> "Trạm đo mưa JMA AMeDAS & Dự báo tức thời độ phân giải cao"
                     AppLanguage.ENGLISH -> "JMA AMeDAS Rain Gauges & High-Res Nowcast"
+                    else -> "Srážkoměry JMA AMeDAS & High-Res Nowcast"
                 }
                 isUs -> when (language) {
                     AppLanguage.JAPANESE -> "米海洋大気庁 (NOAA) / NWS ドップラーレーダー網 (MRMS)"
@@ -545,6 +579,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Доплеровские радары NOAA / NWS и сеть MRMS"
                     AppLanguage.VIETNAMESE -> "Radar Doppler NOAA / NWS & Mạng lưới MRMS"
                     AppLanguage.ENGLISH -> "NOAA / NWS Doppler Radar & MRMS Network"
+                    else -> "NOAA / NWS Dopplerův radar a síť MRMS"
                 }
                 else -> when (language) {
                     AppLanguage.JAPANESE -> "Open-Meteo 降水シミュレーション ＆ ECMWF 予報"
@@ -557,6 +592,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Радар Open-Meteo и численные модели осадков"
                     AppLanguage.VIETNAMESE -> "Radar Open-Meteo & Mô hình số dự báo mưa"
                     AppLanguage.ENGLISH -> "Open-Meteo Radar & Numerical Precipitation Models"
+                    else -> "Otevřený meteorologický radar a numerické modely srážek"
                 }
             }
             sourceSubtitle = when (language) {
@@ -570,6 +606,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Данные осадкомеров и высокоточный радарный синтез"
                 AppLanguage.VIETNAMESE -> "Đo lượng mưa trực tiếp & Tổng hợp radar độ phân giải cao"
                 AppLanguage.ENGLISH -> "Gauge Measurements & High-Resolution Radar Synthesis"
+                else -> "Měření a radarová syntéza s vysokým rozlišením"
             }
             sourceDetail = when {
                 isJapan -> when (language) {
@@ -583,6 +620,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Сочетает прямые показания челночных осадкомеров со сверхкраткосрочным анализом доплеровских радаров."
                     AppLanguage.VIETNAMESE -> "Kết hợp số đo lượng mưa trực tiếp từ vũ kế gầu lật với phân tích dự báo tức thời bằng radar Doppler."
                     AppLanguage.ENGLISH -> "Direct precipitation metrics measured by tipping-bucket rain gauges synthesized with Doppler radar nowcasts."
+                    else -> "Přímé metriky srážek měřené srážkoměry s výklopnými kbelíky syntetizovanými s Dopplerovým radarem nowcast."
                 }
                 else -> when (language) {
                     AppLanguage.JAPANESE -> "地上雨量観測計網と衛星降水観測アルゴリズムによる高精度数値予報データです。"
@@ -595,6 +633,7 @@ fun DetailDataSourceCard(
                     AppLanguage.RUSSIAN -> "Интегрированные сети наземных осадкомеров и алгоритмы оценки осадков по спутниковым радарам."
                     AppLanguage.VIETNAMESE -> "Tích hợp mạng lưới trạm đo mưa mặt đất và thuật toán ước lượng mưa từ radar vệ tinh."
                     AppLanguage.ENGLISH -> "Integrated ground rain gauge networks and satellite-derived radar precipitation algorithms."
+                    else -> "Integrované sítě pozemních srážkoměrů a radarové srážkové algoritmy odvozené ze satelitu."
                 }
             }
         }
@@ -611,6 +650,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Модель ощущаемой температуры (AT) австралийского BOM"
                 AppLanguage.VIETNAMESE -> "Mô hình nhiệt độ cảm nhận (AT) của BOM Úc"
                 AppLanguage.ENGLISH -> "Australian BOM Apparent Temperature (AT) Model"
+                else -> "Australský model kusovníku zdánlivé teploty (AT)."
             }
             sourceSubtitle = when (language) {
                 AppLanguage.JAPANESE -> "気温・相対湿度・風冷指数の総合熱力学算出"
@@ -623,6 +663,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Температура воздуха, давление пара и ветро-холодовой индекс"
                 AppLanguage.VIETNAMESE -> "Kết hợp nhiệt độ môi trường, áp suất hơi nước & gió lạnh"
                 AppLanguage.ENGLISH -> "Combined Ambient, Vapor Pressure & Wind Chill"
+                else -> "Kombinované prostředí, tlak par a chlazení větru"
             }
             sourceDetail = when (language) {
                 AppLanguage.JAPANESE -> "オーストラリア気象局 (BOM) 開発のApparent Temperature公式を採用し、実測気温・水蒸気圧（湿度）・地上風速による人体の熱放散・体感負荷を正確に算出しています。"
@@ -635,6 +676,7 @@ fun DetailDataSourceCard(
                 AppLanguage.RUSSIAN -> "Рассчитывается по формуле ощущаемой температуры (Apparent Temperature) Бюро метеорологии Австралии с учётом температуры, влажности и ветра."
                 AppLanguage.VIETNAMESE -> "Tính toán theo công thức Nhiệt độ cảm nhận của Cục Khí tượng Úc (BOM), kết hợp nhiệt độ không khí, áp suất hơi nước (độ ẩm) và hiệu ứng gió lạnh."
                 AppLanguage.ENGLISH -> "Derived using the Australian Bureau of Meteorology Apparent Temperature formulation, factoring temperature, humidity vapor pressure, and wind chill."
+                else -> "Odvozeno pomocí formulace zdánlivé teploty od Australského úřadu pro meteorologii, faktoringové teploty, tlaku par vlhkosti a chladu větru."
             }
         }
     }
@@ -650,6 +692,7 @@ fun DetailDataSourceCard(
         AppLanguage.RUSSIAN -> "Источник данных и методика"
         AppLanguage.VIETNAMESE -> "Nguồn dữ liệu & Phương pháp"
         AppLanguage.ENGLISH -> "Data Source & Methodology"
+        else -> "Zdroj dat a metodika"
     }
 
     val verifiedBadge = when (language) {
@@ -663,6 +706,7 @@ fun DetailDataSourceCard(
         AppLanguage.RUSSIAN -> "Официальный источник"
         AppLanguage.VIETNAMESE -> "Nguồn chính thức đã xác minh"
         AppLanguage.ENGLISH -> "Verified Official Source"
+        else -> "Ověřený oficiální zdroj"
     }
 
     val updatedText = when (language) {
@@ -676,6 +720,7 @@ fun DetailDataSourceCard(
         AppLanguage.RUSSIAN -> "Наблюдение: ${weather?.lastUpdatedTime ?: "В реальном времени"}"
         AppLanguage.VIETNAMESE -> "Quan trắc: ${weather?.lastUpdatedTime ?: "Trực tiếp"}"
         AppLanguage.ENGLISH -> "Observed: ${weather?.lastUpdatedTime ?: "Live"}"
+        else -> "Observed: ${weather?.lastUpdatedTime ?: "Live"}"
     }
 
     Card(

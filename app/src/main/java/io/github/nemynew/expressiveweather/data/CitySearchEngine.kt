@@ -625,6 +625,7 @@ object CitySearchEngine {
             AppLanguage.RUSSIAN -> Locale.forLanguageTag("ru-RU")
             AppLanguage.VIETNAMESE -> Locale.forLanguageTag("vi-VN")
             AppLanguage.JAPANESE -> Locale.JAPAN
+            else -> Locale.US
         }
         val primaryGeocoder = Geocoder(context, primaryLocale)
         val enGeocoder = Geocoder(context, Locale.US)
@@ -660,6 +661,7 @@ object CitySearchEngine {
                             AppLanguage.RUSSIAN -> "Неизвестно"
                             AppLanguage.VIETNAMESE -> "Không rõ"
                             AppLanguage.JAPANESE -> "日本"
+                            else -> "Neznámý"
                         }
                         val localCountry = addr.countryName ?: (addr.adminArea ?: defaultCountry)
                         val enCountry = when (addr.countryCode) {
@@ -749,6 +751,7 @@ object CitySearchEngine {
             AppLanguage.RUSSIAN -> "Неизвестное место"
             AppLanguage.VIETNAMESE -> "Vị trí không xác định"
             AppLanguage.JAPANESE -> "不明な地域"
+            else -> "Neznámý"
         }
         return addr.locality
             ?: addr.subLocality
@@ -779,6 +782,7 @@ object CitySearchEngine {
             AppLanguage.RUSSIAN -> "ru"
             AppLanguage.VIETNAMESE -> "vi"
             AppLanguage.JAPANESE -> "ja"
+            else -> "en"
         }
 
         val jobs = queriesToTry.map { q ->

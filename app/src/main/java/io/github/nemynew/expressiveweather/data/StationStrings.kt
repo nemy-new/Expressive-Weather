@@ -72,10 +72,76 @@ data class StationStrings(
     val viewDetails: String = "View station details"
 )
 
+
+private val czech = StationStrings(
+    title = "Moje stanice",
+    settingsSubtitle = "Osobní meteostanice přes cloud Ecowitt",
+    sourceName = "Ecowitt / WSView Plus",
+    applicationKey = "Aplikační klíč",
+    apiKey = "API klíč",
+    macAddress = "MAC adresa stanice",
+    macInvalid = "Zadejte MAC adresu ve formátu AA:BB:CC:DD:EE:FF",
+    showKeys = "Zobrazit klíče",
+    hideKeys = "Skrýt klíče",
+    refreshInterval = "Interval obnovení stanice",
+    refreshIntervalSubtitle = "Nikdy rychleji, než stanice odesílá data",
+    enabled = "Zobrazit moji stanici",
+    enabledSubtitle = "Zobrazovat údaje stanice na domovské obrazovce a widgetech",
+    testConnection = "Otestovat připojení",
+    testing = "Testuji připojení…",
+    testSuccess = "Připojení funguje",
+    save = "Uložit",
+    saved = "Nastavení stanice uloženo",
+    remove = "Odebrat stanici",
+    removeConfirm = "Odebrat uložené klíče stanice?",
+    credentialsRequired = "Aplikační klíč, API klíč a MAC jsou povinné",
+    errorInvalidCredentials = "Aplikační klíč nebo API klíč je neplatný.",
+    errorInvalidApiKey = "API klíč je neplatný.",
+    errorInvalidMac = "MAC adresa je neplatná.",
+    errorInvalidParameter = "Ecowitt odmítl jeden z parametrů požadavku.",
+    errorPermission = "Tento účet nemá oprávnění číst tuto stanici.",
+    errorNetwork = "Nepodařilo se spojit s Ecowitt. Zkontrolujte připojení.",
+    errorTimeout = "Připojení k Ecowitt vypršelo.",
+    errorEmpty = "Stanice nevrátila žádná data. Zkontrolujte, zda je online a odesílá data.",
+    errorRateLimited = "Dosažen limit požadavků Ecowitt. Zkuste to za minutu.",
+    errorServer = "Ecowitt je dočasně nedostupný.",
+    errorParse = "Odpověď stanice nelze přečíst.",
+    errorUnknown = "Údaje stanice nelze přečíst.",
+    notConfigured = "Přidejte klíče stanice pro zobrazení živých údajů.",
+    updatedJustNow = "Aktualizováno právě teď",
+    updatedAgo = { age -> "Aktualizováno před $age" },
+    stale = "Údaje stanice jsou zastaralé",
+    label = "Stanice",
+    outdoor = "Venku",
+    indoor = "Uvnitř",
+    temperature = "Teplota",
+    feelsLike = "Pocitově",
+    dewPoint = "Rosný bod",
+    humidity = "Vlhkost",
+    wind = "Vítr",
+    windGust = "Nárazy",
+    direction = "Směr",
+    pressure = "Tlak",
+    relativePressure = "Relativní",
+    absolutePressure = "Absolutní",
+    rain = "Srážky",
+    rainRate = "Intenzita srážek",
+    rainHourly = "Za poslední hodinu",
+    rainDaily = "Dnes",
+    uv = "UV index",
+    solar = "Sluneční záření",
+    lastObservation = "Poslední měření",
+    noData = "Zatím žádná data stanice",
+    refreshNow = "Obnovit stanici",
+    sourceInfo = "Ecowitt Device Data API · data z vaší vlastní stanice",
+    viewDetails = "Zobrazit podrobnosti stanice"
+)
+
 object StationStringsProvider {
     private val english = StationStrings()
 
     fun get(language: AppLanguage): StationStrings = when (language) {
+        AppLanguage.CZECH -> czech
         else -> english
     }
 }

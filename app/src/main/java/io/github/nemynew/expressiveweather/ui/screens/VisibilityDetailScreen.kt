@@ -161,6 +161,7 @@ fun VisibilityDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "水平能見度"
                             AppLanguage.JAPANESE -> "水平視程 (見通し距離)"
                             AppLanguage.VIETNAMESE -> "Tầm nhìn ngang"
+                            else -> "Horizontální viditelnost"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -264,6 +265,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "國際航空氣象 (ICAO) 能見度分級"
                         AppLanguage.JAPANESE -> "国際航空気象（ICAO）の視程階級"
                         AppLanguage.VIETNAMESE -> "Tiêu chuẩn tầm nhìn quốc tế (ICAO)"
+                        else -> "Mezinárodní standardy viditelnosti (ICAO)"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -280,6 +282,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.SIMPLIFIED_CHINESE -> "10 公里以上"
                         AppLanguage.TRADITIONAL_CHINESE -> "10 公里以上"
                         AppLanguage.JAPANESE -> "10 km 以上"
+                        AppLanguage.CZECH -> "≥ 10 km"
                     },
                     label = when (language) {
                         AppLanguage.ENGLISH -> "Excellent (Clear)"
@@ -292,6 +295,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "極佳 (通透清晰)"
                         AppLanguage.JAPANESE -> "極めて良好 (クリア)"
                         AppLanguage.VIETNAMESE -> "Xuất sắc (Quang đãng)"
+                        else -> "Vynikající (Jasné)"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> "Distant landmarks, horizons, and terrain outlines are crystal clear."
@@ -304,6 +308,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "遠景地平線與地標輪廓分明，視野極為開闊清晰。"
                         AppLanguage.JAPANESE -> "遠方の山々や建造物まで輪郭がくっきりと見渡せます。"
                         AppLanguage.VIETNAMESE -> "Các địa danh xa, đường chân trời và địa hình hiển thị rõ nét."
+                        else -> "Vzdálené orientační body, horizonty a obrysy terénu jsou křišťálově čisté."
                     },
                     isActive = visibilityKm >= 10.0
                 )
@@ -315,6 +320,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.SIMPLIFIED_CHINESE -> "4 ～ 10 公里"
                         AppLanguage.TRADITIONAL_CHINESE -> "4 ～ 10 公里"
                         AppLanguage.JAPANESE -> "4 〜 10 km"
+                        AppLanguage.CZECH -> "4 – 10 km"
                     },
                     label = when (language) {
                         AppLanguage.ENGLISH -> "Good (Normal)"
@@ -327,6 +333,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "良好 (正常)"
                         AppLanguage.JAPANESE -> "良好 (通常)"
                         AppLanguage.VIETNAMESE -> "Tốt (Bình thường)"
+                        else -> "Dobré (normální)"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> "Standard visibility; road travel and daily outdoor navigation are fully uninhibited."
@@ -339,6 +346,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "標準常規視野，對日常出行、通勤與道路駕駛毫無妨礙。"
                         AppLanguage.JAPANESE -> "日常的な移動や運転に支障のない標準的な視界です。"
                         AppLanguage.VIETNAMESE -> "Tầm nhìn tiêu chuẩn; việc đi lại và sinh hoạt ngoài trời hoàn toàn thuận lợi."
+                        else -> "Standardní viditelnost; cestování po silnici a každodenní venkovní navigace jsou zcela bez zábran."
                     },
                     isActive = visibilityKm >= 4.0 && visibilityKm < 10.0
                 )
@@ -350,6 +358,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.SIMPLIFIED_CHINESE -> "1 ～ 4 公里"
                         AppLanguage.TRADITIONAL_CHINESE -> "1 ～ 4 公里"
                         AppLanguage.JAPANESE -> "1 〜 4 km"
+                        AppLanguage.CZECH -> "1 – 4 km"
                     },
                     label = when (language) {
                         AppLanguage.ENGLISH -> "Moderate (Haze / Rain)"
@@ -362,6 +371,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "輕度受限 (微霧/降雨)"
                         AppLanguage.JAPANESE -> "やや不良 (もや・降水)"
                         AppLanguage.VIETNAMESE -> "Trung bình (Mù nhẹ / Mưa)"
+                        else -> "Střední (opar / déšť)"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> "Distant scenery partially veiled by light mist, airborne particles, or rainfall."
@@ -374,6 +384,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "受輕霧、微粒或降雨影響，遠距離視野稍顯灰白朦朧。"
                         AppLanguage.JAPANESE -> "雨やもや、微小粒子等により遠景がかすんで見えます。"
                         AppLanguage.VIETNAMESE -> "Cảnh vật ở xa bị che mờ một phần bởi sương nhẹ, bụi mịn hoặc mưa."
+                        else -> "Vzdálené scenérie částečně zahalené lehkou mlhou, částicemi ve vzduchu nebo deštěm."
                     },
                     isActive = visibilityKm >= 1.0 && visibilityKm < 4.0
                 )
@@ -385,6 +396,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.SIMPLIFIED_CHINESE -> "1 公里以下"
                         AppLanguage.TRADITIONAL_CHINESE -> "1 公里以下"
                         AppLanguage.JAPANESE -> "1 km 未満"
+                        AppLanguage.CZECH -> "< 1 km"
                     },
                     label = when (language) {
                         AppLanguage.ENGLISH -> "Poor (Fog / Heavy Rain)"
@@ -397,6 +409,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "視界不良 (大霧預警)"
                         AppLanguage.JAPANESE -> "視界不良 (霧・濃霧)"
                         AppLanguage.VIETNAMESE -> "Kém (Sương mù / Mưa lớn)"
+                        else -> "Špatné (mlha / silný déšť)"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> "Severely restricted forward view. Reduce speed and use low-beam headlights."
@@ -409,6 +422,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "前方可視距離受限。行車外出務必減速慢行並開啟近光燈或霧燈。"
                         AppLanguage.JAPANESE -> "前方見通しが悪化。車の運転時はライト点灯と減速が必要です。"
                         AppLanguage.VIETNAMESE -> "Tầm nhìn phía trước bị hạn chế nghiêm trọng. Hãy giảm tốc độ và bật đèn chiếu gần."
+                        else -> "Silně omezený výhled dopředu. Snižte rychlost a používejte potkávací světla."
                     },
                     isActive = visibilityKm < 1.0
                 )
@@ -444,6 +458,7 @@ fun VisibilityDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "出行與戶外活動建議"
                             AppLanguage.JAPANESE -> "移動・活動への影響"
                             AppLanguage.VIETNAMESE -> "Di chuyển & Hoạt động ngoài trời"
+                            else -> "Cestování a outdoorové aktivity"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -466,6 +481,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "車輛駕駛與交通"
                         AppLanguage.JAPANESE -> "自動車の運転"
                         AppLanguage.VIETNAMESE -> "An toàn lái xe"
+                        else -> "Bezpečnost jízdy"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> if (visibilityKm >= 5.0)
@@ -508,6 +524,10 @@ fun VisibilityDetailScreen(
                             "Tầm nhìn trên đường rõ ràng; có thể yên tâm lái xe trong điều kiện bình thường."
                         else
                             "Tầm nhìn hạn chế: giữ khoảng cách an toàn rộng hơn và bật đèn pha sớm."
+                        else -> if (visibilityKm >= 5.0)
+                            "Road visibility is clear; drive with confidence under standard conditions."
+                        else
+                            "Reduced view: maintain generous following distance and illuminate headlights."
                     }
                 )
                 VisAdviceRow(
@@ -523,6 +543,7 @@ fun VisibilityDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "景觀與高台遠眺"
                         AppLanguage.JAPANESE -> "展望・風景の眺望"
                         AppLanguage.VIETNAMESE -> "Ngắm cảnh & Đường chân trời"
+                        else -> "Scénické a Horizontální výhledy"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> if (visibilityKm >= 10.0)
@@ -565,6 +586,10 @@ fun VisibilityDetailScreen(
                             "Điều kiện tuyệt vời để ngắm toàn cảnh từ đài quan sát, tòa tháp và đỉnh núi."
                         else
                             "Đường chân trời ở xa có thể bị mờ nhẹ do hơi ẩm trong không khí."
+                        else -> if (visibilityKm >= 10.0)
+                            "Superb conditions for panoramic viewpoints, towers, and mountain lookouts."
+                        else
+                            "Distant horizons may be obscured or faded by atmospheric moisture."
                     }
                 )
             }
@@ -663,6 +688,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "視野極佳"
                 AppLanguage.JAPANESE -> "見通し極めて良好"
                 AppLanguage.VIETNAMESE -> "Trong vắt"
+                else -> "Křišťálově čisté"
             },
             palette.severity(0).accent,
             when (language) {
@@ -676,6 +702,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "極度通透澄澈的視野，毫無遮擋直至地平線。"
                 AppLanguage.JAPANESE -> "遠くの地平線まで遮るもののない、澄み切ったクリアな視界が広がっています。"
                 AppLanguage.VIETNAMESE -> "Tầm nhìn hoàn toàn thông thoáng, trải dài đến tận chân trời."
+                else -> "Zcela neomezená viditelnost sahá až k nejvzdálenějšímu horizontu."
             }
         )
         km >= 4.0 -> Triple(
@@ -690,6 +717,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "能見度良好"
                 AppLanguage.JAPANESE -> "良好"
                 AppLanguage.VIETNAMESE -> "Tầm nhìn tốt"
+                else -> "Dobrá viditelnost"
             },
             palette.visibility.accent,
             when (language) {
@@ -703,6 +731,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "常規良好視野。遠處雖有輕微泛白，但不影響任何戶外活動。"
                 AppLanguage.JAPANESE -> "一般的な良好な視界です。遠景にわずかな霞が見られますが移動に支障ありません。"
                 AppLanguage.VIETNAMESE -> "Tầm nhìn rõ tiêu chuẩn. Có thể hơi mờ ở rất xa nhưng không gây cản trở."
+                else -> "Standardní jasná viditelnost. Na velké vzdálenosti se může objevit mírný zákal, ale nezpůsobuje žádné překážky."
             }
         )
         km >= 1.0 -> Triple(
@@ -717,6 +746,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "輕度朦朧"
                 AppLanguage.JAPANESE -> "ややかすむ"
                 AppLanguage.VIETNAMESE -> "Sương mù nhẹ"
+                else -> "Mírný opar"
             },
             palette.severity(2).accent,
             when (language) {
@@ -730,6 +760,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "受輕霧、懸浮微粒或降雨影響，中遠距離視程有所下降。"
                 AppLanguage.JAPANESE -> "もやや微小粒子、または降雨により見通しがやや低下しています。"
                 AppLanguage.VIETNAMESE -> "Tầm nhìn hơi giảm do sương nhẹ, độ ẩm cao hoặc mưa."
+                else -> "Viditelnost se poněkud snížila kvůli mlze, vlhkosti nebo srážkám."
             }
         )
         else -> Triple(
@@ -744,6 +775,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "視界不良 (大霧注意)"
                 AppLanguage.JAPANESE -> "視界不良 (霧注意)"
                 AppLanguage.VIETNAMESE -> "Tầm nhìn kém (Cảnh báo sương mù)"
+                else -> "Špatná viditelnost (upozornění na mlhu)"
             },
             palette.severity(3).accent,
             when (language) {
@@ -757,6 +789,7 @@ private fun getVisibilityInfo(
                 AppLanguage.TRADITIONAL_CHINESE -> "濃霧或暴雨導致1公里外難以辨認，出行需極度謹慎。"
                 AppLanguage.JAPANESE -> "霧や大雨等により1km先が見えない状況です。通行には細心の注意が必要です。"
                 AppLanguage.VIETNAMESE -> "Sương mù dày đặc hoặc mưa lớn giới hạn tầm nhìn dưới 1 km. Hãy hết sức thận trọng."
+                else -> "Silná mlha nebo intenzivní déšť omezují výhled dopředu na méně než 1 km. Dbejte mimořádné opatrnosti."
             }
         )
     }

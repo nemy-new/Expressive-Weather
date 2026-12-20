@@ -104,6 +104,7 @@ fun AirQualityDetailScreen(
         AppLanguage.PORTUGUESE -> "Índice de qualidade do ar (IQA)"
         AppLanguage.RUSSIAN -> "Индекс качества воздуха (AQI)"
         AppLanguage.VIETNAMESE -> "Chỉ số chất lượng không khí (AQI)"
+        else -> "Index kvality ovzduší (AQI)"
     }
 
     val pollutantsTitle = when (language) {
@@ -117,6 +118,7 @@ fun AirQualityDetailScreen(
         AppLanguage.PORTUGUESE -> "Principais poluentes medidos"
         AppLanguage.RUSSIAN -> "Основные загрязнители"
         AppLanguage.VIETNAMESE -> "Chỉ số chất ô nhiễm chính"
+        else -> "Měření klíčových znečišťujících látek"
     }
 
     val adviceSectionTitle = when (language) {
@@ -130,6 +132,7 @@ fun AirQualityDetailScreen(
         AppLanguage.PORTUGUESE -> "Recomendações de saúde e ar"
         AppLanguage.RUSSIAN -> "Рекомендации по здоровью"
         AppLanguage.VIETNAMESE -> "Hướng dẫn sức khỏe & chất lượng không khí"
+        else -> "Zdravotní směrnice kvality ovzduší"
     }
 
     DetailScaffold(
@@ -176,6 +179,7 @@ fun AirQualityDetailScreen(
                                 AppLanguage.PORTUGUESE -> "Mapa IQA"
                                 AppLanguage.RUSSIAN -> "Карта AQI"
                                 AppLanguage.VIETNAMESE -> "Bản đồ AQI"
+                                else -> "Mapa AQI"
                             },
                             fontFamily = GoogleSansFlex,
                             fontWeight = FontWeight.Bold,
@@ -213,6 +217,7 @@ fun AirQualityDetailScreen(
                     AppLanguage.PORTUGUESE -> "Indisponível"
                     AppLanguage.RUSSIAN -> "Нет данных"
                     AppLanguage.VIETNAMESE -> "Không có dữ liệu"
+                    else -> "Není k dispozici"
                 },
                 colorScheme.outline,
                 when (language) {
@@ -226,6 +231,7 @@ fun AirQualityDetailScreen(
                     AppLanguage.PORTUGUESE -> "Os dados de qualidade do ar não estão disponíveis no momento para este local."
                     AppLanguage.RUSSIAN -> "Данные о качестве воздуха для этого места сейчас недоступны."
                     AppLanguage.VIETNAMESE -> "Hiện không có dữ liệu quan trắc chất lượng không khí cho vị trí này."
+                    else -> "Údaje z pozorování kvality ovzduší nejsou pro tuto lokalitu v současné době k dispozici."
                 }
             )
         }
@@ -406,6 +412,7 @@ fun AirQualityDetailScreen(
                             AppLanguage.PORTUGUESE -> "50 (Bom)"
                             AppLanguage.RUSSIAN -> "50 (Хор.)"
                             AppLanguage.VIETNAMESE -> "50 (Tốt)"
+                            else -> "50 (dobré)"
                         }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(when (language) {
                             AppLanguage.JAPANESE -> "100 (普)"
@@ -418,6 +425,7 @@ fun AirQualityDetailScreen(
                             AppLanguage.PORTUGUESE -> "100 (Mod)"
                             AppLanguage.RUSSIAN -> "100 (Умер.)"
                             AppLanguage.VIETNAMESE -> "100 (TB)"
+                            else -> "100 (Mod)"
                         }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(when (language) {
                             AppLanguage.JAPANESE -> "150 (注意)"
@@ -430,6 +438,7 @@ fun AirQualityDetailScreen(
                             AppLanguage.PORTUGUESE -> "150 (Sens)"
                             AppLanguage.RUSSIAN -> "150 (Чувств.)"
                             AppLanguage.VIETNAMESE -> "150 (Nhạy cảm)"
+                            else -> "150 (Sens)"
                         }, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text("200+", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -478,6 +487,7 @@ fun AirQualityDetailScreen(
                     AppLanguage.PORTUGUESE -> "Partículas finas"
                     AppLanguage.RUSSIAN -> "Мелкие частицы"
                     AppLanguage.VIETNAMESE -> "Bụi mịn"
+                    else -> "Jemné částice"
                 }
 
                 val pm10Sub = when (language) {
@@ -491,6 +501,7 @@ fun AirQualityDetailScreen(
                     AppLanguage.PORTUGUESE -> "Partículas inaláveis"
                     AppLanguage.RUSSIAN -> "Крупные частицы"
                     AppLanguage.VIETNAMESE -> "Bụi thô hít phải"
+                    else -> "Vdechovatelné částice"
                 }
 
                 val o3Sub = when (language) {
@@ -504,6 +515,7 @@ fun AirQualityDetailScreen(
                     AppLanguage.PORTUGUESE -> "Ozônio superficial"
                     AppLanguage.RUSSIAN -> "Приземный озон"
                     AppLanguage.VIETNAMESE -> "Ozon bề mặt"
+                    else -> "Povrchový ozón"
                 }
 
                 val no2Sub = when (language) {
@@ -517,6 +529,7 @@ fun AirQualityDetailScreen(
                     AppLanguage.PORTUGUESE -> "Dióxido de nitrogênio"
                     AppLanguage.RUSSIAN -> "Диоксид азота"
                     AppLanguage.VIETNAMESE -> "Nitơ điôxít"
+                    else -> "Oxid dusičitý"
                 }
 
                 Row(
@@ -613,6 +626,7 @@ fun AirQualityDetailScreen(
                         AppLanguage.PORTUGUESE -> "Os dados de qualidade do ar não estão disponíveis para este local, portanto não é possível exibir recomendações de ventilação, atividades ao ar livre ou uso de máscara."
                         AppLanguage.RUSSIAN -> "Данные о качестве воздуха для этого места недоступны, поэтому рекомендации по проветриванию, прогулкам и маскам не могут быть показаны."
                         AppLanguage.VIETNAMESE -> "Hiện không có dữ liệu chất lượng không khí cho vị trí này nên chưa thể đưa ra hướng dẫn thông gió, hoạt động ngoài trời hoặc đeo khẩu trang."
+                        else -> "Údaje o kvalitě vzduchu pro toto místo momentálně nejsou k dispozici, takže ventilaci, venkovní aktivitu a navádění maskou nelze určit."
                     }
                     Text(
                         text = unavailableAdvice,
@@ -631,6 +645,7 @@ fun AirQualityDetailScreen(
                         AppLanguage.PORTUGUESE -> "Ventilação interna" to if (aqi <= 50) "O ar está limpo e ideal para abrir as janelas." else "Mantenha as janelas fechadas e use um purificador de ar se necessário."
                         AppLanguage.RUSSIAN -> "Проветривание" to if (aqi <= 50) "Воздух чистый — отлично подходит для проветривания." else "Держите окна закрытыми и при возможности используйте очиститель воздуха."
                         AppLanguage.VIETNAMESE -> "Thông gió trong nhà" to if (aqi <= 50) "Không khí trong lành, rất thích hợp mở cửa sổ thông gió." else "Đóng kín cửa sổ và dùng máy lọc không khí nếu cần."
+                        else -> "Indoor Ventilation" to if (aqi <= 50) "Air is fresh and ideal for opening windows." else "Keep windows closed and use an air purifier if needed."
                     }
 
                     val (outdoorTitle, outdoorDesc) = when (language) {
@@ -644,6 +659,7 @@ fun AirQualityDetailScreen(
                         AppLanguage.PORTUGUESE -> "Atividades ao ar livre" to if (aqi <= 100) "Ótimas condições para exercícios e lazer ao ar livre." else "Reduza esforços intensos ou prolongados ao ar livre."
                         AppLanguage.RUSSIAN -> "Активность на улице" to if (aqi <= 100) "Отличные условия для прогулок и спорта на свежем воздухе." else "Ограничьте длительные и интенсивные нагрузки на улице."
                         AppLanguage.VIETNAMESE -> "Hoạt động ngoài trời" to if (aqi <= 100) "Điều kiện tốt cho tập luyện và vui chơi ngoài trời." else "Hạn chế vận động mạnh hoặc kéo dài ngoài trời."
+                        else -> "Outdoor Activity" to if (aqi <= 100) "Great conditions for outdoor exercise and recreation." else "Reduce prolonged or heavy exertion outdoors."
                     }
 
                     val (maskTitle, maskDesc) = when (language) {
@@ -657,6 +673,7 @@ fun AirQualityDetailScreen(
                         AppLanguage.PORTUGUESE -> "Uso de máscara" to if (aqi <= 50) "Não é necessário usar máscara." else "Pessoas sensíveis devem considerar usar máscara com filtro ao sair."
                         AppLanguage.RUSSIAN -> "Защитная маска" to if (aqi <= 50) "Маска не требуется." else "Чувствительным людям стоит использовать защитную маску на улице."
                         AppLanguage.VIETNAMESE -> "Khuyến nghị khẩu trang" to if (aqi <= 50) "Không cần đeo khẩu trang." else "Người nhạy cảm nên cân nhắc đeo khẩu trang lọc bụi mịn khi ra ngoài."
+                        else -> "Mask Advisory" to if (aqi <= 50) "No mask required." else "Sensitive individuals should consider wearing particulate masks outdoors."
                     }
 
                     AqiAdviceRow(
@@ -787,6 +804,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Boa"
             AppLanguage.RUSSIAN -> "Хорошее"
             AppLanguage.VIETNAMESE -> "Tốt"
+            else -> "Dobrý"
         }
         aqi <= 100 -> when (language) {
             AppLanguage.JAPANESE -> "普通"
@@ -799,6 +817,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Moderada"
             AppLanguage.RUSSIAN -> "Умеренное"
             AppLanguage.VIETNAMESE -> "Trung bình"
+            else -> "Mírný"
         }
         aqi <= 150 -> when (language) {
             AppLanguage.JAPANESE -> "敏感な人に影響"
@@ -811,6 +830,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Ruim para grupos sensíveis"
             AppLanguage.RUSSIAN -> "Вредно для чувствительных"
             AppLanguage.VIETNAMESE -> "Kém cho nhóm nhạy cảm"
+            else -> "Nezdravé pro citlivé skupiny"
         }
         aqi <= 200 -> when (language) {
             AppLanguage.JAPANESE -> "不健康"
@@ -823,6 +843,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Insalubre"
             AppLanguage.RUSSIAN -> "Вредное"
             AppLanguage.VIETNAMESE -> "Có hại cho sức khỏe"
+            else -> "Nezdravý"
         }
         else -> when (language) {
             AppLanguage.JAPANESE -> "極めて不健康"
@@ -835,6 +856,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Perigosa"
             AppLanguage.RUSSIAN -> "Опасное"
             AppLanguage.VIETNAMESE -> "Nguy hại"
+            else -> "Nebezpečný"
         }
     }
 
@@ -850,6 +872,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "A qualidade do ar é satisfatória e oferece pouco ou nenhum risco."
             AppLanguage.RUSSIAN -> "Качество воздуха отличное, риска для здоровья практически нет."
             AppLanguage.VIETNAMESE -> "Chất lượng không khí tốt, hầu như không gây rủi ro cho sức khỏe."
+            else -> "Kvalita vzduchu je uspokojivá a představuje malé nebo žádné riziko."
         }
         aqi <= 100 -> when (language) {
             AppLanguage.JAPANESE -> "空気質は許容範囲内です。極端に敏感な方以外は問題ありません。"
@@ -862,6 +885,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "A qualidade do ar é aceitável para a maioria das pessoas."
             AppLanguage.RUSSIAN -> "Качество воздуха приемлемое для большинства людей."
             AppLanguage.VIETNAMESE -> "Chất lượng không khí ở mức chấp nhận được với hầu hết mọi người."
+            else -> "Kvalita vzduchu je pro většinu lidí přijatelná."
         }
         aqi <= 150 -> when (language) {
             AppLanguage.JAPANESE -> "呼吸器系に持病のある方や高齢者・子供は長時間の外出に注意してください。"
@@ -874,6 +898,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Pessoas de grupos sensíveis podem sentir efeitos na saúde."
             AppLanguage.RUSSIAN -> "Чувствительные группы могут испытывать дискомфорт."
             AppLanguage.VIETNAMESE -> "Các nhóm nhạy cảm có thể bị ảnh hưởng sức khỏe."
+            else -> "Členové citlivých skupin mohou pociťovat zdravotní účinky."
         }
         aqi <= 200 -> when (language) {
             AppLanguage.JAPANESE -> "すべての人が影響を感じる可能性があります。屋外での長時間の運動はお控えください。"
@@ -886,6 +911,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Todos podem sentir efeitos na saúde; limite esforços ao ar livre."
             AppLanguage.RUSSIAN -> "Возможно влияние на здоровье у всех; ограничьте нагрузки на улице."
             AppLanguage.VIETNAMESE -> "Mọi người đều có thể bị ảnh hưởng sức khỏe; nên hạn chế vận động ngoài trời."
+            else -> "Každý může začít pociťovat účinky na zdraví; omezit venkovní námahu."
         }
         else -> when (language) {
             AppLanguage.JAPANESE -> "健康被害のリスクが高まっています。屋内で空気清浄機を使用して過ごしてください。"
@@ -898,6 +924,7 @@ private fun getAqiInfo(
             AppLanguage.PORTUGUESE -> "Alerta de saúde: risco grave para todos. Permaneça em ambientes fechados."
             AppLanguage.RUSSIAN -> "Опасно для здоровья: серьёзный риск для всех. Оставайтесь в помещении."
             AppLanguage.VIETNAMESE -> "Cảnh báo sức khỏe: nguy cơ nghiêm trọng cho tất cả mọi người. Hãy ở trong nhà."
+            else -> "Zdravotní upozornění: vážné riziko účinků pro všechny jednotlivce. Zůstaňte uvnitř."
         }
     }
 

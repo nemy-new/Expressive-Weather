@@ -192,6 +192,7 @@ fun RadarTimelineController(
                             AppLanguage.PORTUGUESE -> "Carregando dados..."
                             AppLanguage.RUSSIAN -> "Загрузка данных..."
                             AppLanguage.VIETNAMESE -> "Đang tải dữ liệu..."
+                            else -> "Načítání dat..."
                         }
                         Text(
                             text = currentFrame?.displayLabel ?: loadingText,
@@ -223,6 +224,7 @@ fun RadarTimelineController(
                                 AppLanguage.PORTUGUESE -> "Previsão HRRR"
                                 AppLanguage.RUSSIAN -> "Прогноз HRRR"
                                 AppLanguage.VIETNAMESE -> "Dự báo HRRR"
+                                else -> "Předpověď HRRR"
                             }
                         } else {
                             when (language) {
@@ -236,6 +238,7 @@ fun RadarTimelineController(
                                 AppLanguage.PORTUGUESE -> "MRMS ao vivo"
                                 AppLanguage.RUSSIAN -> "MRMS сейчас"
                                 AppLanguage.VIETNAMESE -> "MRMS trực tiếp"
+                                else -> "MRMS živě"
                             }
                         }
 
@@ -290,6 +293,7 @@ fun RadarTimelineController(
                             AppLanguage.PORTUGUESE -> "Ajustar opacidade"
                             AppLanguage.RUSSIAN -> "Настроить прозрачность"
                             AppLanguage.VIETNAMESE -> "Chỉnh độ mờ"
+                            else -> "Upravte neprůhlednost"
                         }
                         Icon(
                             imageVector = Icons.Rounded.Opacity,
@@ -334,6 +338,7 @@ fun RadarTimelineController(
                         AppLanguage.PORTUGUESE -> "Opacidade do radar"
                         AppLanguage.RUSSIAN -> "Прозрачность радара"
                         AppLanguage.VIETNAMESE -> "Độ mờ radar"
+                        else -> "Neprůhlednost radaru"
                     }
                     Text(
                         text = opacityLabel,
@@ -398,6 +403,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "Ir para 2 horas atrás"
                     AppLanguage.RUSSIAN -> "Перейти на 2 ч назад"
                     AppLanguage.VIETNAMESE -> "Quay về 2 giờ trước"
+                    else -> "Přejít na před 2 hodinami"
                 }
                 IconButton(
                     onClick = onSeekToStart,
@@ -422,6 +428,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "Voltar um quadro"
                     AppLanguage.RUSSIAN -> "Кадр назад"
                     AppLanguage.VIETNAMESE -> "Khung trước"
+                    else -> "Krok zpět"
                 }
                 IconButton(
                     onClick = onStepBackward,
@@ -452,6 +459,7 @@ fun RadarTimelineController(
                         AppLanguage.PORTUGUESE -> "Pausar"
                         AppLanguage.RUSSIAN -> "Пауза"
                         AppLanguage.VIETNAMESE -> "Tạm dừng"
+                        else -> "Pauza"
                     }
                 } else {
                     when (language) {
@@ -465,6 +473,7 @@ fun RadarTimelineController(
                         AppLanguage.PORTUGUESE -> "Reproduzir"
                         AppLanguage.RUSSIAN -> "Воспроизвести"
                         AppLanguage.VIETNAMESE -> "Phát"
+                        else -> "Hrát"
                     }
                 }
 
@@ -496,6 +505,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "Avançar um quadro"
                     AppLanguage.RUSSIAN -> "Кадр вперёд"
                     AppLanguage.VIETNAMESE -> "Khung tiếp"
+                    else -> "Krok vpřed"
                 }
                 IconButton(
                     onClick = onStepForward,
@@ -520,6 +530,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "AGORA"
                     AppLanguage.RUSSIAN -> "СЕЙЧАС"
                     AppLanguage.VIETNAMESE -> "HIỆN TẠI"
+                    else -> "TEĎ"
                 }
                 Surface(
                     shape = RoundedCornerShape(14.dp),
@@ -578,6 +589,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "◀ Últimas 2h (MRMS ao vivo)"
                 AppLanguage.RUSSIAN -> "◀ Прошлые 2 ч (MRMS)"
                 AppLanguage.VIETNAMESE -> "◀ 2 giờ qua (MRMS trực tiếp)"
+                else -> "◀ Poslední 2 hodiny (MRMS živě)"
             }
             Text(
                 text = pastZoneLabel,
@@ -599,6 +611,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "Próx. 18h (Previsão HRRR) ▶"
                 AppLanguage.RUSSIAN -> "След. 18 ч (Прогноз HRRR) ▶"
                 AppLanguage.VIETNAMESE -> "18 giờ tới (Dự báo HRRR) ▶"
+                else -> "Příštích 18 h (předpověď HRRR) ▶"
             }
             Text(
                 text = futureZoneLabel,
@@ -748,6 +761,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "-2h"
                 AppLanguage.RUSSIAN -> "-2 ч"
                 AppLanguage.VIETNAMESE -> "-2 giờ"
+                else -> "-2h"
             }
             Text(
                 text = minus2h,
@@ -767,6 +781,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "Agora"
                 AppLanguage.RUSSIAN -> "Сейчас"
                 AppLanguage.VIETNAMESE -> "Hiện tại"
+                else -> "Teď"
             }
             Text(
                 text = currentLabel,
@@ -787,6 +802,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "+18h"
                 AppLanguage.RUSSIAN -> "+18 ч"
                 AppLanguage.VIETNAMESE -> "+18 giờ"
+                else -> "+18h"
             }
             Text(
                 text = plus18h,
@@ -851,6 +867,7 @@ fun RadarDbzLegendBar(
                     AppLanguage.PORTUGUESE -> "Refletividade (dBZ)"
                     AppLanguage.RUSSIAN -> "Отражаемость (дБZ)"
                     AppLanguage.VIETNAMESE -> "Độ phản hồi (dBZ)"
+                    else -> "Odrazivost (dBZ)"
                 }
                 Text(
                     text = legendTitle,
@@ -870,6 +887,7 @@ fun RadarDbzLegendBar(
                     AppLanguage.PORTUGUESE -> "Detalhes da legenda"
                     AppLanguage.RUSSIAN -> "Подробности легенды"
                     AppLanguage.VIETNAMESE -> "Chi tiết chú giải"
+                    else -> "Podrobnosti legendy"
                 }
                 Icon(
                     imageVector = Icons.Rounded.Info,

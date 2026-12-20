@@ -257,6 +257,7 @@ enum class ThemePreset(
         AppLanguage.PORTUGUESE -> ptName
         AppLanguage.RUSSIAN -> ruName
         AppLanguage.VIETNAMESE -> viName
+        else -> enName
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -270,6 +271,7 @@ enum class ThemePreset(
         AppLanguage.PORTUGUESE -> ptDesc
         AppLanguage.RUSSIAN -> ruDesc
         AppLanguage.VIETNAMESE -> viDesc
+        else -> enDesc
     }
 
     companion object {

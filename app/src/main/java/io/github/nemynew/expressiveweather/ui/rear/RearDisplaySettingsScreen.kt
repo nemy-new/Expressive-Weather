@@ -753,6 +753,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Atual"
         AppLanguage.RUSSIAN -> "Сейчас"
         AppLanguage.VIETNAMESE -> "Hiện tại"
+        else -> "Žít"
     }
     "clear" -> when (lang) {
         AppLanguage.JAPANESE -> "快晴"
@@ -765,6 +766,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Limpo"
         AppLanguage.RUSSIAN -> "Ясно"
         AppLanguage.VIETNAMESE -> "Quang"
+        else -> "Jasný"
     }
     "cloudy" -> when (lang) {
         AppLanguage.JAPANESE -> "曇り"
@@ -777,6 +779,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Nublado"
         AppLanguage.RUSSIAN -> "Облачно"
         AppLanguage.VIETNAMESE -> "Nhiều mây"
+        else -> "Zataženo"
     }
     "rain" -> when (lang) {
         AppLanguage.JAPANESE -> "雨"
@@ -789,6 +792,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Chuva"
         AppLanguage.RUSSIAN -> "Дождь"
         AppLanguage.VIETNAMESE -> "Mưa"
+        else -> "Déšť"
     }
     "thunder" -> when (lang) {
         AppLanguage.JAPANESE -> "雷雨"
@@ -801,6 +805,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Tempestade"
         AppLanguage.RUSSIAN -> "Гроза"
         AppLanguage.VIETNAMESE -> "Giông"
+        else -> "Bouře"
     }
     "snow" -> when (lang) {
         AppLanguage.JAPANESE -> "雪"
@@ -813,6 +818,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Neve"
         AppLanguage.RUSSIAN -> "Снег"
         AppLanguage.VIETNAMESE -> "Tuyết"
+        else -> "Sněžení"
     }
     "fog" -> when (lang) {
         AppLanguage.JAPANESE -> "霧"
@@ -825,6 +831,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Névoa"
         AppLanguage.RUSSIAN -> "Туман"
         AppLanguage.VIETNAMESE -> "Sương mù"
+        else -> "Mlha"
     }
     else -> when (lang) {
         AppLanguage.JAPANESE -> "夜空"
@@ -837,6 +844,7 @@ private fun rearSimPresetLabel(id: String, lang: AppLanguage): String = when (id
         AppLanguage.PORTUGUESE -> "Noite"
         AppLanguage.RUSSIAN -> "Ночь"
         AppLanguage.VIETNAMESE -> "Đêm"
+        else -> "Noc"
     }
 }
 
@@ -1642,6 +1650,7 @@ private fun hyperOsDpiLabelText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "DPI tela traseira (Shizuku)"
     AppLanguage.RUSSIAN -> "DPI заднего экрана (Shizuku)"
     AppLanguage.VIETNAMESE -> "DPI màn hình phụ (Shizuku)"
+    else -> "Zadní displej DPI (Shizuku)"
 }
 
 private fun hyperOsRotationLabelText(lang: AppLanguage): String = when (lang) {
@@ -1655,6 +1664,7 @@ private fun hyperOsRotationLabelText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Rotação traseira (Shizuku)"
     AppLanguage.RUSSIAN -> "Поворот экрана (Shizuku)"
     AppLanguage.VIETNAMESE -> "Khóa xoay màn phụ (Shizuku)"
+    else -> "Zadní otočný zámek (Shizuku)"
 }
 
 private fun hyperOsDefaultChipText(lang: AppLanguage): String = when (lang) {
@@ -1683,6 +1693,7 @@ private fun hyperOsReturnHomeBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Voltar ao início traseiro HyperOS"
     AppLanguage.RUSSIAN -> "Вернуться на главный экран HyperOS"
     AppLanguage.VIETNAMESE -> "Quay lại màn hình chính phụ HyperOS"
+    else -> "Vraťte se do HyperOS Rear Home"
 }
 
 private fun hyperOsDiagTitleText(lang: AppLanguage): String = when (lang) {
@@ -1696,6 +1707,7 @@ private fun hyperOsDiagTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Diagnóstico Xiaomi HyperOS"
     AppLanguage.RUSSIAN -> "Диагностика Xiaomi HyperOS"
     AppLanguage.VIETNAMESE -> "Chẩn đoán Xiaomi HyperOS"
+    else -> "Diagnostika Xiaomi HyperOS"
 }
 
 private fun hyperOsDiagSummaryText(
@@ -1794,6 +1806,7 @@ private fun shizukuCardTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Motor de persistência Shizuku"
     AppLanguage.RUSSIAN -> "Движок удержания Shizuku"
     AppLanguage.VIETNAMESE -> "Động cơ duy trì Shizuku"
+    else -> "Zadní vytrvalostní motor Shizuku"
 }
 
 private fun shizukuCardDescText(lang: AppLanguage): String = when (lang) {
@@ -1807,6 +1820,7 @@ private fun shizukuCardDescText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Usa Shizuku sem root para manter a tela traseira ativa e recuperar contra o AOD padrão do sistema."
     AppLanguage.RUSSIAN -> "Использует Shizuku без root для сброса таймера заднего экрана и возврата после системного AOD."
     AppLanguage.VIETNAMESE -> "Dùng Shizuku không cần root để giữ màn hình sau luôn bật và tự khôi phục khi AOD hệ thống chiếm quyền."
+    else -> "Používá oprávnění Shizuku bez kořenů k resetování časovače nečinnosti zadní obrazovky a obnovení z výchozích převzetí AOD HyperOS."
 }
 
 private fun shizukuBadgeActiveText(lang: AppLanguage): String = when (lang) {
@@ -1820,6 +1834,7 @@ private fun shizukuBadgeActiveText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "ATIVO"
     AppLanguage.RUSSIAN -> "АКТИВЕН"
     AppLanguage.VIETNAMESE -> "ĐANG CHẠY"
+    else -> "AKTIVNÍ"
 }
 
 private fun shizukuBadgePausedText(lang: AppLanguage): String = when (lang) {
@@ -1833,6 +1848,7 @@ private fun shizukuBadgePausedText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "PAUSADO"
     AppLanguage.RUSSIAN -> "ПАУЗА"
     AppLanguage.VIETNAMESE -> "TẠM DỪNG"
+    else -> "PAUZOVÁNO"
 }
 
 private fun shizukuBadgeReadyText(lang: AppLanguage): String = when (lang) {
@@ -1846,6 +1862,7 @@ private fun shizukuBadgeReadyText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "PRONTO"
     AppLanguage.RUSSIAN -> "ГОТОВ"
     AppLanguage.VIETNAMESE -> "SẴN SÀNG"
+    else -> "PŘIPRAVEN"
 }
 
 private fun shizukuBadgeNeedPermText(lang: AppLanguage): String = when (lang) {
@@ -1859,6 +1876,7 @@ private fun shizukuBadgeNeedPermText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "PERMITIR"
     AppLanguage.RUSSIAN -> "НУЖЕН ДОСТУП"
     AppLanguage.VIETNAMESE -> "CẦN QUYỀN"
+    else -> "POVOLIT"
 }
 
 private fun shizukuBadgeOfflineText(lang: AppLanguage): String = when (lang) {
@@ -1872,6 +1890,7 @@ private fun shizukuBadgeOfflineText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "OFFLINE"
     AppLanguage.RUSSIAN -> "НЕ ЗАПУЩЕН"
     AppLanguage.VIETNAMESE -> "NGOẠI TUYẾN"
+    else -> "OFFLINE"
 }
 
 private fun shizukuGrantBtnText(lang: AppLanguage): String = when (lang) {
@@ -1885,6 +1904,7 @@ private fun shizukuGrantBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Conceder permissão Shizuku"
     AppLanguage.RUSSIAN -> "Разрешить доступ Shizuku"
     AppLanguage.VIETNAMESE -> "Cấp quyền Shizuku"
+    else -> "Udělte Shizuku povolení"
 }
 
 private fun shizukuOpenAppBtnText(lang: AppLanguage): String = when (lang) {
@@ -1898,6 +1918,7 @@ private fun shizukuOpenAppBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Abrir Shizuku"
     AppLanguage.RUSSIAN -> "Открыть Shizuku"
     AppLanguage.VIETNAMESE -> "Mở ứng dụng Shizuku"
+    else -> "Otevřete aplikaci Shizuku"
 }
 
 private fun shizukuInstallBtnText(lang: AppLanguage): String = when (lang) {
@@ -1911,6 +1932,7 @@ private fun shizukuInstallBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Obter Shizuku"
     AppLanguage.RUSSIAN -> "Установить Shizuku"
     AppLanguage.VIETNAMESE -> "Tải Shizuku"
+    else -> "Získejte Shizuku"
 }
 
 private fun shizukuRecheckBtnText(lang: AppLanguage): String = when (lang) {
@@ -1924,6 +1946,7 @@ private fun shizukuRecheckBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Verificar"
     AppLanguage.RUSSIAN -> "Проверить"
     AppLanguage.VIETNAMESE -> "Kiểm tra"
+    else -> "Znovu zkontrolujte"
 }
 
 private fun shizukuStartBtnText(lang: AppLanguage): String = when (lang) {
@@ -1937,6 +1960,7 @@ private fun shizukuStartBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Iniciar persistência"
     AppLanguage.RUSSIAN -> "Запустить"
     AppLanguage.VIETNAMESE -> "Bắt đầu duy trì"
+    else -> "Spusťte Keep-Alive"
 }
 
 private fun shizukuStopBtnText(lang: AppLanguage): String = when (lang) {
@@ -1950,6 +1974,7 @@ private fun shizukuStopBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Parar"
     AppLanguage.RUSSIAN -> "Остановить"
     AppLanguage.VIETNAMESE -> "Dừng duy trì"
+    else -> "Stop Keep-Alive"
 }
 
 private fun shizukuForceLaunchBtnText(lang: AppLanguage): String = when (lang) {
@@ -1963,6 +1988,7 @@ private fun shizukuForceLaunchBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Forçar início"
     AppLanguage.RUSSIAN -> "Запуск на заднем"
     AppLanguage.VIETNAMESE -> "Ép mở sau"
+    else -> "Vynutit spuštění"
 }
 
 private fun shizukuAutoRecoverTitleText(lang: AppLanguage): String = when (lang) {
@@ -1976,6 +2002,7 @@ private fun shizukuAutoRecoverTitleText(lang: AppLanguage): String = when (lang)
     AppLanguage.PORTUGUESE -> "Recuperação automática contra AOD"
     AppLanguage.RUSSIAN -> "Автовозврат после системного AOD"
     AppLanguage.VIETNAMESE -> "Tự khôi phục khi AOD chiếm màn hình"
+    else -> "Automatické obnovení z převzetí OS AOD"
 }
 
 private fun shizukuAutoRecoverSubText(lang: AppLanguage): String = when (lang) {
@@ -1989,6 +2016,7 @@ private fun shizukuAutoRecoverSubText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Restaura o painel automaticamente se o AOD do HyperOS assumir o foco"
     AppLanguage.RUSSIAN -> "Автоматически возвращает панель погоды, если HyperOS AOD перехватил фокус"
     AppLanguage.VIETNAMESE -> "Tự khôi phục bảng thời tiết nếu HyperOS AOD chiếm quyền hiển thị"
+    else -> "Pokud se HyperOS SubScreenCenter/AOD zaměří, automaticky obnoví panel počasí"
 }
 
 private fun shizukuProximityTitleText(lang: AppLanguage): String = when (lang) {
@@ -2002,6 +2030,7 @@ private fun shizukuProximityTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Pausa automática por proximidade"
     AppLanguage.RUSSIAN -> "Автопауза по датчику приближения"
     AppLanguage.VIETNAMESE -> "Tạm dừng theo cảm biến tiệm cận"
+    else -> "Auto-Pause senzoru přiblížení"
 }
 
 private fun shizukuProximitySubText(lang: AppLanguage): String = when (lang) {
@@ -2015,6 +2044,7 @@ private fun shizukuProximitySubText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Pausa no bolso ou virado para baixo para proteger bateria e OLED"
     AppLanguage.RUSSIAN -> "Приостанавливает удержание в кармане для защиты батареи и OLED"
     AppLanguage.VIETNAMESE -> "Tạm dừng khi để trong túi hoặc úp máy để tiết kiệm pin và bảo vệ OLED"
+    else -> "Pozastaví udržování naživu, zatímco je obličejem dolů nebo v kapse, aby chránil baterii a OLED, a automaticky se obnoví"
 }
 
 private fun shizukuIntervalLabelText(lang: AppLanguage): String = when (lang) {
@@ -2028,6 +2058,7 @@ private fun shizukuIntervalLabelText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Intervalo de pulso"
     AppLanguage.RUSSIAN -> "Интервал импульса"
     AppLanguage.VIETNAMESE -> "Chu kỳ duy trì"
+    else -> "Keep-Alive Interval"
 }
 
 private fun rearTitleText(lang: AppLanguage): String = when (lang) {
@@ -2041,6 +2072,7 @@ private fun rearTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Tela traseira"
     AppLanguage.RUSSIAN -> "Задний экран"
     AppLanguage.VIETNAMESE -> "Màn hình phụ sau"
+    else -> "Zadní displej"
 }
 
 private fun rearRefreshText(lang: AppLanguage): String = when (lang) {
@@ -2054,6 +2086,7 @@ private fun rearRefreshText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Redetectar telas"
     AppLanguage.RUSSIAN -> "Обновить экраны"
     AppLanguage.VIETNAMESE -> "Quét lại màn hình"
+    else -> "Znovu naskenujte displeje"
 }
 
 private fun rearSimulatorTitleText(lang: AppLanguage): String = when (lang) {
@@ -2067,6 +2100,7 @@ private fun rearSimulatorTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Simulador Xiaomi 18 Pro Max"
     AppLanguage.RUSSIAN -> "Симулятор Xiaomi 18 Pro Max"
     AppLanguage.VIETNAMESE -> "Mô phỏng Xiaomi 18 Pro Max"
+    else -> "Xiaomi 18 Pro Max Live Simulator"
 }
 
 private fun rearSimulatorSubtitleText(lang: AppLanguage): String = when (lang) {
@@ -2080,6 +2114,7 @@ private fun rearSimulatorSubtitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "912×596 AMOLED • Deslize por 4 páginas ao vivo"
     AppLanguage.RUSSIAN -> "912×596 AMOLED • Листайте 4 живые страницы"
     AppLanguage.VIETNAMESE -> "912×596 AMOLED • Vuốt ngang qua 4 trang trực tiếp"
+    else -> "912×596 AMOLED • Přejeďte vodorovně přes 4 aktivní stránky"
 }
 
 private fun rearLensChipText(lang: AppLanguage): String = when (lang) {
@@ -2093,6 +2128,7 @@ private fun rearLensChipText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Lentes"
     AppLanguage.RUSSIAN -> "Камеры"
     AppLanguage.VIETNAMESE -> "Ống kính"
+    else -> "Objektivy"
 }
 
 private fun rearHardwareHeaderText(lang: AppLanguage): String = when (lang) {
@@ -2106,6 +2142,7 @@ private fun rearHardwareHeaderText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Detecção e saída traseira"
     AppLanguage.RUSSIAN -> "Обнаружение и вывод на экран"
     AppLanguage.VIETNAMESE -> "Phát hiện & Hiển thị màn hình sau"
+    else -> "Detekce a výstup zadního displeje"
 }
 
 private fun rearNoDisplayFoundTitleText(lang: AppLanguage): String = when (lang) {
@@ -2119,6 +2156,7 @@ private fun rearNoDisplayFoundTitleText(lang: AppLanguage): String = when (lang)
     AppLanguage.PORTUGUESE -> "Nenhuma tela traseira ativa detectada"
     AppLanguage.RUSSIAN -> "Активный задний экран не обнаружен"
     AppLanguage.VIETNAMESE -> "Chưa phát hiện màn hình phụ đang bật"
+    else -> "Nebyl zjištěn žádný aktivní zadní nebo sekundární displej"
 }
 
 private fun rearNoDisplayFoundSubText(lang: AppLanguage): String = when (lang) {
@@ -2132,6 +2170,7 @@ private fun rearNoDisplayFoundSubText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Ative a tela traseira no Xiaomi 18 Pro Max / 17 Pro ou dobráveis, ou use a prévia abaixo."
     AppLanguage.RUSSIAN -> "Включите задний экран на Xiaomi 18 Pro Max / 17 Pro или складных устройствах, либо откройте предпросмотр."
     AppLanguage.VIETNAMESE -> "Bật màn hình sau trên Xiaomi 18 Pro Max / 17 Pro hoặc máy gập, hoặc thử xem trước toàn màn hình bên dưới."
+    else -> "Povolte zadní/krytou obrazovku na Xiaomi 18 Pro Max, 17 Pro nebo skládacích, nebo vyzkoušejte níže uvedený náhled na celou obrazovku."
 }
 
 private fun rearLaunchActivityBtnText(lang: AppLanguage): String = when (lang) {
@@ -2145,6 +2184,7 @@ private fun rearLaunchActivityBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Abrir atrás"
     AppLanguage.RUSSIAN -> "Открыть сзади"
     AppLanguage.VIETNAMESE -> "Mở màn hình sau"
+    else -> "Otevřít na zadní straně"
 }
 
 private fun rearDualProjectBtnText(lang: AppLanguage): String = when (lang) {
@@ -2158,6 +2198,7 @@ private fun rearDualProjectBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Projeção dupla"
     AppLanguage.RUSSIAN -> "Двойной вывод"
     AppLanguage.VIETNAMESE -> "Chiếu song song"
+    else -> "Dvojitý přítomen"
 }
 
 private fun rearStopProjectionBtnText(lang: AppLanguage): String = when (lang) {
@@ -2171,6 +2212,7 @@ private fun rearStopProjectionBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Parar saída"
     AppLanguage.RUSSIAN -> "Остановить"
     AppLanguage.VIETNAMESE -> "Dừng chiếu"
+    else -> "Zastavit výstup"
 }
 
 private fun rearWindowAreaTransferBtnText(lang: AppLanguage): String = when (lang) {
@@ -2184,6 +2226,7 @@ private fun rearWindowAreaTransferBtnText(lang: AppLanguage): String = when (lan
     AppLanguage.PORTUGUESE -> "Modo tela traseira"
     AppLanguage.RUSSIAN -> "Перенос на задний"
     AppLanguage.VIETNAMESE -> "Chuyển màn sau"
+    else -> "Přenos zadního režimu"
 }
 
 private fun rearWindowAreaPresentBtnText(lang: AppLanguage): String = when (lang) {
@@ -2197,6 +2240,7 @@ private fun rearWindowAreaPresentBtnText(lang: AppLanguage): String = when (lang
     AppLanguage.PORTUGUESE -> "API Tela dupla"
     AppLanguage.RUSSIAN -> "Двойной экран API"
     AppLanguage.VIETNAMESE -> "API Màn hình kép"
+    else -> "Dual Display API"
 }
 
 private fun rearFullScreenPreviewBtnText(lang: AppLanguage): String = when (lang) {
@@ -2210,6 +2254,7 @@ private fun rearFullScreenPreviewBtnText(lang: AppLanguage): String = when (lang
     AppLanguage.PORTUGUESE -> "Abrir modo traseiro em tela cheia"
     AppLanguage.RUSSIAN -> "Запустить полноэкранный режим"
     AppLanguage.VIETNAMESE -> "Mở chế độ màn hình sau toàn màn hình"
+    else -> "Spusťte režim celé obrazovky vzadu (také skvělé jako stolní hodiny)"
 }
 
 private fun rearAppearanceHeaderText(lang: AppLanguage): String = when (lang) {
@@ -2223,6 +2268,7 @@ private fun rearAppearanceHeaderText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Layout e estilo"
     AppLanguage.RUSSIAN -> "Макет и стиль"
     AppLanguage.VIETNAMESE -> "Bố cục & Phong cách"
+    else -> "Rozvržení a styl zobrazení"
 }
 
 private fun rearStyleTitleText(lang: AppLanguage): String = when (lang) {
@@ -2236,6 +2282,7 @@ private fun rearStyleTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Estilo de fundo"
     AppLanguage.RUSSIAN -> "Стиль фона"
     AppLanguage.VIETNAMESE -> "Kiểu nền"
+    else -> "Styl pozadí"
 }
 
 private fun rearCameraAvoidanceTitleText(lang: AppLanguage): String = when (lang) {
@@ -2249,6 +2296,7 @@ private fun rearCameraAvoidanceTitleText(lang: AppLanguage): String = when (lang
     AppLanguage.PORTUGUESE -> "Evitar ilha de câmeras"
     AppLanguage.RUSSIAN -> "Обход блока камер"
     AppLanguage.VIETNAMESE -> "Tránh cụm camera sau"
+    else -> "Vyhýbání se výřezu z fotoaparátu"
 }
 
 private fun rearStartPageTitleText(lang: AppLanguage): String = when (lang) {
@@ -2262,6 +2310,7 @@ private fun rearStartPageTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Página inicial"
     AppLanguage.RUSSIAN -> "Стартовая страница"
     AppLanguage.VIETNAMESE -> "Trang bắt đầu"
+    else -> "Výchozí úvodní stránka"
 }
 
 private fun rearFrostedTitleText(lang: AppLanguage): String = when (lang) {
@@ -2275,6 +2324,7 @@ private fun rearFrostedTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Desfoque de vidro fosco"
     AppLanguage.RUSSIAN -> "Размытие матового стекла"
     AppLanguage.VIETNAMESE -> "Làm mờ kính mờ"
+    else -> "Rozostření matného skla"
 }
 
 private fun rearFrostedSubtitleText(lang: AppLanguage): String = when (lang) {
@@ -2288,6 +2338,7 @@ private fun rearFrostedSubtitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Aplica desfoque óptico em tempo real aos cartões da tela traseira"
     AppLanguage.RUSSIAN -> "Применяет оптическое размытие в реальном времени к карточкам на заднем экране"
     AppLanguage.VIETNAMESE -> "Áp dụng hiệu ứng làm mờ quang học thời gian thực cho các thẻ trên màn hình sau"
+    else -> "Aplikuje optické matné rozostření v reálném čase na zadní karty a pilulky (synchronizováno s nastavením matného vzhledu aplikace)"
 }
 
 private fun rearAutoCompactTitleText(lang: AppLanguage): String = when (lang) {
@@ -2301,6 +2352,7 @@ private fun rearAutoCompactTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Interface compacta automática na tela traseira"
     AppLanguage.RUSSIAN -> "Авто-компактный режим на заднем экране"
     AppLanguage.VIETNAMESE -> "Tự động thu gọn trên màn hình sau"
+    else -> "Auto-Compact UI na zadní / krycí obrazovce"
 }
 
 private fun rearAutoCompactSubtitleText(lang: AppLanguage): String = when (lang) {
@@ -2314,6 +2366,7 @@ private fun rearAutoCompactSubtitleText(lang: AppLanguage): String = when (lang)
     AppLanguage.PORTUGUESE -> "Alterna automaticamente para a interface de 4 páginas ao abrir na tela traseira ou externa"
     AppLanguage.RUSSIAN -> "Автоматически открывает 4-страничный интерфейс при запуске на заднем или внешнем экране"
     AppLanguage.VIETNAMESE -> "Tự động chuyển sang giao diện 4 trang chuyên dụng khi mở trên màn hình sau hoặc màn hình ngoài"
+    else -> "Při každém otevření na zadním nebo krycím displeji se automaticky přepne na 4stránkové uživatelské rozhraní pro počasí vzadu"
 }
 
 private fun rearBurnInTitleText(lang: AppLanguage): String = when (lang) {
@@ -2327,6 +2380,7 @@ private fun rearBurnInTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Deslocamento anti-burn-in OLED"
     AppLanguage.RUSSIAN -> "Сдвиг пикселей (защита OLED)"
     AppLanguage.VIETNAMESE -> "Dịch điểm ảnh chống lưu ảnh OLED"
+    else -> "OLED Burn-in Pixel Shift"
 }
 
 private fun rearBurnInSubtitleText(lang: AppLanguage): String = when (lang) {
@@ -2340,6 +2394,7 @@ private fun rearBurnInSubtitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Desloca suavemente ±2dp a cada 45s para proteger o painel AMOLED"
     AppLanguage.RUSSIAN -> "Плавно сдвигает элементы на ±2dp каждые 45с для защиты AMOLED"
     AppLanguage.VIETNAMESE -> "Nhẹ nhàng dịch ±2dp mỗi 45 giây để bảo vệ tấm nền AMOLED"
+    else -> "Jemně posouvá obsah o ±2 dp každých 45 s, aby chránil zadní panel AMOLED"
 }
 
 private fun rearKeepOnTitleText(lang: AppLanguage): String = when (lang) {
@@ -2353,6 +2408,7 @@ private fun rearKeepOnTitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Manter tela traseira acesa"
     AppLanguage.RUSSIAN -> "Не выключать задний экран"
     AppLanguage.VIETNAMESE -> "Giữ màn hình sau luôn sáng"
+    else -> "Udržujte zadní obrazovku vzhůru"
 }
 
 private fun rearKeepOnSubtitleText(lang: AppLanguage): String = when (lang) {
@@ -2366,6 +2422,7 @@ private fun rearKeepOnSubtitleText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Impede o bloqueio de tela enquanto o painel traseiro estiver ativo"
     AppLanguage.RUSSIAN -> "Предотвращает выключение экрана при активной задней панели"
     AppLanguage.VIETNAMESE -> "Ngăn tắt màn hình khi bảng thời tiết phụ đang hiển thị"
+    else -> "Zabraňuje vypršení časového limitu obrazovky, když je aktivní přístrojová deska zadního displeje"
 }
 
 private fun rearCompatibilityTitleText(lang: AppLanguage): String = when (lang) {
@@ -2379,6 +2436,7 @@ private fun rearCompatibilityTitleText(lang: AppLanguage): String = when (lang) 
     AppLanguage.PORTUGUESE -> "Compatibilidade Xiaomi HyperOS e dobráveis"
     AppLanguage.RUSSIAN -> "Совместимость с Xiaomi HyperOS и складными"
     AppLanguage.VIETNAMESE -> "Tương thích Xiaomi HyperOS & máy gập"
+    else -> "Xiaomi HyperOS a skládací kompatibilita"
 }
 
 private fun rearCompatibilityBodyText(lang: AppLanguage): String = when (lang) {
@@ -2392,4 +2450,5 @@ private fun rearCompatibilityBodyText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "• Declara a política traseira Xiaomi HyperOS (miui.rear.policy=1) e inclui bloco nas Configurações Rápidas.\n• Compatível com Jetpack WindowAreaController e widgets da tela externa Galaxy Z Flip.\n• Nota: O HyperOS pode restringir apps de terceiros na tela traseira enquanto o aparelho estiver bloqueado."
     AppLanguage.RUSSIAN -> "• Объявлена политика заднего экрана Xiaomi HyperOS (miui.rear.policy=1) и добавлена плитка быстрых настроек.\n• Также поддерживаются Jetpack WindowAreaController и виджеты внешнего экрана Galaxy Z Flip.\n• Примечание: HyperOS может ограничивать сторонние приложения на заднем экране при заблокированном телефоне."
     AppLanguage.VIETNAMESE -> "• Đã khai báo chính sách màn hình sau Xiaomi HyperOS (miui.rear.policy=1) và hỗ trợ ô Cài đặt nhanh.\n• Tương thích Jetpack WindowAreaController và widget màn hình phụ Galaxy Z Flip.\n• Lưu ý: HyperOS có thể giới hạn ứng dụng bên thứ ba trên màn hình sau khi máy đang khóa."
+    else -> "• Deklaruje zadní politiku Xiaomi HyperOS (miui.rear.policy=1) a obsahuje dlaždici Rychlá nastavení pro zadní spuštění jediným klepnutím.\n• Podporuje také widgety pro Android Jetpack WindowAreaController a Samsung Galaxy Z Flip Flex Window.\n• Poznámka: HyperOS omezuje aplikace třetích stran na zadní obrazovce, když je zařízení uzamčeno (Keyguard). funguje nejlépe při odemknutí, připnutí nebo spuštění z Rychlého nastavení."
 }

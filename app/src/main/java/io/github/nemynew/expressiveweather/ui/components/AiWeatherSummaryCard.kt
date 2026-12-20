@@ -455,6 +455,7 @@ private fun aiOutfitTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Roupa sugerida"
     AppLanguage.RUSSIAN -> "Что надеть"
     AppLanguage.VIETNAMESE -> "Gợi ý trang phục"
+    else -> "Návrh oblečení"
 }
 
 private fun aiSummaryTitle(lang: AppLanguage): String = when (lang) {
@@ -468,6 +469,7 @@ private fun aiSummaryTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Resumo de clima por IA"
     AppLanguage.RUSSIAN -> "ИИ-сводка погоды"
     AppLanguage.VIETNAMESE -> "Tóm tắt thời tiết AI"
+    else -> "Shrnutí počasí AI"
 }
 
 private fun aiGeneratingText(lang: AppLanguage): String = when (lang) {
@@ -481,6 +483,7 @@ private fun aiGeneratingText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Resumindo ontem, hoje e amanhã…"
     AppLanguage.RUSSIAN -> "Анализ погоды за вчера, сегодня и завтра…"
     AppLanguage.VIETNAMESE -> "Đang tóm tắt thời tiết hôm qua, hôm nay và ngày mai…"
+    else -> "Shrnutí včera, dnes a zítra…"
 }
 
 private fun aiCheckingText(lang: AppLanguage): String = when (lang) {
@@ -494,6 +497,7 @@ private fun aiCheckingText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Preparando IA no dispositivo…"
     AppLanguage.RUSSIAN -> "Подготовка ИИ на устройстве…"
     AppLanguage.VIETNAMESE -> "Đang chuẩn bị AI trên thiết bị…"
+    else -> "Příprava umělé inteligence na zařízení…"
 }
 
 private fun aiDownloadModelText(lang: AppLanguage): String = when (lang) {
@@ -507,6 +511,7 @@ private fun aiDownloadModelText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Baixar modelo de IA local"
     AppLanguage.RUSSIAN -> "Загрузить локальную модель ИИ"
     AppLanguage.VIETNAMESE -> "Tải mô hình AI trên thiết bị"
+    else -> "Stáhnout model umělé inteligence na zařízení"
 }
 
 private fun aiDownloadingText(lang: AppLanguage): String = when (lang) {
@@ -520,6 +525,7 @@ private fun aiDownloadingText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Baixando modelo de IA local"
     AppLanguage.RUSSIAN -> "Загрузка локальной модели ИИ"
     AppLanguage.VIETNAMESE -> "Đang tải mô hình AI trên thiết bị"
+    else -> "Stahování modelu umělé inteligence na zařízení"
 }
 
 private fun aiRefreshDesc(lang: AppLanguage): String = when (lang) {
@@ -533,4 +539,5 @@ private fun aiRefreshDesc(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Gerar resumo novamente"
     AppLanguage.RUSSIAN -> "Обновить сводку"
     AppLanguage.VIETNAMESE -> "Tạo lại tóm tắt"
+    else -> "Obnovit souhrn"
 }

@@ -39,8 +39,8 @@ class VietnameseLocalizationTest {
         assertEquals("Tiếng Việt", AppLanguage.VIETNAMESE.displayName)
         assertEquals(Locale.forLanguageTag("vi-VN"), AppLanguage.VIETNAMESE.locale)
 
-        // Full 10x10 getDisplayNameIn matrix
-        assertEquals(10, AppLanguage.entries.size)
+        // Full language getDisplayNameIn matrix
+        assertEquals(11, AppLanguage.entries.size)
         for (target in AppLanguage.entries) {
             for (displayLang in AppLanguage.entries) {
                 val name = target.getDisplayNameIn(displayLang)

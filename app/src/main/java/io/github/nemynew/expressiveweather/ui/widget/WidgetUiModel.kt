@@ -110,6 +110,7 @@ object WidgetUiModelBuilder {
                 AppLanguage.PORTUGUESE -> if (isRefreshing) "Atualizando…" else "Toque para carregar o clima"
                 AppLanguage.RUSSIAN -> if (isRefreshing) "Обновление…" else "Нажмите для загрузки погоды"
                 AppLanguage.VIETNAMESE -> if (isRefreshing) "Đang cập nhật…" else "Chạm để tải thời tiết"
+                else -> if (isRefreshing) "Updating…" else "Tap to load weather"
             }
             return WidgetUiModel(
                 targetCity = targetCity,
@@ -152,6 +153,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Sensação"
             AppLanguage.RUSSIAN -> "Ощущ."
             AppLanguage.VIETNAMESE -> "Cảm giác"
+            else -> "Pocit"
         }
         val feelsLikeText = "$feelsPrefix ${feelsLikeTemp}°"
         val highLowText = "↑${maxTemp}° ↓${minTemp}°"
@@ -167,6 +169,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Umidade"
             AppLanguage.RUSSIAN -> "Влажность"
             AppLanguage.VIETNAMESE -> "Độ ẩm"
+            else -> "Vlhkost"
         }
         val windLabel = when (language) {
             AppLanguage.JAPANESE -> "風"
@@ -179,6 +182,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Vento"
             AppLanguage.RUSSIAN -> "Ветер"
             AppLanguage.VIETNAMESE -> "Gió"
+            else -> "Vítr"
         }
         val windFormatted = windSpeedUnit.formatCompact(weather.windSpeedKmH, language)
         val dotSep = when (language) {
@@ -188,6 +192,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE,
             AppLanguage.RUSSIAN,
             AppLanguage.VIETNAMESE -> " • "
+            AppLanguage.CZECH -> " • "
             AppLanguage.KOREAN -> " · "
             AppLanguage.JAPANESE,
             AppLanguage.SIMPLIFIED_CHINESE,
@@ -206,6 +211,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Atualizando…"
             AppLanguage.RUSSIAN -> "Обновление…"
             AppLanguage.VIETNAMESE -> "Đang cập nhật…"
+            else -> "Aktualizace…"
         }
         val updatedTimeText = if (isRefreshing) {
             updatingSuffix
