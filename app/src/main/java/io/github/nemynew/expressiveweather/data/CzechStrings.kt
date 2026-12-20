@@ -51,7 +51,7 @@ val CzechStrings = AppStrings(
     todayTotalPrecip = "Úhrn za 24 h",
     feelsLikeCard = "Pocitová teplota",
 
-    windGusts = { gusts -> String.format(java.util.Locale.US, "Nárazy: %.1f m/s", gusts) },
+    windGusts = { gusts -> String.format(java.util.Locale.US, "Nárazy: %.1f km/h", gusts) },
     uvDailyMax = { max -> "Denní maximum UV $max" },
     uvAdvice = "Doporučeno opalovací krém",
     uvLevelLow = "Nízké",
@@ -116,7 +116,7 @@ val CzechStrings = AppStrings(
     umbrellaTitle = "Deštník",
     cyclingTitle = "Cyklistika",
     outdoorTitle = "Venku a okna",
-    peakWindNotice = { time, spd -> "Nejvyšší nárazy %.1f m/s kolem $time".format(spd) },
+    peakWindNotice = { time, spd -> "Nejvyšší nárazy %.1f km/h kolem $time".format(spd) },
     dominantWind = "Převládající vítr",
     maxWind = "Max. vítr",
     maxGusts = "Max. nárazy",
