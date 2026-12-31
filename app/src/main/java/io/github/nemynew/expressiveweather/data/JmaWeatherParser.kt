@@ -307,6 +307,7 @@ object JmaWeatherParser {
         val supplementaryPrecipMms = supplementaryHourly?.optJSONArray("precipitation")
         val supplementaryHumidities = supplementaryHourly?.optJSONArray("relative_humidity_2m")
         val supplementaryDewPoints = supplementaryHourly?.optJSONArray("dew_point_2m")
+        val supplementaryVisibilities = supplementaryHourly?.optJSONArray("visibility")
         val supplementaryWindSpeeds = supplementaryHourly?.optJSONArray("wind_speed_10m")
         val supplementaryUvIndices = supplementaryHourly?.optJSONArray("uv_index")
         val supplementaryWindDirections = supplementaryHourly?.optJSONArray("wind_direction_10m")
@@ -356,6 +357,16 @@ object JmaWeatherParser {
                 }
             }
         }
+        val supplementaryVisibilityByHour = buildMap<String, Double> {
+            if (supplementaryTimes != null && supplementaryVisibilities != null) {
+                for (index in 0 until minOf(supplementaryTimes.length(), supplementaryVisibilities.length())) {
+                    val value = supplementaryVisibilities.optDouble(index, Double.NaN)
+                    if (value.isFinite() && value >= 0.0) {
+                        put(supplementaryTimes.optString(index).take(13), value)
+                    }
+                }
+            }
+        }
         val supplementaryDailyMaxByDate = buildMap<String, Int> {
             if (supplementaryDailyTimes != null && supplementaryDailyMaxTemps != null) {
                 for (index in 0 until minOf(supplementaryDailyTimes.length(), supplementaryDailyMaxTemps.length())) {
@@ -374,6 +385,7 @@ object JmaWeatherParser {
         }
 
         val suppCurrentTemp = supplementaryCurrent?.optDouble("temperature_2m", Double.NaN)?.takeIf { it.isFinite() }?.roundToInt()
+        val suppCurrentVisibilityMeters = supplementaryCurrent?.optDouble("visibility", Double.NaN)
         val suppCurrentHumidity = supplementaryCurrent?.optInt("relative_humidity_2m", -1)?.takeIf { it in 1..100 }
         val suppCurrentPressure = supplementaryCurrent?.optDouble("surface_pressure", Double.NaN)?.takeIf { it.isFinite() }?.roundToInt()
         val suppCurrentWindKmH = supplementaryCurrent?.optDouble("wind_speed_10m", Double.NaN)?.takeIf { it.isFinite() && it >= 0.0 }
@@ -392,6 +404,10 @@ object JmaWeatherParser {
             supplementaryHourlyTemp = supplementaryTempByHour[humidityHourFormatter.format(calNow.time)],
             expectedTodayMin = expectedTodayMin,
             expectedTodayMax = expectedTodayMax
+        )
+        val currentVisibilityKm = resolveVisibilityKm(
+            currentVisibilityMeters = suppCurrentVisibilityMeters,
+            hourlyVisibilityMeters = supplementaryVisibilityByHour[humidityHourFormatter.format(calNow.time)]
         )
         val humidity: Int = observedHumidity ?: suppCurrentHumidity ?: 65
         val pressure: Int = observedPressure ?: suppCurrentPressure ?: 1013
@@ -1055,7 +1071,7 @@ object JmaWeatherParser {
             windDirection = windDirectionText,
             windDegree = windDegree,
             pressureHpa = pressure,
-            visibilityKm = 20.0,
+            visibilityKm = currentVisibilityKm,
             airQuality = airQuality,
             sunSchedule = SunSchedule(
                 sunrise = sunriseTime,
@@ -1346,6 +1362,16 @@ object JmaWeatherParser {
         val dirs = arrayOf("北", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東", "南", "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西")
         val idx = ((((deg % 360f) + 360f) % 360f) / 22.5f + 0.5f).toInt() % 16
         return dirs[idx]
+    }
+
+    internal fun resolveVisibilityKm(
+        currentVisibilityMeters: Double?,
+        hourlyVisibilityMeters: Double?
+    ): Double {
+        val validCurrent = currentVisibilityMeters?.takeIf { it.isFinite() && it >= 0.0 }
+        val validHourly = hourlyVisibilityMeters?.takeIf { it.isFinite() && it >= 0.0 }
+        val visibilityMeters = validCurrent ?: validHourly ?: return 20.0
+        return (visibilityMeters / 1000.0).coerceAtLeast(0.1)
     }
 
     internal fun resolveCurrentTempC(

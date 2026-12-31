@@ -128,6 +128,42 @@ class JmaMultiDayAndTempAccuracyTest {
     }
 
     @Test
+    fun resolveVisibilityKm_usesLiveOrHourlyOpenMeteoValues() {
+        assertEquals(
+            1.5,
+            JmaWeatherParser.resolveVisibilityKm(
+                currentVisibilityMeters = 1500.0,
+                hourlyVisibilityMeters = 500.0
+            ),
+            0.001
+        )
+        assertEquals(
+            0.5,
+            JmaWeatherParser.resolveVisibilityKm(
+                currentVisibilityMeters = null,
+                hourlyVisibilityMeters = 500.0
+            ),
+            0.001
+        )
+        assertEquals(
+            0.1,
+            JmaWeatherParser.resolveVisibilityKm(
+                currentVisibilityMeters = 0.0,
+                hourlyVisibilityMeters = null
+            ),
+            0.001
+        )
+        assertEquals(
+            20.0,
+            JmaWeatherParser.resolveVisibilityKm(
+                currentVisibilityMeters = Double.NaN,
+                hourlyVisibilityMeters = null
+            ),
+            0.001
+        )
+    }
+
+    @Test
     fun synthesizeDiurnalDayHourlyForecast_generatesFull24HourTimelineForTargetDay() {
         // #13: 明日以降の 0:00〜23:00 の24時間タイムラインが対象日の最高・最低気温で生成されること
         val jst = TimeZone.getTimeZone("Asia/Tokyo")
