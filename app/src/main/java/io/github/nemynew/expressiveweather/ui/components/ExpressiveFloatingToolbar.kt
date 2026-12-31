@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -394,6 +395,8 @@ fun ExpressiveFloatingToolbar(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = city.localizedName(language),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = colorScheme.onSurface,
@@ -402,6 +405,8 @@ fun ExpressiveFloatingToolbar(
                                             if (city.country.isNotBlank()) {
                                                 Text(
                                                     text = city.country,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = colorScheme.onSurfaceVariant,
                                                     fontFamily = GoogleSansFlex
@@ -609,7 +614,8 @@ fun ExpressiveFloatingToolbar(
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        modifier = Modifier.weight(1f)
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.MyLocation,
@@ -617,7 +623,7 @@ fun ExpressiveFloatingToolbar(
                                             tint = defaultCardContent,
                                             modifier = Modifier.size(22.dp)
                                         )
-                                        Column {
+                                        Column(modifier = Modifier.weight(1f)) {
                                             val currentLocLabel = if (defaultCity.name == "現在地") {
                                                 strings.currentLocation
                                             } else {
@@ -625,6 +631,8 @@ fun ExpressiveFloatingToolbar(
                                             }
                                             Text(
                                                 text = currentLocLabel,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = if (isDefaultSelected) FontWeight.Bold else FontWeight.SemiBold,
                                                 color = defaultCardContent,
@@ -633,6 +641,8 @@ fun ExpressiveFloatingToolbar(
                                             if (defaultCity.country.isNotBlank()) {
                                                 Text(
                                                     text = defaultCity.country,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = defaultCardContent.copy(alpha = 0.75f),
                                                     fontFamily = GoogleSansFlex
@@ -699,7 +709,8 @@ fun ExpressiveFloatingToolbar(
                                         ) {
                                             Row(
                                                 verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                                modifier = Modifier.weight(1f)
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Rounded.LocationCity,
@@ -707,9 +718,11 @@ fun ExpressiveFloatingToolbar(
                                                     tint = itemContent,
                                                     modifier = Modifier.size(22.dp)
                                                 )
-                                                Column {
+                                                Column(modifier = Modifier.weight(1f)) {
                                                     Text(
                                                         text = city.localizedName(language),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
                                                         style = MaterialTheme.typography.titleMedium,
                                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                                         color = itemContent,
@@ -718,6 +731,8 @@ fun ExpressiveFloatingToolbar(
                                                     if (city.country.isNotBlank()) {
                                                         Text(
                                                             text = city.country,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = itemContent.copy(alpha = 0.75f),
                                                             fontFamily = GoogleSansFlex
@@ -811,9 +826,11 @@ fun ExpressiveFloatingToolbar(
                                                     tint = recentContent.copy(alpha = 0.8f),
                                                     modifier = Modifier.size(20.dp)
                                                 )
-                                                Column {
+                                                Column(modifier = Modifier.weight(1f)) {
                                                     Text(
                                                         text = city.localizedName(language),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
                                                         style = MaterialTheme.typography.titleMedium,
                                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                         color = recentContent,
@@ -822,6 +839,8 @@ fun ExpressiveFloatingToolbar(
                                                     if (city.country.isNotBlank()) {
                                                         Text(
                                                             text = city.country,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis,
                                                             style = MaterialTheme.typography.bodySmall,
                                                             color = recentContent.copy(alpha = 0.7f),
                                                             fontFamily = GoogleSansFlex

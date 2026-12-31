@@ -199,11 +199,13 @@ fun MorphingWeatherHeader(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                     style = TextStyle(shadow = textShadow),
-                    modifier = Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onCityClick
-                    )
+                    modifier = Modifier
+                        .then(if (cityName.length >= 13) Modifier.fillMaxWidth() else Modifier)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onCityClick
+                        )
                 )
 
                 // [Index 1] 矢印アイコン (Arrow Icon) - 地名テキストの左側に自然に寄り添う

@@ -97,7 +97,7 @@ fun TabletWeatherHeader(
                     text = cityName,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f),
                     style = TextStyle(
                         fontFamily = MaterialTheme.typography.headlineLarge.fontFamily,
                         fontSize = tabletCityFontSize,
