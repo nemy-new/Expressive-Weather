@@ -185,7 +185,7 @@ fun SettingsScreen(
     val isSystemDark = isSystemInDarkTheme()
     val isDark = ThemeMode.resolveIsDark(
         themeMode = currentThemeMode,
-        isDay = weather?.isDay ?: true,
+        isDay = weather?.isDay ?: !isSystemDark,
         isSystemDark = isSystemDark
     )
     val condition = weather?.condition ?: WeatherCondition.CLEAR

@@ -11,7 +11,8 @@ import io.github.nemynew.expressiveweather.data.WeatherRepository
 import io.github.nemynew.expressiveweather.data.isAllowedJapanRadarLayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -27,10 +28,12 @@ class MainScreenViewModelTest {
 
     private var repository = WeatherRepository()
     private lateinit var viewModelStore: ViewModelStore
+    private lateinit var testDispatcher: TestDispatcher
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        testDispatcher = StandardTestDispatcher()
+        Dispatchers.setMain(testDispatcher)
         viewModelStore = ViewModelStore()
         MainScreenViewModel.staticGlobalAlertsOverride.value = null
         MainScreenViewModel.staticNowcastOverride.value = null
@@ -203,6 +206,18 @@ class MainScreenViewModelTest {
         assertTrue(io.github.nemynew.expressiveweather.theme.ThemePreset.LAVENDER_TWILIGHT.isFixed)
         assertTrue(io.github.nemynew.expressiveweather.theme.ThemePreset.SAKURA_BLOSSOM.isFixed)
         assertTrue(io.github.nemynew.expressiveweather.theme.ThemePreset.MIDNIGHT_SLATE.isFixed)
+    }
+
+    @Test
+    fun externalThemeModeChange_isReadFromRepository() {
+        val viewModel = createViewModel()
+        repository.setThemeMode(io.github.nemynew.expressiveweather.theme.ThemeMode.DARK)
+        testDispatcher.scheduler.runCurrent()
+
+        assertEquals(
+            io.github.nemynew.expressiveweather.theme.ThemeMode.DARK,
+            viewModel.uiState.value.themeMode
+        )
     }
 
     @Test

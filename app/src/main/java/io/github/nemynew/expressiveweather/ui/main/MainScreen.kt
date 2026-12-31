@@ -297,12 +297,13 @@ fun MainScreen(
             previewIsDay = isD
         }
     }
-    val isDay = if (previewCondition != null) {
-        previewIsDay ?: uiState.weatherData?.isDay ?: true
-    } else {
-        uiState.weatherData?.isDay ?: true
-    }
     val isSystemDark = isSystemInDarkTheme()
+    val weatherIsDay = if (previewCondition != null) {
+        previewIsDay ?: uiState.weatherData?.isDay
+    } else {
+        uiState.weatherData?.isDay
+    }
+    val isDay = weatherIsDay ?: !isSystemDark
     val isDark = ThemeMode.resolveIsDark(
         themeMode = uiState.themeMode,
         isDay = isDay,
@@ -328,7 +329,7 @@ fun MainScreen(
         ) {
             val strings = LocalAppStrings.current
             val colorScheme = MaterialTheme.colorScheme
-            val atmosphere = getAtmosphereTheme(condition, colorScheme, isDay = isDay)
+            val atmosphere = getAtmosphereTheme(condition, colorScheme, isDay = !isDark)
 
             val backgroundHazeState = remember { HazeState() }
             val toolbarHazeState = remember { HazeState() }
@@ -387,7 +388,7 @@ fun MainScreen(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
-                                if (!isDay) {
+                                if (isDark) {
                                     Color.Black.copy(alpha = 0.32f) // 夜間地域のダーク減光
                                 } else {
                                     Color.White.copy(alpha = 0.05f) // 昼間地域の上質な光拡散フロスト
@@ -781,7 +782,7 @@ fun MainScreen(
                                             if (activeNowcastTablet != null && activeNowcastTablet.status != RainStatus.DRY) {
                                                 PrecipitationNowcastCard(
                                                     nowcast = activeNowcastTablet,
-                                                    isDark = atmosphere.isDark,
+                                                    isDark = isDark,
                                                     condition = condition,
                                                     hazeState = backgroundHazeState,
                                                     isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
@@ -1163,7 +1164,7 @@ fun MainScreen(
                             if (activeNowcastMobile != null && activeNowcastMobile.status != RainStatus.DRY) {
                                 PrecipitationNowcastCard(
                                     nowcast = activeNowcastMobile,
-                                    isDark = atmosphere.isDark,
+                                    isDark = isDark,
                                     condition = condition,
                                     hazeState = backgroundHazeState,
                                     isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
@@ -1363,7 +1364,7 @@ fun MainScreen(
                 // 降雪時のみカード前面を極薄く横切る近景粉雪（タッチ透過・立体奥行き用）
                 if (condition == WeatherCondition.SNOW) {
                     SnowForegroundOverlay(
-                        isDark = atmosphere.isDark,
+                        isDark = isDark,
                         tiltState = tiltState,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -1373,7 +1374,7 @@ fun MainScreen(
                 if (condition.hasRainAtmosphere) {
                     RainForegroundOverlay(
                         condition = condition,
-                        isDark = atmosphere.isDark,
+                        isDark = isDark,
                         tiltState = tiltState,
                         windSpeedKmH = uiState.weatherData?.windSpeedKmH ?: 0.0,
                         precipitationMm = uiState.weatherData?.precipitationMm ?: 0.0,

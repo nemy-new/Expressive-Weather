@@ -27,6 +27,7 @@ import io.github.nemynew.expressiveweather.data.WeatherJsonSerializer
 import io.github.nemynew.expressiveweather.data.WeatherRepository
 import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
 import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
+import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.ui.rear.RearDisplayController
 import io.github.nemynew.expressiveweather.ui.rear.RearDisplayScreen
 import io.github.nemynew.expressiveweather.ui.widget.WeatherWidgetUpdater
@@ -70,6 +71,18 @@ class MainActivity : ComponentActivity() {
       val widgetLaunch by widgetLaunchState
       val rearConfig by RearDisplayPreferences.configFlow.collectAsState()
       val config = LocalConfiguration.current
+      val outerSettingsVersion by WeatherRepository.settingsVersion.collectAsState()
+      val outerThemeRepo = remember { WeatherRepository(context = applicationContext) }
+      val outerThemeMode = remember(outerSettingsVersion) { outerThemeRepo.getThemeMode() }
+      val outerWeather = remember(outerSettingsVersion) {
+        outerThemeRepo.getMemoryCachedWeatherOrNull(outerThemeRepo.getLastSelectedCity())
+      }
+      val outerSystemDark = isSystemInDarkTheme()
+      val outerIsDark = ThemeMode.resolveIsDark(
+        themeMode = outerThemeMode,
+        isDay = outerWeather?.isDay ?: !outerSystemDark,
+        isSystemDark = outerSystemDark
+      )
       val currentDisplayId = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         display?.displayId ?: Display.DEFAULT_DISPLAY
       } else {
@@ -83,7 +96,7 @@ class MainActivity : ComponentActivity() {
           heightDp = config.screenHeightDp
         )
 
-      ExpressiveWeatherTheme(language = activeLanguage) {
+      ExpressiveWeatherTheme(darkTheme = outerIsDark, language = activeLanguage) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
           if (shouldShowCompactRearUi) {
             val scope = rememberCoroutineScope()
