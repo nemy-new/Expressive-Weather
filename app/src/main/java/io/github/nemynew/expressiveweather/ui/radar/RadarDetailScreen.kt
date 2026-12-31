@@ -2710,7 +2710,7 @@ fun RadarDetailScreen(
     // スピードダイヤル項目一覧（下から上へのインデックス順：0がボタン直上）
     val bottomToTopItems = remember(selectedJmaLayer, language, showAllJapanLayers, isWindRadarEnabled, isWindRadarMode, isAqiMapEnabled, isAqiRadarMode) {
         val isCustomSpatialMode = isWindRadarMode || isAqiRadarMode
-        if (!showAllJapanLayers) {
+        val items = if (!showAllJapanLayers) {
             listOfNotNull(
                 // index 0: ボタン直上（雨雲ナウキャスト）
                 SpeedDialItemData(
@@ -3000,6 +3000,26 @@ fun RadarDetailScreen(
                 )
             )
         }
+        items + SpeedDialItemData(
+            title = when (language) {
+                AppLanguage.JAPANESE -> "レーダー提供元切替"
+                AppLanguage.KOREAN -> "레이더 제공처 전환"
+                AppLanguage.ENGLISH -> "Switch Radar Source"
+                AppLanguage.SIMPLIFIED_CHINESE -> "切换雷达源"
+                AppLanguage.TRADITIONAL_CHINESE -> "切換雷達來源"
+                AppLanguage.SPANISH -> "Cambiar fuente de radar"
+                AppLanguage.FRENCH -> "Changer de source radar"
+                AppLanguage.PORTUGUESE -> "Trocar fonte do radar"
+                AppLanguage.RUSSIAN -> "Сменить источник радара"
+                AppLanguage.VIETNAMESE -> "Đổi nguồn radar"
+            },
+            icon = Icons.Rounded.Map,
+            isSelected = false,
+            onClick = {
+                isSpeedDialOpen = false
+                showSourceDialog = true
+            }
+        )
     }
 
     val usSpeedDialItems = remember(language, selectedUsLayer, isWindRadarEnabled, isWindRadarMode, isAqiMapEnabled, isAqiRadarMode) {
