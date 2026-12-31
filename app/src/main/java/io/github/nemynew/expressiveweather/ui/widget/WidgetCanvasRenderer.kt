@@ -308,8 +308,7 @@ object WidgetCanvasRenderer {
             }
 
             WidgetStyle.FROSTED_GLASS -> {
-                val opacity = glassOpacity.coerceIn(0.15f, 0.95f)
-                val alphaByte = (opacity * 255f).toInt().coerceIn(32, 245)
+                val alphaByte = widgetGlassAlphaByte(glassOpacity)
                 canvas.drawColor(withAlpha(myPalette.cardTopColor, alphaByte))
             }
         }

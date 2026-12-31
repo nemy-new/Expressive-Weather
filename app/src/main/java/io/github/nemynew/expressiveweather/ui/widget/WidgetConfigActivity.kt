@@ -212,7 +212,7 @@ private fun WidgetConfigScreen(
     var useCurrentLocation by remember { mutableStateOf(initialConfig.useCurrentLocation) }
     var selectedCity by remember { mutableStateOf(initialConfig.pinnedCity) }
     var selectedStyle by remember { mutableStateOf(initialConfig.style) }
-    var glassOpacity by remember { mutableFloatStateOf(initialConfig.glassOpacity.coerceIn(0.15f, 0.95f)) }
+    var glassOpacity by remember { mutableFloatStateOf(normalizeWidgetGlassOpacity(initialConfig.glassOpacity)) }
     var selectedShape by remember { mutableStateOf(initialConfig.shapeType) }
     var showLocationIcon by remember { mutableStateOf(initialConfig.showLocationIcon) }
 
@@ -634,8 +634,8 @@ private fun WidgetConfigScreen(
                             }
                             Slider(
                                 value = glassOpacity,
-                                onValueChange = { glassOpacity = it.coerceIn(0.15f, 0.95f) },
-                                valueRange = 0.15f..0.95f
+                                onValueChange = { glassOpacity = normalizeWidgetGlassOpacity(it) },
+                                valueRange = MIN_WIDGET_GLASS_OPACITY..MAX_WIDGET_GLASS_OPACITY
                             )
                             Text(
                                 text = opacityHint,
@@ -986,7 +986,7 @@ private fun resolvePreviewSurfaceColors(
     config: WidgetConfig,
     isDark: Boolean
 ): PreviewSurfaceColors {
-    val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+    val glassOpacity = normalizeWidgetGlassOpacity(config.glassOpacity)
     val isMaterialYou = config.style == WidgetStyle.MATERIAL_YOU
     val isFrosted = config.style == WidgetStyle.FROSTED_GLASS
     val isLightSurface = when (config.style) {
@@ -1011,7 +1011,9 @@ private fun resolvePreviewSurfaceColors(
     }
     val trayBg = when (config.style) {
         WidgetStyle.MATERIAL_YOU -> Color(myPalette.trayColor)
-        WidgetStyle.FROSTED_GLASS -> {
+        WidgetStyle.FROSTED_GLASS -> if (isWidgetGlassTransparent(glassOpacity)) {
+            Color.Transparent
+        } else {
             val base = if (isDark) myPalette.trayColor else android.graphics.Color.WHITE
             val alpha = if (isLightSurface) {
                 (glassOpacity * 170f).toInt().coerceIn(56, 175)
@@ -1024,7 +1026,9 @@ private fun resolvePreviewSurfaceColors(
     }
     val activeBoxBg = when (config.style) {
         WidgetStyle.MATERIAL_YOU -> Color(myPalette.primaryContainerColor)
-        WidgetStyle.FROSTED_GLASS -> {
+        WidgetStyle.FROSTED_GLASS -> if (isWidgetGlassTransparent(glassOpacity)) {
+            Color.Transparent
+        } else {
             val base = if (isDark) myPalette.primaryContainerColor else android.graphics.Color.WHITE
             val alpha = if (isLightSurface) {
                 (glassOpacity * 210f).toInt().coerceIn(85, 220)
@@ -1081,7 +1085,7 @@ private fun WidgetRadarLivePreviewCard(
     val colors = remember(myPalette, config.style, config.glassOpacity, isDark) {
         resolvePreviewSurfaceColors(myPalette, config, isDark)
     }
-    val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+    val glassOpacity = normalizeWidgetGlassOpacity(config.glassOpacity)
     val bgBitmap = remember(config.style, glassOpacity, model.condition, model.isDay, isDark, myPalette) {
         WidgetCanvasRenderer.renderBackgroundBitmap(
             context = context,
@@ -1307,7 +1311,7 @@ private fun WidgetCompactLivePreviewCard(
         )
     }
 
-    val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+    val glassOpacity = normalizeWidgetGlassOpacity(config.glassOpacity)
     val myPalette = remember(context, isDark) {
         WidgetCanvasRenderer.resolveMaterialYouPalette(context, isDark)
     }
@@ -1453,7 +1457,7 @@ private fun WidgetLivePreviewCard(
         )
     }
 
-    val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+    val glassOpacity = normalizeWidgetGlassOpacity(config.glassOpacity)
     val myPalette = remember(context, isDark) {
         WidgetCanvasRenderer.resolveMaterialYouPalette(context, isDark)
     }
@@ -1645,7 +1649,7 @@ private fun WidgetWeeklyLivePreviewCard(
         )
     }
 
-    val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+    val glassOpacity = normalizeWidgetGlassOpacity(config.glassOpacity)
     val myPalette = remember(context, isDark) {
         WidgetCanvasRenderer.resolveMaterialYouPalette(context, isDark)
     }

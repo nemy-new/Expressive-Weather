@@ -1190,7 +1190,7 @@ object WeatherWidgetUpdater {
         isSystemDark: Boolean
     ): WidgetSurfaceColors {
         val myPalette = WidgetCanvasRenderer.resolveMaterialYouPalette(context, isSystemDark)
-        val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+        val glassOpacity = normalizeWidgetGlassOpacity(config.glassOpacity)
         val isMaterialYou = config.style == WidgetStyle.MATERIAL_YOU
         val isFrosted = config.style == WidgetStyle.FROSTED_GLASS
         val isLightSurface = when (config.style) {
@@ -1222,7 +1222,9 @@ object WeatherWidgetUpdater {
         val iconControlTint = if (isLightSurface) primaryTextColor else Color.WHITE
         val trayFillColor = when (config.style) {
             WidgetStyle.MATERIAL_YOU -> myPalette.trayColor
-            WidgetStyle.FROSTED_GLASS -> {
+            WidgetStyle.FROSTED_GLASS -> if (isWidgetGlassTransparent(glassOpacity)) {
+                Color.TRANSPARENT
+            } else {
                 val base = if (isSystemDark) myPalette.trayColor else Color.WHITE
                 val trayAlpha = if (isLightSurface) {
                     (glassOpacity * 170f).toInt().coerceIn(56, 175)
@@ -1235,7 +1237,9 @@ object WeatherWidgetUpdater {
         }
         val activeHourlyFillColor = when (config.style) {
             WidgetStyle.MATERIAL_YOU -> myPalette.primaryContainerColor
-            WidgetStyle.FROSTED_GLASS -> {
+            WidgetStyle.FROSTED_GLASS -> if (isWidgetGlassTransparent(glassOpacity)) {
+                Color.TRANSPARENT
+            } else {
                 val base = if (isSystemDark) myPalette.primaryContainerColor else Color.WHITE
                 val alpha = if (isLightSurface) {
                     (glassOpacity * 210f).toInt().coerceIn(85, 220)

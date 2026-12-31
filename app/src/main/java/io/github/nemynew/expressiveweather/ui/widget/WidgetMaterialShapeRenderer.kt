@@ -245,7 +245,7 @@ object WidgetMaterialShapeRenderer {
 
             WidgetStyle.FROSTED_GLASS -> {
                 val myPalette = WidgetCanvasRenderer.resolveMaterialYouPalette(context, isSystemDark)
-                val alphaByte = (glassOpacity.coerceIn(0.15f, 0.95f) * 255f).toInt()
+                val alphaByte = widgetGlassAlphaByte(glassOpacity)
                 val textPrimary = if (myPalette.isLightSurface && glassOpacity >= 0.45f) {
                     myPalette.shapeTextColor
                 } else {
