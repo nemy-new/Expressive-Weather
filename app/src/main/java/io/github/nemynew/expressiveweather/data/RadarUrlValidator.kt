@@ -19,7 +19,8 @@ object RadarUrlValidator {
         "disaportaldata.gsi.go.jp",
         "mesonet.agron.iastate.edu",
         "tilecache.rainviewer.com",
-        "api.rainviewer.com"
+        "api.rainviewer.com",
+        "server.arcgisonline.com"
     )
 
     private val ALLOWED_SUFFIX_DOMAINS = setOf(

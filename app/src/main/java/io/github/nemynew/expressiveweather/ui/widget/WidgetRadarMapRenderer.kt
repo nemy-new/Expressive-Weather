@@ -596,6 +596,30 @@ object WidgetRadarMapRenderer {
         bitmap.setPixels(pixels, 0, w, 0, 0, w, h)
     }
 
+    internal fun baseTileUrls(zoom: Int, tx: Int, ty: Int, inJapan: Boolean): List<String> {
+        return if (inJapan) {
+            listOf(
+                "https://cyberjapandata.gsi.go.jp/xyz/pale/$zoom/$tx/$ty.png",
+                "https://www.jma.go.jp/tile/gsi/pale/$zoom/$tx/$ty.png"
+            )
+        } else {
+            listOf(esriTileUrl("World_Light_Gray_Base", zoom, tx, ty))
+        }
+    }
+
+    internal fun labelOverlayTileUrl(zoom: Int, tx: Int, ty: Int, inJapan: Boolean): String {
+        return if (inJapan) {
+            "https://cyberjapandata.gsi.go.jp/xyz/blank/$zoom/$tx/$ty.png"
+        } else {
+            esriTileUrl("World_Light_Gray_Reference", zoom, tx, ty)
+        }
+    }
+
+    private fun esriTileUrl(service: String, zoom: Int, tx: Int, ty: Int): String {
+        // ArcGIS uses the XYZ order z/y/x, unlike the GSI z/x/y URLs above.
+        return "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/$service/MapServer/tile/$zoom/$ty/$tx"
+    }
+
     private suspend fun fetchBaseTile(
         context: Context,
         zoom: Int,
@@ -603,21 +627,16 @@ object WidgetRadarMapRenderer {
         ty: Int,
         inJapan: Boolean
     ): Bitmap? {
-        // 日本域は国土地理院タイル (出典: 国土地理院) を使用。
-        // 海外域は Esri / OSM 標準タイルの直接取得を避け、Material You レーダースコープ背景へフォールバックする。
-        if (!inJapan) return null
+        // 日本域は国土地理院、海外域は Esri World Light Gray を使用する。
         val cacheDir = File(context.cacheDir, CACHE_DIR_NAME).apply { mkdirs() }
-        val file = File(cacheDir, "base_v3_jp_${zoom}_${tx}_${ty}.img")
+        val region = if (inJapan) "jp" else "esri"
+        val file = File(cacheDir, "base_v4_${region}_${zoom}_${tx}_${ty}.img")
         val now = System.currentTimeMillis()
         if (file.exists() && (now - file.lastModified()) < BASE_TILE_TTL_MS) {
             runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()?.let { return it }
         }
 
-        val candidates = listOf(
-            "https://cyberjapandata.gsi.go.jp/xyz/pale/$zoom/$tx/$ty.png",
-            "https://www.jma.go.jp/tile/gsi/pale/$zoom/$tx/$ty.png"
-        )
-        for (url in candidates) {
+        for (url in baseTileUrls(zoom, tx, ty, inJapan)) {
             val bytes = kotlinx.coroutines.withTimeoutOrNull(4_000L) {
                 RadarTileHttpClient.getTileBytesCancellable(url)
             } ?: continue
@@ -637,14 +656,14 @@ object WidgetRadarMapRenderer {
         ty: Int,
         inJapan: Boolean
     ): Bitmap? {
-        if (!inJapan) return null
         val cacheDir = File(context.cacheDir, CACHE_DIR_NAME).apply { mkdirs() }
-        val file = File(cacheDir, "jp_blank_v2_${zoom}_${tx}_${ty}.png")
+        val cachePrefix = if (inJapan) "jp_blank_v2" else "esri_reference_v1"
+        val file = File(cacheDir, "${cachePrefix}_${zoom}_${tx}_${ty}.png")
         val now = System.currentTimeMillis()
         if (file.exists() && (now - file.lastModified()) < BASE_TILE_TTL_MS) {
             runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()?.let { return it }
         }
-        val url = "https://cyberjapandata.gsi.go.jp/xyz/blank/$zoom/$tx/$ty.png"
+        val url = labelOverlayTileUrl(zoom, tx, ty, inJapan)
         val bytes = kotlinx.coroutines.withTimeoutOrNull(4_000L) {
             RadarTileHttpClient.getTileBytesCancellable(url)
         }

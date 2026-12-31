@@ -14,6 +14,7 @@ import io.github.nemynew.expressiveweather.data.MunicipalityAlertInfo
 import io.github.nemynew.expressiveweather.data.MunicipalityWarningItem
 import io.github.nemynew.expressiveweather.data.PrecipitationNowcast
 import io.github.nemynew.expressiveweather.data.RainStatus
+import io.github.nemynew.expressiveweather.data.RadarUrlValidator
 import io.github.nemynew.expressiveweather.data.SunSchedule
 import io.github.nemynew.expressiveweather.data.TemperatureUnit
 import io.github.nemynew.expressiveweather.data.WeatherCondition
@@ -365,5 +366,23 @@ class WidgetUiModelBuilderTest {
         assertTrue(darkMistAlpha in 90..130)
 
         assertEquals(jmaModerateBlue, WidgetRadarMapRenderer.refineRadarOverlayPixel(jmaModerateBlue, isSystemDark = true))
+    }
+
+    @Test
+    fun globalRadarTiles_useEsriXyzUrlsAndPassSecurityValidation() {
+        val baseUrl = WidgetRadarMapRenderer.baseTileUrls(7, 54, 70, inJapan = false).single()
+        val overlayUrl = WidgetRadarMapRenderer.labelOverlayTileUrl(7, 54, 70, inJapan = false)
+
+        assertEquals(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/7/70/54",
+            baseUrl
+        )
+        assertEquals(
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/7/70/54",
+            overlayUrl
+        )
+        assertTrue(RadarUrlValidator.isAllowedRadarUrl(baseUrl))
+        assertTrue(RadarUrlValidator.isAllowedRadarUrl(overlayUrl))
+        assertEquals(2, WidgetRadarMapRenderer.baseTileUrls(8, 227, 100, inJapan = true).size)
     }
 }
