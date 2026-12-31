@@ -289,6 +289,11 @@ class MainScreenViewModel(
                     selectedCity = city,
                     recentSearches = updatedRecent,
                     selectedHour = null,
+                    weatherData = null,
+                    currentAlert = null,
+                    isLoading = true,
+                    isFromCache = false,
+                    isStale = false,
                     precipitationNowcastOverride = null,
                     showCitySheet = false,
                     isRefreshing = false,
@@ -1151,6 +1156,7 @@ class MainScreenViewModel(
             repository.getWeatherStream(city).collect { result ->
                 when (result) {
                     is WeatherStreamResult.Loading -> {
+                        if (!isSameCityLocation(city, _uiState.value.selectedCity)) return@collect
                         _uiState.update { current ->
                             val currentData = current.weatherData
                             val isSameLocation = currentData != null &&
@@ -1169,23 +1175,30 @@ class MainScreenViewModel(
                     }
                     is WeatherStreamResult.Success -> {
                         val alert = result.data.alertInfo
+                        if (!isSameCityLocation(result.data.city, _uiState.value.selectedCity)) return@collect
                         _uiState.update { current ->
-                            current.copy(
-                                weatherData = result.data,
-                                currentAlert = alert,
-                                isLoading = false,
-                                isRefreshing = false,
-                                isFromCache = result.isFromCache,
-                                isStale = result.isStale,
-                                errorMessage = null
-                            )
+                            if (!isSameCityLocation(result.data.city, current.selectedCity)) {
+                                current
+                            } else {
+                                current.copy(
+                                    weatherData = result.data,
+                                    currentAlert = alert,
+                                    isLoading = false,
+                                    isRefreshing = false,
+                                    isFromCache = result.isFromCache,
+                                    isStale = result.isStale,
+                                    errorMessage = null
+                                )
+                            }
                         }
+                        if (!isSameCityLocation(result.data.city, _uiState.value.selectedCity)) return@collect
                         syncCurrentLocationLiveNotification(city, result.data)
                         if (!result.isFromCache) {
                             repository.context?.let { WeatherWidgetUpdater.updateAllFromCacheAsync(it) }
                         }
                     }
                     is WeatherStreamResult.Error -> {
+                        if (!isSameCityLocation(city, _uiState.value.selectedCity)) return@collect
                         io.github.nemynew.expressiveweather.data.BugReportLogBuffer.record(
                             tag = "WeatherStream",
                             message = result.message
@@ -1255,6 +1268,12 @@ class MainScreenViewModel(
     }
 
     companion object {
+        internal fun isSameCityLocation(first: City, second: City): Boolean {
+            return first.id == second.id ||
+                LocationKeyNormalizer.normalize(first.latitude, first.longitude) ==
+                LocationKeyNormalizer.normalize(second.latitude, second.longitude)
+        }
+
         val staticNowcastOverride = MutableStateFlow<io.github.nemynew.expressiveweather.data.PrecipitationNowcast?>(null)
         val staticGlobalAlertsOverride = MutableStateFlow<List<GlobalAlertItem>?>(null)
     }

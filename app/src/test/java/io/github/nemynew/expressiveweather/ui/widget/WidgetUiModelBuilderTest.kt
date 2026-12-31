@@ -112,6 +112,39 @@ class WidgetUiModelBuilderTest {
     }
 
     @Test
+    fun build_rejectsWeatherFromAnotherCity() {
+        val cfg = WidgetConfig(appWidgetId = 20, useCurrentLocation = false, pinnedCity = osaka)
+        val model = WidgetUiModelBuilder.build(
+            config = cfg,
+            weather = sampleWeather(city = tokyo),
+            language = AppLanguage.JAPANESE,
+            temperatureUnit = TemperatureUnit.CELSIUS,
+            windSpeedUnit = WindSpeedUnit.MS,
+            fallbackCity = tokyo
+        )
+
+        assertEquals(osaka, model.targetCity)
+        assertEquals("大阪", model.cityName)
+        assertFalse(model.hasData)
+    }
+
+    @Test
+    fun build_currentLocation_keepsGpsWeatherWhenFallbackDiffers() {
+        val cfg = WidgetConfig(appWidgetId = 21, useCurrentLocation = true)
+        val model = WidgetUiModelBuilder.build(
+            config = cfg,
+            weather = sampleWeather(city = osaka),
+            language = AppLanguage.JAPANESE,
+            temperatureUnit = TemperatureUnit.CELSIUS,
+            windSpeedUnit = WindSpeedUnit.MS,
+            fallbackCity = tokyo
+        )
+
+        assertEquals("大阪", model.cityName)
+        assertTrue(model.hasData)
+    }
+
+    @Test
     fun build_nullWeather_producesLocalizedPlaceholder() {
         val cfg = WidgetConfig(appWidgetId = 10, useCurrentLocation = false, pinnedCity = osaka)
         val modelJa = WidgetUiModelBuilder.build(

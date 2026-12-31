@@ -76,6 +76,15 @@ class MainScreenViewModelTest {
     }
 
     @Test
+    fun cityLocationMatch_rejectsDifferentWidgetDestination() {
+        val tokyo = repository.defaultCity
+        val osaka = City(id = "osaka", name = "大阪", nameEn = "Osaka", country = "日本", latitude = 34.6937, longitude = 135.5023)
+
+        assertTrue(MainScreenViewModel.isSameCityLocation(tokyo, tokyo.copy(id = "tokyo_copy")))
+        assertFalse(MainScreenViewModel.isSameCityLocation(tokyo, osaka))
+    }
+
+    @Test
     fun weatherCondition_attributesAreValid() {
         assertTrue(WeatherCondition.RAIN.isPrecipitating)
         assertTrue(WeatherCondition.HEAVY_RAIN.isPrecipitating)

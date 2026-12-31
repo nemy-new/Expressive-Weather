@@ -15,6 +15,7 @@ import io.github.nemynew.expressiveweather.data.getLocalizedDayLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedTimeLabel
 import io.github.nemynew.expressiveweather.data.localizedName
+import io.github.nemynew.expressiveweather.data.local.LocationKeyNormalizer
 
 data class WidgetHourlyItem(
     val timeLabel: String,
@@ -84,6 +85,11 @@ object WidgetUiModelBuilder {
         }
     }
 
+    private fun isSameLocation(first: City, second: City): Boolean {
+        return LocationKeyNormalizer.normalize(first.latitude, first.longitude) ==
+            LocationKeyNormalizer.normalize(second.latitude, second.longitude)
+    }
+
     fun build(
         config: WidgetConfig,
         weather: WeatherData?,
@@ -95,7 +101,20 @@ object WidgetUiModelBuilder {
         nowMillis: Long = System.currentTimeMillis()
     ): WidgetUiModel {
         val targetCity = resolveTargetCity(config, fallbackCity, fallbackCity)
-        val displayCity = weather?.city ?: targetCity
+        val hasPinnedDestination = !config.useCurrentLocation
+        if (hasPinnedDestination && weather != null && !isSameLocation(weather.city, targetCity)) {
+            return build(
+                config = config,
+                weather = null,
+                language = language,
+                temperatureUnit = temperatureUnit,
+                windSpeedUnit = windSpeedUnit,
+                fallbackCity = fallbackCity,
+                isRefreshing = isRefreshing,
+                nowMillis = nowMillis
+            )
+        }
+        val displayCity = if (hasPinnedDestination) targetCity else weather?.city ?: targetCity
         val cityName = displayCity.localizedName(language)
 
         if (weather == null) {

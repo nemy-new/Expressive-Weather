@@ -30,6 +30,7 @@ import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
 import io.github.nemynew.expressiveweather.ui.rear.RearDisplayController
 import io.github.nemynew.expressiveweather.ui.rear.RearDisplayScreen
 import io.github.nemynew.expressiveweather.ui.widget.WeatherWidgetUpdater
+import io.github.nemynew.expressiveweather.ui.widget.WidgetPreferences
 import io.github.nemynew.expressiveweather.util.LocaleUtils
 import kotlinx.coroutines.launch
 
@@ -62,9 +63,7 @@ class MainActivity : ComponentActivity() {
 
     enableEdgeToEdge()
     RearDisplayPreferences.load(applicationContext)
-    if (savedInstanceState == null) {
-      handleWidgetIntent(intent)
-    }
+    handleWidgetIntent(intent)
     setContent {
       val activeLanguage by currentLanguageState
       val widgetLaunch by widgetLaunchState
@@ -150,6 +149,7 @@ class MainActivity : ComponentActivity() {
               onWidgetLaunchHandled = { handledId ->
                 if (widgetLaunchState.value?.eventId == handledId) {
                   widgetLaunchState.value = null
+                  consumeWidgetIntentExtras(intent)
                 }
               }
             )
@@ -185,12 +185,18 @@ class MainActivity : ComponentActivity() {
 
   private fun handleWidgetIntent(intent: android.content.Intent?) {
     if (intent == null) return
+    val widgetId = intent.getIntExtra(
+      WeatherWidgetUpdater.EXTRA_WIDGET_ID,
+      android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
+    )
     val hasWidgetSelectCurrent = intent.hasExtra(WeatherWidgetUpdater.EXTRA_WIDGET_SELECT_CURRENT)
     val cityJson = intent.getStringExtra(WeatherRepository.EXTRA_CITY_JSON)
-    if (!hasWidgetSelectCurrent && cityJson.isNullOrBlank()) return
+    if (!hasWidgetSelectCurrent && cityJson.isNullOrBlank() &&
+      widgetId == android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID
+    ) return
 
-    val selectCurrent = intent.getBooleanExtra(WeatherWidgetUpdater.EXTRA_WIDGET_SELECT_CURRENT, false)
-    val pinnedCity = if (!selectCurrent && !cityJson.isNullOrBlank()) {
+    var selectCurrent = intent.getBooleanExtra(WeatherWidgetUpdater.EXTRA_WIDGET_SELECT_CURRENT, false)
+    var pinnedCity = if (!selectCurrent && !cityJson.isNullOrBlank()) {
       try {
         WeatherJsonSerializer.json.decodeFromString<City>(cityJson).takeIf { city ->
           city.latitude.isFinite() &&
@@ -203,13 +209,30 @@ class MainActivity : ComponentActivity() {
       }
     } else null
 
+    // If JSON encoding failed, recover the destination from the widget's saved configuration.
+    if (widgetId != android.appwidget.AppWidgetManager.INVALID_APPWIDGET_ID &&
+      !selectCurrent && pinnedCity == null
+    ) {
+      val config = WidgetPreferences.getConfig(applicationContext, widgetId)
+      selectCurrent = config.useCurrentLocation
+      pinnedCity = if (selectCurrent) null else config.pinnedCity
+    }
+
     if (selectCurrent || pinnedCity != null) {
       widgetLaunchState.value = WidgetLaunchRequest(
         eventId = nextWidgetEventId++,
         selectCurrentLocation = selectCurrent,
         pinnedCity = pinnedCity
       )
+    } else {
+      consumeWidgetIntentExtras(intent)
     }
+  }
+
+  private fun consumeWidgetIntentExtras(intent: android.content.Intent?) {
+    intent?.removeExtra(WeatherWidgetUpdater.EXTRA_WIDGET_ID)
+    intent?.removeExtra(WeatherWidgetUpdater.EXTRA_WIDGET_SELECT_CURRENT)
+    intent?.removeExtra(WeatherRepository.EXTRA_CITY_JSON)
   }
 
   private fun handleTestIntent(intent: android.content.Intent?) {
