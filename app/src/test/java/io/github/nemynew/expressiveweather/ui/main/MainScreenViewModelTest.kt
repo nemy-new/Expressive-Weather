@@ -11,7 +11,7 @@ import io.github.nemynew.expressiveweather.data.WeatherRepository
 import io.github.nemynew.expressiveweather.data.isAllowedJapanRadarLayer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -30,7 +30,7 @@ class MainScreenViewModelTest {
 
     @Before
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(StandardTestDispatcher())
         viewModelStore = ViewModelStore()
         MainScreenViewModel.staticGlobalAlertsOverride.value = null
         MainScreenViewModel.staticNowcastOverride.value = null
@@ -40,10 +40,13 @@ class MainScreenViewModelTest {
 
     @After
     fun tearDown() {
-        viewModelStore.clear()
-        MainScreenViewModel.staticGlobalAlertsOverride.value = null
-        MainScreenViewModel.staticNowcastOverride.value = null
-        Dispatchers.resetMain()
+        try {
+            if (::viewModelStore.isInitialized) viewModelStore.clear()
+        } finally {
+            MainScreenViewModel.staticGlobalAlertsOverride.value = null
+            MainScreenViewModel.staticNowcastOverride.value = null
+            Dispatchers.resetMain()
+        }
     }
 
     private fun createViewModel(): MainScreenViewModel {

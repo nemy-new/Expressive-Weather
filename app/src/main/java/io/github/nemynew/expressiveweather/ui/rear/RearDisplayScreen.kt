@@ -42,8 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -176,7 +174,6 @@ fun RearDisplayScreen(
     val atmosphere = getAtmosphereTheme(condition, colorScheme, isDay = isDay)
     val tiltState = rememberDeviceTiltState()
     val rearHazeState = remember { HazeState() }
-    val hasCrispAtmosphere = condition.isPrecipitating
 
     // カード内の文字色：ピュアブラック時は白、通常時はメイン画面と同じ Material 3 colorScheme に追従
     val cardTextPrimary = if (isPureBlack) Color.White else colorScheme.onSurface
@@ -230,19 +227,14 @@ fun RearDisplayScreen(
                     )
                 }
 
-                // ライブ天候パーティクル（晴れ・曇り・霧は 26dp 光学ぼかし、雨・雪はシャープ描画）
+                // ライブ天候パーティクル（フルスクリーンブラーは使用せず、静的レイヤーで調和）
                 WeatherAtmosphereCanvas(
                     condition = condition,
                     atmosphere = atmosphere,
                     tiltState = tiltState,
                     windSpeedKmH = weather?.windSpeedKmH ?: 0.0,
                     precipitationMm = weather?.precipitationMm ?: 0.0,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(
-                            if (hasCrispAtmosphere) Modifier
-                            else Modifier.blur(26.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
-                        )
+                    modifier = Modifier.fillMaxSize()
                 )
 
                 // メイン画面と同一の昼夜光拡散・減光レイヤー

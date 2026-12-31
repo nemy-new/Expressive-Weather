@@ -1,6 +1,5 @@
 package io.github.nemynew.expressiveweather.ui.components
 
-import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -77,6 +76,14 @@ private val VOLUMETRIC_BEAMS = listOf(
     BeamDef(centerDeg = 130f, spreadDeg = 32f, alpha = 0.15f, speedMultiplier = 0.6f, phase = 2.0f)  // Ambient broad scatter
 )
 
+private const val ATMOSPHERE_FRAME_INTERVAL_NANOS = 33_333_333L
+
+internal fun shouldAdvanceAtmosphereFrame(lastFrameNanos: Long, nowNanos: Long): Boolean {
+    return lastFrameNanos > 0L &&
+        nowNanos >= lastFrameNanos &&
+        nowNanos - lastFrameNanos >= ATMOSPHERE_FRAME_INTERVAL_NANOS
+}
+
 @Composable
 fun WeatherAtmosphereCanvas(
     condition: WeatherCondition,
@@ -84,6 +91,7 @@ fun WeatherAtmosphereCanvas(
     tiltState: DeviceTiltState? = null,
     windSpeedKmH: Double = 0.0,
     precipitationMm: Double = 0.0,
+    animationEnabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     val activeTilt = tiltState ?: LocalDeviceTiltState.current ?: rememberDeviceTiltState()
@@ -107,22 +115,26 @@ fun WeatherAtmosphereCanvas(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
     val secondsState = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(lifecycle) {
+    // Pause the canvas while the user scrolls; restarting resets the frame clock
+    // so the atmosphere does not jump after a long scroll.
+    LaunchedEffect(lifecycle, animationEnabled) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val motionScale = Settings.Global.getFloat(
                 context.contentResolver,
                 Settings.Global.ANIMATOR_DURATION_SCALE,
                 1f
             )
-            if (motionScale > 0f) {
+            if (motionScale > 0f && animationEnabled) {
                 var lastFrame = 0L
                 while (true) {
                     withFrameNanos { now ->
-                        if (lastFrame != 0L) {
+                        if (lastFrame == 0L) {
+                            lastFrame = now
+                        } else if (shouldAdvanceAtmosphereFrame(lastFrame, now)) {
                             secondsState.floatValue += (((now - lastFrame) / 1_000_000_000f) / motionScale)
                                 .coerceAtMost(0.05f)
+                            lastFrame = now
                         }
-                        lastFrame = now
                     }
                 }
             }
@@ -189,7 +201,7 @@ fun WeatherAtmosphereCanvas(
                     tiltY = tiltY
                 )
                 drawRealisticClouds(
-                    progress = animationProgress,
+                    timeSeconds = elapsedSec,
                     isFewClouds = true,
                     isDark = isDark,
                     accentColor = atmosphere?.accentColor,
@@ -199,7 +211,7 @@ fun WeatherAtmosphereCanvas(
             }
             WeatherCondition.CLOUDY -> {
                 drawRealisticClouds(
-                    progress = animationProgress,
+                    timeSeconds = elapsedSec,
                     isFewClouds = false,
                     isDark = isDark,
                     accentColor = atmosphere?.accentColor,
@@ -814,15 +826,13 @@ private fun DrawScope.drawOvercastAtmosphereCanopy(
  * 晴れ時々曇りは爽やかな透明感、曇りは圧倒的な重層積雲デッキで各天候の臨場感を完璧に表現
  */
 private fun DrawScope.drawRealisticClouds(
-    progress: Float,
+    timeSeconds: Float,
     isFewClouds: Boolean,
     isDark: Boolean,
     accentColor: Color?,
     tiltX: Float = 0f,
     tiltY: Float = 0f
 ) {
-    // 連続的な単調増加実時間（秒）: ガクつきのない完全シームレスな時間
-    val timeSeconds = (SystemClock.uptimeMillis() % 1_000_000_000L) / 1000f
 
     if (isFewClouds) {
         // --- 晴れ時々曇り (FEW_CLOUDS) ---
@@ -1076,6 +1086,7 @@ private fun DrawScope.drawGlassReflection(
     val safeTiltX = if (tiltX.isFinite()) tiltX else 0f
     val safeTiltY = if (tiltY.isFinite()) tiltY else 0f
     val reflectionHeight = (size.height * 0.45f).coerceAtLeast(1f)
+    val reflectionAlpha = (0.18f + kotlin.math.abs(safeTiltX) * 0.08f).coerceAtMost(0.35f)
     val shiftX = safeTiltX * size.width * 0.16f
     val shiftY = safeTiltY * reflectionHeight * 0.20f
     val reflectionPath = Path().apply {
@@ -1089,10 +1100,11 @@ private fun DrawScope.drawGlassReflection(
     drawPath(
         path = reflectionPath,
         brush = Brush.verticalGradient(
-            colors = listOf(
-                Color.White.copy(alpha = (0.18f + kotlin.math.abs(safeTiltX) * 0.08f).coerceAtMost(0.35f)),
-                Color.White.copy(alpha = 0.05f),
-                Color.Transparent
+            colorStops = arrayOf(
+                0f to Color.Transparent,
+                0.08f to Color.White.copy(alpha = reflectionAlpha),
+                0.45f to Color.White.copy(alpha = 0.05f),
+                1f to Color.Transparent
             ),
             startY = shiftY,
             endY = reflectionHeight + shiftY

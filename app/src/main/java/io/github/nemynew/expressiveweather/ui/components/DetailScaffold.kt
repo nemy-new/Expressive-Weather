@@ -29,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
@@ -93,14 +92,12 @@ fun DetailAtmosphereBackdrop(
                 .graphicsLayer { alpha = if (!isDay) 0.56f else 0.66f }
         )
 
-        // 2. Edge-to-Edge 天候動的パーティクル背景（雨・雪は鮮明、晴れ・曇りは柔らかくぼかし）
-        val hasCrispParticles = condition.isPrecipitating
+        // 2. Edge-to-Edge 天候動的パーティクル背景
+        // フルスクリーンブラーを避け、以下の静的フロストレイヤーで柔らかさを維持する。
         WeatherAtmosphereCanvas(
             condition = condition,
             atmosphere = atmosphere,
-            modifier = Modifier
-                .fillMaxSize()
-                .then(if (hasCrispParticles) Modifier else Modifier.blur(26.dp))
+            modifier = Modifier.fillMaxSize()
         )
 
         // 3. テーマカラーに沿ったフロストすりガラス拡散レイヤー（白浮きを抑えて空の気配を透過）

@@ -41,8 +41,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -187,7 +185,6 @@ fun WeatherDreamScreen(
     val tiltState = rememberDeviceTiltState()
     val backgroundHazeState = remember { HazeState() }
     val bottomMistHazeState = remember { HazeState() }
-    val hasCrispAtmosphere = condition.isPrecipitating
     val scrollState = rememberScrollState()
 
     val visibleBentoOrder = remember(bentoCardOrder, hiddenBentoCards) {
@@ -255,12 +252,7 @@ fun WeatherDreamScreen(
                             tiltState = tiltState,
                             windSpeedKmH = weather?.windSpeedKmH ?: 0.0,
                             precipitationMm = weather?.precipitationMm ?: 0.0,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .then(
-                                    if (hasCrispAtmosphere) Modifier
-                                    else Modifier.blur(26.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
-                                )
+                            modifier = Modifier.fillMaxSize()
                         )
 
                         Box(
