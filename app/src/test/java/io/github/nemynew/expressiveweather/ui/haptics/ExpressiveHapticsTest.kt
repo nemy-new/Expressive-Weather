@@ -155,8 +155,9 @@ class ExpressiveHapticsTest {
                     }
 
                     val legacy = ExpressiveHapticProfiles.toLegacyOnOffPattern(spec)
-                    assertEquals(spec.timingsMs.size + 1, legacy.size)
-                    assertEquals(0L, legacy[0])
+                    assertTrue(legacy.isNotEmpty())
+                    assertTrue(legacy.size <= spec.timingsMs.size + 1)
+                    assertTrue(legacy[0] >= 0L)
                     assertTrue(legacy.drop(1).all { it >= 1L })
                 }
             }
@@ -189,6 +190,29 @@ class ExpressiveHapticsTest {
                 HapticIntensity.STANDARD,
                 HapticDeviceProfile.SAMSUNG_HD_LRA
             )
+        )
+    }
+
+    @Test
+    fun legacyWaveformPreservesOffGapsAndMergesAdjacentPulses() {
+        val thunder = ExpressiveHapticProfiles.buildWaveformSpec(
+            ExpressiveHapticPattern.WEATHER_THUNDER_RUMBLE,
+            HapticIntensity.STANDARD,
+            HapticDeviceProfile.LEGACY_TIMED_ERM
+        )
+        assertEquals(
+            listOf(0L, 22L, 26L, 203L),
+            ExpressiveHapticProfiles.toLegacyOnOffPattern(thunder).toList()
+        )
+
+        val bounce = ExpressiveHapticProfiles.buildWaveformSpec(
+            ExpressiveHapticPattern.EXPRESSIVE_BOUNCE,
+            HapticIntensity.STANDARD,
+            HapticDeviceProfile.LEGACY_TIMED_ERM
+        )
+        assertEquals(
+            listOf(0L, 22L, 32L, 14L),
+            ExpressiveHapticProfiles.toLegacyOnOffPattern(bounce).toList()
         )
     }
 }

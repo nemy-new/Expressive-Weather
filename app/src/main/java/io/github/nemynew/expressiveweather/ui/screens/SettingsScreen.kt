@@ -1469,10 +1469,10 @@ fun SettingsScreen(
                                                     if (pattern.isWeatherPattern) {
                                                         val prev = expressHaptics.controller?.weatherHapticsEnabled ?: true
                                                         expressHaptics.controller?.weatherHapticsEnabled = true
-                                                        expressHaptics.play(pattern)
+                                                        expressHaptics.play(pattern, bypassThrottle = true, isManualPreview = true)
                                                         expressHaptics.controller?.weatherHapticsEnabled = prev
                                                     } else {
-                                                        expressHaptics.play(pattern)
+                                                        expressHaptics.play(pattern, bypassThrottle = true, isManualPreview = true)
                                                     }
                                                 },
                                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),

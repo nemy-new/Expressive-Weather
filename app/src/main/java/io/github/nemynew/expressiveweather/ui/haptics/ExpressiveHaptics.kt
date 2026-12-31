@@ -447,10 +447,40 @@ object ExpressiveHapticProfiles {
      * API < 26 または振幅制御非対応デバイス用 ON/OFF タイミングパターン
      */
     fun toLegacyOnOffPattern(spec: HapticWaveformSpec): LongArray {
-        val result = ArrayList<Long>(spec.timingsMs.size + 1)
-        result.add(0L) // initial delay
+        // Legacy waveforms alternate OFF/ON durations and cannot express amplitude.
+        // Merge adjacent pairs with the same state so zero-amplitude gaps stay OFF.
+        val segments = ArrayList<Pair<Boolean, Long>>(spec.timingsMs.size)
         for (i in spec.timingsMs.indices) {
-            result.add(spec.timingsMs[i].coerceAtLeast(1L))
+            val isOn = spec.amplitudes[i] > 0
+            val duration = spec.timingsMs[i].coerceAtLeast(1L)
+            val previous = segments.lastOrNull()
+            if (previous != null && previous.first == isOn) {
+                segments[segments.lastIndex] = isOn to (previous.second + duration)
+            } else {
+                segments.add(isOn to duration)
+            }
+        }
+
+        if (segments.none { it.first }) {
+            // OFF is rejected before vibration is triggered. Keep a valid fallback for
+            // callers that inspect a zero-amplitude spec without playing it.
+            val result = ArrayList<Long>(spec.timingsMs.size + 1)
+            result.add(0L)
+            spec.timingsMs.forEach { result.add(it.coerceAtLeast(1L)) }
+            return result.toLongArray()
+        }
+
+        val result = ArrayList<Long>(segments.size + 1)
+        var index = 0
+        if (segments.first().first) {
+            result.add(0L) // initial OFF delay
+        } else {
+            result.add(segments[0].second)
+            index = 1
+        }
+        while (index < segments.size) {
+            result.add(segments[index].second)
+            index++
         }
         return result.toLongArray()
     }
@@ -597,7 +627,8 @@ class ExpressiveHapticController(context: Context) {
         pattern: ExpressiveHapticPattern,
         view: View? = null,
         composeFallback: HapticFeedback? = null,
-        bypassThrottle: Boolean = false
+        bypassThrottle: Boolean = false,
+        isManualPreview: Boolean = false
     ) {
         val currentIntensity = intensity
         if (currentIntensity == HapticIntensity.OFF) return
@@ -614,7 +645,7 @@ class ExpressiveHapticController(context: Context) {
         val v = vibrator
 
         if (caps.hasVibrator && v != null) {
-            if (tryVibrateHardware(v, pattern, currentIntensity, caps, bypassThrottle)) {
+            if (tryVibrateHardware(v, pattern, currentIntensity, caps, isManualPreview)) {
                 return
             }
         }
@@ -656,7 +687,7 @@ class ExpressiveHapticController(context: Context) {
                         for (step in steps) {
                             comp.addPrimitive(step.primitiveId, step.scale, step.delayMs)
                         }
-                        vibrateWithAttributes(v, comp.compose(), pattern.isUrgentAlert && !isManualPreview)
+                        vibrateWithAttributes(v, comp.compose(), pattern.isUrgentAlert && !isManualPreview, isManualPreview)
                         return true
                     }
                 }
@@ -665,13 +696,26 @@ class ExpressiveHapticController(context: Context) {
             // 2. Android O+ Amplitude Waveform (全端末で滑らかなエンベロープを描画)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val spec = ExpressiveHapticProfiles.buildWaveformSpec(pattern, intensity, caps.profile)
-                val effect = if (caps.hasAmplitudeControl) {
-                    VibrationEffect.createWaveform(spec.timingsMs, spec.amplitudes, -1)
-                } else {
-                    VibrationEffect.createWaveform(ExpressiveHapticProfiles.toLegacyOnOffPattern(spec), -1)
+                try {
+                    val effect = if (caps.hasAmplitudeControl) {
+                        VibrationEffect.createWaveform(spec.timingsMs, spec.amplitudes, -1)
+                    } else {
+                        VibrationEffect.createWaveform(ExpressiveHapticProfiles.toLegacyOnOffPattern(spec), -1)
+                    }
+                    vibrateWithAttributes(v, effect, pattern.isUrgentAlert && !isManualPreview, isManualPreview)
+                    return true
+                } catch (_: SecurityException) {
+                    return false
+                } catch (_: Exception) {
+                    // Some legacy devices reject amplitude waveforms despite reporting
+                    // support. Retry with the ON/OFF representation before falling back.
+                    val legacyEffect = VibrationEffect.createWaveform(
+                        ExpressiveHapticProfiles.toLegacyOnOffPattern(spec),
+                        -1
+                    )
+                    vibrateWithAttributes(v, legacyEffect, pattern.isUrgentAlert && !isManualPreview, isManualPreview)
+                    return true
                 }
-                vibrateWithAttributes(v, effect, pattern.isUrgentAlert && !isManualPreview)
-                return true
             }
 
             // 3. API 24-25 レガシー
@@ -688,7 +732,12 @@ class ExpressiveHapticController(context: Context) {
 
     @RequiresApi(Build.VERSION_CODES.O)
     @SuppressLint("MissingPermission")
-    private fun vibrateWithAttributes(v: Vibrator, effect: VibrationEffect, isUrgentAlert: Boolean) {
+    private fun vibrateWithAttributes(
+        v: Vibrator,
+        effect: VibrationEffect,
+        isUrgentAlert: Boolean,
+        isManualPreview: Boolean = false
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val usage = if (isUrgentAlert) {
                 VibrationAttributes.USAGE_NOTIFICATION
@@ -699,7 +748,7 @@ class ExpressiveHapticController(context: Context) {
             v.vibrate(effect, attrs)
         } else {
             // API 26–32 ではシステム設定の「タッチ操作時のバイブレーション」を尊重する（緊急警報除く）
-            if (!isUrgentAlert) {
+            if (!isUrgentAlert && !isManualPreview) {
                 val systemTouchHapticsEnabled = try {
                     @Suppress("DEPRECATION")
                     val key = android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED
@@ -792,7 +841,8 @@ class ComposeExpressiveHaptics(
 ) {
     fun play(
         pattern: ExpressiveHapticPattern,
-        bypassThrottle: Boolean = false
+        bypassThrottle: Boolean = false,
+        isManualPreview: Boolean = false
     ) {
         val ctrl = controller
         if (ctrl != null) {
@@ -800,7 +850,8 @@ class ComposeExpressiveHaptics(
                 pattern = pattern,
                 view = view,
                 composeFallback = composeFallback,
-                bypassThrottle = bypassThrottle
+                bypassThrottle = bypassThrottle,
+                isManualPreview = isManualPreview
             )
         } else {
             val fallbackType = when (pattern) {

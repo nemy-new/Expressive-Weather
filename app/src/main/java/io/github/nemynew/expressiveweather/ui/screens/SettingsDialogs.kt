@@ -2424,7 +2424,7 @@ fun HapticShowcaseDialog(
                     ) {
                         rowItems.forEach { item ->
                             FilledTonalButton(
-                                onClick = { expressHaptics.play(item.pattern, bypassThrottle = true) },
+                                onClick = { expressHaptics.play(item.pattern, bypassThrottle = true, isManualPreview = true) },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                 shape = RoundedCornerShape(14.dp)
@@ -2473,7 +2473,7 @@ fun HapticShowcaseDialog(
                     ) {
                         rowItems.forEach { item ->
                             OutlinedButton(
-                                onClick = { expressHaptics.play(item.pattern, bypassThrottle = true) },
+                                onClick = { expressHaptics.play(item.pattern, bypassThrottle = true, isManualPreview = true) },
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                                 shape = RoundedCornerShape(14.dp)
