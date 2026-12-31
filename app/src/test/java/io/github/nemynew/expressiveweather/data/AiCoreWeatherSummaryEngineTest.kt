@@ -143,7 +143,11 @@ class AiCoreWeatherSummaryEngineTest {
 
         assertEquals(AiCoreDeviceSupport.UNAVAILABLE, AiCoreWeatherSummaryEngine.mapFeatureStatus(FeatureStatus.UNAVAILABLE))
         assertFalse(AiCoreWeatherSummaryEngine.mapFeatureStatus(FeatureStatus.UNAVAILABLE).isSupported)
+
+        assertEquals(AiCoreDeviceSupport.CHECK_FAILED, AiCoreWeatherSummaryEngine.mapFeatureStatus(-999))
+        assertEquals(AiCoreDeviceSupport.CHECK_FAILED, AiCoreWeatherSummaryEngine.mapFeatureStatus(null))
         assertFalse(AiCoreWeatherSummaryEngine.mapFeatureStatus(-999).isSupported)
+        assertFalse(AiCoreWeatherSummaryEngine.mapFeatureStatus(null).isSupported)
     }
 
     @Test

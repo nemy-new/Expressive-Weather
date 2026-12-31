@@ -27,6 +27,7 @@ enum class AiSummarySource {
  */
 enum class AiCoreDeviceSupport {
     CHECKING,
+    CHECK_FAILED,
     AVAILABLE,
     DOWNLOADABLE,
     DOWNLOADING,
@@ -142,11 +143,12 @@ object AiCoreWeatherSummaryEngine {
         }
     }
 
-    internal fun mapFeatureStatus(status: Int): AiCoreDeviceSupport = when (status) {
+    internal fun mapFeatureStatus(status: Int?): AiCoreDeviceSupport = when (status) {
         FeatureStatus.AVAILABLE -> AiCoreDeviceSupport.AVAILABLE
         FeatureStatus.DOWNLOADABLE -> AiCoreDeviceSupport.DOWNLOADABLE
         FeatureStatus.DOWNLOADING -> AiCoreDeviceSupport.DOWNLOADING
-        else -> AiCoreDeviceSupport.UNAVAILABLE
+        FeatureStatus.UNAVAILABLE -> AiCoreDeviceSupport.UNAVAILABLE
+        else -> AiCoreDeviceSupport.CHECK_FAILED
     }
 
     fun hasAiCorePackage(context: Context): Boolean {
@@ -179,12 +181,12 @@ object AiCoreWeatherSummaryEngine {
                 deviceModel = modelName
             )
         }
-        val status = try {
+        val status: Int? = try {
             val client = Generation.getClient()
-            withTimeoutOrNull(10_000L) { client.checkStatus() } ?: FeatureStatus.UNAVAILABLE
+            withTimeoutOrNull(10_000L) { client.checkStatus() }
         } catch (t: Throwable) {
             Log.w(TAG, "AICore compatibility check failed: ${t.javaClass.name}: ${t.message}", t)
-            FeatureStatus.UNAVAILABLE
+            null
         }
         AiCoreCompatibilityResult(
             support = mapFeatureStatus(status),
@@ -229,11 +231,11 @@ object AiCoreWeatherSummaryEngine {
             return@flow
         }
 
-        val status = try {
-            withTimeoutOrNull(10_000L) { model.checkStatus() } ?: FeatureStatus.UNAVAILABLE
+        val status: Int? = try {
+            withTimeoutOrNull(10_000L) { model.checkStatus() }
         } catch (t: Throwable) {
             Log.w(TAG, "AICore checkStatus failed: ${t.javaClass.name}: ${t.message}", t)
-            FeatureStatus.UNAVAILABLE
+            null
         }
 
         when (status) {

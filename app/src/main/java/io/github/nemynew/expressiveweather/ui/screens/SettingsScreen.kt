@@ -5668,7 +5668,7 @@ fun ExperimentalFeaturesScreen(
             LaunchedEffect(experimentalEntryContext) {
                 val result = AiCoreWeatherSummaryEngine.checkDeviceCompatibility(experimentalEntryContext)
                 aiCoreCompat = result
-                if (isAiWeatherSummaryEnabled && !result.support.isSupported) {
+                if (isAiWeatherSummaryEnabled && result.support == AiCoreDeviceSupport.UNAVAILABLE) {
                     onToggleAiWeatherSummary(false)
                 }
             }
@@ -5688,8 +5688,10 @@ fun ExperimentalFeaturesScreen(
                             onToggleAiWeatherSummary(true)
                         } else {
                             expressHaptics.play(ExpressiveHapticPattern.ERROR_REJECT)
-                            onToggleAiWeatherSummary(false)
-                            showAiCoreUnsupportedDialog = true
+                            if (result.support == AiCoreDeviceSupport.UNAVAILABLE) {
+                                onToggleAiWeatherSummary(false)
+                                showAiCoreUnsupportedDialog = true
+                            }
                         }
                     }
                 }
@@ -5746,6 +5748,18 @@ fun ExperimentalFeaturesScreen(
                     AppLanguage.RUSSIAN -> "Поддерживается · Загрузка модели ИИ..."
                     AppLanguage.VIETNAMESE -> "Thiết bị tương thích · Đang tải mô hình AI..."
                 }
+                AiCoreDeviceSupport.CHECK_FAILED -> when (language) {
+                    AppLanguage.JAPANESE -> "互換性の確認に失敗しました。再試行してください"
+                    AppLanguage.KOREAN -> "호환성 확인에 실패했습니다. 다시 시도해 주세요"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "兼容性检查失败，请重试"
+                    AppLanguage.TRADITIONAL_CHINESE -> "相容性檢查失敗，請重試"
+                    AppLanguage.ENGLISH -> "Compatibility check failed. Tap Retry to try again"
+                    AppLanguage.SPANISH -> "Error al comprobar la compatibilidad. Vuelve a intentarlo"
+                    AppLanguage.FRENCH -> "Échec de la vérification de compatibilité. Réessayez"
+                    AppLanguage.PORTUGUESE -> "Falha ao verificar compatibilidade. Tente novamente"
+                    AppLanguage.RUSSIAN -> "Не удалось проверить совместимость. Попробуйте ещё раз"
+                    AppLanguage.VIETNAMESE -> "Không thể kiểm tra tương thích. Vui lòng thử lại"
+                }
                 AiCoreDeviceSupport.UNAVAILABLE -> when (language) {
                     AppLanguage.JAPANESE -> "非対応機種（$aiCoreModelName は Android AICore 非対応）"
                     AppLanguage.KOREAN -> "미지원 기기 ($aiCoreModelName 은 Android AICore 미지원)"
@@ -5792,6 +5806,10 @@ fun ExperimentalFeaturesScreen(
                             modifier = Modifier.size(22.dp),
                             strokeWidth = 2.5.dp
                         )
+                    } else if (aiCoreSupport == AiCoreDeviceSupport.CHECK_FAILED) {
+                        TextButton(onClick = { handleAiSummaryToggle(true) }) {
+                            Text(strings.retry)
+                        }
                     } else {
                         Switch(
                             checked = isAiWeatherSummaryEnabled && aiCoreSupport != AiCoreDeviceSupport.UNAVAILABLE,
@@ -5802,7 +5820,11 @@ fun ExperimentalFeaturesScreen(
                     }
                 },
                 onClick = {
-                    handleAiSummaryToggle(!(isAiWeatherSummaryEnabled && aiCoreSupport != AiCoreDeviceSupport.UNAVAILABLE))
+                    if (aiCoreSupport == AiCoreDeviceSupport.CHECK_FAILED) {
+                        handleAiSummaryToggle(true)
+                    } else {
+                        handleAiSummaryToggle(!(isAiWeatherSummaryEnabled && aiCoreSupport != AiCoreDeviceSupport.UNAVAILABLE))
+                    }
                 }
             )
 
