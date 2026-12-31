@@ -186,8 +186,9 @@ object JmaAlertRepository {
                     }
                 }
             }
-            // 完全一致がない場合のみ JIS 6桁または5桁+自治体名一致で探索
+            // 完全一致がない場合のみ5桁+自治体名一致で探索（JMAコードとJISコードは混同しない）
             if (!foundMunicipality) {
+                val fallbackAreas = mutableListOf<JSONObject>()
                 for (i in 0 until areaTypes.length()) {
                     val at = areaTypes.optJSONObject(i) ?: continue
                     val areas = at.optJSONArray("areas") ?: continue
@@ -195,15 +196,33 @@ object JmaAlertRepository {
                         val area = areas.optJSONObject(j) ?: continue
                         val areaCode = area.optNonNullString("code")
                         val areaName = area.optNonNullString("name")
-                        if ((municipality.jisCode.isNotBlank() && areaCode == municipality.jisCode) ||
-                            (municipality.code.length >= 5 && areaCode.startsWith(municipality.code.take(5)) &&
-                                (areaName.isBlank() || areaName.contains(municipality.name) || municipality.name.contains(areaName)))
+                        if (municipality.code.length >= 5 && areaCode.startsWith(municipality.code.take(5)) &&
+                            (areaName.isBlank() || areaName.contains(municipality.name) || municipality.name.contains(areaName))
                         ) {
-                            foundMunicipality = true
-                            extractWarningsInto(area, activeWarnings, clearedWarnings, activeAttentions)
+                            fallbackAreas.add(area)
                         }
                     }
                 }
+
+                // 複数の候補をそのまま結合すると、別地域の警報まで表示してしまう。
+                // 通常の自治体では曖昧な候補を結合せず、親として再構成された場合は子エリアを結合する。
+                val namedMatches = fallbackAreas.filter { area ->
+                    val areaName = area.optNonNullString("name")
+                    areaName.isNotBlank() &&
+                        (areaName.contains(municipality.name) || municipality.name.contains(areaName))
+                }
+                val candidates = namedMatches.ifEmpty { fallbackAreas }
+                val mergeChildAreas = candidates.all {
+                    isChildAreaOf(it.optNonNullString("code"), municipality.code)
+                }
+                if (candidates.isNotEmpty() && (candidates.size == 1 || mergeChildAreas)) {
+                    foundMunicipality = true
+                    // 親として再構成された自治体は、子エリアの警報を全市域の情報として結合する。
+                    candidates.forEach { area ->
+                        extractWarningsInto(area, activeWarnings, clearedWarnings, activeAttentions)
+                    }
+                }
+                // 通常の自治体で候補が複数の場合は結合せず、一次細分区域のフォールバックを試行する。
             }
         }
 
@@ -212,6 +231,7 @@ object JmaAlertRepository {
             val at0 = areaTypes.optJSONObject(0)
             val areas0 = at0?.optJSONArray("areas")
             if (areas0 != null) {
+                val primaryMatches = mutableListOf<JSONObject>()
                 for (j in 0 until areas0.length()) {
                     val area = areas0.optJSONObject(j) ?: continue
                     val areaCode = area.optNonNullString("code")
@@ -222,8 +242,11 @@ object JmaAlertRepository {
                             (municipality.prefName.isNotBlank() && (areaName.contains(municipality.prefName) || municipality.prefName.contains(areaName)))
                         )
                     if (areas0.length() == 1 || matchesCode || matchesName) {
-                        extractWarningsInto(area, activeWarnings, clearedWarnings, activeAttentions)
+                        primaryMatches.add(area)
                     }
+                }
+                if (primaryMatches.size == 1) {
+                    extractWarningsInto(primaryMatches.single(), activeWarnings, clearedWarnings, activeAttentions)
                 }
             }
         }
@@ -531,6 +554,10 @@ object JmaAlertRepository {
         )
     }
 
+    private fun isChildAreaOf(areaCode: String, parentCode: String): Boolean =
+        areaCode.length == 7 && areaCode.last() != '0' &&
+            areaCode.take(5) + "00" == parentCode
+
     private fun extractWarningsInto(
         areaObj: JSONObject,
         activeDestination: MutableList<MunicipalityWarningItem>,
@@ -584,7 +611,7 @@ object JmaAlertRepository {
     ): AlertLevel {
         if (warningJson == null) return AlertLevel.LEVEL_0
         val timeSeries = warningJson.optJSONArray("timeSeries") ?: return AlertLevel.LEVEL_0
-        var maxLvl = 0
+        val areasByCode = mutableMapOf<String, MutableList<JSONObject>>()
         for (i in 0 until timeSeries.length()) {
             val ts = timeSeries.getJSONObject(i)
             val areaTypes = ts.optJSONArray("areaTypes") ?: continue
@@ -592,29 +619,50 @@ object JmaAlertRepository {
                 val at = areaTypes.getJSONObject(j)
                 val areas = at.optJSONArray("areas") ?: continue
                 for (k in 0 until areas.length()) {
-                    val a = areas.getJSONObject(k)
-                    val code = a.optString("code")
-                    if (code == municipalityCode || (municipalityCode.length >= 5 && code.startsWith(municipalityCode.take(5)))) {
-                        val warnings = a.optJSONArray("warnings") ?: continue
-                        for (wIdx in 0 until warnings.length()) {
-                            val w = warnings.getJSONObject(wIdx)
-                            val levels = w.optJSONArray("levels") ?: continue
-                            for (lIdx in 0 until levels.length()) {
-                                val lvl = levels.getJSONObject(lIdx)
-                                val type = lvl.optString("type")
-                                if (riskTypeKeywords.any { type.contains(it) }) {
-                                    val localAreas = lvl.optJSONArray("localAreas") ?: continue
-                                    for (laIdx in 0 until localAreas.length()) {
-                                        val la = localAreas.getJSONObject(laIdx)
-                                        val vals = la.optJSONArray("values") ?: continue
-                                        for (vIdx in 0 until vals.length()) {
-                                            when (vals.optString(vIdx)) {
-                                                "40" -> maxLvl = maxOf(maxLvl, 5)
-                                                "30" -> maxLvl = maxOf(maxLvl, 4)
-                                                "20" -> maxLvl = maxOf(maxLvl, 3)
-                                                "10" -> maxLvl = maxOf(maxLvl, 2)
-                                            }
-                                        }
+                    val area = areas.getJSONObject(k)
+                    val code = area.optString("code")
+                    if (code == municipalityCode ||
+                        (municipalityCode.length >= 5 && code.startsWith(municipalityCode.take(5)))
+                    ) {
+                        areasByCode.getOrPut(code) { mutableListOf() }.add(area)
+                    }
+                }
+            }
+        }
+
+        // Une zone exacte est prioritaire. Sans zone exacte, plusieurs codes
+        // candidats ne doivent pas être fusionnés en un risque arbitraire.
+        val candidateCodes = if (areasByCode.containsKey(municipalityCode)) {
+            listOf(municipalityCode)
+        } else {
+            areasByCode.keys.toList()
+        }
+        val mergeChildAreas = candidateCodes.all { isChildAreaOf(it, municipalityCode) }
+        if (candidateCodes.isEmpty() || (candidateCodes.size != 1 && !mergeChildAreas)) {
+            return AlertLevel.LEVEL_0
+        }
+
+        var maxLvl = 0
+        for (code in candidateCodes) {
+            for (area in areasByCode.getValue(code)) {
+                val warnings = area.optJSONArray("warnings") ?: continue
+                for (wIdx in 0 until warnings.length()) {
+                    val warning = warnings.getJSONObject(wIdx)
+                    val levels = warning.optJSONArray("levels") ?: continue
+                    for (lIdx in 0 until levels.length()) {
+                        val level = levels.getJSONObject(lIdx)
+                        val type = level.optString("type")
+                        if (riskTypeKeywords.any { type.contains(it) }) {
+                            val localAreas = level.optJSONArray("localAreas") ?: continue
+                            for (laIdx in 0 until localAreas.length()) {
+                                val localArea = localAreas.getJSONObject(laIdx)
+                                val values = localArea.optJSONArray("values") ?: continue
+                                for (vIdx in 0 until values.length()) {
+                                    when (values.optString(vIdx)) {
+                                        "40" -> maxLvl = maxOf(maxLvl, 5)
+                                        "30" -> maxLvl = maxOf(maxLvl, 4)
+                                        "20" -> maxLvl = maxOf(maxLvl, 3)
+                                        "10" -> maxLvl = maxOf(maxLvl, 2)
                                     }
                                 }
                             }

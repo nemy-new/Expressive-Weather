@@ -950,7 +950,7 @@ object JmaWeatherParser {
             city.latitude,
             city.longitude,
             city.name,
-            ""
+            city.country
         )
         val baseAlertInfo = if (warningJson != null) {
             JmaAlertRepository.evaluateAlert(warningJson, municipality)
