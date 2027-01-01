@@ -1433,7 +1433,7 @@ object AqiFieldRepository {
     }
 
     private val AQI_STEPS = floatArrayOf(0f, 50f, 100f, 150f, 200f, 300f, 400f, 500f)
-    private val PM25_CONC = floatArrayOf(0f, 9.0f, 35.4f, 55.4f, 125.4f, 225.4f, 325.4f, 500.4f)
+    private val PM25_CONC = floatArrayOf(0f, 9.0f, 35.4f, 55.4f, 125.4f, 225.4f, 275.4f, 325.4f)
     private val PM10_CONC = floatArrayOf(0f, 54f, 154f, 254f, 354f, 424f, 504f, 604f)
     private val O3_PPB_CONC = floatArrayOf(0f, 54f, 70f, 85f, 105f, 200f, 404f, 604f)
     private val NO2_PPB_CONC = floatArrayOf(0f, 53f, 100f, 360f, 649f, 1249f, 1649f, 2049f)

@@ -16,6 +16,8 @@ class AqiFieldRepositoryTest {
         assertEquals(150f, AqiFieldRepository.computeUsAqi(pm25UgM3 = 55.4f), 0.5f)
         assertEquals(200f, AqiFieldRepository.computeUsAqi(pm25UgM3 = 125.4f), 0.5f)
         assertEquals(300f, AqiFieldRepository.computeUsAqi(pm25UgM3 = 225.4f), 0.5f)
+        assertEquals(400f, AqiFieldRepository.computeUsAqi(pm25UgM3 = 275.4f), 0.5f)
+        assertEquals(500f, AqiFieldRepository.computeUsAqi(pm25UgM3 = 325.4f), 0.5f)
         assertEquals(500f, AqiFieldRepository.computeUsAqi(pm25UgM3 = 500.4f), 0.5f)
     }
 
