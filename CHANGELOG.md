@@ -15,6 +15,8 @@ All notable changes to **Expressive Weather** will be documented in this file.
 - Added **tablet & large-screen adaptive dashboard grid**, **yesterday temperature delta badge**, **screensaver always-show-current-location setting** (enabled by default), **Pure Black screensaver mode**, and **mouse-wheel zoom** on weather radar maps.
 
 ### Changed
+- Moved **Feedback** (Report Bug / Request Feature) out of the main screen into **Settings → General**, between **Experimental Features** and **About** (all 11 languages).
+- Unified the largest current temperature display across all 7 home screen widgets (and picker previews) to show `°C` / `°F` units with auto-fit sizing.
 - Promoted **Wind Radar**, **Air Quality (AQI) Radar**, and **Screensaver** out of Experimental Features into standard features, and removed the pre-release badge for the `v0.3.0` formal release.
 - Switched radar preview map tiles in Japan to **Google Maps** with smooth deferred initialization to eliminate cold-start jank.
 - Unified widget typography and horizontal/bottom padding across rectangular widgets, removed data-source clutter from widgets, removed `OVAL` and `PUFFY` from Material Shape widget options, and fixed text opacity in Translucent Material You style.

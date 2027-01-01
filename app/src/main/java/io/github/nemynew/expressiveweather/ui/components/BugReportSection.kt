@@ -300,7 +300,7 @@ fun BugReportCardSection(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun FeedbackBottomSheet(
+internal fun FeedbackBottomSheet(
     initialMode: FeedbackMode,
     snapshot: BugReportSnapshot,
     language: AppLanguage,

@@ -65,6 +65,7 @@ import io.github.nemynew.expressiveweather.theme.MaterialYouHarmonizer
 import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.ui.components.BentoCardType
+import io.github.nemynew.expressiveweather.ui.components.FeedbackBottomSheet
 import io.github.nemynew.expressiveweather.ui.components.MoonPhaseDisc
 import io.github.nemynew.expressiveweather.ui.haptics.ExpressiveHapticPattern
 import io.github.nemynew.expressiveweather.ui.haptics.LocalExpressiveHaptics
@@ -218,6 +219,7 @@ fun SettingsScreen(
     var showSimulationDialog by rememberSaveable { mutableStateOf(false) }
     var showMoonSimulationDialog by rememberSaveable { mutableStateOf(false) }
     var showHapticIntensityDialog by rememberSaveable { mutableStateOf(false) }
+    var activeFeedbackSheetMode by rememberSaveable { mutableStateOf<FeedbackMode?>(null) }
     LaunchedEffect(Unit) {
         MoonPhaseSimulator.ensureLoaded(context)
     }
@@ -1700,6 +1702,110 @@ fun SettingsScreen(
                             onClick = {
                                 expressHaptics.play(ExpressiveHapticPattern.SOFT_TAP)
                                 onOpenExperimental()
+                            }
+                        )
+                    }
+
+                    // --- 5.5. フィードバック（試験的機能とこのアプリについての間に配置） ---
+                    SettingsSectionGroup(
+                        title = when (currentLang) {
+                            AppLanguage.JAPANESE -> "フィードバック"
+                            AppLanguage.KOREAN -> "피드백"
+                            AppLanguage.SIMPLIFIED_CHINESE -> "反馈与建议"
+                            AppLanguage.TRADITIONAL_CHINESE -> "回饋與建議"
+                            AppLanguage.ENGLISH -> "Feedback"
+                            AppLanguage.SPANISH -> "Comentarios"
+                            AppLanguage.FRENCH -> "Retours"
+                            AppLanguage.PORTUGUESE -> "Feedback"
+                            AppLanguage.RUSSIAN -> "Обратная связь"
+                            AppLanguage.VIETNAMESE -> "Phản hồi"
+                            AppLanguage.ITALIAN -> "Feedback"
+                        }
+                    ) {
+                        Android15SettingsCard(
+                            title = when (currentLang) {
+                                AppLanguage.JAPANESE -> "不具合を報告"
+                                AppLanguage.KOREAN -> "버그 제보"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "报告问题"
+                                AppLanguage.TRADITIONAL_CHINESE -> "回報問題"
+                                AppLanguage.ENGLISH -> "Report Bug"
+                                AppLanguage.SPANISH -> "Reportar error"
+                                AppLanguage.FRENCH -> "Signaler un bug"
+                                AppLanguage.PORTUGUESE -> "Reportar bug"
+                                AppLanguage.RUSSIAN -> "Сообщить об ошибке"
+                                AppLanguage.VIETNAMESE -> "Báo lỗi"
+                                AppLanguage.ITALIAN -> "Segnala bug"
+                            },
+                            subtitle = when (currentLang) {
+                                AppLanguage.JAPANESE -> "バグや表示崩れを報告"
+                                AppLanguage.KOREAN -> "오류나 화면 깨짐 제보"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "反馈异常错误或界面问题"
+                                AppLanguage.TRADITIONAL_CHINESE -> "回報異常錯誤或介面問題"
+                                AppLanguage.ENGLISH -> "Report bugs or display issues"
+                                AppLanguage.SPANISH -> "Informa sobre errores o fallos visuales"
+                                AppLanguage.FRENCH -> "Signaler un bug ou un problème d'affichage"
+                                AppLanguage.PORTUGUESE -> "Relate erros ou problemas de exibição"
+                                AppLanguage.RUSSIAN -> "Сообщите об ошибках или сбоях отображения"
+                                AppLanguage.VIETNAMESE -> "Báo cáo lỗi hoặc sự cố hiển thị"
+                                AppLanguage.ITALIAN -> "Segnala bug o problemi di visualizzazione"
+                            },
+                            icon = Icons.Rounded.BugReport,
+                            iconBackgroundColor = colorScheme.tertiaryContainer,
+                            iconTintColor = colorScheme.onTertiaryContainer,
+                            position = ConnectedCardPosition.Top,
+                            trailing = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                            },
+                            onClick = {
+                                expressHaptics.play(ExpressiveHapticPattern.SOFT_TAP)
+                                activeFeedbackSheetMode = FeedbackMode.BUG_REPORT
+                            }
+                        )
+                        Android15SettingsCard(
+                            title = when (currentLang) {
+                                AppLanguage.JAPANESE -> "要望を送る"
+                                AppLanguage.KOREAN -> "기능 제안"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "提交建议"
+                                AppLanguage.TRADITIONAL_CHINESE -> "提出建議"
+                                AppLanguage.ENGLISH -> "Request Feature"
+                                AppLanguage.SPANISH -> "Sugerir función"
+                                AppLanguage.FRENCH -> "Suggérer une fonctionnalité"
+                                AppLanguage.PORTUGUESE -> "Sugerir recurso"
+                                AppLanguage.RUSSIAN -> "Предложить идею"
+                                AppLanguage.VIETNAMESE -> "Đề xuất tính năng"
+                                AppLanguage.ITALIAN -> "Proponi idea"
+                            },
+                            subtitle = when (currentLang) {
+                                AppLanguage.JAPANESE -> "新機能や改善のアイデアを提案"
+                                AppLanguage.KOREAN -> "새 기능이나 개선 아이디어 제안"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "提交新功能或改进建议"
+                                AppLanguage.TRADITIONAL_CHINESE -> "提出新功能或改進建議"
+                                AppLanguage.ENGLISH -> "Share ideas for new features & improvements"
+                                AppLanguage.SPANISH -> "Comparte ideas de nuevas funciones y mejoras"
+                                AppLanguage.FRENCH -> "Partagez vos idées de fonctionnalités et améliorations"
+                                AppLanguage.PORTUGUESE -> "Envie ideias de novos recursos e melhorias"
+                                AppLanguage.RUSSIAN -> "Поделитесь идеями новых функций и улучшений"
+                                AppLanguage.VIETNAMESE -> "Chia sẻ ý tưởng tính năng mới và cải tiến"
+                                AppLanguage.ITALIAN -> "Condividi idee per nuove funzioni e miglioramenti"
+                            },
+                            icon = Icons.Rounded.Lightbulb,
+                            iconBackgroundColor = colorScheme.primaryContainer,
+                            iconTintColor = colorScheme.onPrimaryContainer,
+                            position = ConnectedCardPosition.Bottom,
+                            trailing = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                            },
+                            onClick = {
+                                expressHaptics.play(ExpressiveHapticPattern.SOFT_TAP)
+                                activeFeedbackSheetMode = FeedbackMode.FEATURE_REQUEST
                             }
                         )
                     }
@@ -4160,6 +4266,37 @@ fun SettingsScreen(
                         CurrentLocationProvider.openAppLocationSettings(context)
                     },
                     onDismiss = { showBgLocationDisclosureDialog = false }
+                )
+            }
+
+            activeFeedbackSheetMode?.let { initialMode ->
+                val snapshot = remember(
+                    weather,
+                    currentLang,
+                    currentThemeMode,
+                    currentPreset,
+                    currentUnit,
+                    currentWindUnit,
+                    currentFrostedGlass
+                ) {
+                    BugReportSnapshot.fromCurrentState(
+                        weather = weather,
+                        language = currentLang,
+                        themeMode = currentThemeMode,
+                        themePreset = currentPreset,
+                        temperatureUnit = currentUnit,
+                        windSpeedUnit = currentWindUnit,
+                        radarSourceMode = radarRepo.getSourceMode(),
+                        isFrostedGlassEnabled = currentFrostedGlass,
+                        isFromCache = false,
+                        isStale = false
+                    )
+                }
+                FeedbackBottomSheet(
+                    initialMode = initialMode,
+                    snapshot = snapshot,
+                    language = currentLang,
+                    onDismiss = { activeFeedbackSheetMode = null }
                 )
             }
 

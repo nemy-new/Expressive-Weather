@@ -162,7 +162,7 @@ class WidgetUiModelBuilderTest {
 
         assertTrue(modelF.hasData)
         assertEquals("Tokyo", modelF.cityName)
-        assertEquals("68°", modelF.currentTempText) // 20C = 68F
+        assertEquals("68°F", modelF.currentTempText) // 20C = 68F
         assertEquals("↑77° ↓57°", modelF.highLowText)
         assertEquals(3, modelF.hourlyItems.size)
         assertEquals("Now", modelF.hourlyItems[0].timeLabel)
@@ -676,7 +676,7 @@ class WidgetUiModelBuilderTest {
         )
         assertTrue(modelJa.hasData)
         assertEquals("東京", modelJa.cityName)
-        assertEquals("22°", modelJa.currentTempText)
+        assertEquals("22°C", modelJa.currentTempText)
         assertEquals(6, modelJa.hourlyItems.size)
         assertEquals(7, modelJa.dailyItems.size)
         assertEquals(listOf("木", "金", "土", "日", "月", "火", "水"), modelJa.dailyItems.map { it.dayLabel })
@@ -692,7 +692,7 @@ class WidgetUiModelBuilderTest {
             nowMillis = nowMillis
         )
         assertEquals("Tokyo", modelEn.cityName)
-        assertEquals("72°", modelEn.currentTempText)
+        assertEquals("72°F", modelEn.currentTempText)
         assertEquals(listOf("Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"), modelEn.dailyItems.map { it.dayLabel })
     }
 

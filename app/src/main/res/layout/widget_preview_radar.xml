@@ -97,7 +97,7 @@
                 android:layout_marginStart="5dp"
                 android:fontFamily="@font/google_sans_flex"
                 android:letterSpacing="-0.04"
-                android:text="15°"
+                android:text="15°C"
                 android:textColor="@color/widget_my_text_primary"
                 android:textSize="26sp" />
         </LinearLayout>

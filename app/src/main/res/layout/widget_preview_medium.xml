@@ -83,7 +83,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="@font/google_sans_flex"
             android:letterSpacing="-0.04"
-            android:text="22°"
+            android:text="22°C"
             android:textColor="@color/widget_my_text_primary"
             android:textSize="36sp" />
     </LinearLayout>

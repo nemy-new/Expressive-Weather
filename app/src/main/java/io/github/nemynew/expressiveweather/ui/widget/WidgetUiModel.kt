@@ -253,6 +253,8 @@ object WidgetUiModelBuilder {
             .distinct()
             .joinToString(" · ")
 
+        val unitSuffix = if (temperatureUnit == TemperatureUnit.FAHRENHEIT) "°F" else "°C"
+
         return WidgetUiModel(
             targetCity = targetCity,
             isCurrentLocation = config.useCurrentLocation,
@@ -260,7 +262,7 @@ object WidgetUiModelBuilder {
             cityName = cityName,
             condition = weather.condition,
             isDay = weather.resolveLiveIsDay(nowMillis),
-            currentTempText = "${currentTemp}°",
+            currentTempText = "${currentTemp}${unitSuffix}",
             feelsLikeText = feelsLikeText,
             highLowText = highLowText,
             compactSubtitle = compactSubtitle,

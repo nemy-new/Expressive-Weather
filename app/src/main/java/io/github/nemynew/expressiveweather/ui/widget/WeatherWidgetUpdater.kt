@@ -53,7 +53,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 object WeatherWidgetUpdater {
     private const val TAG = "WeatherWidgetUpdater"
-    private const val PREVIEW_LAYOUT_VERSION = 4
+    private const val PREVIEW_LAYOUT_VERSION = 5
     private val asyncScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val previewUpdateMutex = Mutex()
 
@@ -1661,9 +1661,20 @@ object WeatherWidgetUpdater {
         val heroTempMaxW = when (tier) {
             WidgetSizeTier.COMPACT -> {
                 val effW = if (targetWidthDp > 0f) targetWidthDp else 140f
-                (effW - 24f - 48f).coerceIn(58f, 120f)
+                (effW - 24f - 48f).coerceIn(64f, 130f)
             }
-            else -> 0f
+            WidgetSizeTier.COMPACT_WIDE -> 96f
+            WidgetSizeTier.WIDE_HOURLY -> 88f
+            WidgetSizeTier.MEDIUM -> 132f
+            WidgetSizeTier.MEDIUM_TALL -> 178f
+            WidgetSizeTier.LARGE -> 148f
+            WidgetSizeTier.WEEKLY -> 84f
+        }
+        val heroTempAutoFitMinSp = when (tier) {
+            WidgetSizeTier.WEEKLY -> 16f
+            WidgetSizeTier.COMPACT_WIDE, WidgetSizeTier.WIDE_HOURLY -> 20f
+            WidgetSizeTier.MEDIUM_TALL -> 36f
+            else -> 22f
         }
         views.setImageViewBitmap(
             R.id.widget_current_temp,
@@ -1677,7 +1688,7 @@ object WeatherWidgetUpdater {
                 maxWidthDp = heroTempMaxW,
                 densityDpi = DisplayMetrics.DENSITY_420,
                 softShadow = softShadow,
-                autoFitMinTextSizeSp = if (heroTempMaxW > 0f) 26f else 0f
+                autoFitMinTextSizeSp = heroTempAutoFitMinSp
             )
         )
         views.setViewVisibility(
@@ -2170,8 +2181,10 @@ object WeatherWidgetUpdater {
                     colorArgb = primaryTextColor,
                     fontWeight = WidgetTypography.TEMP_WEIGHT,
                     letterSpacing = -0.02f,
+                    maxWidthDp = (panelBudget.cityMaxWidthDp - 24f).coerceAtLeast(78f),
                     densityDpi = DisplayMetrics.DENSITY_420,
-                    softShadow = softShadow
+                    softShadow = softShadow,
+                    autoFitMinTextSizeSp = 20f
                 )
             )
 

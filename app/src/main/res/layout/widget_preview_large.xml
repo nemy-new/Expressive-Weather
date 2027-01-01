@@ -28,7 +28,7 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
         <ImageView android:layout_width="42dp" android:layout_height="42dp" android:importantForAccessibility="no" android:src="@drawable/ic_fluent_weather_sunny_24" android:tint="@color/widget_my_accent" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:fontFamily="@font/google_sans_flex" android:letterSpacing="-0.04" android:text="22°" android:textColor="@color/widget_my_text_primary" android:textSize="38sp" />
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:fontFamily="@font/google_sans_flex" android:letterSpacing="-0.04" android:text="22°C" android:textColor="@color/widget_my_text_primary" android:textSize="38sp" />
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="end" android:orientation="vertical">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="@string/widget_preview_sunny" android:textColor="@color/widget_my_text_primary" android:textSize="13sp" android:textStyle="bold" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="↑24° ↓15°" android:textColor="@color/widget_my_text_secondary" android:textSize="12sp" />

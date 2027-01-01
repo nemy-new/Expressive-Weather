@@ -128,9 +128,6 @@ import io.github.nemynew.expressiveweather.ui.components.WeatherBentoGrid
 import io.github.nemynew.expressiveweather.ui.components.WeatherCacheStatusBadge
 import io.github.nemynew.expressiveweather.ui.components.WeatherDashboardSkeleton
 import io.github.nemynew.expressiveweather.BuildConfig
-import io.github.nemynew.expressiveweather.data.BugReportSnapshot
-import io.github.nemynew.expressiveweather.data.RadarRepository
-import io.github.nemynew.expressiveweather.ui.components.BugReportCardSection
 import io.github.nemynew.expressiveweather.ui.components.WeatherFooterStatusSection
 import io.github.nemynew.expressiveweather.ui.components.TabletNavigationRail
 import io.github.nemynew.expressiveweather.ui.components.TabletNavigationDrawer
@@ -1092,30 +1089,6 @@ fun MainScreen(
                                                 hazeState = backgroundHazeState
                                             )
 
-                                            // Pre-release Bug Report Card (below all tiles)
-                                            if (BuildConfig.ENABLE_PRE_RELEASE_BUG_REPORT) {
-                                                BugReportCardSection(
-                                                    snapshotProvider = {
-                                                        BugReportSnapshot.fromCurrentState(
-                                                            weather = weather,
-                                                            language = uiState.language,
-                                                            themeMode = uiState.themeMode,
-                                                            themePreset = uiState.themePreset,
-                                                            temperatureUnit = uiState.temperatureUnit,
-                                                            windSpeedUnit = uiState.windSpeedUnit,
-                                                            radarSourceMode = RadarRepository.getInstance(context).getSourceMode(),
-                                                            isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                                            isFromCache = uiState.isFromCache,
-                                                            isStale = uiState.isStale
-                                                        )
-                                                    },
-                                                    condition = condition,
-                                                    isDark = isDark,
-                                                    isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                                    hazeState = backgroundHazeState
-                                                )
-                                            }
-
                                             Spacer(modifier = Modifier.height(16.dp))
                                         }
                                     }
@@ -1517,30 +1490,6 @@ fun MainScreen(
                                     isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
                                     hazeState = backgroundHazeState
                                 )
-
-                                // Panel 6: Pre-release Bug Report Card (below all tiles)
-                                if (BuildConfig.ENABLE_PRE_RELEASE_BUG_REPORT) {
-                                    BugReportCardSection(
-                                        snapshotProvider = {
-                                            BugReportSnapshot.fromCurrentState(
-                                                weather = weather,
-                                                language = uiState.language,
-                                                themeMode = uiState.themeMode,
-                                                themePreset = uiState.themePreset,
-                                                temperatureUnit = uiState.temperatureUnit,
-                                                windSpeedUnit = uiState.windSpeedUnit,
-                                                radarSourceMode = RadarRepository.getInstance(context).getSourceMode(),
-                                                isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                                isFromCache = uiState.isFromCache,
-                                                isStale = uiState.isStale
-                                            )
-                                        },
-                                        condition = condition,
-                                        isDark = isDark,
-                                        isFrostedGlassEnabled = uiState.isFrostedGlassEnabled,
-                                        hazeState = backgroundHazeState
-                                    )
-                                }
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))

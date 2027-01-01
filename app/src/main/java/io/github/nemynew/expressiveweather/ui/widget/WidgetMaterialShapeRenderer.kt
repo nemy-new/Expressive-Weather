@@ -78,17 +78,18 @@ object WidgetMaterialShapeRenderer {
         }
         canvas.drawPath(outerPath, bgPaint)
 
-        // 2. 右上に大きく気温テキスト（例: 15°）を描画
+        // 2. 右上に大きく気温テキスト（例: 15°C / 68°F）を描画
         val tempText = model.currentTempText
         val typeface = getTempTypeface(appCtx)
         val lenScale = when {
-            tempText.length >= 4 -> 0.70f
-            tempText.length == 3 -> 0.88f
+            tempText.length >= 5 -> 0.64f
+            tempText.length == 4 -> 0.76f
+            tempText.length == 3 -> 0.90f
             else -> 1.0f
         }
         val baseTempSize = when (config.shapeType) {
-            MaterialWidgetShape.CLOVER_4, MaterialWidgetShape.COOKIE_12 -> w * 0.305f
-            else -> w * 0.34f
+            MaterialWidgetShape.CLOVER_4, MaterialWidgetShape.COOKIE_12 -> w * 0.295f
+            else -> w * 0.325f
         }
         val tempPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = WidgetCanvasRenderer.withAlpha(palette.primaryTextColor, 255)
@@ -105,6 +106,14 @@ object WidgetMaterialShapeRenderer {
             ) {
                 setShadowLayer(w * 0.014f, 0f, w * 0.006f, Color.argb(120, 0, 0, 0))
             }
+        }
+        val maxTempWidth = when (config.shapeType) {
+            MaterialWidgetShape.PILL -> w * 0.56f
+            else -> w * 0.52f
+        }
+        val measuredTempWidth = tempPaint.measureText(tempText)
+        if (measuredTempWidth > maxTempWidth && measuredTempWidth > 0f) {
+            tempPaint.textSize *= (maxTempWidth / measuredTempWidth)
         }
         val tempCenterX = when (config.shapeType) {
             MaterialWidgetShape.PILL -> w * 0.60f
