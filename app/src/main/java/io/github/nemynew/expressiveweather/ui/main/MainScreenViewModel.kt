@@ -14,6 +14,8 @@ import io.github.nemynew.expressiveweather.theme.AccentColorMode
 import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.ui.components.BentoCardType
+import io.github.nemynew.expressiveweather.ui.components.DashboardGridLayoutEngine
+import io.github.nemynew.expressiveweather.ui.components.DashboardTileType
 import io.github.nemynew.expressiveweather.ui.widget.WeatherWidgetUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -36,7 +38,7 @@ data class WeatherUiState(
     val themePreset: ThemePreset = ThemePreset.WEATHER,
     val themeMode: ThemeMode = ThemeMode.WEATHER,
     val isFrostedGlassEnabled: Boolean = true,
-    val frostedGlassOpacity: Float = 0.72f,
+    val frostedGlassOpacity: Float = WeatherRepository.DEFAULT_FROSTED_GLASS_OPACITY,
     val accentColorMode: AccentColorMode = AccentColorMode.CLASSIC_VIVID,
     val isColorfulShapesEnabled: Boolean = true,
     val isRadarDebugZoomEnabled: Boolean = false,
@@ -56,12 +58,14 @@ data class WeatherUiState(
     val globalAlertsOverride: List<GlobalAlertItem>? = null,
     val precipitationNowcastOverride: PrecipitationNowcast? = null,
     val currentAlert: MunicipalityAlertInfo? = null,
-    val savedCitiesMaxAlert: MunicipalityAlertInfo? = null,
     val bentoCardOrder: List<BentoCardType> = BentoCardType.DEFAULT_ORDER,
     val hiddenBentoCards: Set<BentoCardType> = emptySet(),
+    val tabletDashboardOrder: List<DashboardTileType> = DashboardTileType.DEFAULT_ORDER,
+    val tabletTileSpanYOverrides: Map<DashboardTileType, Int> = emptyMap(),
     val isHomeHourlyVisible: Boolean = true,
     val isHomeWeeklyVisible: Boolean = true,
     val isHomeRadarVisible: Boolean = true,
+    val isHomeAiSummaryVisible: Boolean = true,
     val isAiWeatherSummaryEnabled: Boolean = false,
     val selectedDetailCard: BentoCardType? = null,
     val isLoading: Boolean = true,
@@ -75,13 +79,21 @@ data class WeatherUiState(
 
 class MainScreenViewModel(
     private val repository: WeatherRepository = WeatherRepository(),
-    private val locationProvider: CurrentLocationProvider? = null
+    private val locationProvider: CurrentLocationProvider? = null,
+    initialCityOverride: City? = null
 ) : ViewModel() {
+
+    private val initialSelectedCity: City = initialCityOverride ?: repository.getLastSelectedCity()
+    private val initialMemoryWeather: WeatherData? = repository.getMemoryCachedWeatherOrNull(initialSelectedCity)
 
     private val _uiState = MutableStateFlow(
         WeatherUiState(
+            weatherData = initialMemoryWeather,
+            currentAlert = initialMemoryWeather?.alertInfo,
+            isLoading = initialMemoryWeather == null,
+            isFromCache = initialMemoryWeather != null,
             defaultCity = repository.getLastResolvedLocationCity() ?: repository.defaultCity,
-            selectedCity = repository.getLastSelectedCity(),
+            selectedCity = initialSelectedCity,
             savedCities = emptyList(),
             recentSearches = repository.getRecentSearches(),
             availableCities = emptyList(),
@@ -112,9 +124,12 @@ class MainScreenViewModel(
             isKikikuruTestEnabled = repository.getKikikuruTestEnabled(),
             bentoCardOrder = repository.getBentoCardOrder(),
             hiddenBentoCards = repository.getHiddenBentoCards(),
+            tabletDashboardOrder = repository.getTabletDashboardOrder(),
+            tabletTileSpanYOverrides = repository.getTabletTileSpanYOverrides(),
             isHomeHourlyVisible = repository.isHomeHourlyVisible(),
             isHomeWeeklyVisible = repository.isHomeWeeklyVisible(),
             isHomeRadarVisible = repository.isHomeRadarVisible(),
+            isHomeAiSummaryVisible = repository.isHomeAiSummaryVisible(),
             isAiWeatherSummaryEnabled = repository.getAiWeatherSummaryEnabled()
         )
     )
@@ -127,13 +142,26 @@ class MainScreenViewModel(
 
     init {
         observeWeatherForCity(_uiState.value.selectedCity)
-        refreshCurrentLocation()
+        // 初回フレームのコンポーズ・描画完了を最優先するため GPS 取得と監視系起動をわずかに遅延
+        if (locationProvider != null) {
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(350L)
+                refreshCurrentLocation()
+            }
+        }
         observeSavedCities()
         val ctx = repository.context
         if (ctx != null) {
-            WeatherBackgroundUpdateManager.init(ctx)
+            viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                kotlinx.coroutines.delay(1_500L)
+                WeatherBackgroundUpdateManager.init(ctx)
+            }
             viewModelScope.launch {
-                KikikuruBackgroundMonitor.getInstance(ctx).currentAlert.collect { liveAlert ->
+                kotlinx.coroutines.delay(1_200L)
+                val monitor = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    KikikuruBackgroundMonitor.getInstance(ctx)
+                }
+                monitor.currentAlert.collect { liveAlert ->
                     if (liveAlert != null) {
                         _uiState.update { current ->
                             val defaultCity = current.defaultCity
@@ -156,12 +184,16 @@ class MainScreenViewModel(
         }
         viewModelScope.launch {
             staticNowcastOverride.collect { override ->
-                _uiState.update { it.copy(precipitationNowcastOverride = override) }
+                _uiState.update {
+                    it.copy(precipitationNowcastOverride = if (DebugOptionsPolicy.isAvailable) override else null)
+                }
             }
         }
         viewModelScope.launch {
             staticGlobalAlertsOverride.collect { override ->
-                _uiState.update { it.copy(globalAlertsOverride = override) }
+                _uiState.update {
+                    it.copy(globalAlertsOverride = if (DebugOptionsPolicy.isAvailable) override else null)
+                }
             }
         }
         viewModelScope.launch {
@@ -232,9 +264,12 @@ class MainScreenViewModel(
                 isMeteoAlarmTestEnabled = repository.getMeteoAlarmTestEnabled(),
                 bentoCardOrder = repository.getBentoCardOrder(),
                 hiddenBentoCards = repository.getHiddenBentoCards(),
+                tabletDashboardOrder = repository.getTabletDashboardOrder(),
+                tabletTileSpanYOverrides = repository.getTabletTileSpanYOverrides(),
                 isHomeHourlyVisible = repository.isHomeHourlyVisible(),
                 isHomeWeeklyVisible = repository.isHomeWeeklyVisible(),
                 isHomeRadarVisible = repository.isHomeRadarVisible(),
+                isHomeAiSummaryVisible = repository.isHomeAiSummaryVisible(),
                 isAiWeatherSummaryEnabled = repository.getAiWeatherSummaryEnabled(),
                 weatherData = filteredWeather
             )
@@ -246,15 +281,6 @@ class MainScreenViewModel(
         viewModelScope.launch {
             repository.getSavedCitiesStream().collect { cities ->
                 _uiState.update { it.copy(savedCities = cities) }
-                val ctx = repository.context
-                if (ctx != null) {
-                    try {
-                        val maxAlert = JmaAlertRepository.evaluateAlertsForSavedCities(ctx, cities)
-                        _uiState.update { it.copy(savedCitiesMaxAlert = maxAlert) }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {}
-                }
             }
         }
     }
@@ -379,13 +405,7 @@ class MainScreenViewModel(
         repository.setLanguage(language)
         _uiState.update { it.copy(language = language) }
         repository.context?.let { ctx ->
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-                val localeManager = ctx.getSystemService(android.app.LocaleManager::class.java)
-                val desiredTags = android.os.LocaleList.forLanguageTags(language.code)
-                if (localeManager != null && localeManager.applicationLocales != desiredTags) {
-                    localeManager.applicationLocales = desiredTags
-                }
-            }
+            io.github.nemynew.expressiveweather.util.LocaleUtils.syncApplicationLocales(ctx, language)
         }
     }
 
@@ -477,6 +497,7 @@ class MainScreenViewModel(
     }
 
     fun setRadarDebugZoomEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         if (_uiState.value.isRadarDebugZoomEnabled != enabled) {
             repository.setRadarDebugZoomEnabled(enabled)
             _uiState.update { it.copy(isRadarDebugZoomEnabled = enabled) }
@@ -489,6 +510,7 @@ class MainScreenViewModel(
     }
 
     fun setRadarDebugSourceEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         if (_uiState.value.isRadarDebugSourceEnabled != enabled) {
             repository.setRadarDebugSourceEnabled(enabled)
             _uiState.update { it.copy(isRadarDebugSourceEnabled = enabled) }
@@ -501,6 +523,7 @@ class MainScreenViewModel(
     }
 
     fun setShowAllJapanRadarLayers(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         if (_uiState.value.showAllJapanRadarLayers != enabled) {
             repository.setShowAllJapanRadarLayers(enabled)
             _uiState.update { it.copy(showAllJapanRadarLayers = enabled) }
@@ -653,6 +676,7 @@ class MainScreenViewModel(
      * NWS (米国気象局) 警報テスト
      */
     fun setNwsTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         val next = enabled
         val gdacsOn = _uiState.value.isGdacsTestEnabled
         val wmoOn = _uiState.value.isWmoTestEnabled
@@ -678,6 +702,7 @@ class MainScreenViewModel(
      * GDACS (全球災害警報) テスト
      */
     fun setGdacsTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         val next = enabled
         val nwsOn = _uiState.value.isNwsTestEnabled
         val wmoOn = _uiState.value.isWmoTestEnabled
@@ -703,6 +728,7 @@ class MainScreenViewModel(
      * WMO (世界気象機関) 警報テスト (赤: 特別警戒 / 橙: 警戒 / 黄: 注意)
      */
     fun setWmoTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         val next = enabled
         val nwsOn = _uiState.value.isNwsTestEnabled
         val gdacsOn = _uiState.value.isGdacsTestEnabled
@@ -728,6 +754,7 @@ class MainScreenViewModel(
      * MeteoAlarm (欧州気象警報ネットワーク) 警報テスト (赤: 特別警戒 / 橙: 警戒 / 黄: 注意)
      */
     fun setMeteoAlarmTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         val next = enabled
         val nwsOn = _uiState.value.isNwsTestEnabled
         val gdacsOn = _uiState.value.isGdacsTestEnabled
@@ -754,6 +781,7 @@ class MainScreenViewModel(
      * (今夜は雨が降るでしょう → 雨雲接近中(あと20分) → 降雨中(あと35分) → 雨雲なし → 実際の予報)
      */
     fun cyclePrecipitationDemoState() {
+        if (!DebugOptionsPolicy.isAvailable) return
         val currentOverride = _uiState.value.precipitationNowcastOverride
         val nextStatus = when (currentOverride?.status) {
             null -> RainStatus.RAIN_EXPECTED_TONIGHT
@@ -798,6 +826,7 @@ class MainScreenViewModel(
     }
 
     fun setPrecipitationDemoState(status: RainStatus?) {
+        if (!DebugOptionsPolicy.isAvailable) return
         val newOverride = if (status != null) PrecipitationAnalyzer.createMock(status) else null
         _uiState.update { it.copy(precipitationNowcastOverride = newOverride) }
         staticNowcastOverride.value = newOverride
@@ -812,6 +841,7 @@ class MainScreenViewModel(
     }
 
     fun setKikikuruTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         if (_uiState.value.isKikikuruTestEnabled != enabled) {
             repository.setKikikuruTestEnabled(enabled)
             _uiState.update { it.copy(isKikikuruTestEnabled = enabled) }
@@ -893,7 +923,7 @@ class MainScreenViewModel(
         val defaultCity = _uiState.value.defaultCity
 
         val isViewingCurrent = currentCity.id == "current" ||
-                (currentCity.latitude == defaultCity.latitude && currentCity.longitude == defaultCity.longitude)
+                (defaultCity.id == "current" && currentCity.latitude == defaultCity.latitude && currentCity.longitude == defaultCity.longitude)
 
         val distanceMeters = FloatArray(1).also {
             Location.distanceBetween(
@@ -908,7 +938,8 @@ class MainScreenViewModel(
 
         _uiState.update { current ->
             val viewingCurrent = current.selectedCity.id == "current" ||
-                (current.selectedCity.latitude == current.defaultCity.latitude &&
+                (current.defaultCity.id == "current" &&
+                    current.selectedCity.latitude == current.defaultCity.latitude &&
                     current.selectedCity.longitude == current.defaultCity.longitude)
             if (viewingCurrent) {
                 repository.setLastSelectedCity(city)
@@ -1100,6 +1131,7 @@ class MainScreenViewModel(
                         AppLanguage.PORTUGUESE -> "Falha ao atualizar os dados meteorológicos: ${e.localizedMessage ?: "Erro de rede"}"
                         AppLanguage.RUSSIAN -> "Не удалось обновить данные о погоде: ${e.localizedMessage ?: "Ошибка сети"}"
                         AppLanguage.VIETNAMESE -> "Không thể cập nhật dữ liệu thời tiết: ${e.localizedMessage ?: "Lỗi mạng"}"
+                        AppLanguage.ITALIAN -> "Impossibile aggiornare i dati meteo: ${e.localizedMessage ?: "Errore di rete"}"
                         AppLanguage.ENGLISH -> "Failed to refresh weather data: ${e.localizedMessage ?: "Network error"}"
                     }
                     current.copy(
@@ -1227,15 +1259,81 @@ class MainScreenViewModel(
         _uiState.update { it.copy(hiddenBentoCards = nextHidden) }
     }
 
-    fun setHomeSectionVisibility(hourly: Boolean? = null, weekly: Boolean? = null, radar: Boolean? = null) {
+    fun setHomeSectionVisibility(
+        hourly: Boolean? = null,
+        weekly: Boolean? = null,
+        radar: Boolean? = null,
+        aiSummary: Boolean? = null
+    ) {
         hourly?.let { repository.setHomeHourlyVisible(it) }
         weekly?.let { repository.setHomeWeeklyVisible(it) }
         radar?.let { repository.setHomeRadarVisible(it) }
+        aiSummary?.let { repository.setHomeAiSummaryVisible(it) }
         _uiState.update {
             it.copy(
                 isHomeHourlyVisible = hourly ?: it.isHomeHourlyVisible,
                 isHomeWeeklyVisible = weekly ?: it.isHomeWeeklyVisible,
-                isHomeRadarVisible = radar ?: it.isHomeRadarVisible
+                isHomeRadarVisible = radar ?: it.isHomeRadarVisible,
+                isHomeAiSummaryVisible = aiSummary ?: it.isHomeAiSummaryVisible
+            )
+        }
+    }
+
+    /**
+     * タブレット・折りたたみ用統合グリッドの並び順を更新（非表示タイルの相対位置を保持）
+     */
+    fun updateTabletDashboardOrder(newVisibleOrder: List<DashboardTileType>) {
+        val merged = DashboardGridLayoutEngine.mergeVisibleOrder(
+            fullOrder = _uiState.value.tabletDashboardOrder,
+            newVisibleOrder = newVisibleOrder
+        )
+        repository.setTabletDashboardOrder(merged)
+        _uiState.update { it.copy(tabletDashboardOrder = merged) }
+    }
+
+    /**
+     * 週間予報・雨雲レーダーなどの 2×1 ↔ 2×2 サイズ切替（タブレット・折りたたみ向け）
+     */
+    fun toggleTabletTileSpanY(tile: DashboardTileType) {
+        if (!tile.supportsTallResize) return
+        val current = _uiState.value.tabletTileSpanYOverrides
+        val currentSpanY = current[tile] ?: tile.defaultSpanY
+        val nextSpanY = if (currentSpanY == 2) 1 else 2
+        val next = current.toMutableMap().apply {
+            if (nextSpanY == tile.defaultSpanY) remove(tile) else put(tile, nextSpanY)
+        }.toMap()
+        repository.setTabletTileSpanYOverrides(next)
+        _uiState.update { it.copy(tabletTileSpanYOverrides = next) }
+    }
+
+    /**
+     * タブレット編集モードからの表示/非表示切替（既存設定と完全連動）
+     */
+    fun setDashboardTileVisibility(tile: DashboardTileType, visible: Boolean) {
+        tile.bentoCardType?.let { bento ->
+            val currentHidden = _uiState.value.hiddenBentoCards
+            val nextHidden = if (visible) currentHidden - bento else currentHidden + bento
+            repository.setHiddenBentoCards(nextHidden)
+            _uiState.update { it.copy(hiddenBentoCards = nextHidden) }
+            return
+        }
+        when (tile) {
+            DashboardTileType.WEEKLY_FORECAST -> setHomeSectionVisibility(weekly = visible)
+            DashboardTileType.RADAR -> setHomeSectionVisibility(radar = visible)
+            else -> Unit
+        }
+    }
+
+    /**
+     * タブレット統合グリッドの配置・サイズを初期状態にリセット
+     */
+    fun resetTabletDashboardLayout() {
+        repository.resetTabletDashboardLayout()
+        _uiState.update {
+            it.copy(
+                tabletDashboardOrder = repository.getTabletDashboardOrder(),
+                tabletTileSpanYOverrides = emptyMap(),
+                isHomeAiSummaryVisible = true
             )
         }
     }

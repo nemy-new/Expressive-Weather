@@ -443,7 +443,8 @@ object JmaTyphoonRepository {
             AppLanguage.TRADITIONAL_CHINESE -> directionsJa[index]
             AppLanguage.SPANISH,
             AppLanguage.FRENCH,
-            AppLanguage.PORTUGUESE -> directionsRomance[index]
+            AppLanguage.PORTUGUESE,
+            AppLanguage.ITALIAN -> directionsRomance[index]
             AppLanguage.RUSSIAN -> directionsRu[index]
             AppLanguage.VIETNAMESE -> directionsVi[index]
         }

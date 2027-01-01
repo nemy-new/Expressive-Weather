@@ -60,7 +60,7 @@ enum class DetailMetricType {
  * Material 3 Expressive 準拠:
  * - 枠線（Border）は一切不使用
  * - トナルサーフェスと角丸（24dp）
- * - 4言語（日本語、英語、簡体中文、繁体中文）完全対応
+ * - 全 11 言語（AppLanguage 全エントリ）完全対応
  */
 @Composable
 fun DetailDataSourceCard(
@@ -72,7 +72,7 @@ fun DetailDataSourceCard(
 ) {
     val colorScheme = MaterialTheme.colorScheme
 
-    // 観測地判定
+    // 観測地・実データソース判定
     val isJapan = city.country.contains("日本") ||
             city.country.contains("일본") ||
             city.country.equals("Japan", ignoreCase = true) ||
@@ -81,9 +81,14 @@ fun DetailDataSourceCard(
             city.country.equals("Japão", ignoreCase = true) ||
             city.country.equals("Япония", ignoreCase = true) ||
             city.country.equals("Nhật Bản", ignoreCase = true) ||
+            city.country.equals("Giappone", ignoreCase = true) ||
             weather?.jmaOverviewText != null ||
             (city.latitude in 20.0..46.0 && city.longitude in 122.0..154.0)
     val isUs = !isJapan && NwsAlertRepository.isUnitedStates(city)
+    val rawSource = weather?.dataSourceName.orEmpty()
+    val hasOpenMeteo = rawSource.contains("Open-Meteo", ignoreCase = true)
+    val hasJma = rawSource.contains("気象庁") || Regex("(?<![A-Za-z0-9_])JMA(?![A-Za-z0-9_])", RegexOption.IGNORE_CASE).containsMatchIn(rawSource)
+    val usesOpenMeteoFallbackInJapan = isJapan && hasOpenMeteo && !hasJma
 
     val sourceTitle: String
     val sourceSubtitle: String
@@ -92,119 +97,128 @@ fun DetailDataSourceCard(
     when (metricType) {
         DetailMetricType.WIND -> {
             sourceTitle = when {
-                isJapan -> when (language) {
-                    AppLanguage.JAPANESE -> "気象庁 (JMA) アメダス観測網 ＆ 予報モデル"
-                    AppLanguage.KOREAN -> "일본 기상청 (JMA) AMeDAS 관측망 및 예보 모델"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 (JMA) AMeDAS观测网与预报模型"
-                    AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 (JMA) AMeDAS觀測網與預報模型"
-                    AppLanguage.SPANISH -> "Estaciones AMeDAS de JMA y modelos de pronóstico"
-                    AppLanguage.FRENCH -> "Stations AMeDAS de JMA et modèles de prévision"
-                    AppLanguage.PORTUGUESE -> "Estações AMeDAS da JMA e modelos de previsão"
-                    AppLanguage.RUSSIAN -> "Станции JMA AMeDAS и модели прогноза"
-                    AppLanguage.VIETNAMESE -> "Trạm AMeDAS của JMA & Mô hình dự báo"
-                    AppLanguage.ENGLISH -> "JMA AMeDAS Stations & Forecast Models"
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> if (hasOpenMeteo) "気象庁 (JMA) アメダス実測 ＆ Open-Meteo 補完" else "気象庁 (JMA) アメダス実測 ＆ アプリ内補完"
+                    AppLanguage.KOREAN -> if (hasOpenMeteo) "일본 기상청 (JMA) AMeDAS 실측 및 Open-Meteo 보완" else "일본 기상청 (JMA) AMeDAS 실측 및 앱 내 보간"
+                    AppLanguage.SIMPLIFIED_CHINESE -> if (hasOpenMeteo) "日本气象厅 (JMA) AMeDAS实测与 Open-Meteo 补充" else "日本气象厅 (JMA) AMeDAS实测与应用内插值"
+                    AppLanguage.TRADITIONAL_CHINESE -> if (hasOpenMeteo) "日本氣象廳 (JMA) AMeDAS實測與 Open-Meteo 補充" else "日本氣象廳 (JMA) AMeDAS實測與應用內插值"
+                    AppLanguage.SPANISH -> if (hasOpenMeteo) "JMA AMeDAS y complemento Open-Meteo" else "JMA AMeDAS e interpolación en la app"
+                    AppLanguage.FRENCH -> if (hasOpenMeteo) "JMA AMeDAS et complément Open-Meteo" else "JMA AMeDAS et interpolation locale"
+                    AppLanguage.PORTUGUESE -> if (hasOpenMeteo) "JMA AMeDAS e complemento Open-Meteo" else "JMA AMeDAS e interpolação no app"
+                    AppLanguage.RUSSIAN -> if (hasOpenMeteo) "JMA AMeDAS и дополнение Open-Meteo" else "JMA AMeDAS и расчётная интерполяция"
+                    AppLanguage.VIETNAMESE -> if (hasOpenMeteo) "JMA AMeDAS & bổ sung từ Open-Meteo" else "JMA AMeDAS & nội suy trong ứng dụng"
+                    AppLanguage.ITALIAN -> if (hasOpenMeteo) "JMA AMeDAS e integrazione Open-Meteo" else "JMA AMeDAS e interpolazione nell'app"
+                    AppLanguage.ENGLISH -> if (hasOpenMeteo) "JMA AMeDAS Stations & Open-Meteo Supplement" else "JMA AMeDAS Stations & App Interpolation"
                 }
                 isUs -> when (language) {
-                    AppLanguage.JAPANESE -> "米海洋大気庁 (NOAA) / NWS 地上観測網"
-                    AppLanguage.KOREAN -> "미국 해양대기청 (NOAA) / NWS 지상 관측망"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "美国国家气象局 (NOAA/NWS) 观测网络"
-                    AppLanguage.TRADITIONAL_CHINESE -> "美國國家氣象局 (NOAA/NWS) 觀測網絡"
-                    AppLanguage.SPANISH -> "NOAA / Servicio Meteorológico Nacional (NWS)"
-                    AppLanguage.FRENCH -> "NOAA / National Weather Service (NWS)"
-                    AppLanguage.PORTUGUESE -> "NOAA / Serviço Nacional de Meteorologia (NWS)"
-                    AppLanguage.RUSSIAN -> "NOAA / Национальная метеослужба США (NWS)"
-                    AppLanguage.VIETNAMESE -> "NOAA / Cơ quan Thời tiết Quốc gia Hoa Kỳ (NWS)"
-                    AppLanguage.ENGLISH -> "NOAA / National Weather Service (NWS)"
+                    AppLanguage.JAPANESE -> "Open-Meteo ＆ 米海洋大気庁 (NOAA/NWS)"
+                    AppLanguage.KOREAN -> "Open-Meteo 및 미국 해양대기청 (NOAA/NWS)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 与 美国国家气象局 (NOAA/NWS)"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 與 美國國家氣象局 (NOAA/NWS)"
+                    AppLanguage.SPANISH -> "Open-Meteo y NOAA / NWS"
+                    AppLanguage.FRENCH -> "Open-Meteo et NOAA / NWS"
+                    AppLanguage.PORTUGUESE -> "Open-Meteo e NOAA / NWS"
+                    AppLanguage.RUSSIAN -> "Open-Meteo и NOAA / NWS"
+                    AppLanguage.VIETNAMESE -> "Open-Meteo & NOAA / NWS"
+                    AppLanguage.ITALIAN -> "Open-Meteo e NOAA / NWS"
+                    AppLanguage.ENGLISH -> "Open-Meteo & NOAA / NWS"
                 }
                 else -> when (language) {
-                    AppLanguage.JAPANESE -> "Open-Meteo 高解像度気象予報モデル (ECMWF / GFS)"
-                    AppLanguage.KOREAN -> "Open-Meteo 고해상도 기상 예보 모델 (ECMWF / GFS)"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 高分辨率天气模型 (ECMWF / GFS)"
-                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 高解析度天氣模型 (ECMWF / GFS)"
-                    AppLanguage.SPANISH -> "Modelos de alta resolución Open-Meteo (ECMWF/GFS)"
-                    AppLanguage.FRENCH -> "Modèles haute résolution Open-Meteo (ECMWF/GFS)"
-                    AppLanguage.PORTUGUESE -> "Modelos de alta resolução Open-Meteo (ECMWF/GFS)"
-                    AppLanguage.RUSSIAN -> "Высокоточные модели Open-Meteo (ECMWF/GFS)"
-                    AppLanguage.VIETNAMESE -> "Mô hình độ phân giải cao Open-Meteo (ECMWF/GFS)"
-                    AppLanguage.ENGLISH -> "Open-Meteo High-Resolution Models (ECMWF/GFS)"
+                    AppLanguage.JAPANESE -> "Open-Meteo 数値気象予報モデル (ECMWF / GFS 等)"
+                    AppLanguage.KOREAN -> "Open-Meteo 수치 기상 예보 모델 (ECMWF / GFS 등)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 数值气象模型 (ECMWF / GFS 等)"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 數值氣象模型 (ECMWF / GFS 等)"
+                    AppLanguage.SPANISH -> "Modelos numéricos Open-Meteo (ECMWF/GFS)"
+                    AppLanguage.FRENCH -> "Modèles numériques Open-Meteo (ECMWF/GFS)"
+                    AppLanguage.PORTUGUESE -> "Modelos numéricos Open-Meteo (ECMWF/GFS)"
+                    AppLanguage.RUSSIAN -> "Численные модели Open-Meteo (ECMWF/GFS)"
+                    AppLanguage.VIETNAMESE -> "Mô hình số Open-Meteo (ECMWF/GFS)"
+                    AppLanguage.ITALIAN -> "Modelli numerici Open-Meteo (ECMWF/GFS)"
+                    AppLanguage.ENGLISH -> "Open-Meteo Numerical Models (ECMWF / GFS)"
                 }
             }
             sourceSubtitle = when (language) {
-                AppLanguage.JAPANESE -> "地上風向・風速・瞬間最大風速 実測＆予報"
-                AppLanguage.KOREAN -> "지상 풍향 · 풍속 · 최대 순간풍속 실측 및 예보"
-                AppLanguage.SIMPLIFIED_CHINESE -> "地面风向・风速・阵风实测与预报"
-                AppLanguage.TRADITIONAL_CHINESE -> "地面風向・風速・陣風實測與預報"
-                AppLanguage.SPANISH -> "Mediciones de viento en superficie y rachas"
-                AppLanguage.FRENCH -> "Mesures du vent en surface et rafales"
-                AppLanguage.PORTUGUESE -> "Medições de vento na superfície e rajadas"
-                AppLanguage.RUSSIAN -> "Измерения приземного ветра и порывов"
-                AppLanguage.VIETNAMESE -> "Đo đạc gió bề mặt & gió giật"
-                AppLanguage.ENGLISH -> "Surface Wind Vector & Gust Measurements"
+                AppLanguage.JAPANESE -> "地上風向・風速・突風（公開データ ＆ 時間別モデル推移）"
+                AppLanguage.KOREAN -> "지상 풍향 · 풍속 · 돌풍 (공개 데이터 및 시간별 모델)"
+                AppLanguage.SIMPLIFIED_CHINESE -> "地面风向・风速・阵风（公开数据与逐小时模型）"
+                AppLanguage.TRADITIONAL_CHINESE -> "地面風向・風速・陣風（公開資料與逐小時模型）"
+                AppLanguage.SPANISH -> "Viento en superficie, rachas y evolución horaria"
+                AppLanguage.FRENCH -> "Vent en surface, rafales et évolution horaire"
+                AppLanguage.PORTUGUESE -> "Vento na superfície, rajadas e evolução horária"
+                AppLanguage.RUSSIAN -> "Приземный ветер, порывы и почасовая динамика"
+                AppLanguage.VIETNAMESE -> "Gió bề mặt, gió giật & diễn biến theo giờ"
+                AppLanguage.ITALIAN -> "Vento al suolo, raffiche e andamento orario"
+                AppLanguage.ENGLISH -> "Surface Wind, Gusts & Hourly Model Trend"
             }
             sourceDetail = when {
-                isJapan -> when (language) {
-                    AppLanguage.JAPANESE -> "全国約1,300地点のアメダス観測所から風向・風速・最大瞬間風速の直接実測データおよび気象台発表の予報をリアルタイム反映しています。"
-                    AppLanguage.KOREAN -> "일본 전역 약 1,300개 AMeDAS 관측소의 풍향·풍속·최대 순간풍속 실측 데이터와 기상대 발표 예보를 실시간으로 반영합니다."
-                    AppLanguage.SIMPLIFIED_CHINESE -> "直接获取全国约1,300个AMeDAS气象站风向、风速及阵风实测数据，并同步气象台权威预报。"
-                    AppLanguage.TRADITIONAL_CHINESE -> "直接擷取全國約1,300個AMeDAS氣象站風向、風速及陣風實測資料，並同步氣象台權威預報。"
-                    AppLanguage.SPANISH -> "Velocidad, rachas y dirección del viento en tiempo real obtenidos directamente de ~1.300 estaciones automáticas AMeDAS en todo Japón."
-                    AppLanguage.FRENCH -> "Vitesse, rafales et direction du vent en temps réel issues directement d'environ 1 300 stations automatiques AMeDAS au Japon."
-                    AppLanguage.PORTUGUESE -> "Velocidade, rajadas e direção do vento em tempo real obtidas diretamente de ~1.300 estações automáticas AMeDAS em todo o Japão."
-                    AppLanguage.RUSSIAN -> "Скорость, порывы и направление приземного ветра в реальном времени с ~1 300 автоматических станций AMeDAS по всей Японии."
-                    AppLanguage.VIETNAMESE -> "Dữ liệu tốc độ gió, gió giật và hướng gió bề mặt theo thời gian thực thu trực tiếp từ khoảng 1.300 trạm tự động AMeDAS trên toàn Nhật Bản."
-                    AppLanguage.ENGLISH -> "Real-time surface wind speed, gusts, and direction directly retrieved from ~1,300 AMeDAS automated stations nationwide."
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> "現在の風向・風速・最大瞬間風速は気象庁アメダス実測値を優先し、欠測時や時間別の風向・風速推移は Open-Meteo の数値予報データまたは日周変化モデルによるアプリ内計算値で補完しています。"
+                    AppLanguage.KOREAN -> "현재 풍향·풍속·최대 순간풍속은 일본 기상청 AMeDAS 실측을 우선 반영하며, 결측 시 및 시간별 추이는 Open-Meteo 수치 데이터 또는 앱 내 일변화 모델 계산값으로 보완합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "当前风向、风速与阵风优先采用日本气象厅 AMeDAS 实测，缺失项及逐小时变化由 Open-Meteo 数值数据或应用内日变化模型插值补充。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "目前風向、風速與陣風優先採用日本氣象廳 AMeDAS 實測，缺漏項及逐小時變化由 Open-Meteo 數值資料或應用內日變化模型插值補充。"
+                    AppLanguage.SPANISH -> "El viento actual prioriza las observaciones AMeDAS de JMA; los datos horarios faltantes y la dirección horaria se complementan con Open-Meteo o interpolación diurna calculada en la app."
+                    AppLanguage.FRENCH -> "Le vent actuel privilégie les mesures AMeDAS de JMA ; les valeurs horaires manquantes sont complétées par Open-Meteo ou par interpolation diurne calculée dans l'application."
+                    AppLanguage.PORTUGUESE -> "O vento atual prioriza as medições AMeDAS da JMA; os dados horários ausentes são complementados pelo Open-Meteo ou por interpolação diurna calculada no aplicativo."
+                    AppLanguage.RUSSIAN -> "Текущий ветер приоритетно берётся со станций JMA AMeDAS; пропуски и почасовая динамика дополняются данными Open-Meteo или расчётной суточной кривой приложения."
+                    AppLanguage.VIETNAMESE -> "Gió hiện tại ưu tiên số đo AMeDAS của JMA; các giờ thiếu dữ liệu được bổ sung từ Open-Meteo hoặc nội suy theo đường cong ngày trong ứng dụng."
+                    AppLanguage.ITALIAN -> "Il vento attuale privilegia le misure AMeDAS JMA; i dati orari mancanti sono integrati tramite Open-Meteo o interpolazione diurna calcolata dall'app."
+                    AppLanguage.ENGLISH -> "Current wind prioritizes JMA AMeDAS station observations; missing metrics and hourly wind progression are supplemented by Open-Meteo or app-computed diurnal curve interpolation."
                 }
                 else -> when (language) {
-                    AppLanguage.JAPANESE -> "国際標準気象通報式 (METAR/SYNOP) および欧州中期予報センター (ECMWF) / 米国気象局 (GFS) 数値予報を統合しています。"
-                    AppLanguage.KOREAN -> "국제 표준 기상 전문 (METAR/SYNOP)과 유럽중기예보센터 (ECMWF) 및 미국 기상청 (GFS) 고해상도 수치 예보를 통합합니다."
-                    AppLanguage.SIMPLIFIED_CHINESE -> "集成国际地面气象电码(METAR)与ECMWF/GFS全球高分辨率数值天气预报。"
-                    AppLanguage.TRADITIONAL_CHINESE -> "整合國際地面氣象電碼(METAR)與ECMWF/GFS全球高解析度數值天氣預報。"
-                    AppLanguage.SPANISH -> "Integra informes oficiales de estaciones METAR con modelos numéricos globales de alta resolución ECMWF y GFS."
-                    AppLanguage.FRENCH -> "Combine les relevés officiels des stations METAR avec les modèles numériques haute résolution ECMWF et GFS."
-                    AppLanguage.PORTUGUESE -> "Integra relatórios oficiais de estações METAR com os modelos numéricos globais de alta resolução ECMWF e GFS."
-                    AppLanguage.RUSSIAN -> "Объединяет официальные сводки станций METAR с глобальными численными моделями высокого разрешения ECMWF и GFS."
-                    AppLanguage.VIETNAMESE -> "Tổng hợp báo cáo chính thức từ các trạm METAR cùng mô hình số toàn cầu độ phân giải cao ECMWF và GFS."
-                    AppLanguage.ENGLISH -> "Synthesizing official METAR station reports with global high-resolution ECMWF and GFS numerical models."
+                    AppLanguage.JAPANESE -> "Open-Meteo API 経由で取得した欧州中期予報センター (ECMWF) / 米国気象局 (GFS) 等の数値気象予報モデル値を表示しています。"
+                    AppLanguage.KOREAN -> "Open-Meteo API를 통해 제공되는 ECMWF / GFS 등 수치 기상 예보 모델 값을 표시합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "展示通过 Open-Meteo API 获取的 ECMWF / GFS 等数值天气预报模型数据。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "顯示透過 Open-Meteo API 取得的 ECMWF / GFS 等數值天氣預報模型資料。"
+                    AppLanguage.SPANISH -> "Muestra datos de modelos numéricos globales (ECMWF, GFS, etc.) obtenidos a través de la API de Open-Meteo."
+                    AppLanguage.FRENCH -> "Affiche les sorties de modèles numériques mondiaux (ECMWF, GFS, etc.) récupérées via l'API Open-Meteo."
+                    AppLanguage.PORTUGUESE -> "Exibe saídas de modelos numéricos globais (ECMWF, GFS, etc.) obtidas pela API Open-Meteo."
+                    AppLanguage.RUSSIAN -> "Отображает данные глобальных численных моделей (ECMWF, GFS и др.), получаемые через API Open-Meteo."
+                    AppLanguage.VIETNAMESE -> "Hiển thị dữ liệu từ các mô hình số toàn cầu (ECMWF, GFS, v.v.) qua API Open-Meteo."
+                    AppLanguage.ITALIAN -> "Mostra i dati dei modelli numerici globali (ECMWF, GFS, ecc.) acquisiti tramite l'API Open-Meteo."
+                    AppLanguage.ENGLISH -> "Displays numerical weather model outputs (ECMWF, GFS, etc.) retrieved via the Open-Meteo API."
                 }
             }
         }
 
         DetailMetricType.UV -> {
             sourceTitle = when (language) {
-                AppLanguage.JAPANESE -> "Open-Meteo ＆ 欧州コペルニクス大気監視サービス (CAMS)"
-                AppLanguage.KOREAN -> "Open-Meteo 및 유럽 코페르니쿠스 대기감시서비스 (CAMS)"
-                AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 与 欧洲哥白尼大气监测局 (CAMS)"
-                AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 與 歐洲哥白尼大氣監測局 (CAMS)"
-                AppLanguage.SPANISH -> "Open-Meteo y Copernicus Atmosphere (CAMS)"
-                AppLanguage.FRENCH -> "Open-Meteo et Copernicus Atmosphere (CAMS)"
-                AppLanguage.PORTUGUESE -> "Open-Meteo e Copernicus Atmosphere (CAMS)"
-                AppLanguage.RUSSIAN -> "Open-Meteo и Copernicus Atmosphere (CAMS)"
-                AppLanguage.VIETNAMESE -> "Open-Meteo & Dịch vụ Giám sát Khí quyển Copernicus (CAMS)"
-                AppLanguage.ENGLISH -> "Open-Meteo & Copernicus Atmosphere (CAMS)"
+                AppLanguage.JAPANESE -> "Open-Meteo (CAMS) ＆ アプリ内太陽高度推計"
+                AppLanguage.KOREAN -> "Open-Meteo (CAMS) 및 앱 내 태양 고도 추정"
+                AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo (CAMS) 与端侧太阳高度角估算"
+                AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo (CAMS) 與端側太陽高度角估算"
+                AppLanguage.SPANISH -> "Open-Meteo (CAMS) y estimación solar local"
+                AppLanguage.FRENCH -> "Open-Meteo (CAMS) et estimation solaire locale"
+                AppLanguage.PORTUGUESE -> "Open-Meteo (CAMS) e estimativa solar local"
+                AppLanguage.RUSSIAN -> "Open-Meteo (CAMS) и локальный солнечный расчёт"
+                AppLanguage.VIETNAMESE -> "Open-Meteo (CAMS) & ước tính góc mặt trời"
+                AppLanguage.ITALIAN -> "Open-Meteo (CAMS) e stima solare locale"
+                AppLanguage.ENGLISH -> "Open-Meteo (CAMS) & On-Device Solar UV Estimate"
             }
             sourceSubtitle = when (language) {
-                AppLanguage.JAPANESE -> "世界気象機関 (WMO) 基準 紫外線放射モデル"
-                AppLanguage.KOREAN -> "세계기상기구 (WMO) 기준 자외선 복사 모델"
-                AppLanguage.SIMPLIFIED_CHINESE -> "WMO标准地面紫外线辐射通量模型"
-                AppLanguage.TRADITIONAL_CHINESE -> "WMO標準地面紫外線輻射通量模型"
-                AppLanguage.SPANISH -> "Modelo de radiación UV solar estándar OMM (WMO)"
-                AppLanguage.FRENCH -> "Modèle de rayonnement UV solaire standard OMM (WMO)"
-                AppLanguage.PORTUGUESE -> "Modelo de radiação UV solar padrão OMM (WMO)"
-                AppLanguage.RUSSIAN -> "Модель солнечной УФ-радиации по стандарту ВМО (WMO)"
-                AppLanguage.VIETNAMESE -> "Mô hình bức xạ tia UV mặt trời chuẩn WMO"
-                AppLanguage.ENGLISH -> "WMO-Standard Solar UV Radiation Model"
+                AppLanguage.JAPANESE -> "WMO 基準 UV モデル（欠測時は太陽高度・天気からアプリ内推計）"
+                AppLanguage.KOREAN -> "WMO 기준 UV 모델 (결측 시 태양 고도 기반 앱 내 추정)"
+                AppLanguage.SIMPLIFIED_CHINESE -> "WMO 标准紫外线模型（缺失时由应用根据太阳高度估算）"
+                AppLanguage.TRADITIONAL_CHINESE -> "WMO 標準紫外線模型（缺漏時由應用依太陽高度估算）"
+                AppLanguage.SPANISH -> "Modelo UV OMM/WMO (o estimación local por elevación solar)"
+                AppLanguage.FRENCH -> "Modèle UV OMM/WMO (ou estimation locale par hauteur solaire)"
+                AppLanguage.PORTUGUESE -> "Modelo UV OMM/WMO (ou estimativa local por elevação solar)"
+                AppLanguage.RUSSIAN -> "УФ-модель ВМО (или локальный расчёт по высоте Солнца)"
+                AppLanguage.VIETNAMESE -> "Mô hình UV chuẩn WMO (hoặc ước tính cục bộ theo góc mặt trời)"
+                AppLanguage.ITALIAN -> "Modello UV OMM/WMO (o stima locale da elevazione solare)"
+                AppLanguage.ENGLISH -> "WMO UV Model (or app solar-elevation estimate when absent)"
             }
             sourceDetail = when (language) {
-                AppLanguage.JAPANESE -> "太陽高度角、成層圏オゾン全量、雲量、エアロゾル光学的厚さから、世界保健機関 (WHO) / WMO ガイドラインに基づき地上到達UVインデックスを算出しています。"
-                AppLanguage.KOREAN -> "태양 고도각, 성층권 오존 전량, 운량, 에어로졸 광학 두께를 바탕으로 세계보건기구 (WHO) 및 WMO 기준에 따라 지표 도달 자외선 지수를 산출합니다."
-                AppLanguage.SIMPLIFIED_CHINESE -> "基于太阳天顶角、平流层臭氧总量、云量与气溶胶光学厚度，依据世界卫生组织(WHO)与WMO指南精算地面紫外线指数。"
-                AppLanguage.TRADITIONAL_CHINESE -> "基於太陽天頂角、平流層臭氧總量、雲量與氣溶膠光學厚度，依據世界衛生組織(WHO)與WMO指南精算地面紫外線指數。"
-                AppLanguage.SPANISH -> "Calcula el índice UV en superficie según las directrices de la OMS/OMM, considerando el ángulo solar cenital, el ozono total y la atenuación nubosa."
-                AppLanguage.FRENCH -> "Calcule l'indice UV au sol selon les directives OMS/OMM en tenant compte de l'angle solaire zénithal, de l'ozone total et de la nébulosité."
-                AppLanguage.PORTUGUESE -> "Calcula o índice UV na superfície conforme as diretrizes da OMS/OMM, considerando o ângulo zenital solar, o ozônio total e a atenuação por nuvens."
-                AppLanguage.RUSSIAN -> "Рассчитывает приземный УФ-индекс по рекомендациям ВОЗ/ВМО с учётом зенитного угла Солнца, общего содержания озона и ослабления облачностью."
-                AppLanguage.VIETNAMESE -> "Tính toán chỉ số UV bề mặt theo hướng dẫn của WHO/WMO, dựa trên góc thiên đỉnh mặt trời, tổng lượng tầng ôzôn và mức suy giảm do mây."
-                AppLanguage.ENGLISH -> "Calculates surface erythemal UV index according to WHO/WMO guidelines, factoring solar zenith angle, total column ozone, and cloud attenuation."
+                AppLanguage.JAPANESE -> "Open-Meteo（Copernicus CAMS 大気モデル由来）の UV インデックスを優先表示し、未取得の時間帯は緯度経度・時刻・天気状態をもとにアプリ内で太陽高度に基づく参考値を算出しています。"
+                AppLanguage.KOREAN -> "Open-Meteo(Copernicus CAMS 대기 모델)의 UV 지수를 우선 표시하며, 미수신 시간대는 위도·경도·시각·날씨를 바탕으로 앱에서 태양 고도 기반 참고값을 산출합니다."
+                AppLanguage.SIMPLIFIED_CHINESE -> "优先显示 Open-Meteo（Copernicus CAMS 大气模型）的紫外线指数；未获取时段由应用根据经纬度、时间与天气状况估算参考值。"
+                AppLanguage.TRADITIONAL_CHINESE -> "優先顯示 Open-Meteo（Copernicus CAMS 大氣模型）的紫外線指數；未取得時段由應用依經緯度、時間與天氣狀況估算參考值。"
+                AppLanguage.SPANISH -> "Prioriza el índice UV de Open-Meteo (Copernicus CAMS); cuando no está disponible, la app calcula una estimación de referencia a partir de la elevación solar y el estado del cielo."
+                AppLanguage.FRENCH -> "Privilégie l'indice UV d'Open-Meteo (Copernicus CAMS) ; en cas d'absence, l'app calcule une estimation indicative selon la hauteur du soleil et la couverture nuageuse."
+                AppLanguage.PORTUGUESE -> "Prioriza o índice UV do Open-Meteo (Copernicus CAMS); quando ausente, o app calcula uma estimativa de referência com base na elevação solar e na nebulosidade."
+                AppLanguage.RUSSIAN -> "Приоритетно использует УФ-индекс Open-Meteo (Copernicus CAMS); при его отсутствии приложение рассчитывает ориентировочное значение по высоте Солнца и облачности."
+                AppLanguage.VIETNAMESE -> "Ưu tiên chỉ số UV từ Open-Meteo (Copernicus CAMS); khi thiếu dữ liệu, ứng dụng tự ước tính giá trị tham khảo theo góc mặt trời và trạng thái mây."
+                AppLanguage.ITALIAN -> "Utilizza prioritariamente l'indice UV di Open-Meteo (Copernicus CAMS); in assenza di dati, l'app calcola una stima indicativa in base all'elevazione solare e alla nuvolosità."
+                AppLanguage.ENGLISH -> "Prioritizes Open-Meteo UV index (Copernicus CAMS); when unavailable, the app computes a reference estimate from solar elevation, time of day, and sky condition."
             }
         }
 
@@ -219,6 +233,7 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Copernicus (CAMS) e Open-Meteo Air Quality"
                 AppLanguage.RUSSIAN -> "Copernicus (CAMS) и Open-Meteo Air Quality"
                 AppLanguage.VIETNAMESE -> "Copernicus (CAMS) & Open-Meteo Air Quality"
+                AppLanguage.ITALIAN -> "Copernicus (CAMS) e Open-Meteo Air Quality"
                 AppLanguage.ENGLISH -> "Copernicus (CAMS) & Open-Meteo Air Quality"
             }
             sourceSubtitle = when (language) {
@@ -231,6 +246,7 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Análise global de transporte químico atmosférico"
                 AppLanguage.RUSSIAN -> "Глобальный анализ химического переноса в атмосфере"
                 AppLanguage.VIETNAMESE -> "Phân tích vận chuyển hóa học khí quyển toàn cầu"
+                AppLanguage.ITALIAN -> "Analisi globale del trasporto chimico atmosferico"
                 AppLanguage.ENGLISH -> "Global Atmospheric Chemistry Transport Analysis"
             }
             sourceDetail = when (language) {
@@ -243,72 +259,93 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Integra modelagem química atmosférica multicamadas com observações de superfície para PM2.5, PM10, NO2 e ozônio."
                 AppLanguage.RUSSIAN -> "Объединяет многослойное химико-транспортное моделирование с наземными наблюдениями для PM2.5, PM10, NO2 и приземного озона."
                 AppLanguage.VIETNAMESE -> "Kết hợp mô hình hóa học khí quyển đa tầng với quan trắc mặt đất cho PM2.5, PM10, NO2 và ôzôn tầng mặt."
+                AppLanguage.ITALIAN -> "Integra modelli multistrato di trasporto chimico con osservazioni al suolo per PM2.5, PM10, NO2 e ozono troposferico."
                 AppLanguage.ENGLISH -> "Integrates multi-layer chemistry transport modeling with ground observations for PM2.5, PM10, NO2, and surface ozone."
             }
         }
 
         DetailMetricType.HUMIDITY -> {
             sourceTitle = when {
-                isJapan -> when (language) {
-                    AppLanguage.JAPANESE -> "気象庁 (JMA) アメダス実測 ＆ 熱力学露点解析"
-                    AppLanguage.KOREAN -> "일본 기상청 (JMA) AMeDAS 실측 및 열역학 이슬점 분석"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 (JMA) AMeDAS实测与热力学露点分析"
-                    AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 (JMA) AMeDAS實測與熱力學露點分析"
-                    AppLanguage.SPANISH -> "Mediciones AMeDAS de JMA y análisis termodinámico"
-                    AppLanguage.FRENCH -> "Mesures AMeDAS de JMA et analyse thermodynamique"
-                    AppLanguage.PORTUGUESE -> "Medições AMeDAS da JMA e análise termodinâmica"
-                    AppLanguage.RUSSIAN -> "Измерения JMA AMeDAS и термодинамический анализ"
-                    AppLanguage.VIETNAMESE -> "Quan trắc JMA AMeDAS & Phân tích nhiệt động học"
-                    AppLanguage.ENGLISH -> "JMA AMeDAS Measurements & Thermodynamic Analysis"
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> if (hasOpenMeteo) "気象庁 (JMA) アメダス実測 ＆ Open-Meteo 補完" else "気象庁 (JMA) アメダス実測 ＆ アプリ内算出"
+                    AppLanguage.KOREAN -> if (hasOpenMeteo) "일본 기상청 (JMA) AMeDAS 실측 및 Open-Meteo 보완" else "일본 기상청 (JMA) AMeDAS 실측 및 앱 내 산출"
+                    AppLanguage.SIMPLIFIED_CHINESE -> if (hasOpenMeteo) "日本气象厅 (JMA) AMeDAS实测与 Open-Meteo 补充" else "日本气象厅 (JMA) AMeDAS实测与应用内计算"
+                    AppLanguage.TRADITIONAL_CHINESE -> if (hasOpenMeteo) "日本氣象廳 (JMA) AMeDAS實測與 Open-Meteo 補充" else "日本氣象廳 (JMA) AMeDAS實測與應用內計算"
+                    AppLanguage.SPANISH -> if (hasOpenMeteo) "JMA AMeDAS y complemento Open-Meteo" else "JMA AMeDAS y cálculo en la app"
+                    AppLanguage.FRENCH -> if (hasOpenMeteo) "JMA AMeDAS et complément Open-Meteo" else "JMA AMeDAS et calcul local"
+                    AppLanguage.PORTUGUESE -> if (hasOpenMeteo) "JMA AMeDAS e complemento Open-Meteo" else "JMA AMeDAS e cálculo no app"
+                    AppLanguage.RUSSIAN -> if (hasOpenMeteo) "JMA AMeDAS и дополнение Open-Meteo" else "JMA AMeDAS и расчёт приложения"
+                    AppLanguage.VIETNAMESE -> if (hasOpenMeteo) "JMA AMeDAS & bổ sung Open-Meteo" else "JMA AMeDAS & tính toán trong ứng dụng"
+                    AppLanguage.ITALIAN -> if (hasOpenMeteo) "JMA AMeDAS e integrazione Open-Meteo" else "JMA AMeDAS e calcolo nell'app"
+                    AppLanguage.ENGLISH -> if (hasOpenMeteo) "JMA AMeDAS & Open-Meteo Hourly Supplement" else "JMA AMeDAS & App Thermodynamic Calculation"
                 }
                 isUs -> when (language) {
-                    AppLanguage.JAPANESE -> "米国海洋大気庁 (NOAA) / NWS 地上湿度観測"
-                    AppLanguage.KOREAN -> "미국 해양대기청 (NOAA) / NWS 지상 습도 관측"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "美国国家气象局 (NOAA/NWS) 湿度观测"
-                    AppLanguage.TRADITIONAL_CHINESE -> "美國國家氣象局 (NOAA/NWS) 濕度觀測"
-                    AppLanguage.SPANISH -> "Estaciones de humedad en superficie NOAA / NWS"
-                    AppLanguage.FRENCH -> "Stations d'humidité en surface NOAA / NWS"
-                    AppLanguage.PORTUGUESE -> "Estações de umidade de superfície NOAA / NWS"
-                    AppLanguage.RUSSIAN -> "Наземные станции влажности NOAA / NWS"
-                    AppLanguage.VIETNAMESE -> "Trạm đo độ ẩm bề mặt NOAA / NWS"
-                    AppLanguage.ENGLISH -> "NOAA / NWS Surface Humidity Stations"
+                    AppLanguage.JAPANESE -> "Open-Meteo ＆ 米国海洋大気庁 (NOAA/NWS)"
+                    AppLanguage.KOREAN -> "Open-Meteo 및 미국 해양대기청 (NOAA/NWS)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 与 美国国家气象局 (NOAA/NWS)"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 與 美國國家氣象局 (NOAA/NWS)"
+                    AppLanguage.SPANISH -> "Open-Meteo y NOAA / NWS"
+                    AppLanguage.FRENCH -> "Open-Meteo et NOAA / NWS"
+                    AppLanguage.PORTUGUESE -> "Open-Meteo e NOAA / NWS"
+                    AppLanguage.RUSSIAN -> "Open-Meteo и NOAA / NWS"
+                    AppLanguage.VIETNAMESE -> "Open-Meteo & NOAA / NWS"
+                    AppLanguage.ITALIAN -> "Open-Meteo e NOAA / NWS"
+                    AppLanguage.ENGLISH -> "Open-Meteo & NOAA / NWS"
                 }
                 else -> when (language) {
-                    AppLanguage.JAPANESE -> "Open-Meteo 気象観測網 ＆ ECMWF 数値解析"
-                    AppLanguage.KOREAN -> "Open-Meteo 기상 관측망 및 ECMWF 수치 분석"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 气象观测网与 ECMWF 数值分析"
-                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 氣象觀測網與 ECMWF 數值分析"
-                    AppLanguage.SPANISH -> "Análisis de superficie Open-Meteo y ECMWF"
-                    AppLanguage.FRENCH -> "Analyse de surface Open-Meteo et ECMWF"
-                    AppLanguage.PORTUGUESE -> "Análise de superfície Open-Meteo e ECMWF"
-                    AppLanguage.RUSSIAN -> "Приземный анализ Open-Meteo и ECMWF"
-                    AppLanguage.VIETNAMESE -> "Phân tích bề mặt Open-Meteo & ECMWF"
-                    AppLanguage.ENGLISH -> "Open-Meteo & ECMWF Surface Analysis"
+                    AppLanguage.JAPANESE -> "Open-Meteo 数値予報モデル (ECMWF IFS 等)"
+                    AppLanguage.KOREAN -> "Open-Meteo 수치 예보 모델 (ECMWF IFS 등)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 数值预报模型 (ECMWF IFS 等)"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 數值預報模型 (ECMWF IFS 等)"
+                    AppLanguage.SPANISH -> "Modelos numéricos Open-Meteo (ECMWF IFS, etc.)"
+                    AppLanguage.FRENCH -> "Modèles numériques Open-Meteo (ECMWF IFS, etc.)"
+                    AppLanguage.PORTUGUESE -> "Modelos numéricos Open-Meteo (ECMWF IFS, etc.)"
+                    AppLanguage.RUSSIAN -> "Численные модели Open-Meteo (ECMWF IFS и др.)"
+                    AppLanguage.VIETNAMESE -> "Mô hình số Open-Meteo (ECMWF IFS, v.v.)"
+                    AppLanguage.ITALIAN -> "Modelli numerici Open-Meteo (ECMWF IFS, ecc.)"
+                    AppLanguage.ENGLISH -> "Open-Meteo Numerical Models (ECMWF IFS, etc.)"
                 }
             }
             sourceSubtitle = when (language) {
-                AppLanguage.JAPANESE -> "相対湿度実測・露点（Magnus-Tetens）・乾燥スコア（容積絶対湿度）"
-                AppLanguage.KOREAN -> "상대 습도 실측 · 이슬점(Magnus-Tetens) · 건조 지수(용적 절대습도)"
-                AppLanguage.SIMPLIFIED_CHINESE -> "相对湿度实测・露点（Magnus-Tetens）・干燥指数（容积绝对湿度）"
-                AppLanguage.TRADITIONAL_CHINESE -> "相對濕度實測・露點（Magnus-Tetens）・乾燥指數（容積絕對濕度）"
-                AppLanguage.SPANISH -> "Humedad relativa, punto de rocío e índice de sequedad (humedad absoluta)"
-                AppLanguage.FRENCH -> "Humidité relative, point de rosée et indice de sécheresse (humidité absolue)"
-                AppLanguage.PORTUGUESE -> "Umidade relativa, ponto de orvalho e índice de secura (umidade absoluta)"
-                AppLanguage.RUSSIAN -> "Относительная влажность, точка росы и индекс сухости (абсолютная влажность)"
-                AppLanguage.VIETNAMESE -> "Độ ẩm tương đối, điểm sương & Chỉ số khô hanh (độ ẩm tuyệt đối)"
-                AppLanguage.ENGLISH -> "Relative Humidity, Dew Point & Dryness Score (Volumetric Humidity)"
+                AppLanguage.JAPANESE -> "相対湿度・端末内算出の露点（Magnus-Tetens）＆ 乾燥スコア"
+                AppLanguage.KOREAN -> "상대 습도 · 앱 내 산출 이슬점(Magnus-Tetens) · 건조 지수"
+                AppLanguage.SIMPLIFIED_CHINESE -> "相对湿度・端侧推导露点（Magnus-Tetens）・干燥指数"
+                AppLanguage.TRADITIONAL_CHINESE -> "相對濕度・端側推導露點（Magnus-Tetens）・乾燥指數"
+                AppLanguage.SPANISH -> "Humedad relativa, punto de rocío calculado e índice de sequedad"
+                AppLanguage.FRENCH -> "Humidité relative, point de rosée calculé et indice de sécheresse"
+                AppLanguage.PORTUGUESE -> "Umidade relativa, ponto de orvalho calculado e índice de secura"
+                AppLanguage.RUSSIAN -> "Влажность, расчётная точка росы и индекс сухости"
+                AppLanguage.VIETNAMESE -> "Độ ẩm tương đối, điểm sương tự tính & chỉ số khô hanh"
+                AppLanguage.ITALIAN -> "Umidità relativa, punto di rugiada calcolato e indice di secchezza"
+                AppLanguage.ENGLISH -> "Relative Humidity, App-Derived Dew Point & Dryness Score"
             }
-            sourceDetail = when (language) {
-                AppLanguage.JAPANESE -> "地上観測の相対湿度・気温・風速をもとに、マグナス・テテンス式で露点温度と容積絶対湿度（g/m³）を導出しています。乾燥スコア（0〜100）は容積絶対湿度による基礎点（最大80点）に風速補正と相対湿度補正を加減算して算出しています。"
-                AppLanguage.KOREAN -> "지상 관측 상대 습도·기온·풍속을 바탕으로 마그누스-테텐스 공식으로 이슬점 온도와 용적 절대습도(g/m³)를 산출합니다. 건조 지수(0~100)는 용적 절대습도 기반 기초 점수(최대 80점)에 풍속 및 상대 습도 보정을 반영해 계산합니다."
-                AppLanguage.SIMPLIFIED_CHINESE -> "结合地面观测的相对湿度、气温与风速，基于马格努斯-泰滕斯公式推导露点温度与容积绝对湿度（g/m³）。干燥指数（0–100）以容积绝对湿度基础分（最高80分）叠加风速与相对湿度修正计算得出。"
-                AppLanguage.TRADITIONAL_CHINESE -> "結合地面觀測的相對濕度、氣溫與風速，基於馬格努斯-泰騰斯公式推導露點溫度與容積絕對濕度（g/m³）。乾燥指數（0–100）以容积絕對濕度基礎分（最高80分）疊加風速與相對濕度修正計算得出。"
-                AppLanguage.SPANISH -> "Combina humedad relativa, temperatura y viento en superficie mediante la fórmula de Magnus-Tetens para calcular el punto de rocío y la humedad absoluta volumétrica (g/m³). El índice de sequedad (0–100) suma una base volumétrica (hasta 80) con ajustes de viento y humedad relativa."
-                AppLanguage.FRENCH -> "Associe l'humidité relative, la température et le vent au sol via la formule de Magnus-Tetens pour calculer le point de rosée et l'humidité absolue volumétrique (g/m³). L'indice de sécheresse (0–100) combine une base volumétrique (max 80) avec des corrections de vent et d'humidité relative."
-                AppLanguage.PORTUGUESE -> "Combina umidade relativa, temperatura e vento na superfície pela fórmula de Magnus-Tetens para calcular o ponto de orvalho e a umidade absoluta volumétrica (g/m³). O índice de secura (0–100) soma uma base volumétrica (até 80) a ajustes de vento e umidade relativa."
-                AppLanguage.RUSSIAN -> "Сочетает приземную относительную влажность, температуру и скорость ветра по формуле Магнуса–Тетенса для расчёта точки росы и абсолютной влажности (г/м³). Индекс сухости (0–100) объединяет базу абсолютной влажности (до 80) с поправками на ветер и влажность."
-                AppLanguage.VIETNAMESE -> "Kết hợp độ ẩm tương đối, nhiệt độ và tốc độ gió bề mặt theo công thức Magnus-Tetens để tính điểm sương và độ ẩm tuyệt đối theo thể tích (g/m³). Chỉ số khô hanh (0–100) tổng hợp điểm cơ sở theo độ ẩm tuyệt đối (tối đa 80 điểm) cùng hiệu chỉnh gió và độ ẩm tương đối."
-                AppLanguage.ENGLISH -> "Combines surface relative humidity, temperature, and wind speed using the Magnus-Tetens formulation to derive dew point and volumetric absolute humidity (g/m³). The Dryness Score (0–100) blends a volumetric humidity base (up to 80 pts) with wind and relative humidity corrections."
+            sourceDetail = when {
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> "現在の相対湿度は気象庁アメダス実測値を優先し、時間別湿度の欠測補完には Open-Meteo データまたは日周変化モデルによるアプリ内計算値を使用しています。露点温度・容積絶対湿度（g/m³）・乾燥スコアも取得値からアプリ内で算出しています。"
+                    AppLanguage.KOREAN -> "현재 상대 습도는 일본 기상청 AMeDAS 실측을 우선 반영하며, 시간별 습도 결측 보완에는 Open-Meteo 데이터 또는 앱 내 일변화 모델 계산값을 사용합니다. 이슬점·절대습도·건조 지수도 앱 내에서 산출합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "当前相对湿度优先采用日本气象厅 AMeDAS 实测，逐小时缺失项由 Open-Meteo 数据或应用内日变化模型补充。露点温度、绝对湿度与干燥指数均在端侧计算。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "目前相對濕度優先採用日本氣象廳 AMeDAS 實測，逐小時缺漏項由 Open-Meteo 資料或應用內日變化模型補充。露點溫度、絕對濕度與乾燥指數均在端側計算。"
+                    AppLanguage.SPANISH -> "La humedad actual prioriza AMeDAS de JMA; las horas faltantes se completan con Open-Meteo o interpolación diurna. El punto de rocío, la humedad absoluta y el índice de sequedad se calculan en la app."
+                    AppLanguage.FRENCH -> "L'humidité actuelle privilégie AMeDAS de JMA ; les heures manquantes utilisent Open-Meteo ou l'interpolation diurne. Le point de rosée, l'humidité absolue et l'indice de sécheresse sont calculés dans l'app."
+                    AppLanguage.PORTUGUESE -> "A umidade atual prioriza o AMeDAS da JMA; horas ausentes usam Open-Meteo ou interpolação diurna. Ponto de orvalho, umidade absoluta e índice de secura são calculados no app."
+                    AppLanguage.RUSSIAN -> "Текущая влажность приоритетно берётся из JMA AMeDAS; пропуски по часам дополняются Open-Meteo или суточной кривой. Точка росы, абсолютная влажность и индекс сухости рассчитываются в приложении."
+                    AppLanguage.VIETNAMESE -> "Độ ẩm hiện tại ưu tiên số đo JMA AMeDAS; dữ liệu thiếu theo giờ được bổ sung từ Open-Meteo hoặc nội suy theo ngày. Điểm sương, độ ẩm tuyệt đối và chỉ số khô hanh do ứng dụng tự tính."
+                    AppLanguage.ITALIAN -> "L'umidità attuale privilegia AMeDAS JMA; le ore mancanti usano Open-Meteo o l'interpolazione diurna. Punto di rugiada, umidità assoluta e indice di secchezza sono calcolati nell'app."
+                    AppLanguage.ENGLISH -> "Current humidity prioritizes JMA AMeDAS observations; hourly gaps use Open-Meteo or app-computed diurnal curves. Dew point, volumetric humidity (g/m³), and Dryness Score are derived on-device."
+                }
+                else -> when (language) {
+                    AppLanguage.JAPANESE -> "Open-Meteo 経由の相対湿度・気温・風速データをもとに、アプリ内でマグナス・テテンス式により露点温度と容積絶対湿度（g/m³）、乾燥スコア（0〜100）を算出しています。"
+                    AppLanguage.KOREAN -> "Open-Meteo의 상대 습도·기온·풍속 데이터를 바탕으로 앱 내에서 마그누스-테텐스 공식으로 이슬점 온도와 용적 절대습도(g/m³), 건조 지수를 산출합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "基于 Open-Meteo 提供的相对湿度、气温与风速，在端侧应用马格努斯-泰滕斯公式推导露点温度、容积绝对湿度（g/m³）与干燥指数（0–100）。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "基於 Open-Meteo 提供的相對濕度、氣溫與風速，在端側應用馬格努斯-泰滕斯公式推導露點溫度、容积絕對濕度（g/m³）與乾燥指數（0–100）。"
+                    AppLanguage.SPANISH -> "A partir de humedad, temperatura y viento de Open-Meteo, la app calcula el punto de rocío (Magnus-Tetens), la humedad absoluta (g/m³) y el índice de sequedad (0–100)."
+                    AppLanguage.FRENCH -> "À partir de l'humidité, température et vent d'Open-Meteo, l'app calcule le point de rosée (Magnus-Tetens), l'humidité absolue (g/m³) et l'indice de sécheresse (0–100)."
+                    AppLanguage.PORTUGUESE -> "Com base em umidade, temperatura e vento do Open-Meteo, o app calcula o ponto de orvalho (Magnus-Tetens), a umidade absoluta (g/m³) e o índice de secura (0–100)."
+                    AppLanguage.RUSSIAN -> "На основе данных Open-Meteo (влажность, температура, ветер) приложение вычисляет точку росы по Магнусу–Тетенсу, абсолютную влажность (г/м³) и индекс сухости (0–100)."
+                    AppLanguage.VIETNAMESE -> "Từ độ ẩm, nhiệt độ và gió của Open-Meteo, ứng dụng tính điểm sương (Magnus-Tetens), độ ẩm tuyệt đối (g/m³) và chỉ số khô hanh (0–100)."
+                    AppLanguage.ITALIAN -> "Dai dati Open-Meteo (umidità, temperatura, vento), l'app calcola il punto di rugiada (Magnus-Tetens), l'umidità assoluta (g/m³) e l'indice di secchezza (0–100)."
+                    AppLanguage.ENGLISH -> "Uses Open-Meteo humidity, temperature, and wind data to compute dew point (Magnus-Tetens), volumetric absolute humidity (g/m³), and Dryness Score (0–100) on-device."
+                }
             }
         }
 
@@ -323,6 +360,7 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Cálculos de posição solar NOAA"
                 AppLanguage.RUSSIAN -> "Расчёты положения Солнца NOAA"
                 AppLanguage.VIETNAMESE -> "Tính toán vị trí Mặt Trời NOAA"
+                AppLanguage.ITALIAN -> "Calcoli di posizione solare NOAA"
                 AppLanguage.ENGLISH -> "NOAA Solar Position Calculations"
             }
             sourceSubtitle = when (language) {
@@ -335,6 +373,7 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Coordenadas solares locais e refração atmosférica (~34')"
                 AppLanguage.RUSSIAN -> "Местная солнечная геометрия и атмосферная рефракция (~34')"
                 AppLanguage.VIETNAMESE -> "Hình học mặt trời cục bộ & khúc xạ khí quyển (~34')"
+                AppLanguage.ITALIAN -> "Geometria solare locale e rifrazione atmosferica (~34')"
                 AppLanguage.ENGLISH -> "Local Solar Geometry & Atmospheric Refraction (~34')"
             }
             sourceDetail = when (language) {
@@ -347,6 +386,7 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Calculado a partir das coordenadas e fuso horário locais pelas equações de posição solar da NOAA considerando a refração atmosférica (~34 min de arco)."
                 AppLanguage.RUSSIAN -> "Вычисляется по местным координатам и часовому поясу с помощью уравнений положения Солнца NOAA с учётом атмосферной рефракции (~34 угл. мин) для точного расчёта восхода, заката и длины дня."
                 AppLanguage.VIETNAMESE -> "Được tính từ tọa độ và múi giờ địa phương bằng phương trình vị trí Mặt Trời của NOAA có hiệu chỉnh khúc xạ khí quyển (~34 phút cung) để xác định chính xác giờ bình minh, hoàng hôn và thời lượng ban ngày."
+                AppLanguage.ITALIAN -> "Calcolato dalle coordinate e dal fuso orario locali tramite le equazioni di posizione solare NOAA con rifrazione atmosferica (~34 minuti d'arco) per determinare alba, tramonto e durata del giorno."
                 AppLanguage.ENGLISH -> "Computed from local coordinates and time zone using NOAA solar position equations with atmospheric refraction (~34 arcmin) to determine sunrise, sunset, and daylight duration."
             }
         }
@@ -362,6 +402,7 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Cálculo astronômico lunar local (Meeus / USNO)"
                 AppLanguage.RUSSIAN -> "Лунные эфемериды на устройстве (Meeus / USNO)"
                 AppLanguage.VIETNAMESE -> "Lịch thiên văn Mặt Trăng trên thiết bị (Meeus / USNO)"
+                AppLanguage.ITALIAN -> "Effemeridi lunari sul dispositivo (Meeus / USNO)"
                 AppLanguage.ENGLISH -> "On-Device Lunar Ephemeris (Meeus / USNO)"
             }
             sourceSubtitle = when (language) {
@@ -374,6 +415,7 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Longitude eclíptica, paralaxe horizontal e refração (34')"
                 AppLanguage.RUSSIAN -> "Эклиптические возмущения, параллакс и рефракция (34')"
                 AppLanguage.VIETNAMESE -> "Nhiễu loạn hoàng đạo, thị sai chân trời & khúc xạ (34')"
+                AppLanguage.ITALIAN -> "Perturbazioni eclittiche lunari, parallasse e rifrazione (34')"
                 AppLanguage.ENGLISH -> "Lunar Ecliptic Perturbations, Parallax & Refraction (34')"
             }
             sourceDetail = when (language) {
@@ -386,47 +428,51 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Calcula localmente o nascer e o pôr da lua, a altitude aparente, a idade lunar e a iluminação a partir das coordenadas do local com paralaxe horizontal e refração atmosférica."
                 AppLanguage.RUSSIAN -> "Рассчитывает локально на устройстве время восхода и захода Луны, видимую высоту, возраст и освещённость по координатам с учётом возмущений, горизонтального параллакса и рефракции."
                 AppLanguage.VIETNAMESE -> "Tính toán trực tiếp trên thiết bị thời điểm trăng mọc, trăng lặn, độ cao biểu kiến, tuổi trăng và độ chiếu sáng từ tọa độ địa phương có xét đến nhiễu loạn quỹ đạo, thị sai chân trời và khúc xạ khí quyển."
+                AppLanguage.ITALIAN -> "Calcola localmente sul dispositivo sorgere e tramonto della Luna, altitudine apparente, età lunare e illuminazione dalle coordinate del luogo con parallasse orizzontale e rifrazione atmosferica."
                 AppLanguage.ENGLISH -> "Computes local moonrise, moonset, apparent altitude, lunar age, and illumination directly on-device from location coordinates using lunar perturbations, horizontal parallax, and atmospheric refraction."
             }
         }
 
         DetailMetricType.PRESSURE -> {
             sourceTitle = when {
-                isJapan -> when (language) {
-                    AppLanguage.JAPANESE -> "気象庁 (JMA) アメダス実測 ＆ 海面更正気圧データ"
-                    AppLanguage.KOREAN -> "일본 기상청 (JMA) AMeDAS 실측 및 해면 기압 데이터"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 (JMA) AMeDAS实测与海平面修正气压"
-                    AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 (JMA) AMeDAS實測與海平面修正氣壓"
-                    AppLanguage.SPANISH -> "Observaciones barométricas AMeDAS de JMA"
-                    AppLanguage.FRENCH -> "Observations barométriques AMeDAS de JMA"
-                    AppLanguage.PORTUGUESE -> "Observações barométricas AMeDAS da JMA"
-                    AppLanguage.RUSSIAN -> "Барометрические наблюдения JMA AMeDAS"
-                    AppLanguage.VIETNAMESE -> "Quan trắc khí áp JMA AMeDAS"
-                    AppLanguage.ENGLISH -> "JMA AMeDAS Barometric Observations"
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> if (hasOpenMeteo) "気象庁 (JMA) アメダス実測 ＆ Open-Meteo 補完" else "気象庁 (JMA) アメダス気圧データ"
+                    AppLanguage.KOREAN -> if (hasOpenMeteo) "일본 기상청 (JMA) AMeDAS 실측 및 Open-Meteo 보완" else "일본 기상청 (JMA) AMeDAS 기압 데이터"
+                    AppLanguage.SIMPLIFIED_CHINESE -> if (hasOpenMeteo) "日本气象厅 (JMA) AMeDAS实测与 Open-Meteo 补充" else "日本气象厅 (JMA) AMeDAS气压数据"
+                    AppLanguage.TRADITIONAL_CHINESE -> if (hasOpenMeteo) "日本氣象廳 (JMA) AMeDAS實測與 Open-Meteo 補充" else "日本氣象廳 (JMA) AMeDAS氣壓資料"
+                    AppLanguage.SPANISH -> if (hasOpenMeteo) "Barómetro AMeDAS de JMA y Open-Meteo" else "Observaciones barométricas AMeDAS de JMA"
+                    AppLanguage.FRENCH -> if (hasOpenMeteo) "Baromètre AMeDAS de JMA et Open-Meteo" else "Observations barométriques AMeDAS de JMA"
+                    AppLanguage.PORTUGUESE -> if (hasOpenMeteo) "Barômetro AMeDAS da JMA e Open-Meteo" else "Observações barométricas AMeDAS da JMA"
+                    AppLanguage.RUSSIAN -> if (hasOpenMeteo) "Барометры JMA AMeDAS и Open-Meteo" else "Барометрические наблюдения JMA AMeDAS"
+                    AppLanguage.VIETNAMESE -> if (hasOpenMeteo) "Khí áp JMA AMeDAS & Open-Meteo" else "Quan trắc khí áp JMA AMeDAS"
+                    AppLanguage.ITALIAN -> if (hasOpenMeteo) "Barometro AMeDAS JMA e Open-Meteo" else "Osservazioni barometriche AMeDAS JMA"
+                    AppLanguage.ENGLISH -> if (hasOpenMeteo) "JMA AMeDAS & Open-Meteo Pressure Supplement" else "JMA AMeDAS Barometric Observations"
                 }
                 isUs -> when (language) {
-                    AppLanguage.JAPANESE -> "米海洋大気庁 (NOAA) / NWS 気圧観測網"
-                    AppLanguage.KOREAN -> "미국 해양대기청 (NOAA) / NWS 기압 관측망"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "美国国家气象局 (NOAA/NWS) 气压监测网"
-                    AppLanguage.TRADITIONAL_CHINESE -> "美國國家氣象局 (NOAA/NWS) 氣壓監測網"
-                    AppLanguage.SPANISH -> "Estaciones barométricas NOAA / NWS"
-                    AppLanguage.FRENCH -> "Stations barométriques NOAA / NWS"
-                    AppLanguage.PORTUGUESE -> "Estações barométricas NOAA / NWS"
-                    AppLanguage.RUSSIAN -> "Барометрические станции NOAA / NWS"
-                    AppLanguage.VIETNAMESE -> "Trạm đo khí áp NOAA / NWS"
-                    AppLanguage.ENGLISH -> "NOAA / NWS Barometric Stations"
+                    AppLanguage.JAPANESE -> "Open-Meteo ＆ 米海洋大気庁 (NOAA/NWS)"
+                    AppLanguage.KOREAN -> "Open-Meteo 및 미국 해양대기청 (NOAA/NWS)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 与 美国国家气象局 (NOAA/NWS)"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 與 美國國家氣象局 (NOAA/NWS)"
+                    AppLanguage.SPANISH -> "Open-Meteo y NOAA / NWS"
+                    AppLanguage.FRENCH -> "Open-Meteo et NOAA / NWS"
+                    AppLanguage.PORTUGUESE -> "Open-Meteo e NOAA / NWS"
+                    AppLanguage.RUSSIAN -> "Open-Meteo и NOAA / NWS"
+                    AppLanguage.VIETNAMESE -> "Open-Meteo & NOAA / NWS"
+                    AppLanguage.ITALIAN -> "Open-Meteo e NOAA / NWS"
+                    AppLanguage.ENGLISH -> "Open-Meteo & NOAA / NWS"
                 }
                 else -> when (language) {
-                    AppLanguage.JAPANESE -> "Open-Meteo 気圧モデル ＆ ECMWF IFS 大気循環"
-                    AppLanguage.KOREAN -> "Open-Meteo 기압 모델 및 ECMWF IFS 대기 분석"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 气压模型与 ECMWF 大气分析"
-                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 氣壓模型與 ECMWF 大氣分析"
-                    AppLanguage.SPANISH -> "Modelos de presión atmosférica Open-Meteo y ECMWF"
-                    AppLanguage.FRENCH -> "Modèles de pression en surface Open-Meteo et ECMWF"
-                    AppLanguage.PORTUGUESE -> "Modelos de pressão atmosférica Open-Meteo e ECMWF"
-                    AppLanguage.RUSSIAN -> "Модели приземного давления Open-Meteo и ECMWF"
-                    AppLanguage.VIETNAMESE -> "Mô hình khí áp bề mặt Open-Meteo & ECMWF"
-                    AppLanguage.ENGLISH -> "Open-Meteo & ECMWF Surface Pressure Models"
+                    AppLanguage.JAPANESE -> "Open-Meteo 気圧モデル (ECMWF IFS 等)"
+                    AppLanguage.KOREAN -> "Open-Meteo 기압 모델 (ECMWF IFS 등)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 气压模型 (ECMWF IFS 等)"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 氣壓模型 (ECMWF IFS 等)"
+                    AppLanguage.SPANISH -> "Modelos de presión Open-Meteo (ECMWF IFS, etc.)"
+                    AppLanguage.FRENCH -> "Modèles de pression Open-Meteo (ECMWF IFS, etc.)"
+                    AppLanguage.PORTUGUESE -> "Modelos de pressão Open-Meteo (ECMWF IFS, etc.)"
+                    AppLanguage.RUSSIAN -> "Модели давления Open-Meteo (ECMWF IFS и др.)"
+                    AppLanguage.VIETNAMESE -> "Mô hình khí áp Open-Meteo (ECMWF IFS, v.v.)"
+                    AppLanguage.ITALIAN -> "Modelli di pressione Open-Meteo (ECMWF IFS, ecc.)"
+                    AppLanguage.ENGLISH -> "Open-Meteo Pressure Models (ECMWF IFS, etc.)"
                 }
             }
             sourceSubtitle = when (language) {
@@ -439,230 +485,305 @@ fun DetailDataSourceCard(
                 AppLanguage.PORTUGUESE -> "Pressão média ao nível do mar padrão ISA (MSLP)"
                 AppLanguage.RUSSIAN -> "Давление на уровне моря по стандарту ISA (MSLP)"
                 AppLanguage.VIETNAMESE -> "Khí áp mực nước biển trung bình chuẩn ISA (MSLP)"
+                AppLanguage.ITALIAN -> "Pressione media al livello del mare standard ISA (MSLP)"
                 AppLanguage.ENGLISH -> "ISA-Standard Mean Sea Level Pressure (MSLP)"
             }
-            sourceDetail = when (language) {
-                AppLanguage.JAPANESE -> "地上気圧センサー実測値に観測地点の標高差補正を行い、国際標準大気 (ISA) モデルに基づいて海面気圧 (hPa) を算出しています。"
-                AppLanguage.KOREAN -> "지상 기압 센서 실측값에 관측 지점의 고도 보정을 적용하고, 국제표준대기 (ISA) 모델을 기반으로 해면 기압 (hPa)을 산출합니다."
-                AppLanguage.SIMPLIFIED_CHINESE -> "基于地面气压传感器实测数据，结合测站海拔高度差依据国际标准大气(ISA)模型精算海平面气压。"
-                AppLanguage.TRADITIONAL_CHINESE -> "基於地面氣壓感測器實測資料，結合測站海拔高度差依據國際標準大氣(ISA)模型精算海平面氣壓。"
-                AppLanguage.SPANISH -> "Mediciones de sensores ajustadas por la elevación de la estación según la Atmósfera Estándar Internacional (ISA) para obtener la presión a nivel del mar."
-                AppLanguage.FRENCH -> "Mesures barométriques corrigées selon l'altitude de la station d'après l'atmosphère normalisée internationale (ISA) pour obtenir la pression au niveau de la mer."
-                AppLanguage.PORTUGUESE -> "Medições de sensores ajustadas pela altitude da estação conforme a Atmosfera Padrão Internacional (ISA) para obter a pressão ao nível do mar."
-                AppLanguage.RUSSIAN -> "Показания барометров, скорректированные с учётом высоты станции по Международной стандартной атмосфере (ISA), для приведения к уровню моря."
-                AppLanguage.VIETNAMESE -> "Số đo từ cảm biến khí áp được hiệu chỉnh theo độ cao trạm dựa trên Khí quyển Tiêu chuẩn Quốc tế (ISA) để tính khí áp mực nước biển (MSLP)."
-                AppLanguage.ENGLISH -> "Sensor measurements adjusted for station elevation according to the International Standard Atmosphere to produce MSLP."
+            sourceDetail = when {
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> "気象庁アメダスの海面更正気圧（normalPressure）を優先し、観測所欠測時は現地気圧または Open-Meteo 地上気圧モデル値で補完しています。"
+                    AppLanguage.KOREAN -> "일본 기상청 AMeDAS 해면 기압을 우선 사용하며, 관측소 결측 시 현지 기압 또는 Open-Meteo 지상 기압 모델 값으로 보완합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "优先使用日本气象厅 AMeDAS 海平面气压实测，测站缺失时由本站气压或 Open-Meteo 地面气压模型补充。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "優先使用日本氣象廳 AMeDAS 海平面氣壓實測，測站缺漏時由本站氣壓或 Open-Meteo 地面氣壓模型補充。"
+                    AppLanguage.SPANISH -> "Prioriza la presión a nivel del mar de JMA AMeDAS; cuando falta en la estación, se complementa con la presión local o el modelo de Open-Meteo."
+                    AppLanguage.FRENCH -> "Privilégie la pression réduite au niveau de la mer JMA AMeDAS ; en cas d'absence, complète avec la pression locale ou le modèle Open-Meteo."
+                    AppLanguage.PORTUGUESE -> "Prioriza a pressão ao nível do mar do JMA AMeDAS; quando ausente, complementa com a pressão local ou o modelo Open-Meteo."
+                    AppLanguage.RUSSIAN -> "Приоритетно использует приведённое к уровню моря давление JMA AMeDAS; при отсутствии — местное давление или модель Open-Meteo."
+                    AppLanguage.VIETNAMESE -> "Ưu tiên khí áp mực nước biển JMA AMeDAS; khi trạm thiếu dữ liệu sẽ bổ sung bằng khí áp trạm hoặc mô hình Open-Meteo."
+                    AppLanguage.ITALIAN -> "Utilizza prioritariamente la pressione al livello del mare JMA AMeDAS; se assente, integra con la pressione locale o il modello Open-Meteo."
+                    AppLanguage.ENGLISH -> "Prioritizes JMA AMeDAS sea-level pressure; when unavailable at a station, falls back to station pressure or Open-Meteo surface pressure."
+                }
+                else -> when (language) {
+                    AppLanguage.JAPANESE -> "Open-Meteo API から取得した地上気圧（surface_pressure）および数値予報モデルの気圧値を表示しています。"
+                    AppLanguage.KOREAN -> "Open-Meteo API에서 수신한 지상 기압(surface_pressure) 및 수치 모델 기압 값을 표시합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "显示通过 Open-Meteo API 获取的地面气压（surface_pressure）及数值模型气压数据。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "顯示透過 Open-Meteo API 取得的地面氣壓（surface_pressure）及數值模型氣壓資料。"
+                    AppLanguage.SPANISH -> "Muestra los valores de presión en superficie obtenidos mediante la API de Open-Meteo."
+                    AppLanguage.FRENCH -> "Affiche les valeurs de pression en surface issues des modèles numériques via l'API Open-Meteo."
+                    AppLanguage.PORTUGUESE -> "Exibe os valores de pressão na superfície obtidos por modelos numéricos via API Open-Meteo."
+                    AppLanguage.RUSSIAN -> "Отображает приземное давление из численных моделей через API Open-Meteo."
+                    AppLanguage.VIETNAMESE -> "Hiển thị giá trị khí áp bề mặt từ các mô hình số qua API Open-Meteo."
+                    AppLanguage.ITALIAN -> "Mostra i valori di pressione al suolo acquisiti dai modelli numerici tramite l'API Open-Meteo."
+                    AppLanguage.ENGLISH -> "Displays surface pressure values from numerical weather models retrieved via the Open-Meteo API."
+                }
             }
         }
 
         DetailMetricType.VISIBILITY -> {
             sourceTitle = when {
-                isJapan -> when (language) {
-                    AppLanguage.JAPANESE -> "気象庁 (JMA) 空港・アメダス推計 ＆ Open-Meteo"
-                    AppLanguage.KOREAN -> "일본 기상청 (JMA) 공항·AMeDAS 추정 및 Open-Meteo"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 (JMA) 机场实测与 Open-Meteo"
-                    AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 (JMA) 機場實測與 Open-Meteo"
-                    AppLanguage.SPANISH -> "Estaciones aeronáuticas JMA y Open-Meteo"
-                    AppLanguage.FRENCH -> "Stations aéronautiques JMA et Open-Meteo"
-                    AppLanguage.PORTUGUESE -> "Estações aeronáuticas JMA e Open-Meteo"
-                    AppLanguage.RUSSIAN -> "Авиационные станции JMA и Open-Meteo"
-                    AppLanguage.VIETNAMESE -> "Trạm khí tượng hàng không JMA & Open-Meteo"
-                    AppLanguage.ENGLISH -> "JMA Aviation Stations & Open-Meteo"
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> if (hasOpenMeteo) "Open-Meteo 視程数値モデル（日本補完）" else "参考基準値（気象庁公開データ外項目）"
+                    AppLanguage.KOREAN -> if (hasOpenMeteo) "Open-Meteo 시정 수치 모델 (일본 보완)" else "참고 기준값 (기상청 공개 외 항목)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> if (hasOpenMeteo) "Open-Meteo 能见度数值模型（日本补充）" else "参考基准值（气象厅未公开项目）"
+                    AppLanguage.TRADITIONAL_CHINESE -> if (hasOpenMeteo) "Open-Meteo 能見度數值模型（日本補充）" else "參考基準值（氣象廳未公開項目）"
+                    AppLanguage.SPANISH -> if (hasOpenMeteo) "Modelo de visibilidad Open-Meteo (complemento)" else "Valor de referencia (no publicado por JMA)"
+                    AppLanguage.FRENCH -> if (hasOpenMeteo) "Modèle de visibilité Open-Meteo (complément)" else "Valeur de référence (hors flux JMA)"
+                    AppLanguage.PORTUGUESE -> if (hasOpenMeteo) "Modelo de visibilidade Open-Meteo (complemento)" else "Valor de referência (fora do fluxo JMA)"
+                    AppLanguage.RUSSIAN -> if (hasOpenMeteo) "Модель видимости Open-Meteo (дополнение)" else "Базовый ориентир (нет в потоке JMA)"
+                    AppLanguage.VIETNAMESE -> if (hasOpenMeteo) "Mô hình tầm nhìn Open-Meteo (bổ sung)" else "Giá trị tham khảo (ngoài dữ liệu JMA)"
+                    AppLanguage.ITALIAN -> if (hasOpenMeteo) "Modello di visibilità Open-Meteo (integrazione)" else "Valore di riferimento (assente nei dati JMA)"
+                    AppLanguage.ENGLISH -> if (hasOpenMeteo) "Open-Meteo Visibility Model (Supplement)" else "Reference Baseline (Unavailable in JMA Feeds)"
                 }
                 isUs -> when (language) {
-                    AppLanguage.JAPANESE -> "米航空気象 METAR 視程観測 ＆ NOAA / NWS"
-                    AppLanguage.KOREAN -> "미국 항공 기상 METAR 시정 관측 및 NOAA / NWS"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "美国航空气象 METAR 与 NOAA/NWS 观测"
-                    AppLanguage.TRADITIONAL_CHINESE -> "美國航空氣象 METAR 與 NOAA/NWS 觀測"
-                    AppLanguage.SPANISH -> "Visibilidad aeronáutica METAR y NOAA / NWS"
-                    AppLanguage.FRENCH -> "Visibilité aéronautique METAR et NOAA / NWS"
-                    AppLanguage.PORTUGUESE -> "Visibilidade aeronáutica METAR e NOAA / NWS"
-                    AppLanguage.RUSSIAN -> "Авиационная видимость METAR и NOAA / NWS"
-                    AppLanguage.VIETNAMESE -> "Tầm nhìn hàng không METAR & NOAA / NWS"
-                    AppLanguage.ENGLISH -> "Aviation METAR Visibility & NOAA / NWS"
+                    AppLanguage.JAPANESE -> "Open-Meteo 視程モデル ＆ NOAA / NWS"
+                    AppLanguage.KOREAN -> "Open-Meteo 시정 모델 및 NOAA / NWS"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 能见度模型与 NOAA/NWS"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 能見度模型與 NOAA/NWS"
+                    AppLanguage.SPANISH -> "Modelo de visibilidad Open-Meteo y NOAA / NWS"
+                    AppLanguage.FRENCH -> "Modèle de visibilité Open-Meteo et NOAA / NWS"
+                    AppLanguage.PORTUGUESE -> "Modelo de visibilidade Open-Meteo e NOAA / NWS"
+                    AppLanguage.RUSSIAN -> "Модель видимости Open-Meteo и NOAA / NWS"
+                    AppLanguage.VIETNAMESE -> "Mô hình tầm nhìn Open-Meteo & NOAA / NWS"
+                    AppLanguage.ITALIAN -> "Modello di visibilità Open-Meteo e NOAA / NWS"
+                    AppLanguage.ENGLISH -> "Open-Meteo Visibility Model & NOAA / NWS"
                 }
                 else -> when (language) {
-                    AppLanguage.JAPANESE -> "Open-Meteo 高解像度気象予報モデル (ECMWF)"
-                    AppLanguage.KOREAN -> "Open-Meteo 고해상도 시정 예보 모델 (ECMWF)"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 能见度分析模型 (ECMWF)"
-                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 能見度分析模型 (ECMWF)"
-                    AppLanguage.SPANISH -> "Visibilidad de alta resolución Open-Meteo (ECMWF)"
-                    AppLanguage.FRENCH -> "Visibilité haute résolution Open-Meteo (ECMWF)"
-                    AppLanguage.PORTUGUESE -> "Visibilidade de alta resolução Open-Meteo (ECMWF)"
-                    AppLanguage.RUSSIAN -> "Высокоточная видимость Open-Meteo (ECMWF)"
-                    AppLanguage.VIETNAMESE -> "Tầm nhìn độ phân giải cao Open-Meteo (ECMWF)"
-                    AppLanguage.ENGLISH -> "Open-Meteo High-Resolution Visibility (ECMWF)"
+                    AppLanguage.JAPANESE -> "Open-Meteo 視程数値予報モデル (ECMWF 等)"
+                    AppLanguage.KOREAN -> "Open-Meteo 시정 수치 예보 모델 (ECMWF 등)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 能见度数值模型 (ECMWF 等)"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 能見度數值模型 (ECMWF 等)"
+                    AppLanguage.SPANISH -> "Visibilidad numérica Open-Meteo (ECMWF, etc.)"
+                    AppLanguage.FRENCH -> "Visibilité numérique Open-Meteo (ECMWF, etc.)"
+                    AppLanguage.PORTUGUESE -> "Visibilidade numérica Open-Meteo (ECMWF, etc.)"
+                    AppLanguage.RUSSIAN -> "Численная видимость Open-Meteo (ECMWF и др.)"
+                    AppLanguage.VIETNAMESE -> "Tầm nhìn số Open-Meteo (ECMWF, v.v.)"
+                    AppLanguage.ITALIAN -> "Visibilità numerica Open-Meteo (ECMWF, ecc.)"
+                    AppLanguage.ENGLISH -> "Open-Meteo Numerical Visibility (ECMWF, etc.)"
                 }
             }
             sourceSubtitle = when (language) {
-                AppLanguage.JAPANESE -> "国際民間航空機関 (ICAO) 視程基準 ＆ エアロゾル消散解析"
-                AppLanguage.KOREAN -> "국제민간항공기구 (ICAO) 시정 기준 및 에어로졸 소멸 분석"
-                AppLanguage.SIMPLIFIED_CHINESE -> "国际民航组织 (ICAO) 标准与气溶胶消光计算"
-                AppLanguage.TRADITIONAL_CHINESE -> "國際民航組織 (ICAO) 標準與氣溶膠消光計算"
-                AppLanguage.SPANISH -> "Transmisómetro estándar OACI y extinción por aerosoles"
-                AppLanguage.FRENCH -> "Transmissomètre standard OACI et extinction par aérosols"
-                AppLanguage.PORTUGUESE -> "Transmissômetro padrão OACI e extinção por aerossóis"
-                AppLanguage.RUSSIAN -> "Трансмиссометр по стандарту ИКАО и аэрозольное ослабление"
-                AppLanguage.VIETNAMESE -> "Máy đo độ truyền sáng chuẩn ICAO & suy giảm do khí dung"
-                AppLanguage.ENGLISH -> "ICAO Standard Transmissometer & Aerosol Extinction"
+                AppLanguage.JAPANESE -> "水平視程目安 (km)"
+                AppLanguage.KOREAN -> "수평 가시거리 참고치 (km)"
+                AppLanguage.SIMPLIFIED_CHINESE -> "水平能见度参考值 (km)"
+                AppLanguage.TRADITIONAL_CHINESE -> "水平能見度參考值 (km)"
+                AppLanguage.SPANISH -> "Visibilidad horizontal estimada (km)"
+                AppLanguage.FRENCH -> "Visibilité horizontale estimée (km)"
+                AppLanguage.PORTUGUESE -> "Visibilidade horizontal estimada (km)"
+                AppLanguage.RUSSIAN -> "Оценочная горизонтальная видимость (км)"
+                AppLanguage.VIETNAMESE -> "Tầm nhìn ngang ước tính (km)"
+                AppLanguage.ITALIAN -> "Visibilità orizzontale stimata (km)"
+                AppLanguage.ENGLISH -> "Estimated Horizontal Visibility (km)"
             }
-            sourceDetail = when (language) {
-                AppLanguage.JAPANESE -> "地上透過度計（トランスミッソメーター）による実測値と、相対湿度・大気粒子消散係数を加味した水平有効視程（km）を表示しています。"
-                AppLanguage.KOREAN -> "지상 투과도계(트랜스미소미터) 실측값에 상대 습도와 대기 입자 소멸 계수를 반영해 수평 유효 가시거리(km)를 표시합니다."
-                AppLanguage.SIMPLIFIED_CHINESE -> "结合地面透射仪实测数据与大气相对湿度、微粒消光系数，呈现符合ICAO国际标准的有效水平能见度。"
-                AppLanguage.TRADITIONAL_CHINESE -> "結合地面透射儀實測資料與大氣相對濕度、微粒消光係數，呈現符合ICAO國際標準的有效水平能見度。"
-                AppLanguage.SPANISH -> "Calcula la visibilidad horizontal efectiva en superficie a partir de mediciones de transmisómetro, humedad relativa y extinción por aerosoles."
-                AppLanguage.FRENCH -> "Calcule la visibilité horizontale effective au sol à partir des mesures de transmissomètre, de l'humidité relative et de l'extinction par aérosols."
-                AppLanguage.PORTUGUESE -> "Calcula a visibilidade horizontal efetiva no solo com base em medições de transmissômetro, umidade relativa e extinção por aerossóis."
-                AppLanguage.RUSSIAN -> "Рассчитывает эффективную горизонтальную видимость у земли по данным трансмиссометра, относительной влажности и аэрозольного ослабления."
-                AppLanguage.VIETNAMESE -> "Tính toán tầm nhìn ngang hiệu dụng trên mặt đất dựa trên số đo máy truyền sáng, độ ẩm tương đối và mức suy giảm do hạt khí dung."
-                AppLanguage.ENGLISH -> "Calculates effective horizontal ground visibility based on transmissometer measurements, relative humidity, and aerosol extinction."
+            sourceDetail = when {
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> "気象庁の一般公開JSON/アメダスには各地点の視程実測値が含まれないため、日本域では Open-Meteo 数値モデルの水平視程推計値（km）を表示しています（未取得時のみ参考基準値）。"
+                    AppLanguage.KOREAN -> "일본 기상청 공개 JSON/AMeDAS에는 지점별 시정 실측값이 포함되지 않으므로, 일본 지역에서는 Open-Meteo 수치 모델의 수평 가시거리 추정치(km)를 표시합니다(미수신 시 참고 기준값)."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "由于日本气象厅公开 JSON/AMeDAS 不含各站点能见度实测值，日本地区显示 Open-Meteo 数值模型的水平能见度估算值（km，未获取时显示参考基准值）。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "由於日本氣象廳公開 JSON/AMeDAS 不含各測站能見度實測值，日本地區顯示 Open-Meteo 數值模型的水平能見度估算值（km，未取得時顯示參考基準值）。"
+                    AppLanguage.SPANISH -> "Los datos públicos JMA/AMeDAS no incluyen visibilidad por estación; en Japón se muestra la visibilidad horizontal estimada por el modelo numérico Open-Meteo (o valor de referencia si no está disponible)."
+                    AppLanguage.FRENCH -> "Les flux publics JMA/AMeDAS n'incluent pas la visibilité par station ; au Japon, la visibilité horizontale estimée par le modèle Open-Meteo est affichée (ou une valeur de référence si indisponible)."
+                    AppLanguage.PORTUGUESE -> "Os dados públicos JMA/AMeDAS não incluem visibilidade por estação; no Japão é exibida a visibilidade horizontal estimada pelo modelo Open-Meteo (ou valor de referência quando indisponível)."
+                    AppLanguage.RUSSIAN -> "Публичные данные JMA/AMeDAS не содержат видимость по станциям, поэтому для Японии отображается расчётная видимость модели Open-Meteo в км (или базовый ориентир при недоступности)."
+                    AppLanguage.VIETNAMESE -> "Dữ liệu công khai JMA/AMeDAS không có tầm nhìn từng trạm, nên tại Nhật Bản hiển thị tầm nhìn ngang ước tính từ mô hình Open-Meteo (hoặc mức tham khảo khi không có dữ liệu)."
+                    AppLanguage.ITALIAN -> "I flussi pubblici JMA/AMeDAS non includono la visibilità per stazione; in Giappone viene mostrata la visibilità orizzontale stimata dal modello Open-Meteo (o un valore di riferimento se non disponibile)."
+                    AppLanguage.ENGLISH -> "Public JMA/AMeDAS feeds do not include per-station visibility, so Japan displays Open-Meteo numerical model horizontal visibility in km (falling back to a reference baseline when unavailable)."
+                }
+                else -> when (language) {
+                    AppLanguage.JAPANESE -> "Open-Meteo 数値気象モデルが算出する相対湿度・エアロゾル・降水減衰を考慮した水平視程推計値（km）を表示しています。"
+                    AppLanguage.KOREAN -> "Open-Meteo 수치 기상 모델이 산출한 상대 습도·에어로졸·강수 감쇠 반영 수평 가시거리 추정치(km)를 표시합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "显示 Open-Meteo 数值气象模型结合湿度、气溶胶与降水衰减计算的水平能见度估算值（km）。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "顯示 Open-Meteo 數值氣象模型結合濕度、氣溶膠與降水衰減計算的水平能見度估算值（km）。"
+                    AppLanguage.SPANISH -> "Muestra la visibilidad horizontal estimada (km) por los modelos numéricos de Open-Meteo."
+                    AppLanguage.FRENCH -> "Affiche la visibilité horizontale estimée (km) issue des modèles numériques d'Open-Meteo."
+                    AppLanguage.PORTUGUESE -> "Exibe a visibilidade horizontal estimada (km) dos modelos numéricos do Open-Meteo."
+                    AppLanguage.RUSSIAN -> "Отображает расчётную горизонтальную видимость (км) по численным моделям Open-Meteo."
+                    AppLanguage.VIETNAMESE -> "Hiển thị tầm nhìn ngang ước tính (km) từ các mô hình số của Open-Meteo."
+                    AppLanguage.ITALIAN -> "Mostra la visibilità orizzontale stimata (km) dai modelli numerici di Open-Meteo."
+                    AppLanguage.ENGLISH -> "Displays estimated horizontal visibility (km) produced by Open-Meteo numerical weather models."
+                }
             }
         }
 
         DetailMetricType.PRECIPITATION -> {
             sourceTitle = when {
-                isJapan -> when (language) {
-                    AppLanguage.JAPANESE -> "気象庁 (JMA) アメダス雨量計 ＆ 高解像度ナウキャスト"
-                    AppLanguage.KOREAN -> "일본 기상청 (JMA) AMeDAS 우량계 및 고해상도 나우캐스트"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 (JMA) AMeDAS雨量计与高精度降水雷达"
-                    AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 (JMA) AMeDAS雨量計與高精度降水雷達"
-                    AppLanguage.SPANISH -> "Pluviómetros AMeDAS de JMA y nowcast de alta resolución"
-                    AppLanguage.FRENCH -> "Pluviomètres AMeDAS de JMA et nowcast haute résolution"
-                    AppLanguage.PORTUGUESE -> "Pluviômetros AMeDAS da JMA e nowcast de alta resolução"
-                    AppLanguage.RUSSIAN -> "Осадкомеры JMA AMeDAS и высокоточный nowcast"
-                    AppLanguage.VIETNAMESE -> "Trạm đo mưa JMA AMeDAS & Dự báo tức thời độ phân giải cao"
-                    AppLanguage.ENGLISH -> "JMA AMeDAS Rain Gauges & High-Res Nowcast"
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> if (hasOpenMeteo) "気象庁 (JMA) アメダス・ナウキャスト ＆ Open-Meteo 補完" else "気象庁 (JMA) アメダス・高解像度ナウキャスト"
+                    AppLanguage.KOREAN -> if (hasOpenMeteo) "일본 기상청 (JMA) AMeDAS·나우캐스트 및 Open-Meteo 보완" else "일본 기상청 (JMA) AMeDAS 및 고해상도 나우캐스트"
+                    AppLanguage.SIMPLIFIED_CHINESE -> if (hasOpenMeteo) "日本气象厅 (JMA) AMeDAS·临近预报与 Open-Meteo 补充" else "日本气象厅 (JMA) AMeDAS与高分辨率降水临近预报"
+                    AppLanguage.TRADITIONAL_CHINESE -> if (hasOpenMeteo) "日本氣象廳 (JMA) AMeDAS·臨近預報與 Open-Meteo 補充" else "日本氣象廳 (JMA) AMeDAS與高解析度降水臨近預報"
+                    AppLanguage.SPANISH -> if (hasOpenMeteo) "JMA AMeDAS / Nowcast y complemento Open-Meteo" else "Pluviómetros AMeDAS de JMA y nowcast"
+                    AppLanguage.FRENCH -> if (hasOpenMeteo) "JMA AMeDAS / Nowcast et complément Open-Meteo" else "Pluviomètres AMeDAS de JMA et nowcast"
+                    AppLanguage.PORTUGUESE -> if (hasOpenMeteo) "JMA AMeDAS / Nowcast e complemento Open-Meteo" else "Pluviômetros AMeDAS da JMA e nowcast"
+                    AppLanguage.RUSSIAN -> if (hasOpenMeteo) "JMA AMeDAS / Nowcast и дополнение Open-Meteo" else "Осадкомеры JMA AMeDAS и nowcast"
+                    AppLanguage.VIETNAMESE -> if (hasOpenMeteo) "JMA AMeDAS / Nowcast & bổ sung Open-Meteo" else "Trạm đo mưa JMA AMeDAS & nowcast"
+                    AppLanguage.ITALIAN -> if (hasOpenMeteo) "JMA AMeDAS / Nowcast e integrazione Open-Meteo" else "Pluviometri AMeDAS JMA e nowcast"
+                    AppLanguage.ENGLISH -> if (hasOpenMeteo) "JMA AMeDAS / Nowcast & Open-Meteo Supplement" else "JMA AMeDAS Gauges & High-Res Nowcast"
                 }
                 isUs -> when (language) {
-                    AppLanguage.JAPANESE -> "米海洋大気庁 (NOAA) / NWS ドップラーレーダー網 (MRMS)"
-                    AppLanguage.KOREAN -> "미국 해양대기청 (NOAA) / NWS 도플러 레이더망 (MRMS)"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "美国国家气象局 (NOAA/NWS) 多普勒雷达网 (MRMS)"
-                    AppLanguage.TRADITIONAL_CHINESE -> "美國國家氣象局 (NOAA/NWS) 都卜勒雷達網 (MRMS)"
-                    AppLanguage.SPANISH -> "Radar Doppler NOAA / NWS y red MRMS"
-                    AppLanguage.FRENCH -> "Radar Doppler NOAA / NWS et réseau MRMS"
-                    AppLanguage.PORTUGUESE -> "Radar Doppler NOAA / NWS e rede MRMS"
-                    AppLanguage.RUSSIAN -> "Доплеровские радары NOAA / NWS и сеть MRMS"
-                    AppLanguage.VIETNAMESE -> "Radar Doppler NOAA / NWS & Mạng lưới MRMS"
-                    AppLanguage.ENGLISH -> "NOAA / NWS Doppler Radar & MRMS Network"
+                    AppLanguage.JAPANESE -> "Open-Meteo 降水モデル ＆ RainViewer / NOAA"
+                    AppLanguage.KOREAN -> "Open-Meteo 강수 모델 및 RainViewer / NOAA"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 降水模型与 RainViewer / NOAA"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 降水模型與 RainViewer / NOAA"
+                    AppLanguage.SPANISH -> "Modelos de precipitación Open-Meteo y RainViewer / NOAA"
+                    AppLanguage.FRENCH -> "Modèles de précipitations Open-Meteo et RainViewer / NOAA"
+                    AppLanguage.PORTUGUESE -> "Modelos de precipitação Open-Meteo e RainViewer / NOAA"
+                    AppLanguage.RUSSIAN -> "Модели осадков Open-Meteo и RainViewer / NOAA"
+                    AppLanguage.VIETNAMESE -> "Mô hình mưa Open-Meteo & RainViewer / NOAA"
+                    AppLanguage.ITALIAN -> "Modelli di precipitazione Open-Meteo e RainViewer / NOAA"
+                    AppLanguage.ENGLISH -> "Open-Meteo Precipitation & RainViewer / NOAA"
                 }
                 else -> when (language) {
-                    AppLanguage.JAPANESE -> "Open-Meteo 降水シミュレーション ＆ ECMWF 予報"
-                    AppLanguage.KOREAN -> "Open-Meteo 강수 시뮬레이션 및 ECMWF 예보"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 降水模型与 ECMWF 数值分析"
-                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 降水模型與 ECMWF 數值分析"
-                    AppLanguage.SPANISH -> "Radar Open-Meteo y modelos numéricos de precipitación"
-                    AppLanguage.FRENCH -> "Radar Open-Meteo et modèles numériques de précipitations"
-                    AppLanguage.PORTUGUESE -> "Radar Open-Meteo e modelos numéricos de precipitação"
-                    AppLanguage.RUSSIAN -> "Радар Open-Meteo и численные модели осадков"
-                    AppLanguage.VIETNAMESE -> "Radar Open-Meteo & Mô hình số dự báo mưa"
-                    AppLanguage.ENGLISH -> "Open-Meteo Radar & Numerical Precipitation Models"
+                    AppLanguage.JAPANESE -> "Open-Meteo 降水数値モデル (ECMWF 等) ＆ RainViewer"
+                    AppLanguage.KOREAN -> "Open-Meteo 강수 수치 모델 (ECMWF 등) 및 RainViewer"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "Open-Meteo 降水数值模型 (ECMWF 等) 与 RainViewer"
+                    AppLanguage.TRADITIONAL_CHINESE -> "Open-Meteo 降水數值模型 (ECMWF 等) 與 RainViewer"
+                    AppLanguage.SPANISH -> "Modelos Open-Meteo (ECMWF, etc.) y radar RainViewer"
+                    AppLanguage.FRENCH -> "Modèles Open-Meteo (ECMWF, etc.) et radar RainViewer"
+                    AppLanguage.PORTUGUESE -> "Modelos Open-Meteo (ECMWF, etc.) e radar RainViewer"
+                    AppLanguage.RUSSIAN -> "Модели Open-Meteo (ECMWF и др.) и радар RainViewer"
+                    AppLanguage.VIETNAMESE -> "Mô hình Open-Meteo (ECMWF, v.v.) & radar RainViewer"
+                    AppLanguage.ITALIAN -> "Modelli Open-Meteo (ECMWF, ecc.) e radar RainViewer"
+                    AppLanguage.ENGLISH -> "Open-Meteo Numerical Models (ECMWF, etc.) & RainViewer"
                 }
             }
             sourceSubtitle = when (language) {
-                AppLanguage.JAPANESE -> "ミリ単位降水量実測 ＆ 250mメッシュ合成解析"
-                AppLanguage.KOREAN -> "밀리미터 단위 강수량 실측 및 고해상도 레이더 합성 분석"
-                AppLanguage.SIMPLIFIED_CHINESE -> "毫米级降水实测与高分辨率网格合成解析"
-                AppLanguage.TRADITIONAL_CHINESE -> "公釐級降水實測與高解析度網格合成解析"
-                AppLanguage.SPANISH -> "Mediciones de pluviómetros y síntesis radar de alta resolución"
-                AppLanguage.FRENCH -> "Mesures pluviométriques et synthèse radar haute résolution"
-                AppLanguage.PORTUGUESE -> "Medições pluviométricas e síntese de radar de alta resolução"
-                AppLanguage.RUSSIAN -> "Данные осадкомеров и высокоточный радарный синтез"
-                AppLanguage.VIETNAMESE -> "Đo lượng mưa trực tiếp & Tổng hợp radar độ phân giải cao"
-                AppLanguage.ENGLISH -> "Gauge Measurements & High-Resolution Radar Synthesis"
+                AppLanguage.JAPANESE -> "降水量実測・公開ナウキャスト ＆ 時間別推定値"
+                AppLanguage.KOREAN -> "강수량 실측 · 공개 나우캐스트 및 시간별 추정치"
+                AppLanguage.SIMPLIFIED_CHINESE -> "实测降水量・公开临近预报与逐小时估算"
+                AppLanguage.TRADITIONAL_CHINESE -> "實測降水量・公開臨近預報與逐小時估算"
+                AppLanguage.SPANISH -> "Lluvia medida, nowcast público y estimaciones horarias"
+                AppLanguage.FRENCH -> "Pluie mesurée, nowcast public et estimations horaires"
+                AppLanguage.PORTUGUESE -> "Chuva medida, nowcast público e estimativas horárias"
+                AppLanguage.RUSSIAN -> "Осадки, публичный nowcast и почасовые оценки"
+                AppLanguage.VIETNAMESE -> "Lượng mưa đo được, nowcast công khai & ước tính theo giờ"
+                AppLanguage.ITALIAN -> "Pioggia misurata, nowcast pubblico e stime orarie"
+                AppLanguage.ENGLISH -> "Measured Rain, Public Nowcast & Hourly Estimates"
             }
             sourceDetail = when {
-                isJapan -> when (language) {
-                    AppLanguage.JAPANESE -> "転倒ます型雨量計による直接ミリ実測値と気象ドップラーレーダー網の合成解析による降水ナウキャストを反映しています。"
-                    AppLanguage.KOREAN -> "전도형 우량계의 직접 강수량 실측값과 기상 도플러 레이더망의 합성 분석을 통한 강수 나우캐스트를 반영합니다."
-                    AppLanguage.SIMPLIFIED_CHINESE -> "结合翻斗式雨量计直接毫米级实测数据与气象多普勒雷达网高解像度合成分析。"
-                    AppLanguage.TRADITIONAL_CHINESE -> "結合翻斗式雨量計直接公釐級實測資料與氣象都卜勒雷達網高解析度合成分析。"
-                    AppLanguage.SPANISH -> "Combina mediciones directas de pluviómetros de balancín con análisis sintético de nowcast por radar Doppler."
-                    AppLanguage.FRENCH -> "Combine les mesures directes des pluviomètres à augets basculeurs avec les prévisions immédiates par radar Doppler."
-                    AppLanguage.PORTUGUESE -> "Combina medições diretas de pluviômetros basculantes com análises de nowcast por radar Doppler."
-                    AppLanguage.RUSSIAN -> "Сочетает прямые показания челночных осадкомеров со сверхкраткосрочным анализом доплеровских радаров."
-                    AppLanguage.VIETNAMESE -> "Kết hợp số đo lượng mưa trực tiếp từ vũ kế gầu lật với phân tích dự báo tức thời bằng radar Doppler."
-                    AppLanguage.ENGLISH -> "Direct precipitation metrics measured by tipping-bucket rain gauges synthesized with Doppler radar nowcasts."
+                isJapan && !usesOpenMeteoFallbackInJapan -> when (language) {
+                    AppLanguage.JAPANESE -> "実況は気象庁アメダス雨量計および高解像度降水ナウキャスト公開タイルを使用し、翌日以降の7日間時間別降水量は Open-Meteo 補完値または予報天気コード・降水確率からのアプリ内推定値（mm/h目安）を表示しています。"
+                    AppLanguage.KOREAN -> "실황은 일본 기상청 AMeDAS 우량계 및 고해상도 나우캐스트 공개 타일을 사용하며, 이후 시간별 강수량은 Open-Meteo 보완값 또는 예보 코드·강수확률 기반 앱 내 추정치(참고 mm/h)를 표시합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "实况采用日本气象厅 AMeDAS 雨量计与高分辨率降水临近预报瓦片；后续逐小时降水量使用 Open-Meteo 补充数据或由应用根据预报天气代码与降水概率估算的参考值。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "實況採用日本氣象廳 AMeDAS 雨量計與高解析度降水臨近預報圖磚；後續逐小時降水量使用 Open-Meteo 補充資料或由應用依預報代碼與降雨機率估算的參考值。"
+                    AppLanguage.SPANISH -> "Las lluvias actuales usan pluviómetros AMeDAS de JMA y teselas de nowcast; las horas futuras sin radar muestran datos Open-Meteo o estimaciones en la app según el código del tiempo y la probabilidad."
+                    AppLanguage.FRENCH -> "Les pluies actuelles utilisent les pluviomètres AMeDAS de JMA et les tuiles nowcast ; les heures sans radar affichent Open-Meteo ou des estimations calculées dans l'app selon le code météo et la probabilité."
+                    AppLanguage.PORTUGUESE -> "A chuva atual usa pluviômetros AMeDAS da JMA e blocos nowcast; horas futuras sem radar exibem Open-Meteo ou estimativas no app por código do tempo e probabilidade."
+                    AppLanguage.RUSSIAN -> "Текущие осадки основаны на данных JMA AMeDAS и тайлах nowcast; будущие часы без радара дополняются Open-Meteo или оценочными значениями приложения по коду погоды и вероятности."
+                    AppLanguage.VIETNAMESE -> "Mưa hiện tại dùng trạm đo JMA AMeDAS và lớp nowcast; các giờ sau khi thiếu radar sẽ dùng dữ liệu Open-Meteo hoặc ước tính trong ứng dụng từ mã thời tiết và xác suất mưa."
+                    AppLanguage.ITALIAN -> "La pioggia attuale usa i pluviometri AMeDAS JMA e i tile nowcast; le ore future senza radar mostrano Open-Meteo o stime calcolate dall'app in base a codice meteo e probabilità."
+                    AppLanguage.ENGLISH -> "Current rain uses JMA AMeDAS gauges and JMA High-Res Nowcast tiles; future or uncovered hourly mm/h values use Open-Meteo supplements or app-estimated heuristics derived from forecast weather codes and PoP."
                 }
                 else -> when (language) {
-                    AppLanguage.JAPANESE -> "地上雨量観測計網と衛星降水観測アルゴリズムによる高精度数値予報データです。"
-                    AppLanguage.KOREAN -> "지상 우량 관측망과 위성 강수 관측 알고리즘을 통합한 고정밀 수치 예보 데이터입니다."
-                    AppLanguage.SIMPLIFIED_CHINESE -> "结合地面雨量监测网络与气象卫星雷达降水反演算法的高精度数值预报。"
-                    AppLanguage.TRADITIONAL_CHINESE -> "結合地面雨量監測網絡與氣象衛星雷達降水反演演算法的高精度數值預報。"
-                    AppLanguage.SPANISH -> "Redes integradas de pluviómetros en superficie y algoritmos de precipitación por radar satelital."
-                    AppLanguage.FRENCH -> "Réseaux intégrés de pluviomètres au sol et algorithmes de précipitations par radar satellitaire."
-                    AppLanguage.PORTUGUESE -> "Redes integradas de pluviômetros terrestres e algoritmos de precipitação por radar satelital."
-                    AppLanguage.RUSSIAN -> "Интегрированные сети наземных осадкомеров и алгоритмы оценки осадков по спутниковым радарам."
-                    AppLanguage.VIETNAMESE -> "Tích hợp mạng lưới trạm đo mưa mặt đất và thuật toán ước lượng mưa từ radar vệ tinh."
-                    AppLanguage.ENGLISH -> "Integrated ground rain gauge networks and satellite-derived radar precipitation algorithms."
+                    AppLanguage.JAPANESE -> "Open-Meteo の 15分/1時間数値予報モデル値および RainViewer 公開レーダータイルをもとに降水推移を表示しています。データ欠損時は予報値からアプリ内で目安値を補完します。"
+                    AppLanguage.KOREAN -> "Open-Meteo의 15분/1시간 수치 예보 모델 값과 RainViewer 공개 레이더 타일을 바탕으로 강수 추이를 표시하며, 결측 시 예보값에서 앱 내 참고치를 보완합니다."
+                    AppLanguage.SIMPLIFIED_CHINESE -> "基于 Open-Meteo 的 15 分钟/逐小时数值模型与 RainViewer 公开雷达瓦片展示降水变化，缺失时由应用根据预报数据进行参考估算。"
+                    AppLanguage.TRADITIONAL_CHINESE -> "基於 Open-Meteo 的 15 分鐘/逐小時數值模型與 RainViewer 公開雷達圖磚展示降水變化，缺漏時由應用依預報資料進行參考估算。"
+                    AppLanguage.SPANISH -> "Muestra la evolución de la lluvia mediante modelos numéricos de Open-Meteo y teselas públicas de radar RainViewer; los vacíos se estiman en la app a partir del pronóstico."
+                    AppLanguage.FRENCH -> "Affiche l'évolution des précipitations via les modèles numériques Open-Meteo et les tuiles radar publiques RainViewer ; les lacunes sont estimées localement à partir des prévisions."
+                    AppLanguage.PORTUGUESE -> "Exibe a tendência de chuva com modelos numéricos do Open-Meteo e blocos públicos de radar RainViewer; lacunas são estimadas no app a partir da previsão."
+                    AppLanguage.RUSSIAN -> "Показывает динамику осадков по численным моделям Open-Meteo и публичным радарным тайлам RainViewer; при пропусках значения ориентировочно оцениваются по прогнозу."
+                    AppLanguage.VIETNAMESE -> "Hiển thị diễn biến mưa từ mô hình số Open-Meteo và lớp radar công khai RainViewer; khi thiếu dữ liệu sẽ ước tính tham khảo từ dự báo."
+                    AppLanguage.ITALIAN -> "Mostra l'andamento delle precipitazioni dai modelli numerici Open-Meteo e dai tile radar pubblici RainViewer; eventuali lacune sono stimate dall'app dalle previsioni."
+                    AppLanguage.ENGLISH -> "Displays precipitation trends using Open-Meteo 15-min/hourly numerical models and public RainViewer radar tiles, with app-computed forecast estimates when radar points are absent."
                 }
             }
         }
 
         DetailMetricType.FEELS_LIKE -> {
             sourceTitle = when (language) {
-                AppLanguage.JAPANESE -> "豪州気象局 (BOM) 体感温度モデル (AT) ＆ 地上実測データ"
-                AppLanguage.KOREAN -> "호주 기상청 (BOM) 체감 온도 모델 (AT) 및 지상 실측 데이터"
-                AppLanguage.SIMPLIFIED_CHINESE -> "澳大利亚气象局 (BOM) 体感温度模型与实测数据"
-                AppLanguage.TRADITIONAL_CHINESE -> "澳洲氣象局 (BOM) 體感溫度模型與實測資料"
-                AppLanguage.SPANISH -> "Modelo de temperatura aparente (AT) del BOM australiano"
-                AppLanguage.FRENCH -> "Modèle de température apparente (AT) du BOM australien"
-                AppLanguage.PORTUGUESE -> "Modelo de temperatura aparente (AT) do BOM australiano"
-                AppLanguage.RUSSIAN -> "Модель ощущаемой температуры (AT) австралийского BOM"
-                AppLanguage.VIETNAMESE -> "Mô hình nhiệt độ cảm nhận (AT) của BOM Úc"
-                AppLanguage.ENGLISH -> "Australian BOM Apparent Temperature (AT) Model"
+                AppLanguage.JAPANESE -> "端末内算出（豪州気象局 BOM 体感温度式）"
+                AppLanguage.KOREAN -> "기기 내 산출 (호주 기상청 BOM 체감 온도 공식)"
+                AppLanguage.SIMPLIFIED_CHINESE -> "端侧计算（澳大利亚气象局 BOM 体感温度公式）"
+                AppLanguage.TRADITIONAL_CHINESE -> "端側計算（澳洲氣象局 BOM 體感溫度公式）"
+                AppLanguage.SPANISH -> "Cálculo local (fórmula AT del BOM australiano)"
+                AppLanguage.FRENCH -> "Calcul local (formule AT du BOM australien)"
+                AppLanguage.PORTUGUESE -> "Cálculo local (fórmula AT do BOM australiano)"
+                AppLanguage.RUSSIAN -> "Локальный расчёт (формула AT австралийского BOM)"
+                AppLanguage.VIETNAMESE -> "Tính toán trên thiết bị (công thức AT của BOM Úc)"
+                AppLanguage.ITALIAN -> "Calcolo sul dispositivo (formula AT del BOM australiano)"
+                AppLanguage.ENGLISH -> "On-Device Calculation (Australian BOM AT Formula)"
             }
             sourceSubtitle = when (language) {
-                AppLanguage.JAPANESE -> "気温・相対湿度・風冷指数の総合熱力学算出"
-                AppLanguage.KOREAN -> "기온 · 수증기압 · 풍속 냉각 종합 열역학 산출"
-                AppLanguage.SIMPLIFIED_CHINESE -> "气温・水汽压・风寒综合热力学计算"
-                AppLanguage.TRADITIONAL_CHINESE -> "氣溫・水汽壓・風寒綜合熱力學計算"
-                AppLanguage.SPANISH -> "Combinación de temperatura, presión de vapor y sensación térmica"
-                AppLanguage.FRENCH -> "Combinaison température, pression de vapeur et refroidissement éolien"
-                AppLanguage.PORTUGUESE -> "Combinação de temperatura, pressão de vapor e sensação térmica"
-                AppLanguage.RUSSIAN -> "Температура воздуха, давление пара и ветро-холодовой индекс"
-                AppLanguage.VIETNAMESE -> "Kết hợp nhiệt độ môi trường, áp suất hơi nước & gió lạnh"
-                AppLanguage.ENGLISH -> "Combined Ambient, Vapor Pressure & Wind Chill"
+                AppLanguage.JAPANESE -> "取得済みの気温・相対湿度・風速からアプリ内で算出"
+                AppLanguage.KOREAN -> "수신된 기온 · 상대 습도 · 풍속으로 앱 내 산출"
+                AppLanguage.SIMPLIFIED_CHINESE -> "由已获取的气温・相对湿度・风速在端侧计算"
+                AppLanguage.TRADITIONAL_CHINESE -> "由已取得的氣溫・相對濕度・風速於端側計算"
+                AppLanguage.SPANISH -> "Derivada en la app desde temperatura, humedad y viento"
+                AppLanguage.FRENCH -> "Calculée dans l'app depuis température, humidité et vent"
+                AppLanguage.PORTUGUESE -> "Derivada no app a partir de temperatura, umidade e vento"
+                AppLanguage.RUSSIAN -> "Рассчитывается приложением из температуры, влажности и ветра"
+                AppLanguage.VIETNAMESE -> "Tự tính từ nhiệt độ, độ ẩm và gió đã thu thập"
+                AppLanguage.ITALIAN -> "Derivata dall'app da temperatura, umidità e vento"
+                AppLanguage.ENGLISH -> "Derived on-device from retrieved temperature, humidity & wind"
             }
             sourceDetail = when (language) {
-                AppLanguage.JAPANESE -> "オーストラリア気象局 (BOM) 開発のApparent Temperature公式を採用し、実測気温・水蒸気圧（湿度）・地上風速による人体の熱放散・体感負荷を正確に算出しています。"
-                AppLanguage.KOREAN -> "호주 기상청 (BOM)의 체감 온도 (Apparent Temperature) 공식을 적용해 실측 기온, 수증기압(습도), 지상 풍속에 따른 인체 열 손실과 실제 체감 온도를 정밀 산출합니다."
-                AppLanguage.SIMPLIFIED_CHINESE -> "采用澳大利亚气象局(BOM)经典Apparent Temperature公式，融合实测气温、水汽压与风寒指数，客观反映人体实际冷暖感受。"
-                AppLanguage.TRADITIONAL_CHINESE -> "採用澳洲氣象局(BOM)經典Apparent Temperature公式，融合實測氣溫、水汽壓與風寒指數，客觀反映人體實際冷暖感受。"
-                AppLanguage.SPANISH -> "Calculado mediante la fórmula de temperatura aparente del Bureau of Meteorology de Australia, combinando temperatura, presión de vapor de humedad y efecto del viento."
-                AppLanguage.FRENCH -> "Calculé avec la formule de température apparente du Bureau of Meteorology australien, intégrant température, pression de vapeur et refroidissement éolien."
-                AppLanguage.PORTUGUESE -> "Calculado pela fórmula de temperatura aparente do Bureau of Meteorology da Austrália, combinando temperatura, pressão de vapor e efeito do vento."
-                AppLanguage.RUSSIAN -> "Рассчитывается по формуле ощущаемой температуры (Apparent Temperature) Бюро метеорологии Австралии с учётом температуры, влажности и ветра."
-                AppLanguage.VIETNAMESE -> "Tính toán theo công thức Nhiệt độ cảm nhận của Cục Khí tượng Úc (BOM), kết hợp nhiệt độ không khí, áp suất hơi nước (độ ẩm) và hiệu ứng gió lạnh."
-                AppLanguage.ENGLISH -> "Derived using the Australian Bureau of Meteorology Apparent Temperature formulation, factoring temperature, humidity vapor pressure, and wind chill."
+                AppLanguage.JAPANESE -> "取得した気温・湿度・風速データをもとに、オーストラリア気象局 (BOM) の Apparent Temperature 公式（海外地点は Open-Meteo 提供の apparent_temperature も併用）を用いてアプリ内で算出しています。"
+                AppLanguage.KOREAN -> "수신된 기온·습도·풍속 데이터를 바탕으로 호주 기상청 (BOM)의 Apparent Temperature 공식(해외 지역은 Open-Meteo 제공 apparent_temperature 병용)을 사용해 앱 내에서 산출합니다."
+                AppLanguage.SIMPLIFIED_CHINESE -> "基于已获取的气温、湿度与风速数据，在端侧应用澳大利亚气象局 (BOM) 的 Apparent Temperature 公式计算（海外地区亦可结合 Open-Meteo 提供的体感温度）。"
+                AppLanguage.TRADITIONAL_CHINESE -> "基於已取得的氣溫、濕度與風速資料，在端側應用澳洲氣象局 (BOM) 的 Apparent Temperature 公式計算（海外地區亦可結合 Open-Meteo 提供的體感溫度）。"
+                AppLanguage.SPANISH -> "Calculada en el dispositivo mediante la fórmula de temperatura aparente del Bureau of Meteorology de Australia a partir de los datos obtenidos (o apparent_temperature de Open-Meteo)."
+                AppLanguage.FRENCH -> "Calculée sur l'appareil avec la formule de température apparente du BOM australien à partir des données obtenues (ou apparent_temperature d'Open-Meteo)."
+                AppLanguage.PORTUGUESE -> "Calculada no dispositivo pela fórmula de temperatura aparente do BOM da Austrália com os dados obtidos (ou apparent_temperature do Open-Meteo)."
+                AppLanguage.RUSSIAN -> "Рассчитывается на устройстве по формуле ощущаемой температуры австралийского BOM на основе полученных данных (или apparent_temperature от Open-Meteo)."
+                AppLanguage.VIETNAMESE -> "Được tính trên thiết bị theo công thức Nhiệt độ cảm nhận của BOM Úc từ dữ liệu đã thu thập (hoặc apparent_temperature từ Open-Meteo)."
+                AppLanguage.ITALIAN -> "Calcolata sul dispositivo con la formula della temperatura apparente del BOM australiano dai dati acquisiti (o apparent_temperature di Open-Meteo)."
+                AppLanguage.ENGLISH -> "Derived on-device using the Australian BOM Apparent Temperature equation from retrieved temperature, humidity, and wind speed (or Open-Meteo apparent_temperature outside Japan)."
             }
         }
     }
 
     val headerLabel = when (language) {
-        AppLanguage.JAPANESE -> "情報ソース ＆ 観測手法"
-        AppLanguage.KOREAN -> "데이터 출처 및 관측 방식"
-        AppLanguage.SIMPLIFIED_CHINESE -> "信息来源与监测方法"
-        AppLanguage.TRADITIONAL_CHINESE -> "資料來源與監測方法"
+        AppLanguage.JAPANESE -> "情報ソース ＆ 算出手法"
+        AppLanguage.KOREAN -> "데이터 출처 및 산출 방식"
+        AppLanguage.SIMPLIFIED_CHINESE -> "信息来源与计算方法"
+        AppLanguage.TRADITIONAL_CHINESE -> "資料來源與計算方法"
         AppLanguage.SPANISH -> "Fuente de datos y metodología"
         AppLanguage.FRENCH -> "Source de données et méthodologie"
         AppLanguage.PORTUGUESE -> "Fonte de dados e metodologia"
         AppLanguage.RUSSIAN -> "Источник данных и методика"
         AppLanguage.VIETNAMESE -> "Nguồn dữ liệu & Phương pháp"
+        AppLanguage.ITALIAN -> "Fonte dati e metodologia"
         AppLanguage.ENGLISH -> "Data Source & Methodology"
     }
 
-    val verifiedBadge = when (language) {
-        AppLanguage.JAPANESE -> "公式観測ソース確認済"
-        AppLanguage.KOREAN -> "공식 관측 출처 확인됨"
-        AppLanguage.SIMPLIFIED_CHINESE -> "官方权威数据源已验证"
-        AppLanguage.TRADITIONAL_CHINESE -> "官方權威資料來源已驗證"
-        AppLanguage.SPANISH -> "Fuente oficial verificada"
-        AppLanguage.FRENCH -> "Source officielle vérifiée"
-        AppLanguage.PORTUGUESE -> "Fonte oficial verificada"
-        AppLanguage.RUSSIAN -> "Официальный источник"
-        AppLanguage.VIETNAMESE -> "Nguồn chính thức đã xác minh"
-        AppLanguage.ENGLISH -> "Verified Official Source"
+    val hasOfficialAgencyFeed = (isJapan && !usesOpenMeteoFallbackInJapan && metricType in setOf(
+        DetailMetricType.WIND,
+        DetailMetricType.HUMIDITY,
+        DetailMetricType.PRESSURE,
+        DetailMetricType.PRECIPITATION
+    )) || (isUs && metricType in setOf(
+        DetailMetricType.WIND,
+        DetailMetricType.HUMIDITY,
+        DetailMetricType.PRESSURE
+    ))
+
+    val verifiedBadge = if (hasOfficialAgencyFeed) {
+        when (language) {
+            AppLanguage.JAPANESE -> "公開機関データ併用"
+            AppLanguage.KOREAN -> "공공 기상 데이터 병용"
+            AppLanguage.SIMPLIFIED_CHINESE -> "含公共气象机构数据"
+            AppLanguage.TRADITIONAL_CHINESE -> "含公共氣象機構資料"
+            AppLanguage.SPANISH -> "Incluye datos públicos oficiales"
+            AppLanguage.FRENCH -> "Inclut données publiques officielles"
+            AppLanguage.PORTUGUESE -> "Inclui dados públicos oficiais"
+            AppLanguage.RUSSIAN -> "Включает данные метеослужб"
+            AppLanguage.VIETNAMESE -> "Có dữ liệu cơ quan khí tượng"
+            AppLanguage.ITALIAN -> "Include dati pubblici ufficiali"
+            AppLanguage.ENGLISH -> "Includes Public Agency Data"
+        }
+    } else {
+        when (language) {
+            AppLanguage.JAPANESE -> "公開データ・端末内算出"
+            AppLanguage.KOREAN -> "공개 데이터 · 앱 내 산출"
+            AppLanguage.SIMPLIFIED_CHINESE -> "公开数据与端侧计算"
+            AppLanguage.TRADITIONAL_CHINESE -> "公開資料與端側計算"
+            AppLanguage.SPANISH -> "Datos públicos y cálculo local"
+            AppLanguage.FRENCH -> "Données publiques et calcul local"
+            AppLanguage.PORTUGUESE -> "Dados públicos e cálculo local"
+            AppLanguage.RUSSIAN -> "Открытые данные и расчёт"
+            AppLanguage.VIETNAMESE -> "Dữ liệu công khai & tự tính"
+            AppLanguage.ITALIAN -> "Dati pubblici e calcolo locale"
+            AppLanguage.ENGLISH -> "Public Data & On-Device Calc"
+        }
     }
 
     val updatedText = when (language) {
@@ -675,6 +796,7 @@ fun DetailDataSourceCard(
         AppLanguage.PORTUGUESE -> "Observado: ${weather?.lastUpdatedTime ?: "Ao vivo"}"
         AppLanguage.RUSSIAN -> "Наблюдение: ${weather?.lastUpdatedTime ?: "В реальном времени"}"
         AppLanguage.VIETNAMESE -> "Quan trắc: ${weather?.lastUpdatedTime ?: "Trực tiếp"}"
+        AppLanguage.ITALIAN -> "Rilevato: ${weather?.lastUpdatedTime ?: "In diretta"}"
         AppLanguage.ENGLISH -> "Observed: ${weather?.lastUpdatedTime ?: "Live"}"
     }
 
@@ -709,7 +831,7 @@ fun DetailDataSourceCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Verified,
+                            imageVector = if (hasOfficialAgencyFeed) Icons.Rounded.Verified else Icons.Rounded.Public,
                             contentDescription = null,
                             tint = colorScheme.primary,
                             modifier = Modifier.size(17.dp)

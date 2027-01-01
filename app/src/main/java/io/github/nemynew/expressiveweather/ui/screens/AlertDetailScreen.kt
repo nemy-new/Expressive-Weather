@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.sp
 import io.github.nemynew.expressiveweather.data.AlertSource
 import io.github.nemynew.expressiveweather.data.AppLanguage
 import io.github.nemynew.expressiveweather.data.City
+import io.github.nemynew.expressiveweather.data.DisasterType
 import io.github.nemynew.expressiveweather.data.GlobalAlertItem
 import io.github.nemynew.expressiveweather.data.JmaWarningMaster
 import io.github.nemynew.expressiveweather.data.MunicipalityAlertInfo
@@ -39,8 +40,11 @@ import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.ui.components.DetailScaffold
 import io.github.nemynew.expressiveweather.ui.components.getDetailCardColor
+import io.github.nemynew.expressiveweather.ui.components.getKikikuruTileOfficialPriorityNotice
+import io.github.nemynew.expressiveweather.ui.components.getKikikuruTileReferenceBadge
 import io.github.nemynew.expressiveweather.ui.components.GdacsIndividualAlertCard
 import io.github.nemynew.expressiveweather.ui.components.JmaIndividualWarningCard
+import io.github.nemynew.expressiveweather.ui.components.KikikuruAlertCard
 import io.github.nemynew.expressiveweather.ui.components.NwsIndividualAlertCard
 import io.github.nemynew.expressiveweather.ui.components.MeteoAlarmIndividualAlertCard
 import io.github.nemynew.expressiveweather.ui.components.WeatherAlertColors
@@ -84,6 +88,7 @@ fun AlertDetailScreen(
         AppLanguage.PORTUGUESE -> "Alertas e avisos meteorológicos"
         AppLanguage.RUSSIAN -> "Предупреждения и оповещения"
         AppLanguage.VIETNAMESE -> "Cảnh báo & Thông báo thời tiết"
+        AppLanguage.ITALIAN -> "Allerte e avvisi meteo"
     }
 
     // 1. 気象庁 (JMA) の有効な警報一覧
@@ -129,7 +134,17 @@ fun AlertDetailScreen(
         globalAlerts.filter { it.source == AlertSource.GDACS }.sortedBy { it.severity.ordinal }
     }
 
-    val hasAnyAlerts = sortedJmaList.isNotEmpty() || nwsAlerts.isNotEmpty() || meteoAlarmAlerts.isNotEmpty() || wmoAlerts.isNotEmpty() || gdacsAlerts.isNotEmpty()
+    val activeDisasterDetails = remember(alertInfo) {
+        alertInfo?.allDisasterDetails?.filter { it.alertLevel.level >= 2 }.orEmpty()
+    }
+    val hasKikikuruTileOrDetailAlerts = alertInfo != null &&
+        (alertInfo.hasActiveAlert || activeDisasterDetails.isNotEmpty())
+    val hasAnyAlerts = sortedJmaList.isNotEmpty() ||
+        hasKikikuruTileOrDetailAlerts ||
+        nwsAlerts.isNotEmpty() ||
+        meteoAlarmAlerts.isNotEmpty() ||
+        wmoAlerts.isNotEmpty() ||
+        gdacsAlerts.isNotEmpty()
 
     DetailScaffold(
         title = screenTitle,
@@ -143,16 +158,14 @@ fun AlertDetailScreen(
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (!hasAnyAlerts) {
                 // 警報なし時のプレースホルダー
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(28.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -183,6 +196,7 @@ fun AlertDetailScreen(
                                 AppLanguage.PORTUGUESE -> "Nenhum alerta meteorológico ativo no momento"
                                 AppLanguage.RUSSIAN -> "Активных предупреждений нет"
                                 AppLanguage.VIETNAMESE -> "Hiện không có cảnh báo thời tiết nào"
+                                AppLanguage.ITALIAN -> "Nessuna allerta meteo attiva al momento"
                             },
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp,
@@ -201,6 +215,7 @@ fun AlertDetailScreen(
                                 AppLanguage.PORTUGUESE -> "Monitoramento contínuo de alertas oficiais da JMA, NOAA/NWS, OMM e GDACS."
                                 AppLanguage.RUSSIAN -> "Постоянный мониторинг официальных оповещений JMA, NOAA/NWS, ВМО и GDACS."
                                 AppLanguage.VIETNAMESE -> "Liên tục theo dõi cảnh báo chính thức từ JMA, NOAA/NWS, WMO và GDACS."
+                                AppLanguage.ITALIAN -> "Monitoraggio continuo delle allerte ufficiali da JMA, NOAA/NWS, OMM e GDACS."
                             },
                             fontSize = 12.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -210,7 +225,7 @@ fun AlertDetailScreen(
             }
 
             // ================= 1. 気象庁 (JMA) セクション =================
-            if (sortedJmaList.isNotEmpty()) {
+            if (sortedJmaList.isNotEmpty() || hasKikikuruTileOrDetailAlerts) {
                 val jmaSourceTitle = when (language) {
                     AppLanguage.JAPANESE -> "気象庁 防災気象情報"
                     AppLanguage.KOREAN -> "일본 기상청 방재 기상 정보"
@@ -222,13 +237,16 @@ fun AlertDetailScreen(
                     AppLanguage.PORTUGUESE -> "Alertas da Agência Meteorológica do Japão"
                     AppLanguage.RUSSIAN -> "Оповещения Метеоагентства Японии"
                     AppLanguage.VIETNAMESE -> "Cảnh báo Cơ quan Khí tượng Nhật Bản"
+                    AppLanguage.ITALIAN -> "Allerte dell'Agenzia Meteorologica del Giappone"
                 }
+                val jmaAreaSuffix = alertInfo?.municipalityName?.trim()?.takeIf { it.isNotBlank() }
                 val jmaSourceBadge = when (language) {
-                    AppLanguage.JAPANESE -> "気象庁 (JMA)"
-                    AppLanguage.KOREAN -> "일본 기상청 (JMA)"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 (JMA)"
-                    AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 (JMA)"
-                    AppLanguage.ENGLISH, AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.RUSSIAN, AppLanguage.VIETNAMESE -> "JMA"
+                    AppLanguage.JAPANESE -> if (jmaAreaSuffix != null) "気象庁 ($jmaAreaSuffix)" else "気象庁 (JMA)"
+                    AppLanguage.KOREAN -> if (jmaAreaSuffix != null) "일본 기상청 ($jmaAreaSuffix)" else "일본 기상청 (JMA)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> if (jmaAreaSuffix != null) "日本气象厅 ($jmaAreaSuffix)" else "日本气象厅 (JMA)"
+                    AppLanguage.TRADITIONAL_CHINESE -> if (jmaAreaSuffix != null) "日本氣象廳 ($jmaAreaSuffix)" else "日本氣象廳 (JMA)"
+                    AppLanguage.ENGLISH, AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.RUSSIAN, AppLanguage.VIETNAMESE, AppLanguage.ITALIAN ->
+                        if (jmaAreaSuffix != null) "JMA ($jmaAreaSuffix)" else "JMA"
                 }
 
                 AlertSourceSectionHeader(
@@ -236,13 +254,59 @@ fun AlertDetailScreen(
                     sourceBadge = jmaSourceBadge
                 )
 
+                if (alertInfo?.isFromKikikuruTileRisk == true) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(20.dp)),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f),
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Info,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                                Text(
+                                    text = getKikikuruTileReferenceBadge(language),
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
+                            if (sortedJmaList.isEmpty()) {
+                                Text(
+                                    text = getKikikuruTileOfficialPriorityNotice(language),
+                                    fontSize = 12.sp,
+                                    lineHeight = 17.sp,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
+                        }
+                    }
+                }
+
                 // 府県気象情報・概況解説文
                 if (!jmaOverviewText.isNullOrBlank()) {
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp)),
-                        shape = RoundedCornerShape(18.dp),
+                            .clip(RoundedCornerShape(24.dp)),
+                        shape = RoundedCornerShape(24.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = getDetailCardColor(),
                             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -291,6 +355,24 @@ fun AlertDetailScreen(
                         useMaterialYouColors = true
                     )
                 }
+
+                // キキクル詳細（タイル由来危険度または STORM_WIND 詳細）
+                val detailsToDisplay = if (sortedJmaList.isEmpty()) {
+                    activeDisasterDetails
+                } else {
+                    activeDisasterDetails.filter {
+                        it.isFromKikikuruTileRisk || it.disasterType == DisasterType.STORM_WIND
+                    }
+                }
+                detailsToDisplay.forEach { detail ->
+                    KikikuruAlertCard(
+                        detail = detail,
+                        cityName = alertInfo?.municipalityName,
+                        language = language,
+                        isTileOnlyNoOfficialWarnings = sortedJmaList.isEmpty(),
+                        buttonText = null
+                    )
+                }
             }
 
             // ================= 2. 米国国立気象局 (NWS) セクション =================
@@ -306,6 +388,7 @@ fun AlertDetailScreen(
                     AppLanguage.PORTUGUESE -> "Alertas do Serviço Meteorológico dos EUA"
                     AppLanguage.RUSSIAN -> "Оповещения Метеослужбы США (NWS)"
                     AppLanguage.VIETNAMESE -> "Cảnh báo Cơ quan Thời tiết Quốc gia Mỹ"
+                    AppLanguage.ITALIAN -> "Allerte del National Weather Service (USA)"
                 }
                 val nwsSourceBadge = "NOAA / NWS"
 
@@ -337,6 +420,7 @@ fun AlertDetailScreen(
                     AppLanguage.PORTUGUESE -> "Avisos meteorológicos europeus (MeteoAlarm)"
                     AppLanguage.RUSSIAN -> "Европейские оповещения (MeteoAlarm)"
                     AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết châu Âu (MeteoAlarm)"
+                    AppLanguage.ITALIAN -> "Allerte meteo europee (MeteoAlarm)"
                 }
                 val meteoAlarmSourceBadge = "EUMETNET / MeteoAlarm"
 
@@ -368,6 +452,7 @@ fun AlertDetailScreen(
                     AppLanguage.PORTUGUESE -> "Alertas da Organização Meteorológica Mundial"
                     AppLanguage.RUSSIAN -> "Оповещения Всемирной метеоорганизации"
                     AppLanguage.VIETNAMESE -> "Cảnh báo Tổ chức Khí tượng Thế giới"
+                    AppLanguage.ITALIAN -> "Allerte dell'Organizzazione Meteorologica Mondiale"
                 }
                 val wmoSourceBadge = "WMO (SWIC)"
 
@@ -399,6 +484,7 @@ fun AlertDetailScreen(
                     AppLanguage.PORTUGUESE -> "Sistema Global de Alerta e Coordenação de Desastres"
                     AppLanguage.RUSSIAN -> "Глобальная система оповещения о ЧС"
                     AppLanguage.VIETNAMESE -> "Hệ thống Cảnh báo & Điều phối Thiên tai Toàn cầu"
+                    AppLanguage.ITALIAN -> "Sistema globale di allerta e coordinamento catastrofi"
                 }
                 val gdacsSourceBadge = "UN / EC (GDACS)"
 

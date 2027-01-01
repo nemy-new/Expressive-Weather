@@ -47,6 +47,7 @@ internal fun BackgroundPreviewSettings(
                 AppLanguage.PORTUGUESE -> "Depuração · Teste de fundo"
                 AppLanguage.RUSSIAN -> "Отладка · Тест фона"
                 AppLanguage.VIETNAMESE -> "Gỡ lỗi · Thử nền"
+                AppLanguage.ITALIAN -> "Debug · Test sfondo"
                 AppLanguage.ENGLISH -> "Debug · Background test"
             },
             style = MaterialTheme.typography.titleMedium
@@ -62,6 +63,7 @@ internal fun BackgroundPreviewSettings(
                 AppLanguage.PORTUGUESE -> "Apenas o fundo muda. As temperaturas e previsões mantêm os dados obtidos."
                 AppLanguage.RUSSIAN -> "Меняется только фон. Температура и прогноз остаются реальными."
                 AppLanguage.VIETNAMESE -> "Chỉ thay đổi nền. Nhiệt độ và dự báo vẫn giữ nguyên dữ liệu thực tế."
+                AppLanguage.ITALIAN -> "Cambia solo lo sfondo. Temperature e previsioni mantengono i dati reali."
                 AppLanguage.ENGLISH -> "Only the background changes. Temperatures and forecasts keep their fetched values."
             },
             style = MaterialTheme.typography.bodySmall
@@ -91,6 +93,7 @@ internal fun BackgroundPreviewSettings(
                             AppLanguage.PORTUGUESE -> "Dia"
                             AppLanguage.RUSSIAN -> "День"
                             AppLanguage.VIETNAMESE -> "Ngày"
+                            AppLanguage.ITALIAN -> "Giorno"
                             AppLanguage.ENGLISH -> "Day"
                         }
                     )
@@ -111,6 +114,7 @@ internal fun BackgroundPreviewSettings(
                             AppLanguage.PORTUGUESE -> "Noite"
                             AppLanguage.RUSSIAN -> "Ночь"
                             AppLanguage.VIETNAMESE -> "Đêm"
+                            AppLanguage.ITALIAN -> "Notte"
                             AppLanguage.ENGLISH -> "Night"
                         }
                     )
@@ -129,6 +133,7 @@ internal fun BackgroundPreviewSettings(
                     AppLanguage.PORTUGUESE -> "Usar clima real"
                     AppLanguage.RUSSIAN -> "Вернуть реальную погоду"
                     AppLanguage.VIETNAMESE -> "Dùng thời tiết thực tế"
+                    AppLanguage.ITALIAN -> "Usa meteo reale"
                     AppLanguage.ENGLISH -> "Use actual weather"
                 }
             )
@@ -144,6 +149,7 @@ internal fun BackgroundPreviewSettings(
                 AppLanguage.PORTUGUESE -> "Feche este painel para inspecionar o fundo."
                 AppLanguage.RUSSIAN -> "Закройте эту панель, чтобы увидеть фон."
                 AppLanguage.VIETNAMESE -> "Đóng bảng này để xem hiệu ứng nền."
+                AppLanguage.ITALIAN -> "Chiudi questo pannello per vedere lo sfondo."
                 AppLanguage.ENGLISH -> "Dismiss this sheet to inspect the background."
             },
             style = MaterialTheme.typography.bodySmall
@@ -159,6 +165,7 @@ internal fun BackgroundPreviewSettings(
                 AppLanguage.PORTUGUESE -> "✨ Física giroscópica: Ativa (incline o dispositivo para ver nuvens com paralaxe 3D e chuva ou neve inclinada)"
                 AppLanguage.RUSSIAN -> "✨ Физика гироскопа: активна (наклоните устройство для 3D-параллакса облаков и наклона дождя или снега)"
                 AppLanguage.VIETNAMESE -> "✨ Vật lý con quay hồi chuyển: Đang bật (nghiêng thiết bị để xem mây thị sai 3D và góc rơi của mưa hoặc tuyết)"
+                AppLanguage.ITALIAN -> "✨ Fisica giroscopica: attiva (inclina il dispositivo per nuvole con parallasse 3D e pioggia o neve inclinata)"
                 AppLanguage.ENGLISH -> "✨ Gyro motion physics: Active (tilt device to see 3D parallax clouds, slanted rain and snow drift)"
             },
             style = MaterialTheme.typography.labelSmall,
@@ -186,6 +193,7 @@ internal fun BackgroundPreviewPill(
         AppLanguage.PORTUGUESE -> if (isDay) "Dia" else "Noite"
         AppLanguage.RUSSIAN -> if (isDay) "День" else "Ночь"
         AppLanguage.VIETNAMESE -> if (isDay) "Ngày" else "Đêm"
+        AppLanguage.ITALIAN -> if (isDay) "Giorno" else "Notte"
         AppLanguage.ENGLISH -> if (isDay) "Day" else "Night"
     }
     val previewPrefix = when (language) {
@@ -198,6 +206,7 @@ internal fun BackgroundPreviewPill(
         AppLanguage.PORTUGUESE -> "Prévia"
         AppLanguage.RUSSIAN -> "Предпросмотр"
         AppLanguage.VIETNAMESE -> "Xem trước"
+        AppLanguage.ITALIAN -> "Anteprima"
         AppLanguage.ENGLISH -> "Preview"
     }
     val stopDescription = when (language) {
@@ -210,6 +219,7 @@ internal fun BackgroundPreviewPill(
         AppLanguage.PORTUGUESE -> "Parar prévia"
         AppLanguage.RUSSIAN -> "Остановить предпросмотр"
         AppLanguage.VIETNAMESE -> "Dừng xem trước"
+        AppLanguage.ITALIAN -> "Interrompi anteprima"
         AppLanguage.ENGLISH -> "Stop preview"
     }
     Surface(modifier = modifier, shape = RoundedCornerShape(50),

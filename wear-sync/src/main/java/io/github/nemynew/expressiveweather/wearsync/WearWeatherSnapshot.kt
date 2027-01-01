@@ -132,7 +132,8 @@ data class WearWeatherSnapshot(
     val alertLevel: Int = 0,
     val sourceLabel: String = "",
     val isFromPhone: Boolean = true,
-    val syncedAtMillis: Long = System.currentTimeMillis()
+    val syncedAtMillis: Long = System.currentTimeMillis(),
+    val isEstimatedPrecipFallback: Boolean = false
 ) {
     fun convertTemp(tempC: Int): Int =
         if (useFahrenheit) ((tempC * 9.0 / 5.0) + 32.0).roundToInt() else tempC

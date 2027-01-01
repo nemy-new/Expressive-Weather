@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:padding="12dp">
 
         <!-- Left: Material You Styled Live Rain Radar Map (Tapping opens RadarDetailActivity) -->
         <FrameLayout
@@ -117,13 +117,17 @@
                 android:importantForAccessibility="no"
                 android:scaleType="fitStart" />
 
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
             <!-- Bottom: 3 Individual Mini Hourly Boxes -->
             <LinearLayout
                 android:id="@+id/widget_hourly_tray"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:layout_weight="1"
                 android:baselineAligned="false"
                 android:gravity="bottom"
                 android:orientation="horizontal">
@@ -131,7 +135,7 @@
                 <FrameLayout
                     android:id="@+id/hourly_col_0"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1">
 
@@ -145,22 +149,22 @@
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="3dp"
-                        android:paddingBottom="3dp">
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
 
                         <ImageView android:id="@+id/hourly_time_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:importantForAccessibility="no" />
-                        <ImageView android:id="@+id/hourly_icon_0" android:layout_width="17dp" android:layout_height="17dp" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
-                        <ImageView android:id="@+id/hourly_temp_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:importantForAccessibility="no" />
+                        <ImageView android:id="@+id/hourly_icon_0" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
+                        <ImageView android:id="@+id/hourly_temp_0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
                     </LinearLayout>
                 </FrameLayout>
 
                 <FrameLayout
                     android:id="@+id/hourly_col_1"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginEnd="4dp"
                     android:layout_weight="1">
 
@@ -174,22 +178,22 @@
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="3dp"
-                        android:paddingBottom="3dp">
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
 
                         <ImageView android:id="@+id/hourly_time_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:importantForAccessibility="no" />
-                        <ImageView android:id="@+id/hourly_icon_1" android:layout_width="17dp" android:layout_height="17dp" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
-                        <ImageView android:id="@+id/hourly_temp_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:importantForAccessibility="no" />
+                        <ImageView android:id="@+id/hourly_icon_1" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
+                        <ImageView android:id="@+id/hourly_temp_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
                     </LinearLayout>
                 </FrameLayout>
 
                 <FrameLayout
                     android:id="@+id/hourly_col_2"
                     android:layout_width="0dp"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1">
 
                     <ImageView
@@ -202,15 +206,15 @@
 
                     <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:gravity="center"
                         android:orientation="vertical"
-                        android:paddingTop="3dp"
-                        android:paddingBottom="3dp">
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
 
                         <ImageView android:id="@+id/hourly_time_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:importantForAccessibility="no" />
-                        <ImageView android:id="@+id/hourly_icon_2" android:layout_width="17dp" android:layout_height="17dp" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
-                        <ImageView android:id="@+id/hourly_temp_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:importantForAccessibility="no" />
+                        <ImageView android:id="@+id/hourly_icon_2" android:layout_width="18dp" android:layout_height="18dp" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
+                        <ImageView android:id="@+id/hourly_temp_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:importantForAccessibility="no" />
                     </LinearLayout>
                 </FrameLayout>
             </LinearLayout>

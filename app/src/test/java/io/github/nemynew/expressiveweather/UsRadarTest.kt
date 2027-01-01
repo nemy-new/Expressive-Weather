@@ -130,10 +130,21 @@ class UsRadarTest {
             )
         }
 
+        // 過去実況フレーム（最新フレーム含む）は IEM の不整合な "-0" エイリアスを使わず明示12桁UTC時刻を使うこと
+        assertTrue(
+            "All US NEXRAD observation frames must use explicit 12-digit UTC timestamp instead of '-0'",
+            pastFrames.all { frame ->
+                !frame.tileUrlTemplate.contains("USCOMP-N0Q-0/") &&
+                    Regex("USCOMP-N0Q-\\d{12}/").containsMatchIn(frame.tileUrlTemplate)
+            }
+        )
+
         // タイルURL生成の検証
-        val sampleFrame = frames.first()
+        val sampleFrame = pastFrames.last()
         val tileUrl = repo.buildTileUrl(sampleFrame, x = 10, y = 20, zoom = 5)
         assertNotNull(tileUrl)
+        assertFalse("Latest US observation tile URL must not use '-0'", tileUrl.contains("USCOMP-N0Q-0/"))
+        assertTrue(Regex("USCOMP-N0Q-\\d{12}/5/10/20\\.png").containsMatchIn(tileUrl))
         assertTrue(tileUrl.contains("/5/10/20.png"))
         assertFalse(tileUrl.contains("{z}"))
         assertFalse(tileUrl.contains("{x}"))

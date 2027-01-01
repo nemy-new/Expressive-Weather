@@ -115,14 +115,24 @@ fun WeatherAtmosphereCanvas(
                 1f
             )
             if (motionScale > 0f) {
-                var lastFrame = 0L
+                // 起動直後の初回フレーム描画が完全に落ち着いてから背景アニメーションを開始
+                kotlinx.coroutines.delay(220L)
+                // 穏やかな空（晴れ・曇り・霧）は緩やかな動きのため約 30fps に最適化し、
+                // 全画面ブラー＋二重 Haze 再描画による RenderThread 負荷を大幅に削減する
+                val minFrameIntervalNanos = 32_000_000L
+                var lastStepNanos = 0L
                 while (true) {
                     withFrameNanos { now ->
-                        if (lastFrame != 0L) {
-                            secondsState.floatValue += (((now - lastFrame) / 1_000_000_000f) / motionScale)
-                                .coerceAtMost(0.05f)
+                        if (lastStepNanos == 0L) {
+                            lastStepNanos = now
+                        } else {
+                            val deltaNanos = now - lastStepNanos
+                            if (deltaNanos >= minFrameIntervalNanos) {
+                                secondsState.floatValue += (((deltaNanos) / 1_000_000_000f) / motionScale)
+                                    .coerceAtMost(0.08f)
+                                lastStepNanos = now
+                            }
                         }
-                        lastFrame = now
                     }
                 }
             }

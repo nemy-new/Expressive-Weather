@@ -3,6 +3,7 @@ package io.github.nemynew.expressiveweather.ui.radar
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -38,13 +40,25 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nemynew.expressiveweather.R
@@ -64,11 +78,9 @@ import io.github.nemynew.expressiveweather.data.isLocationOrCountryInUnitedState
 import io.github.nemynew.expressiveweather.theme.LocalDarkTheme
 import io.github.nemynew.expressiveweather.theme.WeatherAtmosphereTheme
 import io.github.nemynew.expressiveweather.theme.currentAccentPalette
-import io.github.nemynew.expressiveweather.ui.components.SnowTileShape
 import io.github.nemynew.expressiveweather.ui.components.frostedGlassEffect
 import io.github.nemynew.expressiveweather.ui.components.getFrostedCardBorder
 import io.github.nemynew.expressiveweather.ui.components.getFrostedCardColor
-import io.github.nemynew.expressiveweather.ui.components.snowTileAccumulation
 import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -88,7 +100,10 @@ fun RadarCardSection(
     hazeState: HazeState? = null,
     isColorful: Boolean = true,
     showSourceBadge: Boolean = false,
-    showZoomBadge: Boolean = false
+    showZoomBadge: Boolean = false,
+    isTileMode: Boolean = false,
+    isScrollInProgress: Boolean = false,
+    isEditMode: Boolean = false
 ) {
     val language = LocalAppLanguage.current
     val strings = LocalAppStrings.current
@@ -96,7 +111,6 @@ fun RadarCardSection(
     val isDark = io.github.nemynew.expressiveweather.theme.LocalDarkTheme.current
     val cardColor = getFrostedCardColor(isFrostedGlassEnabled, isDark, MaterialTheme.colorScheme)
     val cardBorder = getFrostedCardBorder(isFrostedGlassEnabled, isDark)
-    val isSnowing = condition == WeatherCondition.SNOW
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val repo = remember(context) { RadarRepository.getInstance(context) }
@@ -120,8 +134,107 @@ fun RadarCardSection(
         }
     }
 
+    val configuration = LocalConfiguration.current
+    val density = LocalDensity.current
+    val viewportHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
+    val coroutineScope = rememberCoroutineScope()
+    val previewZoom = 10f
+
+    var containerSize by remember { mutableStateOf(IntSize.Zero) }
+    var isInViewport by remember { mutableStateOf(isTileMode) }
+    var shouldMountLiteCapture by remember { mutableStateOf(false) }
+    var liveMeasuredBounds by remember(latitude, longitude, isAppDark, language) {
+        mutableStateOf<DoubleArray?>(null)
+    }
+
+    // 1. 日本・海外ともに本物の Google Maps ベース地図スナップショットを最優先でメモリ＆ディスクから即時復元。
+    //    キャッシュヒット時は Google Maps MapView を一切起動せず（0ms メインスレッドブロック）、
+    //    その上に最新雨雲タイル（JMA / NEXRAD / RainViewer）を 100% Dispatchers.IO で重ね描画する。
+    var cachedSnapshot by remember(latitude, longitude, isAppDark, language.code, containerSize) {
+        val mem = if (containerSize.width > 0 && containerSize.height > 0) {
+            MapsWarmupManager.getMemoryCachedSnapshot(
+                latitude = latitude,
+                longitude = longitude,
+                isDark = isAppDark,
+                languageCode = language.code,
+                widthPx = containerSize.width,
+                heightPx = containerSize.height
+            )
+        } else {
+            null
+        }
+        mutableStateOf(mem)
+    }
+    var hasCheckedDiskCache by remember(latitude, longitude, isAppDark, language.code, containerSize) {
+        mutableStateOf(cachedSnapshot != null)
+    }
+
+    LaunchedEffect(latitude, longitude, isAppDark, language.code, containerSize) {
+        if (containerSize.width <= 0 || containerSize.height <= 0) return@LaunchedEffect
+        if (cachedSnapshot == null) {
+            val loaded = MapsWarmupManager.loadCachedSnapshot(
+                context = context,
+                latitude = latitude,
+                longitude = longitude,
+                isDark = isAppDark,
+                languageCode = language.code,
+                widthPx = containerSize.width,
+                heightPx = containerSize.height
+            )
+            if (loaded != null) {
+                cachedSnapshot = loaded
+            }
+        }
+        hasCheckedDiskCache = true
+    }
+
+    // 2. キャッシュ未作成時（初回都市・テーマ・画面比率変更時）のみ、
+    //    スクロール・ドラッグ静止＆段階的 MapsWarmupManager 初期化後に軽量 Lite Mode MapView を一時マウントして
+    //    本物の Google Map ベース画像を 1 回だけキャプチャし、完了直後に破棄してメモリ・GPU を解放する。
+    LaunchedEffect(
+        hasCheckedDiskCache,
+        cachedSnapshot,
+        isInViewport,
+        isTileMode,
+        isScrollInProgress,
+        isEditMode,
+        containerSize
+    ) {
+        if (!hasCheckedDiskCache || containerSize.width <= 0 || containerSize.height <= 0) return@LaunchedEffect
+        if (cachedSnapshot != null) {
+            shouldMountLiteCapture = false
+            return@LaunchedEffect
+        }
+        if (isScrollInProgress || isEditMode) return@LaunchedEffect
+        if (isTileMode) {
+            kotlinx.coroutines.delay(550L)
+            MapsWarmupManager.awaitReadyForMapView(context)
+            shouldMountLiteCapture = true
+        } else if (isInViewport) {
+            kotlinx.coroutines.delay(200L)
+            MapsWarmupManager.awaitReadyForMapView(context)
+            shouldMountLiteCapture = true
+        }
+    }
+
+    // レーダーメタデータ通信も起動直後の初回描画・現在地天気取得と競合しないよう遅延（表示開始時は即フェッチ）
+    var isMetadataFetchAllowed by remember { mutableStateOf(false) }
+    LaunchedEffect(isInViewport, cachedSnapshot, shouldMountLiteCapture, isTileMode) {
+        if (isMetadataFetchAllowed) return@LaunchedEffect
+        if (isTileMode) {
+            kotlinx.coroutines.delay(140L)
+            isMetadataFetchAllowed = true
+        } else if (isInViewport || cachedSnapshot != null || shouldMountLiteCapture) {
+            isMetadataFetchAllowed = true
+        } else {
+            kotlinx.coroutines.delay(1_600L)
+            isMetadataFetchAllowed = true
+        }
+    }
+
     // 統合レーダーデータフェッチ（地名・国名・設定変更時に即座に厳密判定）
-    LaunchedEffect(latitude, longitude, country, sourceMode) {
+    LaunchedEffect(latitude, longitude, country, sourceMode, isMetadataFetchAllowed) {
+        if (!isMetadataFetchAllowed) return@LaunchedEffect
         isLoading = true
         try {
             val (result, source) = repo.getRadarData(latitude, longitude, country)
@@ -164,14 +277,17 @@ fun RadarCardSection(
         AppLanguage.PORTUGUESE -> "Radar de precipitação"
         AppLanguage.RUSSIAN -> "Радар осадков"
         AppLanguage.VIETNAMESE -> "Radar lượng mưa"
+        AppLanguage.ITALIAN -> "Radar delle precipitazioni"
     }
 
     val timeFormatter = remember(language) {
         SimpleDateFormat("HH:mm", Locale.getDefault())
     }
     val timeLabel = remember(currentTimestamp, currentFrameIndex, allFrames, language, radarData) {
-        if (currentTimestamp > 0 && currentFrameIndex in allFrames.indices) {
-            val frame = allFrames[currentFrameIndex]
+        val frame = allFrames.getOrNull(currentFrameIndex)
+        if (radarData?.isSyntheticData == true || frame?.isSyntheticFallback == true) {
+            syntheticRadarTimeLabel(language)
+        } else if (currentTimestamp > 0 && frame != null) {
             val baseTimeStr = timeFormatter.format(Date(currentTimestamp * 1000L))
             val pastList = radarData?.radar?.past ?: emptyList()
             val currentObsTime = if (pastList.isNotEmpty()) pastList.last().time else currentTimestamp
@@ -190,6 +306,7 @@ fun RadarCardSection(
                     AppLanguage.PORTUGUESE -> "Agora"
                     AppLanguage.RUSSIAN -> "Сейчас"
                     AppLanguage.VIETNAMESE -> "Hiện tại"
+                    AppLanguage.ITALIAN -> "Ora"
                 }
                 diffMin < 0 -> {
                     val absMin = -diffMin
@@ -207,6 +324,7 @@ fun RadarCardSection(
                             AppLanguage.PORTUGUESE -> if (mins == 0) "Há ${hours}h" else "Há ${hours}h ${mins}m"
                             AppLanguage.RUSSIAN -> if (mins == 0) "${hours} ч назад" else "${hours} ч ${mins} мин назад"
                             AppLanguage.VIETNAMESE -> if (mins == 0) "${hours} giờ trước" else "${hours} giờ ${mins} phút trước"
+                            AppLanguage.ITALIAN -> if (mins == 0) "${hours}h fa" else "${hours}h ${mins}m fa"
                         }
                     } else {
                         when (language) {
@@ -220,6 +338,7 @@ fun RadarCardSection(
                             AppLanguage.PORTUGUESE -> "Há ${absMin}m"
                             AppLanguage.RUSSIAN -> "${absMin} мин назад"
                             AppLanguage.VIETNAMESE -> "${absMin} phút trước"
+                            AppLanguage.ITALIAN -> "${absMin}m fa"
                         }
                     }
                 }
@@ -238,6 +357,7 @@ fun RadarCardSection(
                             AppLanguage.PORTUGUESE -> if (mins == 0) "+${hours}h" else "+${hours}h ${mins}m"
                             AppLanguage.RUSSIAN -> if (mins == 0) "+${hours} ч" else "+${hours} ч ${mins} м"
                             AppLanguage.VIETNAMESE -> if (mins == 0) "+${hours} giờ" else "+${hours} giờ ${mins} phút"
+                            AppLanguage.ITALIAN -> if (mins == 0) "+${hours}h" else "+${hours}h ${mins}m"
                         }
                     } else {
                         when (language) {
@@ -251,6 +371,7 @@ fun RadarCardSection(
                             AppLanguage.PORTUGUESE -> "+${diffMin}m prev."
                             AppLanguage.RUSSIAN -> "+${diffMin} мин прогн."
                             AppLanguage.VIETNAMESE -> "+${diffMin} phút dự báo"
+                            AppLanguage.ITALIAN -> "+${diffMin}m prev."
                         }
                     }
                 }
@@ -261,42 +382,36 @@ fun RadarCardSection(
         }
     }
 
-    val cardShape = RoundedCornerShape(28.dp)
+    val cardShape = RoundedCornerShape(if (isTileMode) 32.dp else 28.dp)
     Card(
         shape = cardShape,
         colors = CardDefaults.cardColors(containerColor = cardColor),
         border = cardBorder,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
             .frostedGlassEffect(hazeState, isFrostedGlassEnabled, shape = cardShape)
-            .snowTileAccumulation(
-                isSnowing = isSnowing,
-                isDark = atmosphere.isDark,
-                shape = SnowTileShape.ROUNDED_RECT,
-                cornerRadiusDp = 28.dp,
-                seed = 105
-            )
             .clickable { onClick() }
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(18.dp)
+                .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                .padding(if (isTileMode) 16.dp else 18.dp)
         ) {
-            // 1. ヘッダー: タイトル + 時刻バッジ (アイコン類を排してすっきり整理)
+            // 1. ヘッダー: タイトル + サブタイトル + 時刻バッジ（従来デザイン統一）
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = radarTitle,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = 16.sp
+                        fontSize = 16.sp,
+                        maxLines = 1
                     )
                     val sourceLabel = when (dataSource) {
                         RadarDataSource.JMA_NOWCAST -> when (language) {
@@ -310,6 +425,7 @@ fun RadarCardSection(
                             AppLanguage.PORTUGUESE -> "JMA Nowcast de alta resolução"
                             AppLanguage.RUSSIAN -> "JMA Nowcast высокого разрешения"
                             AppLanguage.VIETNAMESE -> "JMA Nowcast độ phân giải cao"
+                            AppLanguage.ITALIAN -> "JMA Nowcast ad alta risoluzione"
                         }
                         RadarDataSource.US_NEXRAD_HRRR -> when (language) {
                             AppLanguage.JAPANESE -> "全米 NEXRAD / HRRR (実況・外挿予測・予報)"
@@ -322,6 +438,7 @@ fun RadarCardSection(
                             AppLanguage.PORTUGUESE -> "EUA NEXRAD / HRRR (Obs., Nowcast, Prev.)"
                             AppLanguage.RUSSIAN -> "США NEXRAD / HRRR (Набл., Nowcast, Прогноз)"
                             AppLanguage.VIETNAMESE -> "Mỹ NEXRAD / HRRR (Thực tế, Nowcast, Dự báo)"
+                            AppLanguage.ITALIAN -> "USA NEXRAD / HRRR (Oss., Nowcast, Prev.)"
                         }
                         RadarDataSource.RAIN_VIEWER -> when (language) {
                             AppLanguage.JAPANESE -> "世界レーダー (RainViewer)"
@@ -334,26 +451,31 @@ fun RadarCardSection(
                             AppLanguage.PORTUGUESE -> "Radar global (RainViewer)"
                             AppLanguage.RUSSIAN -> "Глобальный радар (RainViewer)"
                             AppLanguage.VIETNAMESE -> "Radar toàn cầu (RainViewer)"
+                            AppLanguage.ITALIAN -> "Radar globale (RainViewer)"
                         }
                     }
                     Text(
                         text = sourceLabel,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
-                        fontSize = 12.sp
+                        fontSize = 12.sp,
+                        maxLines = 1
                     )
                 }
 
                 if (timeLabel.isNotBlank()) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f)
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(start = 8.dp)
                     ) {
                         Text(
                             text = timeLabel,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                             fontSize = 11.sp
                         )
@@ -361,61 +483,135 @@ fun RadarCardSection(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(if (isTileMode) 10.dp else 14.dp))
 
             // 2. 地図プレビュー (ボックス)
+            // 日本・海外問わず全地域で本物の Google Maps を使用しつつ：
+            // - 2回目以降：WebP＋地理境界キャッシュを 5ms 未満で即時表示（MapView 未起動 = 0ms メインスレッドブロック）
+            // - 初回のみ：SurfaceView / OpenGL なしの超軽量 Lite Mode MapView で1回だけベース画像をキャプチャし即解放
+            // - 雨雲レイヤー＆再生アニメーション：全フレームを 100% Dispatchers.IO で正確投影＆滑らか描画
+            val fallbackBounds = remember(latitude, longitude, previewZoom, containerSize, density) {
+                if (containerSize.width > 0 && containerSize.height > 0) {
+                    RadarPreviewMath.estimateBoundsFromCamera(
+                        latitude = latitude,
+                        longitude = longitude,
+                        zoom = previewZoom,
+                        widthPx = containerSize.width,
+                        heightPx = containerSize.height,
+                        density = density.density
+                    )
+                } else null
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(190.dp)
+                    .then(if (isTileMode) Modifier.weight(1f) else Modifier.height(190.dp))
                     .clip(RoundedCornerShape(20.dp))
                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .onSizeChanged { sz ->
+                        if (sz.width > 0 && sz.height > 0 &&
+                            (kotlin.math.abs(sz.width - containerSize.width) > 24 ||
+                                kotlin.math.abs(sz.height - containerSize.height) > 24)
+                        ) {
+                            containerSize = sz
+                        }
+                    }
+                    .onGloballyPositioned { coords ->
+                        if (!isTileMode) {
+                            val bounds = coords.boundsInWindow()
+                            val visibleNow = bounds.height > 0f &&
+                                bounds.top < viewportHeightPx &&
+                                bounds.bottom > 0f
+                            if (isInViewport != visibleNow) {
+                                isInViewport = visibleNow
+                            }
+                        }
+                    }
             ) {
                 val frames = allFrames
                 val host = radarData?.host ?: "https://tilecache.rainviewer.com"
 
-                RadarMapView(
-                    latitude = latitude,
-                    longitude = longitude,
-                    radarFrames = frames,
-                    host = host,
-                    zoom = 10,
-                    isInteractive = false,
-                    isPlaying = isPlaying,
-                    currentFrameIndex = currentFrameIndex,
-                    colorScheme = RadarColorScheme.UNIVERSAL_BLUE,
-                    isDark = isAppDark,
-                    showZoomBadge = showZoomBadge,
-                    onFrameChanged = { index, timestamp ->
-                        currentFrameIndex = index
-                        currentTimestamp = timestamp
-                    },
-                    onMapClick = onClick,
-                    modifier = Modifier.fillMaxSize()
-                )
+                // キャッシュ未作成時のみ Lite Mode Google Maps でベース地図を1回キャプチャ（完了後すぐアンマウント）
+                if (cachedSnapshot == null && shouldMountLiteCapture && containerSize.width > 0 && containerSize.height > 0) {
+                    LiteGoogleMapCaptureView(
+                        latitude = latitude,
+                        longitude = longitude,
+                        zoom = previewZoom,
+                        isDark = isAppDark,
+                        containerWidthPx = containerSize.width,
+                        containerHeightPx = containerSize.height,
+                        onBoundsMeasured = { b -> liveMeasuredBounds = b },
+                        onSnapshotCaptured = { captured ->
+                            val copy = runCatching {
+                                captured.bitmap.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+                            }.getOrNull()
+                            if (copy != null) {
+                                val savedEntry = captured.copy(bitmap = copy)
+                                cachedSnapshot = savedEntry
+                                shouldMountLiteCapture = false
+                                coroutineScope.launch {
+                                    MapsWarmupManager.saveSnapshot(
+                                        context = context,
+                                        latitude = latitude,
+                                        longitude = longitude,
+                                        isDark = isAppDark,
+                                        languageCode = language.code,
+                                        widthPx = containerSize.width,
+                                        heightPx = containerSize.height,
+                                        snapshot = savedEntry
+                                    )
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
 
-                // タップで確実に全画面詳細へ遷移するためのオーバーレイ
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clickable { onClick() }
-                )
-
-                // ローディング表示
-                if (isLoading) {
+                // 本物 Google Maps スナップショット＋リアルタイム雨雲オーバーレイ＋現在地ピン＋再生ループ
+                if (cachedSnapshot != null || shouldMountLiteCapture) {
+                    GoogleMapOverlayPreviewLayer(
+                        snapshot = cachedSnapshot,
+                        fallbackBounds = liveMeasuredBounds ?: fallbackBounds,
+                        containerWidthPx = containerSize.width.coerceAtLeast(320),
+                        containerHeightPx = containerSize.height.coerceAtLeast(190),
+                        radarFrames = frames,
+                        host = host,
+                        dataSource = dataSource,
+                        isPlaying = isPlaying,
+                        currentFrameIndex = currentFrameIndex,
+                        colorScheme = RadarColorScheme.UNIVERSAL_BLUE,
+                        isDark = isAppDark,
+                        showZoomBadge = showZoomBadge,
+                        onFrameChanged = { index, timestamp ->
+                            currentFrameIndex = index
+                            currentTimestamp = timestamp
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    // 未キャッシュかつ待機中は 120Hz スピナーを回さない静的プレースホルダーを表示
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(32.dp),
-                            strokeWidth = 3.dp
+                        Icon(
+                            imageVector = Icons.Rounded.Map,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f),
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                 }
+
+                // タップで確実に全画面詳細（フル機能 Google Maps）へ遷移するためのオーバーレイ
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable { onClick() }
+                )
 
                 // 右下のデータソースクレジット (デバッグ設定・デフォルトはオフ)
                 if (showSourceBadge) {
@@ -437,6 +633,7 @@ fun RadarCardSection(
                                     AppLanguage.PORTUGUESE -> "JMA Nowcast"
                                     AppLanguage.RUSSIAN -> "JMA Nowcast"
                                     AppLanguage.VIETNAMESE -> "JMA Nowcast"
+                                    AppLanguage.ITALIAN -> "JMA Nowcast"
                                 }
                                 RadarDataSource.US_NEXRAD_HRRR -> when (language) {
                                     AppLanguage.JAPANESE -> "NEXRAD / HRRR (実況・外挿・予報)"
@@ -449,6 +646,7 @@ fun RadarCardSection(
                                     AppLanguage.PORTUGUESE -> "NEXRAD / HRRR (Obs./Prev.)"
                                     AppLanguage.RUSSIAN -> "NEXRAD / HRRR (Набл./Прогн.)"
                                     AppLanguage.VIETNAMESE -> "NEXRAD / HRRR (Thực tế/Dự báo)"
+                                    AppLanguage.ITALIAN -> "NEXRAD / HRRR (Oss./Prev.)"
                                 }
                                 RadarDataSource.RAIN_VIEWER -> "RainViewer"
                             },
@@ -461,7 +659,7 @@ fun RadarCardSection(
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(if (isTileMode) 8.dp else 10.dp))
 
             // 3. フッター操作: ミニ再生トグル & ガイド
             Row(
@@ -495,6 +693,7 @@ fun RadarCardSection(
                                         AppLanguage.PORTUGUESE -> "Pausar"
                                         AppLanguage.RUSSIAN -> "Пауза"
                                         AppLanguage.VIETNAMESE -> "Tạm dừng"
+                                        AppLanguage.ITALIAN -> "Pausa"
                                     }
                                 } else {
                                     when (language) {
@@ -508,6 +707,7 @@ fun RadarCardSection(
                                         AppLanguage.PORTUGUESE -> "Reproduzir"
                                         AppLanguage.RUSSIAN -> "Воспроизвести"
                                         AppLanguage.VIETNAMESE -> "Phát"
+                                        AppLanguage.ITALIAN -> "Riproduci"
                                     }
                                 },
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -4,6 +4,33 @@ All notable changes to **Expressive Weather** will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
+### Added
+- Added **Italian (`AppLanguage.ITALIAN`)** full localization across app UI, weather descriptions, warnings, radar, widgets, and city search, expanding total language support to **11 languages**.
+- Added **Weather & Clock home screen widget** (`4×2` / `4×1`) with diagonal minimalist design, optional location display, zero-lag OS native `<TextClock>` (using Pixel system `google-sans` on Pixel devices), and an optional **Google Sans Flex** font mode toggle in widget settings.
+- Added **tall responsive layout (`MEDIUM_TALL`)** for the Weather & Hourly widget when resized vertically (diagonal large top-left/bottom-right upper header + expanded single-row 5-hour cards in the lower half).
+- Added **Android 15+ dynamic widget picker previews** (`AppWidgetManager.setWidgetPreview`) matching actual widget layouts for all 7 home screen widgets.
+- Added **interactive Weather Chat sheet** powered by on-device Gemini Nano / local engine with strict weather-topic guardrails, multilingual localization, and Japanese Meteorological Service Act compliance.
+- Added **tablet & large-screen adaptive dashboard grid**, **yesterday temperature delta badge**, **screensaver always-show-current-location setting** (enabled by default), **Pure Black screensaver mode**, and **mouse-wheel zoom** on weather radar maps.
+
+### Changed
+- Promoted **Wind Radar**, **Air Quality (AQI) Radar**, and **Screensaver** out of Experimental Features into standard features, and removed the pre-release badge for the `v0.3.0` formal release.
+- Switched radar preview map tiles in Japan to **Google Maps** with smooth deferred initialization to eliminate cold-start jank.
+- Unified widget typography and horizontal/bottom padding across rectangular widgets, removed data-source clutter from widgets, removed `OVAL` and `PUFFY` from Material Shape widget options, and fixed text opacity in Translucent Material You style.
+- Updated 7-day forecast weekday selector across all 11 languages to use localized short weekday labels with smooth Google-style spring animations and left-aligned layout.
+- Replaced snow weather icon with crisp pure white styling and refined Wind Detail Beaufort scale bar rounded ends.
+
+### Fixed
+- Fixed overseas cities failing to render in the Weather Radar widget by adding Esri World Light Gray / CartoDB Positron basemaps and automatic out-of-coverage radar source fallback.
+- Fixed US NEXRAD/MRMS radar tile rendering artifacts and radar source switching getting stuck in non-Japan regions.
+- Fixed visibility constantly reading `20 km` and 7-day weekly wind forecast showing identical values across all days.
+- Fixed Japanese AMeDAS station temperature fallback discrepancies for distant cities and JMA warning area resolution accuracy.
+- Fixed language switching causing screen blackout, AI summary tile lag/ordering above disaster alerts, unexpected language mixing in chat, and internal prompt directives leaking into replies.
+- Fixed initial setup screen flashing briefly on subsequent launches when the app was first opened via a widget before completing onboarding.
+- Fixed overlapping welcome title text (`Добро пожаловать`) in Russian on the initial setup screen.
+- Fixed haptic feedback behavior in screensaver mode, interactive screensaver touch handling, and search bar focus dismissal when tapping outside.
+
 ## [0.2.0] - 2026-11-29 (Pre-release)
 
 ### Added

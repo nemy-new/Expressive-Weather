@@ -50,12 +50,12 @@
 Requires **Android 7.0 (API 24)** or later.
 
 <p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nemynew.expressiveweather%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnemy-new%2FExpressive-Weather%22%2C%22author%22%3A%22nemy-new%22%2C%22name%22%3A%22Expressive%20Weather%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nemynew.expressiveweather%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnemy-new%2FExpressive-Weather%22%2C%22author%22%3A%22nemy-new%22%2C%22name%22%3A%22Expressive%20Weather%22%7D">
     <img src="docs/images/badge_obtainium.png" alt="Get it on Obtainium" height="48" />
   </a>
 </p>
 
-- **Obtainium (Recommended for automatic updates)**: Tap the **Get it on Obtainium** badge above to add Expressive Weather directly to [Obtainium](https://github.com/ImranR98/Obtainium) (pre-releases enabled).
+- **Obtainium (Recommended for automatic updates)**: Tap the **Get it on Obtainium** badge above to add Expressive Weather directly to [Obtainium](https://github.com/ImranR98/Obtainium).
 - **Direct APK Download**: Download the latest `app-github-release.apk` from [**GitHub Releases**](https://github.com/nemy-new/Expressive-Weather/releases).
 
 > **Google Play Store**: Distribution on Google Play Store is also being considered for the future.
@@ -68,7 +68,7 @@ Jump directly to the section you need:
 
 | Section | Description |
 | :--- | :--- |
-| [**Features**](docs/FEATURES.md) | Material 3 Expressive UI, on-device AI summary & outfit tips, Wind/AQI/regional radars, DayDream, Rear Display, alerts, 6 widgets & 10 languages |
+| [**Features**](docs/FEATURES.md) | Material 3 Expressive UI, on-device weather summary & outfit tips, Wind/AQI/regional radars, DayDream, Rear Display, alerts, 6 widgets & 11 languages |
 | [**Build & Setup**](docs/BUILD.md) | Prerequisites, `MAPS_API_KEY` setup, debug/release Gradle commands, signing, and unit tests |
 | [**Data Sources & Attributions**](docs/DATA_SOURCES.md) | Regional routing (Japan / US / Europe / Global) and complete meteorological data provider credits |
 | [**Privacy Policy**](PRIVACY_POLICY.md) | No backend server, no ads/tracking, and optional location usage details (EN / JA) |
@@ -79,9 +79,9 @@ Jump directly to the section you need:
 
 ## Overview
 
-**Expressive Weather** combines Material 3 Expressive UI (real-time Haze frosted glass, customizable tile/button opacity, 3-mode Material You accent colors, and tilt-responsive rain/snow atmosphere effects), **on-device AI Weather Summary & Outfit Suggestions** (Android AICore / Gemini Nano), high-resolution regional weather radars (**Wind Radar**, **High-Precision AQI Radar**, Japan JMA, US NEXRAD/MRMS/HRRR, Global RainViewer), **6 home-screen widgets** (plus Samsung Cover Screen support), **Android DayDream screensaver**, **foldable & rear display mode**, official multi-region severe weather warnings (JMA Kikikuru, NOAA/NWS, European MeteoAlarm, WMO, GDACS), and **10 full languages** into a single privacy-respecting Android application.
+**Expressive Weather** combines Material 3 Expressive UI (real-time Haze frosted glass, customizable tile/button opacity, 3-mode Material You accent colors, and tilt-responsive rain/snow atmosphere effects), **on-device Weather Summary & Outfit Suggestions** (Android AICore / Gemini Nano on supported devices, summarizing provided public weather data), high-resolution regional weather radars (**Wind Radar**, **High-Precision AQI Radar**, Japan JMA, US NEXRAD/MRMS/HRRR, Global RainViewer), **6 home-screen widgets** (plus Samsung Cover Screen support), **Android DayDream screensaver**, **foldable & rear display mode**, public multi-region severe weather warnings (JMA Kikikuru, NOAA/NWS, European MeteoAlarm, WMO, GDACS), and **11 full languages** (including Italian) into a single privacy-respecting Android application.
 
-> **Disclaimer**: Expressive Weather is an **unofficial third-party open-source application** and is not affiliated with or endorsed by JMA, GSI, NOAA/NWS, MeteoAlarm, WMO, GDACS, or any government entity. In emergencies, always follow official announcements from local authorities.
+> **Disclaimer**: Expressive Weather is an **unofficial third-party open-source application** and is not affiliated with or endorsed by JMA, GSI, NOAA/NWS, MeteoAlarm, WMO, GDACS, or any government entity. This app only displays and summarizes public meteorological data; it does not conduct independent weather forecasting services or issue official warnings. In emergencies, always follow official announcements from local authorities.
 
 ---
 

@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddLocationAlt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.LocationCity
@@ -75,6 +76,8 @@ import io.github.nemynew.expressiveweather.data.localizedName
 fun TabletNavigationRail(
     onExpandClick: () -> Unit,
     onAddLocationClick: () -> Unit = onExpandClick,
+    isEditMode: Boolean = false,
+    onToggleEditMode: () -> Unit = {},
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -153,26 +156,53 @@ fun TabletNavigationRail(
                 }
             }
 
-            // 下部: 設定ボタン (⚙️)
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = buttonBgColor,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onSettingsClick
-                    )
+            // 下部: レイアウト編集ボタン (✎) + 設定ボタン (⚙️)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Rounded.Settings,
-                        contentDescription = "Settings",
-                        tint = iconColor,
-                        modifier = Modifier.size(24.dp)
-                    )
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (isEditMode) colorScheme.primaryContainer else buttonBgColor,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onToggleEditMode
+                        )
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = if (isEditMode) Icons.Rounded.Check else Icons.Rounded.DashboardCustomize,
+                            contentDescription = if (isEditMode) "Done editing layout" else "Edit layout",
+                            tint = if (isEditMode) colorScheme.onPrimaryContainer else iconColor,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = buttonBgColor,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onSettingsClick
+                        )
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = "Settings",
+                            tint = iconColor,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
             }
         }
@@ -271,6 +301,7 @@ fun TabletNavigationDrawer(
                             AppLanguage.PORTUGUESE -> "Cidades"
                             AppLanguage.RUSSIAN -> "Города"
                             AppLanguage.VIETNAMESE -> "Thành phố"
+                            AppLanguage.ITALIAN -> "Città"
                             AppLanguage.ENGLISH -> "Cities"
                         },
                         style = MaterialTheme.typography.titleLarge,
@@ -379,6 +410,7 @@ fun TabletNavigationDrawer(
                             AppLanguage.PORTUGUESE -> "Resultados"
                             AppLanguage.RUSSIAN -> "Результаты"
                             AppLanguage.VIETNAMESE -> "Kết quả tìm kiếm"
+                            AppLanguage.ITALIAN -> "Risultati"
                             AppLanguage.ENGLISH -> "Search Results"
                         },
                         style = MaterialTheme.typography.labelLarge,

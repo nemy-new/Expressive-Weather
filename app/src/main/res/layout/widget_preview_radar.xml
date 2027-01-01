@@ -46,6 +46,12 @@
         android:orientation="vertical"
         android:paddingStart="10dp">
 
+        <!-- Upper Summary Area: positioned slightly above vertical center (0.45 : 0.85 : 0.3) -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.45" />
+
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -105,32 +111,41 @@
             android:textColor="@color/widget_my_text_secondary"
             android:textSize="10.5sp" />
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            android:layout_weight="0.85" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:layout_weight="1"
             android:baselineAligned="false"
             android:gravity="bottom"
             android:orientation="horizontal">
 
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="3dp" android:layout_weight="1" android:background="@drawable/widget_preview_my_box_active" android:gravity="center" android:orientation="vertical" android:paddingVertical="3dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:layout_weight="1" android:background="@drawable/widget_preview_my_box_active" android:gravity="center" android:orientation="vertical" android:paddingVertical="5dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="@string/widget_preview_now" android:textColor="@color/widget_my_on_primary_container" android:textSize="9sp" android:textStyle="bold" />
                 <ImageView android:layout_width="15dp" android:layout_height="15dp" android:layout_marginTop="1dp" android:importantForAccessibility="no" android:src="@drawable/ic_fluent_weather_sunny_24" android:tint="@color/widget_my_on_primary_container" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="15°" android:textColor="@color/widget_my_on_primary_container" android:textSize="11sp" android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="3dp" android:layout_weight="1" android:background="@drawable/widget_preview_my_box_idle" android:gravity="center" android:orientation="vertical" android:paddingVertical="3dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="3dp" android:layout_weight="1" android:background="@drawable/widget_preview_my_box_idle" android:gravity="center" android:orientation="vertical" android:paddingVertical="5dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="18:00" android:textColor="@color/widget_my_text_secondary" android:textSize="9sp" />
                 <ImageView android:layout_width="15dp" android:layout_height="15dp" android:layout_marginTop="1dp" android:importantForAccessibility="no" android:src="@drawable/ic_fluent_weather_rain_24" android:tint="@color/widget_my_accent" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="14°" android:textColor="@color/widget_my_text_primary" android:textSize="11sp" android:textStyle="bold" />
             </LinearLayout>
 
-            <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/widget_preview_my_box_idle" android:gravity="center" android:orientation="vertical" android:paddingVertical="3dp">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@drawable/widget_preview_my_box_idle" android:gravity="center" android:orientation="vertical" android:paddingVertical="5dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="19:00" android:textColor="@color/widget_my_text_secondary" android:textSize="9sp" />
                 <ImageView android:layout_width="15dp" android:layout_height="15dp" android:layout_marginTop="1dp" android:importantForAccessibility="no" android:src="@drawable/ic_fluent_weather_cloudy_24" android:tint="@color/widget_my_accent" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/google_sans_flex" android:text="13°" android:textColor="@color/widget_my_text_primary" android:textSize="11sp" android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="0.3" />
     </LinearLayout>
 </LinearLayout>

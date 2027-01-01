@@ -89,9 +89,8 @@ fun KikikuruWarningBanner(
         if (overallLevel == AlertLevel.LEVEL_1) {
             val primaryDetail = info.targetDisasterPrimary?.let { info.getDetailFor(it) } ?: info.getDetailFor(DisasterType.HEAVY_RAIN)
             Surface(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp)),
+                modifier = modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(28.dp),
                 color = Color(0xFFE1F5FE).copy(alpha = 0.92f),
                 tonalElevation = 2.dp
             ) {
@@ -119,17 +118,19 @@ fun KikikuruWarningBanner(
         return
     }
 
-    // 4大キキクル (大雨・土砂・浸水・洪水) の初期選択
+    // 4大キキクル (大雨・土砂・浸水・洪水) + 暴風・強風（存在時）の初期選択
     // 最も警戒レベルが高い災害種別、または primaryType を初期選択
-    val initialType = remember(info.municipalityCode, overallLevel) {
+    val initialType = remember(info.municipalityCode, overallLevel, info.targetDisasterPrimary) {
         info.targetDisasterPrimary ?: info.allDisasterDetails.maxByOrNull { it.alertLevel.level }?.disasterType ?: DisasterType.HEAVY_RAIN
     }
-    var selectedType by remember(info.municipalityCode, overallLevel) {
+    var selectedType by remember(info.municipalityCode, overallLevel, info.targetDisasterPrimary) {
         mutableStateOf(initialType)
     }
 
     val selectedDetail = info.getDetailFor(selectedType)
     val currentLevel = selectedDetail.alertLevel
+    val isTileDerivedRisk = info.isFromKikikuruTileRisk || selectedDetail.isFromKikikuruTileRisk
+    val isTileOnlyNoOfficialWarnings = isTileDerivedRisk && info.activeWarnings.isEmpty()
 
     // レベルに応じたカードカラー設定 (KikikuruAlertCardと同一)
     val alertColors = WeatherAlertColors.forKikikuruLevel(currentLevel)
@@ -149,9 +150,9 @@ fun KikikuruWarningBanner(
     )
 
     val borderModifier = if (currentLevel == AlertLevel.LEVEL_5) {
-        Modifier.border(2.5.dp, Color(0xFFFFD700).copy(alpha = borderAlpha), RoundedCornerShape(20.dp))
+        Modifier.border(2.5.dp, Color(0xFFFFD700).copy(alpha = borderAlpha), RoundedCornerShape(28.dp))
     } else if (currentLevel == AlertLevel.LEVEL_4) {
-        Modifier.border(2.dp, Color.White.copy(alpha = borderAlpha), RoundedCornerShape(20.dp))
+        Modifier.border(2.dp, Color.White.copy(alpha = borderAlpha), RoundedCornerShape(28.dp))
     } else {
         Modifier
     }
@@ -160,7 +161,7 @@ fun KikikuruWarningBanner(
         modifier = modifier
             .fillMaxWidth()
             .then(borderModifier),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
             containerColor = cardBgColor,
             contentColor = contentColor
@@ -174,14 +175,20 @@ fun KikikuruWarningBanner(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // ==========================================
-            // 1. キキクル種別セレクタータブ [大雨] [土砂] [浸水] [洪水]
+            // 1. キキクル種別セレクタータブ [大雨] [土砂] [浸水] [洪水] (+ [暴風])
             // ==========================================
-            val kikiTypes = listOf(
-                DisasterType.HEAVY_RAIN,
-                DisasterType.LANDSLIDE,
-                DisasterType.INUNDATION,
-                DisasterType.FLOOD
-            )
+            val hasStormWindDetail = info.disasterDetails.any {
+                it.disasterType == DisasterType.STORM_WIND && it.alertLevel.level >= 2
+            } || info.disasterFlags.stormWind
+            val kikiTypes = buildList {
+                add(DisasterType.HEAVY_RAIN)
+                add(DisasterType.LANDSLIDE)
+                add(DisasterType.INUNDATION)
+                add(DisasterType.FLOOD)
+                if (hasStormWindDetail) {
+                    add(DisasterType.STORM_WIND)
+                }
+            }
 
             Row(
                 modifier = Modifier
@@ -327,6 +334,34 @@ fun KikikuruWarningBanner(
                         }
                     }
 
+                    if (isTileDerivedRisk) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = contentColor.copy(alpha = 0.14f),
+                            contentColor = contentColor
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Info,
+                                    contentDescription = null,
+                                    tint = contentColor,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                Text(
+                                    text = getKikikuruTileReferenceBadge(language),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = contentColor
+                                )
+                            }
+                        }
+                    }
+
                     Spacer(modifier = Modifier.height(4.dp))
 
                     // 本文: 気象庁JSON見出し文 (headlineText) + 住民等の行動アドバイス (actionAdvice)
@@ -345,6 +380,17 @@ fun KikikuruWarningBanner(
                         lineHeight = 18.5.sp,
                         color = contentColor
                     )
+
+                    if (isTileOnlyNoOfficialWarnings) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = getKikikuruTileOfficialPriorityNotice(language),
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            lineHeight = 16.sp,
+                            color = contentColor.copy(alpha = 0.92f)
+                        )
+                    }
 
                     // 発表警報・注意報チップ一覧 (あれば小さく表示)
                     val warningsToShow = if (selectedDetail.activeWarnings.isNotEmpty()) {

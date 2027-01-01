@@ -191,4 +191,51 @@ class ExpressiveHapticsTest {
             )
         )
     }
+
+    @Test
+    fun mergedLegacyOnOffPattern_mergesContinuousPulsesAndEnforcesErmSpinUpFloor() {
+        // #37: DRAG_PICKUP のような連続非ゼロ振幅波形は単一 ON パルスへ統合され、28ms 以上のスピンアップ時間を確保すること
+        val dragSpec = ExpressiveHapticProfiles.buildWaveformSpec(
+            ExpressiveHapticPattern.DRAG_PICKUP,
+            HapticIntensity.STANDARD,
+            HapticDeviceProfile.LEGACY_TIMED_ERM
+        )
+        val mergedDrag = ExpressiveHapticProfiles.toMergedLegacyOnOffPattern(dragSpec, HapticIntensity.STANDARD)
+        assertEquals(2, mergedDrag.size) // [0L, mergedOnMs]
+        assertEquals(0L, mergedDrag[0])
+        assertTrue("ERM spin-up floor violated: ${mergedDrag[1]}", mergedDrag[1] >= 28L)
+
+        // WEATHER_WIND_GUST（5連続非ゼロ振幅）も誤分割されず単一連続パルスになること
+        val windSpec = ExpressiveHapticProfiles.buildWaveformSpec(
+            ExpressiveHapticPattern.WEATHER_WIND_GUST,
+            HapticIntensity.STANDARD,
+            HapticDeviceProfile.LEGACY_TIMED_ERM
+        )
+        val mergedWind = ExpressiveHapticProfiles.toMergedLegacyOnOffPattern(windSpec, HapticIntensity.STANDARD)
+        assertEquals(2, mergedWind.size)
+        assertTrue(mergedWind[1] >= 100L)
+
+        // SOFT_TAP のような短い単発パルスも ERM では最低 28ms を確保
+        val tapSpec = ExpressiveHapticProfiles.buildWaveformSpec(
+            ExpressiveHapticPattern.SOFT_TAP,
+            HapticIntensity.STANDARD,
+            HapticDeviceProfile.LEGACY_TIMED_ERM
+        )
+        val mergedTap = ExpressiveHapticProfiles.toMergedLegacyOnOffPattern(tapSpec, HapticIntensity.STANDARD)
+        assertEquals(2, mergedTap.size)
+        assertTrue("SOFT_TAP ERM pulse too short: ${mergedTap[1]}", mergedTap[1] >= 28L)
+
+        // 0振幅の休みを含むパターン（EXPRESSIVE_BOUNCE）は [0, ON, OFF, ON] を維持
+        val bounceSpec = ExpressiveHapticProfiles.buildWaveformSpec(
+            ExpressiveHapticPattern.EXPRESSIVE_BOUNCE,
+            HapticIntensity.STANDARD,
+            HapticDeviceProfile.LEGACY_TIMED_ERM
+        )
+        val mergedBounce = ExpressiveHapticProfiles.toMergedLegacyOnOffPattern(bounceSpec, HapticIntensity.STANDARD)
+        assertEquals(4, mergedBounce.size)
+        assertEquals(0L, mergedBounce[0])
+        assertTrue(mergedBounce[1] >= 28L)
+        assertTrue(mergedBounce[2] >= 12L)
+        assertTrue(mergedBounce[3] >= 28L)
+    }
 }

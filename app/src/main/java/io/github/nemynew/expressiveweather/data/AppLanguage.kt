@@ -12,7 +12,8 @@ enum class AppLanguage(val code: String, val displayName: String) {
     FRENCH("fr", "Français"),
     PORTUGUESE("pt", "Português"),
     RUSSIAN("ru", "Русский"),
-    VIETNAMESE("vi", "Tiếng Việt");
+    VIETNAMESE("vi", "Tiếng Việt"),
+    ITALIAN("it", "Italiano");
 
     val strings: AppStrings
         get() = when (this) {
@@ -26,6 +27,7 @@ enum class AppLanguage(val code: String, val displayName: String) {
             PORTUGUESE -> PortugueseStrings
             RUSSIAN -> RussianStrings
             VIETNAMESE -> VietnameseStrings
+            ITALIAN -> ItalianStrings
         }
 
     val locale: java.util.Locale
@@ -40,6 +42,7 @@ enum class AppLanguage(val code: String, val displayName: String) {
             PORTUGUESE -> java.util.Locale.forLanguageTag("pt-BR")
             RUSSIAN -> java.util.Locale.forLanguageTag("ru-RU")
             VIETNAMESE -> java.util.Locale.forLanguageTag("vi-VN")
+            ITALIAN -> java.util.Locale.ITALY
         }
 
     val composeLocale: androidx.compose.ui.text.intl.Locale
@@ -68,7 +71,8 @@ enum class AppLanguage(val code: String, val displayName: String) {
                 (code.startsWith("fr", ignoreCase = true) && it == FRENCH) ||
                 (code.startsWith("pt", ignoreCase = true) && it == PORTUGUESE) ||
                 (code.startsWith("ru", ignoreCase = true) && it == RUSSIAN) ||
-                (code.startsWith("vi", ignoreCase = true) && it == VIETNAMESE)
+                (code.startsWith("vi", ignoreCase = true) && it == VIETNAMESE) ||
+                (code.startsWith("it", ignoreCase = true) && it == ITALIAN)
             } ?: JAPANESE
         }
     }
@@ -442,9 +446,10 @@ val JapaneseStrings = AppStrings(
         when {
             temp >= 26 -> "半袖で涼しく過ごせます。通気性の良い服装を推奨"
             temp >= 20 -> "長袖シャツやカットソーが最適。羽織るものがあると安心"
-            temp >= 15 -> "セーターやカーディガン、薄手の上着がおすすめ"
-            temp >= 10 -> "ジャケットやトレンチコートなどの上着が必要です"
-            else -> "冬物コートやマフラーでしっかり防寒対策を"
+            temp >= 16 -> "厚手のニットやパーカーに、風を通さない上着を羽織ると安心"
+            temp >= 11 -> "冬物コートや中綿ジャケット、セーター＋暖かいインナーでしっかり保温を"
+            temp >= 6 -> "ダウンジャケットや厚手の冬コートに、保温インナー・マフラー・手袋があると安心"
+            else -> "厚手ダウン＋ヒートテック等の保温インナー＋厚手ニットに、マフラー・手袋・ニット帽で万全の防寒を"
         }
     },
     umbrellaAdviceTitle = "傘指数",
@@ -698,9 +703,10 @@ val EnglishStrings = AppStrings(
         when {
             temp >= 26 -> "Short sleeves recommended. Wear light, breathable clothing"
             temp >= 20 -> "Long-sleeve shirt or light top is ideal. Keep a layer handy"
-            temp >= 15 -> "Sweater, cardigan, or a light jacket recommended"
-            temp >= 10 -> "A jacket or trench coat is needed for comfort"
-            else -> "Heavy coat, scarf, and warm layers strongly advised"
+            temp >= 16 -> "Thick sweater or hoodie paired with a warm windproof jacket recommended"
+            temp >= 11 -> "Winter coat or padded jacket over a knit sweater and warm base layer advised"
+            temp >= 6 -> "Down jacket or heavy winter coat with thermal innerwear, scarf, and gloves"
+            else -> "Bundle up heavily: thick down parka, thermal layers, heavy knit, scarf, gloves, and hat"
         }
     },
     umbrellaAdviceTitle = "Umbrella Index",
@@ -954,9 +960,10 @@ val SimplifiedChineseStrings = AppStrings(
         when {
             temp >= 26 -> "短袖、轻薄衣物，注意透气排汗"
             temp >= 20 -> "长袖衬衫、T恤搭配薄开衫"
-            temp >= 15 -> "建议穿针织衫、薄夹克或风衣"
-            temp >= 10 -> "建议穿大衣、夹克并适度添衣"
-            else -> "羽绒服、厚棉衣，做好防寒保暖"
+            temp >= 16 -> "建议穿厚针织衫或卫衣，外搭防风保暖夹克"
+            temp >= 11 -> "建议穿冬款大衣或棉服，内搭毛衣与保暖打底"
+            temp >= 6 -> "建议穿羽绒服或厚大衣，搭配保暖内衣、围巾和手套"
+            else -> "严寒天气，请穿加厚羽绒服、保暖内衣、厚毛衣，并戴好围巾、手套和帽子"
         }
     },
     umbrellaAdviceTitle = "雨伞指数",
@@ -1210,9 +1217,10 @@ val TraditionalChineseStrings = AppStrings(
         when {
             temp >= 26 -> "短袖、透氣清涼衣物"
             temp >= 20 -> "長袖襯衫、薄長袖配薄外套"
-            temp >= 15 -> "建議穿著毛衣、薄夾克或風衣"
-            temp >= 10 -> "建議搭配大衣、外套並適度保暖"
-            else -> "羽絨外套、厚大衣，做好禦寒保暖"
+            temp >= 16 -> "建議穿著厚針織衫或刷毛上衣，外搭防風保暖外套"
+            temp >= 11 -> "建議穿冬款大衣或鋪棉外套，內搭毛衣與發熱衣"
+            temp >= 6 -> "建議穿羽絨外套或厚大衣，搭配發熱衣、圍巾與手套"
+            else -> "天氣嚴寒，請穿加厚羽絨衣、發熱衣、厚毛衣，並配戴圍巾、手套與毛帽"
         }
     },
     umbrellaAdviceTitle = "雨傘指數",
@@ -1466,9 +1474,10 @@ val KoreanStrings = AppStrings(
         when {
             temp >= 26 -> "반팔이 시원합니다. 통풍이 잘되는 가벼운 옷을 권장합니다"
             temp >= 20 -> "긴팔 셔츠나 얇은 상의가 적당합니다. 가벼운 겉옷을 챙기면 좋아요"
-            temp >= 15 -> "니트, 가디건 또는 얇은 재킷을 추천합니다"
-            temp >= 10 -> "재킷이나 트렌치코트 등 겉옷이 필요합니다"
-            else -> "겨울 코트와 목도리 등으로 따뜻하게 보온하세요"
+            temp >= 16 -> "도톰한 니트나 후드에 바람을 막아주는 따뜻한 겉옷을 챙기세요"
+            temp >= 11 -> "겨울 코트나 경량 패딩에 니트·따뜻한 이너웨어를 겹쳐 입으세요"
+            temp >= 6 -> "두꺼운 패딩이나 겨울 코트에 발열 내의·목도리·장갑을 추천합니다"
+            else -> "롱패딩·발열 내의·두꺼운 니트에 목도리, 장갑, 털모자까지 철저히 방한하세요"
         }
     },
     umbrellaAdviceTitle = "우산 지수",
@@ -1722,9 +1731,10 @@ val SpanishStrings = AppStrings(
         when {
             temp >= 26 -> "Manga corta recomendada. Usa ropa ligera y transpirable"
             temp >= 20 -> "Camisa de manga larga o prenda ligera. Lleva algo por si refresca"
-            temp >= 15 -> "Se recomienda jersey, cárdigan o chaqueta ligera"
-            temp >= 10 -> "Necesitarás chaqueta o gabardina para ir cómodo"
-            else -> "Abrigo grueso, bufanda y capas cálidas muy recomendables"
+            temp >= 16 -> "Jersey grueso o sudadera con una chaqueta cálida cortavientos"
+            temp >= 11 -> "Abrigo de invierno o chaqueta acolchada sobre suéter y capa térmica"
+            temp >= 6 -> "Plumífero o abrigo grueso con ropa térmica, bufanda y guantes"
+            else -> "Frío intenso: parka de plumas gruesa, capas térmicas, jersey pesado, bufanda, guantes y gorro"
         }
     },
     umbrellaAdviceTitle = "Paraguas",
@@ -1978,9 +1988,10 @@ val FrenchStrings = AppStrings(
         when {
             temp >= 26 -> "Manches courtes recommandées. Privilégiez des vêtements légers"
             temp >= 20 -> "Chemise ou haut léger idéal. Gardez une petite veste à portée"
-            temp >= 15 -> "Pull, gilet ou veste légère recommandé"
-            temp >= 10 -> "Une veste ou un imperméable est conseillé"
-            else -> "Manteau chaud, écharpe et couches épaisses fortement conseillés"
+            temp >= 16 -> "Pull épais ou sweat avec une veste chaude coupe-vent"
+            temp >= 11 -> "Manteau d'hiver ou doudoune légère sur pull et sous-vêtement chaud"
+            temp >= 6 -> "Doudoune ou manteau épais avec couches thermiques, écharpe et gants"
+            else -> "Grand froid : grosse doudoune, sous-vêtements thermiques, gros pull, écharpe, gants et bonnet"
         }
     },
     umbrellaAdviceTitle = "Parapluie",
@@ -2234,9 +2245,10 @@ val PortugueseStrings = AppStrings(
         when {
             temp >= 26 -> "Roupas leves e frescas recomendadas para o calor"
             temp >= 20 -> "Camisa de manga longa ou blusa leve. Leve um agasalho fino"
-            temp >= 15 -> "Suéter, cardigã ou jaqueta leve recomendados"
-            temp >= 10 -> "Uma jaqueta ou casaco é necessário para ficar confortável"
-            else -> "Casaco pesado, cachecol e camadas quentes muito recomendados"
+            temp >= 16 -> "Suéter grosso ou moletom com uma jaqueta quente corta-vento"
+            temp >= 11 -> "Casaco de inverno ou jaqueta acolchoada sobre malha e camada térmica"
+            temp >= 6 -> "Casaco de plumas ou inverno pesado com roupa térmica, cachecol e luvas"
+            else -> "Frio intenso: parka pesada, camadas térmicas, suéter grosso, cachecol, luvas e gorro"
         }
     },
     umbrellaAdviceTitle = "Guarda-chuva",
@@ -2490,9 +2502,10 @@ val RussianStrings = AppStrings(
         when {
             temp >= 26 -> "В жару подойдёт лёгкая дышащая одежда"
             temp >= 20 -> "Рубашка с длинным рукавом или лёгкая кофта; прихватите накидку"
-            temp >= 15 -> "Подойдёт свитер, кардиган или лёгкая куртка"
-            temp >= 10 -> "Для комфорта понадобится куртка или пальто"
-            else -> "Рекомендуется тёплое пальто, шарф и многослойная одежда"
+            temp >= 16 -> "Плотный свитер или толстовка с тёплой ветрозащитной курткой"
+            temp >= 11 -> "Зимнее пальто или утеплённая куртка поверх свитера и тёплого нижнего слоя"
+            temp >= 6 -> "Пуховик или тёплое пальто с термобельём, шарфом и перчатками"
+            else -> "Сильный холод: толстый пуховик, термобельё, плотный свитер, шарф, перчатки и шапка"
         }
     },
     umbrellaAdviceTitle = "Зонт",
@@ -2746,9 +2759,10 @@ val VietnameseStrings = AppStrings(
         when {
             temp >= 26 -> "Trời nóng, nên mặc quần áo nhẹ và thoáng mát"
             temp >= 20 -> "Áo dài tay mỏng hoặc áo sơ mi; có thể mang theo áo khoác nhẹ"
-            temp >= 15 -> "Phù hợp với áo len mỏng, áo cardigan hoặc áo khoác nhẹ"
-            temp >= 10 -> "Nên mặc áo khoác dày hoặc áo măng tô để giữ ấm"
-            else -> "Trời rất lạnh, nên mặc nhiều lớp, áo khoác ấm và khăn choàng"
+            temp >= 16 -> "Nên mặc áo len dày hoặc áo nỉ kèm áo khoác ấm chắn gió"
+            temp >= 11 -> "Mặc áo khoác mùa đông hoặc áo phao nhẹ cùng áo len và áo giữ nhiệt"
+            temp >= 6 -> "Cần áo phao dày hoặc áo măng tô mùa đông, đồ giữ nhiệt, khăn quàng và găng tay"
+            else -> "Trời rất rét: áo phao siêu dày, đồ giữ nhiệt, áo len dày, khăn quàng, găng tay và mũ len"
         }
     },
     umbrellaAdviceTitle = "Ô / Dù",
@@ -2863,6 +2877,263 @@ val VietnameseStrings = AppStrings(
     retry = "Thử lại"
 )
 
+val ItalianStrings = AppStrings(
+    appName = "Expressive Weather",
+    selectLocation = "Seleziona località",
+    currentLocation = "Posizione attuale",
+    currentLocationWithCity = { city -> "Posizione attuale ($city)" },
+    savedLocations = "Località salvate",
+    savedCities = "Città salvate",
+    addLocation = "Aggiungi località",
+    currentlyViewing = "Visualizzazione attuale",
+    noSavedLocations = "Nessuna località salvata",
+    recentSearches = "Ricerche recenti",
+    searchCityPlaceholder = "Cerca una città...",
+    searchingCities = "Ricerca città in corso...",
+    noCitiesFound = "Nessuna città trovata",
+    close = "Chiudi",
+    cancel = "Annulla",
+    removeSaved = "Rimuovi",
+    selected = "Selezionata",
+
+    feelsLike = { temp -> "Percepita $temp°" },
+    high = { temp -> "Max $temp°" },
+    low = { temp -> "Min $temp°" },
+    updated = { time -> "Aggiornato: $time" },
+    justNow = "Poco fa",
+    minutesAgo = { mins -> "$mins min fa" },
+    hoursAgo = { hours -> if (hours == 1) "1 ora fa" else "$hours ore fa" },
+    daysAgo = { days -> if (days == 1) "1 giorno fa" else "$days giorni fa" },
+    cachedDataBadge = { relative -> "Cache: $relative" },
+    weatherDataSource = "Dati meteo: Open-Meteo",
+    lastUpdatedRelative = { time, relative -> "Aggiornato: $time ($relative)" },
+    cachedDataRelative = { time, relative -> "Cache: $time ($relative)" },
+    pullToRefreshHint = "Tocca per aggiornare",
+    hourlyForecast = "Previsioni orarie",
+    tapForDetails = "Tocca per dettagli",
+    now = "Ora",
+    sevenDayForecast = "Previsioni 7 giorni",
+    today = "Oggi",
+    tomorrow = "Domani",
+
+    wind = "Vento",
+    uvIndex = "Indice UV",
+    airQuality = "Qualità dell'aria",
+    humidity = "Umidità",
+    sun = "Sole",
+    moonPhase = "Fasi lunari",
+    pressure = "Pressione",
+    visibility = "Visibilità",
+    precipitation = "Precipitazioni",
+    dailyPrecipitationSum = "Precipitazioni giornaliere",
+    todayTotalPrecip = "Totale 24 ore",
+    feelsLikeCard = "Percepita",
+
+    windGusts = { gusts -> String.format(java.util.Locale.US, "Raffiche: %.1f km/h", gusts) },
+    uvDailyMax = { max -> "UV max oggi: $max" },
+    uvAdvice = "Protezione solare consigliata",
+    uvLevelLow = "Basso",
+    uvLevelModerate = "Moderato",
+    uvLevelHigh = "Alto",
+    uvLevelVeryHigh = "Molto alto",
+    uvLevelExtreme = "Estremo",
+
+    aqiLevelGood = "Buona",
+    aqiLevelModerate = "Moderata",
+    aqiLevelSensitive = "Soggetti sensibili",
+    aqiLevelUnhealthy = "Scarsa",
+    aqiLevelHazardous = "Pericolosa",
+
+    humidityDry = "Secco",
+    humidityComfortable = "Confortevole",
+    humidityHumid = "Umido",
+    dewPoint = { dp -> "Punto di rugiada $dp°C" },
+
+    sunrise = "Alba",
+    sunset = "Tramonto",
+    daylightDuration = { duration -> "Ore di luce $duration" },
+
+    pressureLow = "Bassa",
+    pressureNormal = "Normale",
+    pressureHigh = "Alta",
+
+    visibilityClear = "Limpida",
+    visibilityGood = "Buona",
+    visibilityMisty = "Foschia",
+    visibilityFoggy = "Nebbia",
+    visibilityExcellent = "Visibilità ottima",
+    visibilityModerate = "Visibilità moderata",
+    visibilityPoor = "Visibilità scarsa",
+
+    maxPrecipChance = { prob -> "Prob. max $prob%" },
+    noPrecipitation = "Nessuna precipitazione",
+    rainPrecip = "Pioggia",
+    snowPrecip = "Neve",
+
+    tempDiff = { diff -> if (diff >= 0) "+$diff° rispetto alla reale" else "$diff° rispetto alla reale" },
+    tempSame = "Uguale alla temperatura reale",
+    feelsHot = "Caldo",
+    feelsWarm = "Tiepido",
+    feelsComfortable = "Confortevole",
+    feelsCool = "Fresco",
+    feelsCold = "Freddo",
+    feelsChilly = "Frizzante",
+
+    windDetailsTitle = "Dettagli vento",
+    windSpeedAndDirection = "Velocità e direzione",
+    windDirectionLabel = "Direzione",
+    windSpeedLabel = "Vento medio",
+    windGustsLabel = "Raffiche massime",
+    windGustsMultiplier = { mult -> "%.1fx vento medio".format(java.util.Locale.ITALY, mult) },
+    hourlyWindTitle = "Vento nelle prossime 24 ore",
+    dailyWindTitle = "Previsioni vento 7 giorni",
+    beaufortScaleTitle = "Scala Beaufort",
+    beaufortScaleLevel = { lvl -> "Forza $lvl" },
+    lifeInsightsTitle = "Impatto quotidiano",
+    laundryTitle = "Bucato",
+    umbrellaTitle = "Ombrello",
+    cyclingTitle = "Ciclismo",
+    outdoorTitle = "All'aperto",
+    peakWindNotice = { time, spd -> "Raffiche fino a %.1f km/h previste intorno alle $time".format(java.util.Locale.ITALY, spd) },
+    dominantWind = "Vento prevalente",
+    maxWind = "Vento max",
+    maxGusts = "Raffiche max",
+
+    todayWeatherTitle = "Meteo di oggi",
+    todayOverview = "Panoramica della giornata",
+    interactive24hChartTitle = "Andamento orario",
+    interactive24hChartSubtitle = "Tocca o scorri per i dettagli",
+    touchScrubberGuide = "Tocca o trascina sul grafico per vedere i valori ora per ora",
+    precipitationAndProbability = "Precipitazioni e probabilità",
+    daypartsTitle = "Fasce della giornata",
+    morningTitle = "Mattina (6:00 - 12:00)",
+    afternoonTitle = "Pomeriggio (12:00 - 18:00)",
+    eveningTitle = "Sera (18:00 - 24:00)",
+    overnightTitle = "Notte (0:00 - 6:00)",
+    lifestyleAdvisorTitle = "Consigli quotidiani",
+    clothingTitle = "Abbigliamento",
+    clothingTip = { temp ->
+        when {
+            temp >= 26 -> "Clima caldo: consigliati abiti leggeri e traspiranti"
+            temp >= 20 -> "Maglia a maniche lunghe o camicia leggera; utile uno strato leggero"
+            temp >= 16 -> "Maglione spesso o felpa abbinati a una giacca calda antivento"
+            temp >= 11 -> "Cappotto invernale o piumino leggero sopra maglione e strato termico"
+            temp >= 6 -> "Piumino o cappotto pesante con maglia termica, sciarpa e guanti"
+            else -> "Freddo intenso: piumino molto pesante, strati termici, maglione grosso, sciarpa, guanti e berretto"
+        }
+    },
+    umbrellaAdviceTitle = "Ombrello",
+    umbrellaTip = { prob, mm ->
+        when {
+            prob >= 60 || mm >= 2.0 -> "Porta con te un ombrello robusto o un impermeabile oggi"
+            prob >= 30 || mm > 0.0 -> "Meglio tenere un ombrello pieghevole in borsa per sicurezza"
+            else -> "Non serve l'ombrello oggi. Buona giornata!"
+        }
+    },
+    laundryAdviceTitle = "Bucato",
+    laundryTip = { humidity, rainProb ->
+        when {
+            rainProb >= 40 -> "Possibile pioggia: consigliato stendere al coperto"
+            humidity <= 50 -> "Asciugatura rapida! Giornata ideale anche per i capi pesanti"
+            humidity <= 70 -> "Puoi stendere all'aperto, ma controlla eventuali cambiamenti nel pomeriggio"
+            else -> "Umidità elevata: consigliato stendere in casa o usare l'asciugatrice"
+        }
+    },
+    uvAdviceTitle = "Protezione UV",
+    uvTip = { uv ->
+        when {
+            uv >= 8 -> "Raggi UV molto intensi! Indispensabili crema solare, occhiali da sole e cappello"
+            uv >= 6 -> "Raggi UV alti. Cerca l'ombra nelle ore centrali e applica la protezione solare"
+            uv >= 3 -> "Raggi UV moderati. Consigliata protezione solare per esposizioni prolungate"
+            else -> "Indice UV basso. Non sono necessarie precauzioni particolari"
+        }
+    },
+    ventilationAdviceTitle = "Aerazione e comfort",
+    ventilationTip = { humidity, aqi ->
+        when {
+            aqi > 100 -> "Qualità dell'aria scarsa. Arieggia gli ambienti solo per brevi periodi"
+            humidity in 40..60 -> "Aria fresca e confortevole! Momento ideale per aprire le finestre"
+            humidity > 70 -> "Umidità esterna elevata. Utile un deumidificatore dopo aver arieggiato"
+            else -> "Aria un po' secca. Valuta di usare un umidificatore in casa"
+        }
+    },
+    detailedMetricsTitle = "Parametri dettagliati",
+    dewPointLabel = "Punto di rugiada",
+    sunScheduleTitle = "Sole",
+    sunRemaining = { remain -> "$remain al tramonto" },
+    daylightLabel = "Durata del giorno",
+
+    settingsTitle = "Impostazioni",
+    settingsSubtitle = "Personalizza visualizzazione e sistema",
+    tempUnitTitle = "Unità di temperatura",
+    tempUnitSubtitle = { symbol, isC -> "Attuale: $symbol (${if (isC) "Celsius" else "Fahrenheit"})" },
+    windSpeedUnitTitle = "Unità velocità vento",
+    windSpeedUnitSubtitle = { unit -> "Attuale: $unit" },
+    windSpeedMatchLanguage = "Segui la lingua",
+    refreshTitle = "Aggiorna dati meteo",
+    refreshSubtitle = { isRef -> if (isRef) "Scaricamento dati più recenti..." else "Sincronizza osservazioni e previsioni attuali" },
+    resetLocationTitle = "Torna alla posizione attuale",
+    resetLocationSubtitle = "Usa il GPS o la città predefinita",
+    languageTitle = "Lingua",
+    languageSubtitle = "Cambia la lingua dell'app",
+    changeLanguageTitle = "Cambia lingua",
+    currentLanguageSection = "Lingua attuale",
+    availableLanguagesSection = "Lingue disponibili",
+    weatherThemeTitle = "Tema adattivo meteo",
+    weatherThemeSubtitle = { enabled -> if (enabled) "I colori dell'app si adattano al meteo attuale" else "Usa i colori di sistema" },
+    themePresetTitle = "Colori e tema",
+    themePresetSubtitle = { name, isAdaptive -> if (isAdaptive) "Adattivo in base al meteo ($name)" else "Fisso: $name" },
+    themePresetDialogTitle = "Scegli colore tema",
+    themePresetDialogSubtitle = "Scegli un colore fisso o la modalità adattiva meteo",
+    appearanceTitle = "Aspetto",
+    appearanceSubtitle = "Colori, effetto vetro e visualizzazione",
+    generalSettingsTitle = "Generali",
+    generalSettingsSubtitle = "Lingua e unità di misura (temperatura e vento)",
+    dataSourcesTitle = "Fonti dati",
+    dataSourcesSubtitle = "Fornitori meteo e fonti aggiuntive",
+    dataSourcesSectionTitle = "Fornitori di dati meteo",
+    dataAndSyncTitle = "Dati e sincronizzazione",
+    aboutTitle = "Informazioni sull'app",
+    syncNowTitle = "Sincronizza ora",
+    syncNowSubtitle = "Scarica subito le ultime osservazioni e previsioni",
+    clearCacheConfirmMessage = "I dati meteo in cache verranno eliminati e scaricati nuovamente al prossimo aggiornamento.",
+    dataSourcesOpenMeteoDesc = "Agenzia Meteorologica Giapponese (JMA) e Open-Meteo\nIn Giappone usa direttamente i dati ufficiali JMA (stazioni AMeDAS e previsioni). Nel resto del mondo usa le API globali Open-Meteo.",
+    dataSourcesFutureNotice = "Usa automaticamente JMA in Giappone e Open-Meteo per il resto del mondo.",
+    sourceActiveBadge = "Attivo",
+    sourceComingSoonBadge = "In arrivo",
+    sourceJmaTitle = "Agenzia Meteorologica Giapponese (JMA)",
+    sourceJmaDesc = "Radar precipitazioni ad alta risoluzione e modello numerico MSM in Giappone.",
+    sourceEcmwfTitle = "ECMWF (Centro Europeo Previsioni Meteo)",
+    sourceEcmwfDesc = "Modello numerico globale a medio termine di riferimento (IFS).",
+    sourceNoaaTitle = "NOAA GFS (Global Forecast System)",
+    sourceNoaaDesc = "Modello meteorologico globale gestito dal National Weather Service statunitense.",
+    appVersionTitle = "Versione",
+    appVersionValue = "1.0 (Expressive Edition)",
+    debugSettingsTitle = "Impostazioni debug",
+    debugSettingsSubtitle = "Simulazione atmosferica e gestione cache",
+    debugSimulationTitle = "Simulazione atmosferica",
+    debugSimulationSubtitle = "Prova sfondi dinamici, nuvole, pioggia, temporali, neve e nebbia",
+    backgroundPreviewTitle = "Simulazione atmosferica",
+    backgroundPreviewSubtitle = "Prova sfondi dinamici, nuvole, pioggia, temporali, neve e nebbia",
+    debugResetPreview = "Ripristina meteo reale",
+    clearCacheTitle = "Svuota cache",
+    clearCacheSubtitle = "Elimina i dati meteo salvati e il database locale",
+    clearCacheSuccess = "Cache svuotata correttamente",
+    forceRefreshTitle = "Forza risincronizzazione",
+    forceRefreshSubtitle = "Scarica dati aggiornati direttamente dal server",
+    systemDiagnosticsTitle = "Diagnostica di sistema",
+    tabAll = "Tutte",
+    tabAppearance = "Aspetto",
+    tabGeneral = "Generali",
+    tabSources = "Fonti",
+    tabDebug = "Debug",
+
+    loadingWeather = "Caricamento dati meteo...",
+    loadingLocation = "Rilevamento posizione...",
+    errorOccurred = "Si è verificato un errore",
+    retry = "Riprova"
+)
+
 val LocalAppStrings = staticCompositionLocalOf { JapaneseStrings }
 val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.JAPANESE }
 
@@ -2948,7 +3219,7 @@ fun getLocalizedWindDirection(direction: String, language: AppLanguage): String 
             "北北西" -> "NNW"
             else -> direction
         }
-        AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE -> when (direction) {
+        AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.ITALIAN -> when (direction) {
             "北" -> "N"
             "北北東" -> "NNE"
             "北東" -> "NE"
@@ -3026,22 +3297,129 @@ fun getLocalizedWindDirection(degree: Float, language: AppLanguage): String {
 /**
  * 曜日の多言語双方向変換
  */
-fun getLocalizedDayLabel(dayLabel: String, language: AppLanguage): String {
+private fun resolveDayKey(dayLabel: String): String? {
     val trimmed = dayLabel.trim().removeSuffix(".")
-    val dayKey = when {
-        trimmed.equals("Today", ignoreCase = true) || trimmed == "今日" || trimmed == "今天" || trimmed == "오늘" || trimmed.equals("Hoy", ignoreCase = true) || trimmed.equals("Aujourd'hui", ignoreCase = true) || trimmed.equals("Hoje", ignoreCase = true) || trimmed.equals("Сегодня", ignoreCase = true) || trimmed.equals("Hôm nay", ignoreCase = true) || trimmed.equals("Hom nay", ignoreCase = true) -> "TODAY"
-        trimmed.equals("Tomorrow", ignoreCase = true) || trimmed == "明日" || trimmed == "明天" || trimmed == "내일" || trimmed.equals("Mañana", ignoreCase = true) || trimmed.equals("Manana", ignoreCase = true) || trimmed.equals("Demain", ignoreCase = true) || trimmed.equals("Amanhã", ignoreCase = true) || trimmed.equals("Amanha", ignoreCase = true) || trimmed.equals("Завтра", ignoreCase = true) || trimmed.equals("Ngày mai", ignoreCase = true) || trimmed.equals("Ngay mai", ignoreCase = true) -> "TOMORROW"
+    return when {
+        trimmed.equals("Today", ignoreCase = true) || trimmed == "今日" || trimmed == "今天" || trimmed == "오늘" || trimmed.equals("Hoy", ignoreCase = true) || trimmed.equals("Aujourd'hui", ignoreCase = true) || trimmed.equals("Hoje", ignoreCase = true) || trimmed.equals("Сегодня", ignoreCase = true) || trimmed.equals("Hôm nay", ignoreCase = true) || trimmed.equals("Hom nay", ignoreCase = true) || trimmed.equals("Oggi", ignoreCase = true) -> "TODAY"
+        trimmed.equals("Tomorrow", ignoreCase = true) || trimmed == "明日" || trimmed == "明天" || trimmed == "내일" || trimmed.equals("Mañana", ignoreCase = true) || trimmed.equals("Manana", ignoreCase = true) || trimmed.equals("Demain", ignoreCase = true) || trimmed.equals("Amanhã", ignoreCase = true) || trimmed.equals("Amanha", ignoreCase = true) || trimmed.equals("Завтра", ignoreCase = true) || trimmed.equals("Ngày mai", ignoreCase = true) || trimmed.equals("Ngay mai", ignoreCase = true) || trimmed.equals("Domani", ignoreCase = true) -> "TOMORROW"
         trimmed.startsWith("Mon", ignoreCase = true) || trimmed.startsWith("月") || trimmed == "周一" || trimmed == "週一" || trimmed == "星期一" || trimmed == "禮拜一" || trimmed == "월" || trimmed == "월요일" || trimmed.startsWith("Lun", ignoreCase = true) || trimmed.startsWith("Seg", ignoreCase = true) || trimmed.equals("Пн", ignoreCase = true) || trimmed.startsWith("Пон", ignoreCase = true) || trimmed.equals("T2", ignoreCase = true) || trimmed.equals("Th 2", ignoreCase = true) || trimmed.equals("Thứ 2", ignoreCase = true) || trimmed.equals("Thứ hai", ignoreCase = true) -> "MON"
         trimmed.startsWith("Tue", ignoreCase = true) || trimmed.startsWith("火") || trimmed == "周二" || trimmed == "週二" || trimmed == "星期二" || trimmed == "禮拜二" || trimmed == "화" || trimmed == "화요일" || trimmed.startsWith("Mar", ignoreCase = true) || trimmed.startsWith("Ter", ignoreCase = true) || trimmed.equals("Вт", ignoreCase = true) || trimmed.startsWith("Вто", ignoreCase = true) || trimmed.equals("T3", ignoreCase = true) || trimmed.equals("Th 3", ignoreCase = true) || trimmed.equals("Thứ 3", ignoreCase = true) || trimmed.equals("Thứ ba", ignoreCase = true) -> "TUE"
         trimmed.startsWith("Wed", ignoreCase = true) || trimmed.startsWith("水") || trimmed == "周三" || trimmed == "週三" || trimmed == "星期三" || trimmed == "禮拜三" || trimmed == "수" || trimmed == "수요일" || trimmed.startsWith("Mié", ignoreCase = true) || trimmed.startsWith("Mie", ignoreCase = true) || trimmed.startsWith("Mer", ignoreCase = true) || trimmed.startsWith("Qua", ignoreCase = true) || trimmed.equals("Ср", ignoreCase = true) || trimmed.startsWith("Сре", ignoreCase = true) || trimmed.equals("T4", ignoreCase = true) || trimmed.equals("Th 4", ignoreCase = true) || trimmed.equals("Thứ 4", ignoreCase = true) || trimmed.equals("Thứ tư", ignoreCase = true) -> "WED"
-        trimmed.startsWith("Thu", ignoreCase = true) || trimmed.startsWith("木") || trimmed == "周四" || trimmed == "週四" || trimmed == "星期四" || trimmed == "禮拜四" || trimmed == "목" || trimmed == "목요일" || trimmed.startsWith("Jue", ignoreCase = true) || trimmed.startsWith("Jeu", ignoreCase = true) || trimmed.startsWith("Qui", ignoreCase = true) || trimmed.equals("Чт", ignoreCase = true) || trimmed.startsWith("Чет", ignoreCase = true) || trimmed.equals("T5", ignoreCase = true) || trimmed.equals("Th 5", ignoreCase = true) || trimmed.equals("Thứ 5", ignoreCase = true) || trimmed.equals("Thứ năm", ignoreCase = true) -> "THU"
+        trimmed.startsWith("Thu", ignoreCase = true) || trimmed.startsWith("木") || trimmed == "周四" || trimmed == "週四" || trimmed == "星期四" || trimmed == "禮拜四" || trimmed == "목" || trimmed == "목요일" || trimmed.startsWith("Jue", ignoreCase = true) || trimmed.startsWith("Jeu", ignoreCase = true) || trimmed.startsWith("Qui", ignoreCase = true) || trimmed.startsWith("Gio", ignoreCase = true) || trimmed.equals("Чт", ignoreCase = true) || trimmed.startsWith("Чет", ignoreCase = true) || trimmed.equals("T5", ignoreCase = true) || trimmed.equals("Th 5", ignoreCase = true) || trimmed.equals("Thứ 5", ignoreCase = true) || trimmed.equals("Thứ năm", ignoreCase = true) -> "THU"
         trimmed.startsWith("Fri", ignoreCase = true) || trimmed.startsWith("金") || trimmed == "周五" || trimmed == "週五" || trimmed == "星期五" || trimmed == "禮拜五" || trimmed == "금" || trimmed == "금요일" || trimmed.startsWith("Vie", ignoreCase = true) || trimmed.startsWith("Ven", ignoreCase = true) || trimmed.startsWith("Sex", ignoreCase = true) || trimmed.equals("Пт", ignoreCase = true) || trimmed.startsWith("Пят", ignoreCase = true) || trimmed.equals("T6", ignoreCase = true) || trimmed.equals("Th 6", ignoreCase = true) || trimmed.equals("Thứ 6", ignoreCase = true) || trimmed.equals("Thứ sáu", ignoreCase = true) -> "FRI"
         trimmed.startsWith("Sat", ignoreCase = true) || trimmed.startsWith("土") || trimmed == "周六" || trimmed == "週六" || trimmed == "星期六" || trimmed == "禮拜六" || trimmed == "토" || trimmed == "토요일" || trimmed.startsWith("Sáb", ignoreCase = true) || trimmed.startsWith("Sab", ignoreCase = true) || trimmed.startsWith("Sam", ignoreCase = true) || trimmed.equals("Сб", ignoreCase = true) || trimmed.startsWith("Суб", ignoreCase = true) || trimmed.equals("T7", ignoreCase = true) || trimmed.equals("Th 7", ignoreCase = true) || trimmed.equals("Thứ 7", ignoreCase = true) || trimmed.equals("Thứ bảy", ignoreCase = true) -> "SAT"
         trimmed.startsWith("Sun", ignoreCase = true) || trimmed.startsWith("日") || trimmed == "周日" || trimmed == "週日" || trimmed == "星期日" || trimmed == "星期天" || trimmed == "周天" || trimmed == "週天" || trimmed == "禮拜天" || trimmed == "禮拜日" || trimmed == "일" || trimmed == "일요일" || trimmed.startsWith("Dom", ignoreCase = true) || trimmed.startsWith("Dim", ignoreCase = true) || trimmed.equals("Вс", ignoreCase = true) || trimmed.startsWith("Вос", ignoreCase = true) || trimmed.equals("CN", ignoreCase = true) || trimmed.equals("Chủ nhật", ignoreCase = true) -> "SUN"
         else -> null
     }
+}
 
-    if (dayKey == null) return dayLabel
+private val WEEKDAY_KEYS = setOf("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+
+private fun calendarDayOfWeekToKey(dayOfWeek: Int): String = when (dayOfWeek) {
+    java.util.Calendar.MONDAY -> "MON"
+    java.util.Calendar.TUESDAY -> "TUE"
+    java.util.Calendar.WEDNESDAY -> "WED"
+    java.util.Calendar.THURSDAY -> "THU"
+    java.util.Calendar.FRIDAY -> "FRI"
+    java.util.Calendar.SATURDAY -> "SAT"
+    java.util.Calendar.SUNDAY -> "SUN"
+    else -> "MON"
+}
+
+private fun parseMonthDayToWeekdayKey(dateLabel: String?, nowMillis: Long): String? {
+    val parts = dateLabel?.trim()?.split("/") ?: return null
+    if (parts.size != 2) return null
+    val month = parts[0].toIntOrNull()?.takeIf { it in 1..12 } ?: return null
+    val day = parts[1].toIntOrNull()?.takeIf { it in 1..31 } ?: return null
+    val todayCal = java.util.Calendar.getInstance().apply { timeInMillis = nowMillis }
+    val todayMonth = todayCal.get(java.util.Calendar.MONTH) + 1
+    var year = todayCal.get(java.util.Calendar.YEAR)
+    if (todayMonth == 12 && month <= 2) year += 1
+    else if (todayMonth == 1 && month >= 11) year -= 1
+    val itemCal = (todayCal.clone() as java.util.Calendar).apply {
+        set(java.util.Calendar.YEAR, year)
+        set(java.util.Calendar.MONTH, month - 1)
+        set(java.util.Calendar.DAY_OF_MONTH, day)
+    }
+    return calendarDayOfWeekToKey(itemCal.get(java.util.Calendar.DAY_OF_WEEK))
+}
+
+/**
+ * 7日間予報・詳細画面・ウィジェット共通の短縮曜日ラベルを返す（全11言語対応）。
+ * 今日・明日（「今日」「明日」「Today」「Tomorrow」等）が旧キャッシュ等に残っていても、
+ * 日付（M/d）・翌日の曜日・現在日からのオフセットで実際の曜日（月/火…・Mon/Tue… 等）へ変換する。
+ */
+fun getLocalizedWeekdayLabel(
+    dayLabel: String,
+    language: AppLanguage,
+    dateLabel: String? = null,
+    nextDayLabel: String? = null,
+    dayOffsetFallback: Int? = null,
+    nowMillis: Long = System.currentTimeMillis()
+): String {
+    val key = resolveDayKey(dayLabel)
+    if (key != null && key in WEEKDAY_KEYS) {
+        return getLocalizedDayLabel(key, language)
+    }
+
+    parseMonthDayToWeekdayKey(dateLabel, nowMillis)?.let { weekdayKey ->
+        return getLocalizedDayLabel(weekdayKey, language)
+    }
+
+    val prevFromNext = when (nextDayLabel?.let { resolveDayKey(it) }) {
+        "MON" -> "SUN"
+        "TUE" -> "MON"
+        "WED" -> "TUE"
+        "THU" -> "WED"
+        "FRI" -> "THU"
+        "SAT" -> "FRI"
+        "SUN" -> "SAT"
+        else -> null
+    }
+    if (prevFromNext != null) {
+        return getLocalizedDayLabel(prevFromNext, language)
+    }
+
+    val offset = when {
+        dayOffsetFallback != null -> dayOffsetFallback
+        key == "TODAY" -> 0
+        key == "TOMORROW" -> 1
+        else -> null
+    }
+    if (offset != null) {
+        val cal = java.util.Calendar.getInstance().apply {
+            timeInMillis = nowMillis
+            add(java.util.Calendar.DAY_OF_YEAR, offset)
+        }
+        return getLocalizedDayLabel(calendarDayOfWeekToKey(cal.get(java.util.Calendar.DAY_OF_WEEK)), language)
+    }
+
+    return getLocalizedDayLabel(dayLabel, language)
+}
+
+/**
+ * 7日間タイルの均等カラム幅に文字サイズを変えず収めるための短縮曜日ラベルを返す。
+ * 今日・明日を含め、全11言語で短縮曜日（月/火…、Mon/Tue… 等）を表示する。
+ */
+fun getCompactLocalizedDayLabel(
+    dayLabel: String,
+    language: AppLanguage,
+    nextDayLabel: String? = null,
+    isToday: Boolean = false,
+    dateLabel: String? = null,
+    dayOffsetFallback: Int? = if (isToday) 0 else null
+): String {
+    return getLocalizedWeekdayLabel(
+        dayLabel = dayLabel,
+        language = language,
+        dateLabel = dateLabel,
+        nextDayLabel = nextDayLabel,
+        dayOffsetFallback = dayOffsetFallback
+    )
+}
+
+fun getLocalizedDayLabel(dayLabel: String, language: AppLanguage): String {
+    val dayKey = resolveDayKey(dayLabel) ?: return dayLabel
 
     return when (language) {
         AppLanguage.JAPANESE -> when (dayKey) {
@@ -3164,6 +3542,18 @@ fun getLocalizedDayLabel(dayLabel: String, language: AppLanguage): String {
             "SUN" -> "CN"
             else -> dayLabel
         }
+        AppLanguage.ITALIAN -> when (dayKey) {
+            "TODAY" -> "Oggi"
+            "TOMORROW" -> "Domani"
+            "MON" -> "Lun"
+            "TUE" -> "Mar"
+            "WED" -> "Mer"
+            "THU" -> "Gio"
+            "FRI" -> "Ven"
+            "SAT" -> "Sab"
+            "SUN" -> "Dom"
+            else -> dayLabel
+        }
     }
 }
 
@@ -3172,7 +3562,7 @@ fun getLocalizedDayLabel(dayLabel: String, language: AppLanguage): String {
  */
 fun getLocalizedTimeLabel(timeLabel: String, language: AppLanguage): String {
     val trimmed = timeLabel.trim()
-    if (trimmed == "現在" || trimmed.equals("now", ignoreCase = true) || trimmed == "现在" || trimmed == "현재" || trimmed.equals("ahora", ignoreCase = true) || trimmed.equals("maintenant", ignoreCase = true) || trimmed.equals("agora", ignoreCase = true) || trimmed.equals("сейчас", ignoreCase = true) || trimmed.equals("hiện tại", ignoreCase = true) || trimmed.equals("hien tai", ignoreCase = true)) {
+    if (trimmed == "現在" || trimmed.equals("now", ignoreCase = true) || trimmed == "现在" || trimmed == "현재" || trimmed.equals("ahora", ignoreCase = true) || trimmed.equals("maintenant", ignoreCase = true) || trimmed.equals("agora", ignoreCase = true) || trimmed.equals("сейчас", ignoreCase = true) || trimmed.equals("hiện tại", ignoreCase = true) || trimmed.equals("hien tai", ignoreCase = true) || trimmed.equals("ora", ignoreCase = true) || trimmed.equals("adesso", ignoreCase = true)) {
         return when (language) {
             AppLanguage.JAPANESE -> "現在"
             AppLanguage.KOREAN -> "현재"
@@ -3184,6 +3574,7 @@ fun getLocalizedTimeLabel(timeLabel: String, language: AppLanguage): String {
             AppLanguage.PORTUGUESE -> "Agora"
             AppLanguage.RUSSIAN -> "Сейчас"
             AppLanguage.VIETNAMESE -> "Hiện tại"
+            AppLanguage.ITALIAN -> "Ora"
         }
     }
     return timeLabel
@@ -3273,6 +3664,16 @@ fun WeatherCondition.getLocalizedLabel(language: AppLanguage): String {
             WeatherCondition.THUNDERSTORM -> "Giông bão"
             WeatherCondition.SNOW -> "Tuyết"
             WeatherCondition.FOG -> "Sương mù"
+        }
+        AppLanguage.ITALIAN -> when (this) {
+            WeatherCondition.CLEAR -> "Sereno"
+            WeatherCondition.FEW_CLOUDS -> "Poco nuvoloso"
+            WeatherCondition.CLOUDY -> "Nuvoloso"
+            WeatherCondition.RAIN -> "Pioggia"
+            WeatherCondition.HEAVY_RAIN -> "Pioggia intensa"
+            WeatherCondition.THUNDERSTORM -> "Temporale"
+            WeatherCondition.SNOW -> "Neve"
+            WeatherCondition.FOG -> "Nebbia"
         }
     }
 }
@@ -3369,6 +3770,16 @@ fun WeatherCondition.getLocalizedTagline(language: AppLanguage): String {
             WeatherCondition.THUNDERSTORM -> "Thời tiết bất ổn. Đề phòng sấm sét và gió giật mạnh"
             WeatherCondition.SNOW -> "Đang có tuyết rơi. Hãy giữ ấm và cẩn thận trơn trượt"
             WeatherCondition.FOG -> "Sương mù làm giảm tầm nhìn. Hãy lái xe cẩn thận"
+        }
+        AppLanguage.ITALIAN -> when (this) {
+            WeatherCondition.CLEAR -> "Cielo sereno e sole piacevole per tutta la giornata"
+            WeatherCondition.FEW_CLOUDS -> "Schiarite e raggi di sole tra nuvole leggere"
+            WeatherCondition.CLOUDY -> "Cielo nuvoloso con tempo calmo e stabile"
+            WeatherCondition.RAIN -> "Piove sulla zona. Non dimenticare l'ombrello"
+            WeatherCondition.HEAVY_RAIN -> "Pioggia intensa in corso. Presta attenzione negli spostamenti"
+            WeatherCondition.THUNDERSTORM -> "Atmosfera instabile. Attenzione a fulmini e raffiche di vento"
+            WeatherCondition.SNOW -> "Nevica dolcemente. Copriti bene e fai attenzione al ghiaccio"
+            WeatherCondition.FOG -> "Nebbia con visibilità ridotta. Guida con prudenza"
         }
     }
 }
@@ -3947,6 +4358,109 @@ object EuropeanCityDictionary {
             }
     }
 
+    private val enToIt = mapOf(
+        "Tokyo" to "Tokyo",
+        "Kyoto" to "Kyoto",
+        "New York" to "New York",
+        "Philadelphia" to "Filadelfia",
+        "New Orleans" to "New Orleans",
+        "Mexico City" to "Città del Messico",
+        "Sao Paulo" to "San Paolo",
+        "London" to "Londra",
+        "Edinburgh" to "Edimburgo",
+        "Dublin" to "Dublino",
+        "Paris" to "Parigi",
+        "Marseille" to "Marsiglia",
+        "Nice" to "Nizza",
+        "Lyon" to "Lione",
+        "Bordeaux" to "Bordeaux",
+        "Strasbourg" to "Strasburgo",
+        "Berlin" to "Berlino",
+        "Munich" to "Monaco di Baviera",
+        "Frankfurt" to "Francoforte",
+        "Cologne" to "Colonia",
+        "Hamburg" to "Amburgo",
+        "Stuttgart" to "Stoccarda",
+        "Rome" to "Roma",
+        "Milan" to "Milano",
+        "Florence" to "Firenze",
+        "Venice" to "Venezia",
+        "Naples" to "Napoli",
+        "Turin" to "Torino",
+        "Genoa" to "Genova",
+        "Bologna" to "Bologna",
+        "Palermo" to "Palermo",
+        "Verona" to "Verona",
+        "Padua" to "Padova",
+        "Syracuse" to "Siracusa",
+        "Seville" to "Siviglia",
+        "Barcelona" to "Barcellona",
+        "Madrid" to "Madrid",
+        "Lisbon" to "Lisbona",
+        "Porto" to "Porto",
+        "Brussels" to "Bruxelles",
+        "Antwerp" to "Anversa",
+        "Amsterdam" to "Amsterdam",
+        "Zurich" to "Zurigo",
+        "Geneva" to "Ginevra",
+        "Basel" to "Basilea",
+        "Bern" to "Berna",
+        "Vienna" to "Vienna",
+        "Prague" to "Praga",
+        "Warsaw" to "Varsavia",
+        "Krakow" to "Cracovia",
+        "Copenhagen" to "Copenaghen",
+        "Stockholm" to "Stoccolma",
+        "Athens" to "Atene",
+        "Moscow" to "Mosca",
+        "Saint Petersburg" to "San Pietroburgo",
+        "Istanbul" to "Istanbul",
+        "Cairo" to "Il Cairo",
+        "Beijing" to "Pechino",
+        "Shanghai" to "Shanghai",
+        "Taipei" to "Taipei",
+        "Seoul" to "Seul",
+        "Singapore" to "Singapore",
+        "Sydney" to "Sydney",
+        "Dubai" to "Dubai"
+    )
+
+    private val jaToIt = mapOf(
+        "東京都" to "Tokyo",
+        "東京" to "Tokyo",
+        "京都市" to "Kyoto",
+        "京都" to "Kyoto",
+        "大阪市" to "Osaka",
+        "大阪" to "Osaka",
+        "横浜市" to "Yokohama",
+        "横浜" to "Yokohama",
+        "名古屋市" to "Nagoya",
+        "名古屋" to "Nagoya",
+        "札幌市" to "Sapporo",
+        "札幌" to "Sapporo",
+        "福岡市" to "Fukuoka",
+        "福岡" to "Fukuoka",
+        "神戸市" to "Kobe",
+        "神戸" to "Kobe",
+        "広島市" to "Hiroshima",
+        "広島" to "Hiroshima",
+        "仙台市" to "Sendai",
+        "仙台" to "Sendai",
+        "那覇市" to "Naha",
+        "那覇" to "Naha",
+        "沖縄" to "Okinawa",
+        "ローマ" to "Roma",
+        "ミラノ" to "Milano",
+        "ヴェネツィア" to "Venezia",
+        "ベネチア" to "Venezia",
+        "フィレンツェ" to "Firenze",
+        "ナポリ" to "Napoli",
+        "トリノ" to "Torino",
+        "ジェノヴァ" to "Genova",
+        "ボローニャ" to "Bologna",
+        "パレルモ" to "Palermo"
+    )
+
     fun translateToSpanish(nameJa: String, nameEn: String): String =
         translate(nameJa, nameEn, enToEs, jaToEs)
 
@@ -3955,6 +4469,9 @@ object EuropeanCityDictionary {
 
     fun translateToPortuguese(nameJa: String, nameEn: String): String =
         translate(nameJa, nameEn, enToPt, jaToPt)
+
+    fun translateToItalian(nameJa: String, nameEn: String): String =
+        translate(nameJa, nameEn, enToIt, jaToIt)
 }
 
 /**
@@ -4201,6 +4718,7 @@ fun City.localizedName(language: AppLanguage): String {
         AppLanguage.PORTUGUESE -> EuropeanCityDictionary.translateToPortuguese(name, nameEn)
         AppLanguage.RUSSIAN -> RussianCityDictionary.translateToRussian(name, nameEn)
         AppLanguage.VIETNAMESE -> VietnameseCityDictionary.translateToVietnamese(name, nameEn)
+        AppLanguage.ITALIAN -> EuropeanCityDictionary.translateToItalian(name, nameEn)
     }
 }
 
@@ -4216,6 +4734,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Japonês"
         AppLanguage.RUSSIAN -> "Японский"
         AppLanguage.VIETNAMESE -> "Tiếng Nhật"
+        AppLanguage.ITALIAN -> "Giapponese"
     }
     AppLanguage.KOREAN -> when (language) {
         AppLanguage.JAPANESE -> "韓国語"
@@ -4228,6 +4747,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Coreano"
         AppLanguage.RUSSIAN -> "Корейский"
         AppLanguage.VIETNAMESE -> "Tiếng Hàn"
+        AppLanguage.ITALIAN -> "Coreano"
     }
     AppLanguage.ENGLISH -> when (language) {
         AppLanguage.JAPANESE -> "English"
@@ -4240,6 +4760,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Inglês"
         AppLanguage.RUSSIAN -> "Английский"
         AppLanguage.VIETNAMESE -> "Tiếng Anh"
+        AppLanguage.ITALIAN -> "Inglese"
     }
     AppLanguage.SIMPLIFIED_CHINESE -> when (language) {
         AppLanguage.JAPANESE -> "中国語 (簡体字)"
@@ -4252,6 +4773,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Chinês (simplificado)"
         AppLanguage.RUSSIAN -> "Китайский (упрощённый)"
         AppLanguage.VIETNAMESE -> "Tiếng Trung (Giản thể)"
+        AppLanguage.ITALIAN -> "Cinese (semplificato)"
     }
     AppLanguage.TRADITIONAL_CHINESE -> when (language) {
         AppLanguage.JAPANESE -> "中国語 (繁体字)"
@@ -4264,6 +4786,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Chinês (tradicional)"
         AppLanguage.RUSSIAN -> "Китайский (традиционный)"
         AppLanguage.VIETNAMESE -> "Tiếng Trung (Phồn thể)"
+        AppLanguage.ITALIAN -> "Cinese (tradizionale)"
     }
     AppLanguage.SPANISH -> when (language) {
         AppLanguage.JAPANESE -> "スペイン語"
@@ -4276,6 +4799,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Espanhol"
         AppLanguage.RUSSIAN -> "Испанский"
         AppLanguage.VIETNAMESE -> "Tiếng Tây Ban Nha"
+        AppLanguage.ITALIAN -> "Spagnolo"
     }
     AppLanguage.FRENCH -> when (language) {
         AppLanguage.JAPANESE -> "フランス語"
@@ -4288,6 +4812,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Francês"
         AppLanguage.RUSSIAN -> "Французский"
         AppLanguage.VIETNAMESE -> "Tiếng Pháp"
+        AppLanguage.ITALIAN -> "Francese"
     }
     AppLanguage.PORTUGUESE -> when (language) {
         AppLanguage.JAPANESE -> "ポルトガル語"
@@ -4300,6 +4825,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Português"
         AppLanguage.RUSSIAN -> "Португальский"
         AppLanguage.VIETNAMESE -> "Tiếng Bồ Đào Nha"
+        AppLanguage.ITALIAN -> "Portoghese"
     }
     AppLanguage.RUSSIAN -> when (language) {
         AppLanguage.JAPANESE -> "ロシア語"
@@ -4312,6 +4838,7 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Russo"
         AppLanguage.RUSSIAN -> "Русский"
         AppLanguage.VIETNAMESE -> "Tiếng Nga"
+        AppLanguage.ITALIAN -> "Russo"
     }
     AppLanguage.VIETNAMESE -> when (language) {
         AppLanguage.JAPANESE -> "ベトナム語"
@@ -4324,6 +4851,20 @@ fun AppLanguage.getDisplayNameIn(language: AppLanguage): String = when (this) {
         AppLanguage.PORTUGUESE -> "Vietnamita"
         AppLanguage.RUSSIAN -> "Вьетнамский"
         AppLanguage.VIETNAMESE -> "Tiếng Việt"
+        AppLanguage.ITALIAN -> "Vietnamita"
+    }
+    AppLanguage.ITALIAN -> when (language) {
+        AppLanguage.JAPANESE -> "イタリア語"
+        AppLanguage.KOREAN -> "이탈리아어"
+        AppLanguage.ENGLISH -> "Italian"
+        AppLanguage.SIMPLIFIED_CHINESE -> "意大利语"
+        AppLanguage.TRADITIONAL_CHINESE -> "義大利語"
+        AppLanguage.SPANISH -> "Italiano"
+        AppLanguage.FRENCH -> "Italien"
+        AppLanguage.PORTUGUESE -> "Italiano"
+        AppLanguage.RUSSIAN -> "Итальянский"
+        AppLanguage.VIETNAMESE -> "Tiếng Ý"
+        AppLanguage.ITALIAN -> "Italiano"
     }
 }
 

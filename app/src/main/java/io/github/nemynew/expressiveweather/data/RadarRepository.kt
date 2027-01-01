@@ -21,6 +21,7 @@ enum class RadarSourceMode(
     val titlePt: String,
     val titleRu: String,
     val titleVi: String,
+    val titleIt: String,
     val descJa: String,
     val descEn: String,
     val descKo: String,
@@ -30,7 +31,8 @@ enum class RadarSourceMode(
     val descFr: String,
     val descPt: String,
     val descRu: String,
-    val descVi: String
+    val descVi: String,
+    val descIt: String
 ) {
     AUTO(
         "AUTO",
@@ -44,6 +46,7 @@ enum class RadarSourceMode(
         "Automático (JMA / NEXRAD EUA / RainViewer)",
         "Авто (JMA / NEXRAD США / RainViewer)",
         "Tự động (JMA / NEXRAD Hoa Kỳ / RainViewer)",
+        "Automatico (JMA / NEXRAD USA / RainViewer)",
         "日本は気象庁、アメリカはNEXRAD/HRRR、その他はRainViewerを自動切替",
         "Uses JMA in Japan, NEXRAD/HRRR in US, RainViewer elsewhere",
         "일본은 기상청(JMA), 미국은 NEXRAD/HRRR, 그 외 지역은 RainViewer 자동 전환",
@@ -53,7 +56,8 @@ enum class RadarSourceMode(
         "Utilise JMA au Japon, NEXRAD/HRRR aux É.-U. et RainViewer ailleurs",
         "Usa JMA no Japão, NEXRAD/HRRR nos EUA e RainViewer nas demais regiões",
         "JMA в Японии, NEXRAD/HRRR в США и RainViewer в остальных регионах",
-        "Dùng JMA tại Nhật Bản, NEXRAD/HRRR tại Hoa Kỳ và RainViewer tại các khu vực khác"
+        "Dùng JMA tại Nhật Bản, NEXRAD/HRRR tại Hoa Kỳ và RainViewer tại các khu vực khác",
+        "Usa JMA in Giappone, NEXRAD/HRRR negli USA e RainViewer nel resto del mondo"
     ),
     JMA(
         "JMA",
@@ -67,6 +71,7 @@ enum class RadarSourceMode(
         "Agência Meteorológica do Japão (JMA)",
         "Метеорологическое агентство Японии (JMA)",
         "Cơ quan Khí tượng Nhật Bản (JMA)",
+        "Agenzia Meteorologica del Giappone (JMA)",
         "高精度降水ナウキャスト",
         "High-resolution precipitation nowcast",
         "고정밀 강수 초단기 예보",
@@ -76,7 +81,8 @@ enum class RadarSourceMode(
         "Prévision immédiate des précipitations haute résolution",
         "Previsão imediata de precipitação em alta resolução",
         "Сверхкраткосрочный прогноз осадков высокого разрешения",
-        "Dự báo mưa cực ngắn độ phân giải cao"
+        "Dự báo mưa cực ngắn độ phân giải cao",
+        "Previsione immediata delle precipitazioni ad alta risoluzione"
     ),
     US_NEXRAD_HRRR(
         "US_NEXRAD_HRRR",
@@ -90,6 +96,7 @@ enum class RadarSourceMode(
         "EUA NEXRAD / HRRR (Obs., Agora, Previsão)",
         "США NEXRAD / HRRR (Набл., Прогноз, Модель)",
         "NEXRAD / HRRR Hoa Kỳ (Quan trắc, Cực ngắn, Dự báo)",
+        "NEXRAD / HRRR USA (Oss., Nowcast, Previsioni)",
         "NEXRAD/MRMS実況＋直近0-60分外挿予測＋HRRR予報シミュレーション",
         "NEXRAD/MRMS Obs + 0-60m Extrapolation + HRRR Simulation Forecast",
         "NEXRAD/MRMS 실황 + 0~60분 외삽 예측 + HRRR 수치 예보",
@@ -99,7 +106,8 @@ enum class RadarSourceMode(
         "Observations NEXRAD/MRMS + extrapolation 0-60 min + simulation HRRR",
         "Observação NEXRAD/MRMS + extrapolação 0-60 min + simulação HRRR",
         "Наблюдения NEXRAD/MRMS + экстраполяция 0–60 мин + модель HRRR",
-        "Quan trắc NEXRAD/MRMS + ngoại suy 0–60 phút + mô phỏng dự báo HRRR"
+        "Quan trắc NEXRAD/MRMS + ngoại suy 0–60 phút + mô phỏng dự báo HRRR",
+        "Osservazioni NEXRAD/MRMS + estrapolazione 0-60 min + simulazione HRRR"
     ),
     RAIN_VIEWER(
         "RAIN_VIEWER",
@@ -113,6 +121,7 @@ enum class RadarSourceMode(
         "Radar global (RainViewer)",
         "Глобальный радар (RainViewer)",
         "Radar toàn cầu (RainViewer)",
+        "Radar globale (RainViewer)",
         "世界中をカバーする広域降水レーダー",
         "Global radar coverage",
         "전 세계를 커버하는 광역 강수 레이더",
@@ -122,7 +131,8 @@ enum class RadarSourceMode(
         "Couverture radar des précipitations dans le monde entier",
         "Cobertura global de radar de precipitação",
         "Глобальное покрытие радара осадков",
-        "Phủ sóng radar lượng mưa toàn cầu"
+        "Phủ sóng radar lượng mưa toàn cầu",
+        "Copertura radar globale delle precipitazioni"
     );
 
     fun title(language: AppLanguage): String = when (language) {
@@ -135,6 +145,7 @@ enum class RadarSourceMode(
         AppLanguage.PORTUGUESE -> titlePt
         AppLanguage.RUSSIAN -> titleRu
         AppLanguage.VIETNAMESE -> titleVi
+        AppLanguage.ITALIAN -> titleIt
         AppLanguage.ENGLISH -> titleEn
     }
 
@@ -148,6 +159,7 @@ enum class RadarSourceMode(
         AppLanguage.PORTUGUESE -> descPt
         AppLanguage.RUSSIAN -> descRu
         AppLanguage.VIETNAMESE -> descVi
+        AppLanguage.ITALIAN -> descIt
         AppLanguage.ENGLISH -> descEn
     }
 

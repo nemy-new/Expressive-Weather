@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nemynew.expressiveweather.data.AppLanguage
+import io.github.nemynew.expressiveweather.data.DebugOptionsPolicy
 import io.github.nemynew.expressiveweather.data.LocalAppStrings
 import io.github.nemynew.expressiveweather.data.TemperatureUnit
 import kotlinx.coroutines.launch
@@ -85,12 +86,12 @@ fun SettingsBottomSheet(
         context.getSharedPreferences("expressive_weather_prefs", android.content.Context.MODE_PRIVATE)
     }
     var isDebugUnlocked by remember {
-        mutableStateOf(prefs.getBoolean("debug_settings_unlocked", false))
+        mutableStateOf(DebugOptionsPolicy.isDebugUnlocked(prefs))
     }
     DisposableEffect(Unit) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == "debug_settings_unlocked") {
-                isDebugUnlocked = prefs.getBoolean("debug_settings_unlocked", false)
+                isDebugUnlocked = DebugOptionsPolicy.isDebugUnlocked(prefs)
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -166,6 +167,7 @@ fun SettingsBottomSheet(
                             AppLanguage.PORTUGUESE -> "Idioma, unidades, alertas e tato"
                             AppLanguage.RUSSIAN -> "Язык, единицы, оповещения и виброотклик"
                             AppLanguage.VIETNAMESE -> "Ngôn ngữ, đơn vị, cảnh báo & rung phản hồi"
+                            AppLanguage.ITALIAN -> "Lingua, unità, allerte e feedback aptico"
                             AppLanguage.ENGLISH -> "Language, units, alerts & haptics"
                         },
                         leadingIcon = Icons.Rounded.Tune,
@@ -196,6 +198,7 @@ fun SettingsBottomSheet(
                             AppLanguage.PORTUGUESE -> "Tema, vidro fosco e formas"
                             AppLanguage.RUSSIAN -> "Тема, стекло и формы"
                             AppLanguage.VIETNAMESE -> "Chủ đề, kính mờ & hình khối"
+                            AppLanguage.ITALIAN -> "Tema, vetro satinato e forme"
                             AppLanguage.ENGLISH -> "Theme, glass & shapes"
                         },
                         leadingIcon = Icons.Rounded.Palette,
@@ -226,6 +229,7 @@ fun SettingsBottomSheet(
                             AppLanguage.PORTUGUESE -> "Radar, alertas globais e cache"
                             AppLanguage.RUSSIAN -> "Радар, мировые оповещения и кэш"
                             AppLanguage.VIETNAMESE -> "Radar, cảnh báo toàn cầu & bộ nhớ đệm"
+                            AppLanguage.ITALIAN -> "Radar, allerte globali e cache"
                             AppLanguage.ENGLISH -> "Radar, global alerts & cache"
                         },
                         leadingIcon = Icons.Rounded.Storage,
@@ -244,8 +248,8 @@ fun SettingsBottomSheet(
                     )
                 }
 
-                // デバッグ設定 (7回連続タップで有効化されている場合のみ表示)
-                if (isDebugUnlocked) {
+                // デバッグ設定 (DEBUG ビルドかつ7回連続タップで有効化されている場合のみ表示)
+                if (DebugOptionsPolicy.isAvailable && isDebugUnlocked) {
                     Spacer(modifier = Modifier.height(12.dp))
 
                     // 項目 4: 「デバッグ設定」（独立した1項目、角丸28dp、テーマアクセント色、末尾に＞）

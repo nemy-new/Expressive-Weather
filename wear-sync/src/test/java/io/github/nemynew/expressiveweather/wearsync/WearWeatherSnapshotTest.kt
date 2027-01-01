@@ -1,6 +1,7 @@
 package io.github.nemynew.expressiveweather.wearsync
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -99,15 +100,17 @@ class WearWeatherSnapshotTest {
     }
 
     @Test
-    fun allTenLanguages_haveCompleteNonEnglishFallbackLocalization() {
+    fun allElevenLanguages_haveCompleteNonEnglishFallbackLocalization() {
         assertEquals("zh-Hant", WearLocalization.normalizeLanguageCode("zh-Hant-TW"))
         assertEquals("zh-Hant", WearLocalization.normalizeLanguageCode("zh_TW"))
         assertEquals("zh-Hant", WearLocalization.normalizeLanguageCode("zh-HK"))
         assertEquals("zh-Hans", WearLocalization.normalizeLanguageCode("zh-Hans-CN"))
         assertEquals("zh-Hans", WearLocalization.normalizeLanguageCode("zh-CN"))
+        assertEquals("it", WearLocalization.normalizeLanguageCode("it-IT"))
+        assertEquals("it", WearLocalization.normalizeLanguageCode("it_IT"))
 
-        val allTen = listOf("ja", "ko", "zh-CN", "zh-TW", "en", "es", "fr", "pt", "ru", "vi")
-        for (lang in allTen) {
+        val allEleven = listOf("ja", "ko", "zh-CN", "zh-TW", "en", "es", "fr", "pt", "ru", "vi", "it")
+        for (lang in allEleven) {
             assertTrue(WearLocalization.todayLabel(lang).isNotBlank())
             assertTrue(WearLocalization.currentLocationLabel(lang).isNotBlank())
             assertTrue(WearLocalization.sunLabel(lang).isNotBlank())
@@ -137,7 +140,29 @@ class WearWeatherSnapshotTest {
             if (lang != "en") {
                 assertTrue("Expected localized moon label for $lang", WearLocalization.moonLabel(lang) != "Moon")
                 assertTrue("Expected localized standalone label for $lang", WearLocalization.standaloneLabel(lang) != "Watch Standalone")
+                assertTrue(
+                    "Expected localized estimated precip label for $lang",
+                    WearLocalization.estimatedPrecipLabel(lang) != "Forecast estimate"
+                )
             }
+            assertTrue(WearLocalization.estimatedPrecipLabel(lang).isNotBlank())
         }
+    }
+
+    @Test
+    fun estimatedPrecipFallback_defaultsFalseForLegacyJsonAndRoundTripsWhenTrue() {
+        val legacyJson = """{"cityName":"Tokyo","currentTempC":18,"feelsLikeC":17,"minTempC":12,"maxTempC":22,"condition":"CLEAR"}"""
+        val decodedLegacy = WearWeatherSnapshot.fromJson(legacyJson)
+        assertNotNull(decodedLegacy)
+        assertFalse(decodedLegacy!!.isEstimatedPrecipFallback)
+
+        val estimated = WearWeatherSnapshot.sample("ja").copy(
+            sourceLabel = "気象庁 (JMA) ＆ Open-Meteo",
+            isEstimatedPrecipFallback = true
+        )
+        val roundTripped = WearWeatherSnapshot.fromJson(estimated.toJson())
+        assertNotNull(roundTripped)
+        assertTrue(roundTripped!!.isEstimatedPrecipFallback)
+        assertEquals("気象庁 (JMA) ＆ Open-Meteo", roundTripped.sourceLabel)
     }
 }

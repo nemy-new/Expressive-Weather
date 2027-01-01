@@ -2,6 +2,7 @@ package io.github.nemynew.expressiveweather.ui.haptics
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Build
 import android.os.SystemClock
 import android.os.VibrationAttributes
@@ -43,6 +44,7 @@ enum class HapticDeviceProfile(
     val labelPt: String,
     val labelRu: String,
     val labelVi: String,
+    val labelIt: String,
     val labelEn: String
 ) {
     /** Google Pixel 等のプリミティブ完全対応 LRA (線形共振アクチュエータ) */
@@ -57,6 +59,7 @@ enum class HapticDeviceProfile(
         "LRA de alta definição (primitivas)",
         "Высокоточный LRA (примитивы)",
         "LRA độ nét cao (hiệu ứng gốc)",
+        "LRA ad alta definizione (primitive)",
         "High-Def LRA (Composition Primitives)"
     ),
 
@@ -72,6 +75,7 @@ enum class HapticDeviceProfile(
         "LRA HD Samsung Galaxy",
         "Samsung Galaxy HD LRA",
         "Samsung Galaxy HD LRA",
+        "LRA HD Samsung Galaxy",
         "Samsung Galaxy HD LRA"
     ),
 
@@ -87,6 +91,7 @@ enum class HapticDeviceProfile(
         "Forma de onda com controle de amplitude",
         "Волновая форма с контролем амплитуды",
         "Dạng sóng điều khiển biên độ",
+        "Forma d'onda a controllo d'ampiezza",
         "Amplitude-Controlled Waveform"
     ),
 
@@ -102,6 +107,7 @@ enum class HapticDeviceProfile(
         "Pulso temporizado (ERM)",
         "Временной импульс (ERM)",
         "Xung hẹn giờ (ERM)",
+        "Impulso temporizzato (ERM)",
         "Timed Pulse (ERM)"
     ),
 
@@ -117,6 +123,7 @@ enum class HapticDeviceProfile(
         "Sem hardware de vibração",
         "Нет вибромотора",
         "Không có phần cứng rung",
+        "Nessun hardware di vibrazione",
         "No Vibrator Hardware"
     )
     ;
@@ -131,6 +138,7 @@ enum class HapticDeviceProfile(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        AppLanguage.ITALIAN -> labelIt
         AppLanguage.ENGLISH -> labelEn
     }
 }
@@ -209,7 +217,8 @@ data class HapticCapabilitiesSnapshot(
     val hasVibrator: Boolean,
     val hasAmplitudeControl: Boolean,
     val supportedPrimitivesCount: Int,
-    val profile: HapticDeviceProfile
+    val profile: HapticDeviceProfile,
+    val systemTouchHapticsEnabled: Boolean = true
 )
 
 /**
@@ -454,6 +463,55 @@ object ExpressiveHapticProfiles {
         }
         return result.toLongArray()
     }
+
+    /**
+     * 振幅制御非対応（LEGACY_TIMED_ERM / Android 8〜9 端末等）向けの実再生用 ON/OFF パターン生成 (#37)。
+     * - 連続する非ゼロ振幅セグメントを単一の ON パルスへ統合（DRAG_PICKUP / THUNDER / WIND_GUST 等の誤分割を防止）
+     * - ERM モーターのスピンアップ時間を下回らないよう最低 28ms 以上のパルス幅を確保し、強度スケールを反映
+     */
+    fun toMergedLegacyOnOffPattern(
+        spec: HapticWaveformSpec,
+        intensity: HapticIntensity
+    ): LongArray {
+        if (spec.timingsMs.isEmpty() || intensity == HapticIntensity.OFF) return longArrayOf(0L)
+        val merged = ArrayList<Long>(spec.timingsMs.size + 2)
+        // [0] は初回待機 (ms)。以降 [ON, OFF, ON, OFF, ...] の交互列
+        var expectOn = true
+        var i = 0
+        var started = false
+        while (i < spec.timingsMs.size) {
+            val isOn = spec.amplitudes[i] > 0
+            var duration = 0L
+            while (i < spec.timingsMs.size && (spec.amplitudes[i] > 0) == isOn) {
+                duration += spec.timingsMs[i].coerceAtLeast(1L)
+                i++
+            }
+            if (!started) {
+                if (isOn) {
+                    merged.add(0L)
+                    merged.add(scaleLegacyOnDuration(duration, intensity))
+                    expectOn = false
+                } else {
+                    merged.add(duration.coerceAtLeast(1L))
+                    expectOn = true
+                }
+                started = true
+            } else {
+                if (isOn == expectOn) {
+                    merged.add(if (isOn) scaleLegacyOnDuration(duration, intensity) else duration.coerceAtLeast(12L))
+                    expectOn = !expectOn
+                } else {
+                    merged[merged.lastIndex] = merged.last() + duration
+                }
+            }
+        }
+        return if (merged.size <= 1) longArrayOf(0L, scaleLegacyOnDuration(28L, intensity)) else merged.toLongArray()
+    }
+
+    private fun scaleLegacyOnDuration(baseMs: Long, intensity: HapticIntensity): Long {
+        val scaled = (baseMs * intensity.scale.coerceAtLeast(0.75f)).roundToInt().toLong()
+        return scaled.coerceIn(28L, 260L)
+    }
 }
 
 /**
@@ -517,7 +575,17 @@ class ExpressiveHapticController(context: Context) {
         }
     }
 
-    val capabilities: HapticCapabilitiesSnapshot by lazy {
+    fun isSystemTouchHapticsEnabled(): Boolean {
+        return try {
+            @Suppress("DEPRECATION")
+            val key = android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED
+            android.provider.Settings.System.getInt(appContext.contentResolver, key, 1) != 0
+        } catch (_: Exception) {
+            true
+        }
+    }
+
+    private val hardwareCapabilities: HapticCapabilitiesSnapshot by lazy {
         val v = vibrator
         val hasVib = try { v?.hasVibrator() == true } catch (_: Exception) { false }
         val hasAmp = try {
@@ -541,6 +609,9 @@ class ExpressiveHapticController(context: Context) {
             profile = profile
         )
     }
+
+    val capabilities: HapticCapabilitiesSnapshot
+        get() = hardwareCapabilities.copy(systemTouchHapticsEnabled = isSystemTouchHapticsEnabled())
 
     @SuppressLint("MissingPermission")
     fun triggerRaindropPulse(
@@ -597,14 +668,19 @@ class ExpressiveHapticController(context: Context) {
         pattern: ExpressiveHapticPattern,
         view: View? = null,
         composeFallback: HapticFeedback? = null,
-        bypassThrottle: Boolean = false
+        bypassThrottle: Boolean = false,
+        isManualPreview: Boolean = false
     ) {
-        val currentIntensity = intensity
+        val currentIntensity = if (isManualPreview && intensity == HapticIntensity.OFF) {
+            HapticIntensity.STANDARD
+        } else {
+            intensity
+        }
         if (currentIntensity == HapticIntensity.OFF) return
-        if (pattern.isWeatherPattern && !weatherHapticsEnabled && !bypassThrottle) return
+        if (pattern.isWeatherPattern && !weatherHapticsEnabled && !bypassThrottle && !isManualPreview) return
 
         val now = SystemClock.elapsedRealtime()
-        if (!bypassThrottle) {
+        if (!bypassThrottle && !isManualPreview) {
             val prev = lastTriggeredMap[pattern] ?: 0L
             if (now - prev < pattern.minIntervalMs) return
         }
@@ -614,7 +690,7 @@ class ExpressiveHapticController(context: Context) {
         val v = vibrator
 
         if (caps.hasVibrator && v != null) {
-            if (tryVibrateHardware(v, pattern, currentIntensity, caps, bypassThrottle)) {
+            if (tryVibrateHardware(v, pattern, currentIntensity, caps, isManualPreview || bypassThrottle)) {
                 return
             }
         }
@@ -656,28 +732,41 @@ class ExpressiveHapticController(context: Context) {
                         for (step in steps) {
                             comp.addPrimitive(step.primitiveId, step.scale, step.delayMs)
                         }
-                        vibrateWithAttributes(v, comp.compose(), pattern.isUrgentAlert && !isManualPreview)
+                        vibrateWithAttributes(
+                            v = v,
+                            effect = comp.compose(),
+                            isUrgentAlert = pattern.isUrgentAlert && !isManualPreview,
+                            isManualPreview = isManualPreview
+                        )
                         return true
                     }
                 }
             }
 
-            // 2. Android O+ Amplitude Waveform (全端末で滑らかなエンベロープを描画)
+            // 2. Android O+ Amplitude Waveform / 統合 ERM パターン (全端末で確実に体感可能な波形を描画 #37)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val spec = ExpressiveHapticProfiles.buildWaveformSpec(pattern, intensity, caps.profile)
                 val effect = if (caps.hasAmplitudeControl) {
                     VibrationEffect.createWaveform(spec.timingsMs, spec.amplitudes, -1)
                 } else {
-                    VibrationEffect.createWaveform(ExpressiveHapticProfiles.toLegacyOnOffPattern(spec), -1)
+                    VibrationEffect.createWaveform(
+                        ExpressiveHapticProfiles.toMergedLegacyOnOffPattern(spec, intensity),
+                        -1
+                    )
                 }
-                vibrateWithAttributes(v, effect, pattern.isUrgentAlert && !isManualPreview)
+                vibrateWithAttributes(
+                    v = v,
+                    effect = effect,
+                    isUrgentAlert = pattern.isUrgentAlert && !isManualPreview,
+                    isManualPreview = isManualPreview
+                )
                 return true
             }
 
             // 3. API 24-25 レガシー
             val spec = ExpressiveHapticProfiles.buildWaveformSpec(pattern, intensity, caps.profile)
             @Suppress("DEPRECATION")
-            v.vibrate(ExpressiveHapticProfiles.toLegacyOnOffPattern(spec), -1)
+            v.vibrate(ExpressiveHapticProfiles.toMergedLegacyOnOffPattern(spec, intensity), -1)
             true
         } catch (_: SecurityException) {
             false
@@ -688,7 +777,12 @@ class ExpressiveHapticController(context: Context) {
 
     @RequiresApi(Build.VERSION_CODES.O)
     @SuppressLint("MissingPermission")
-    private fun vibrateWithAttributes(v: Vibrator, effect: VibrationEffect, isUrgentAlert: Boolean) {
+    private fun vibrateWithAttributes(
+        v: Vibrator,
+        effect: VibrationEffect,
+        isUrgentAlert: Boolean,
+        isManualPreview: Boolean = false
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val usage = if (isUrgentAlert) {
                 VibrationAttributes.USAGE_NOTIFICATION
@@ -698,23 +792,21 @@ class ExpressiveHapticController(context: Context) {
             val attrs = VibrationAttributes.Builder().setUsage(usage).build()
             v.vibrate(effect, attrs)
         } else {
-            // API 26–32 ではシステム設定の「タッチ操作時のバイブレーション」を尊重する（緊急警報除く）
-            if (!isUrgentAlert) {
-                val systemTouchHapticsEnabled = try {
-                    @Suppress("DEPRECATION")
-                    val key = android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED
-                    android.provider.Settings.System.getInt(
-                        appContext.contentResolver,
-                        key,
-                        1
-                    ) != 0
-                } catch (_: Exception) {
-                    true
-                }
-                if (!systemTouchHapticsEnabled) return
+            // API 26–32 では通常操作時はシステム設定「タッチ操作時のバイブレーション」を尊重するが、
+            // 緊急警報および設定画面の手動プレビュー体験 (#37) は無音スキップせず確実に再生する
+            if (!isUrgentAlert && !isManualPreview && !isSystemTouchHapticsEnabled()) {
+                return
             }
+            // Huawei EMUI 等の API 26–32 端末では AudioAttributes を明示しないと消音/バイブ設定時に抑止されるため指定する
+            val audioAttrs = AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(
+                    if (isUrgentAlert) AudioAttributes.USAGE_ALARM
+                    else AudioAttributes.USAGE_ASSISTANCE_SONIFICATION
+                )
+                .build()
             @Suppress("DEPRECATION")
-            v.vibrate(effect)
+            v.vibrate(effect, audioAttrs)
         }
     }
 
@@ -792,7 +884,8 @@ class ComposeExpressiveHaptics(
 ) {
     fun play(
         pattern: ExpressiveHapticPattern,
-        bypassThrottle: Boolean = false
+        bypassThrottle: Boolean = false,
+        isManualPreview: Boolean = false
     ) {
         val ctrl = controller
         if (ctrl != null) {
@@ -800,7 +893,8 @@ class ComposeExpressiveHaptics(
                 pattern = pattern,
                 view = view,
                 composeFallback = composeFallback,
-                bypassThrottle = bypassThrottle
+                bypassThrottle = bypassThrottle,
+                isManualPreview = isManualPreview
             )
         } else {
             val fallbackType = when (pattern) {

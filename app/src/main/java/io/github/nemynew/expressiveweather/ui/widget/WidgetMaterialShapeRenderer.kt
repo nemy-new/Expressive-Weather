@@ -91,7 +91,8 @@ object WidgetMaterialShapeRenderer {
             else -> w * 0.34f
         }
         val tempPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.primaryTextColor
+            color = WidgetCanvasRenderer.withAlpha(palette.primaryTextColor, 255)
+            alpha = 255
             textSize = baseTempSize * lenScale
             this.typeface = typeface
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -99,13 +100,18 @@ object WidgetMaterialShapeRenderer {
             }
             letterSpacing = -0.04f
             textAlign = Paint.Align.CENTER
+            if (config.style == WidgetStyle.TRANSPARENT ||
+                (config.style == WidgetStyle.FROSTED_GLASS && !palette.isLightSurface)
+            ) {
+                setShadowLayer(w * 0.014f, 0f, w * 0.006f, Color.argb(120, 0, 0, 0))
+            }
         }
         val tempCenterX = when (config.shapeType) {
-            MaterialWidgetShape.PILL, MaterialWidgetShape.OVAL -> w * 0.60f
+            MaterialWidgetShape.PILL -> w * 0.60f
             else -> w * 0.59f
         }
         val tempCenterY = when (config.shapeType) {
-            MaterialWidgetShape.PILL, MaterialWidgetShape.OVAL -> w * 0.34f
+            MaterialWidgetShape.PILL -> w * 0.34f
             else -> w * 0.36f
         }
         val tempBaselineY = tempCenterY - (tempPaint.descent() + tempPaint.ascent()) / 2f
@@ -113,11 +119,11 @@ object WidgetMaterialShapeRenderer {
 
         // 3. 左下にアプリ本体と統一された Fluent 天気アイコンを描画
         val iconCx = when (config.shapeType) {
-            MaterialWidgetShape.PILL, MaterialWidgetShape.OVAL -> w * 0.35f
+            MaterialWidgetShape.PILL -> w * 0.35f
             else -> w * 0.36f
         }
         val iconCy = when (config.shapeType) {
-            MaterialWidgetShape.PILL, MaterialWidgetShape.OVAL -> w * 0.65f
+            MaterialWidgetShape.PILL -> w * 0.65f
             else -> w * 0.64f
         }
         val iconSize = w * 0.33f
@@ -139,11 +145,9 @@ object WidgetMaterialShapeRenderer {
     private fun buildOuterShapePath(shapeType: MaterialWidgetShape, size: Float): Path {
         return when (shapeType) {
             MaterialWidgetShape.PILL -> normalizedPolygonToPath(MaterialShapes.Pill, size, insetRatio = 0.03f)
-            MaterialWidgetShape.OVAL -> normalizedPolygonToPath(MaterialShapes.Oval, size, insetRatio = 0.03f)
             MaterialWidgetShape.COOKIE_12 -> normalizedPolygonToPath(MaterialShapes.Cookie12Sided, size, insetRatio = 0.04f)
             MaterialWidgetShape.CLOVER_4 -> normalizedPolygonToPath(MaterialShapes.Clover4Leaf, size, insetRatio = 0.04f)
             MaterialWidgetShape.SUNNY -> normalizedPolygonToPath(MaterialShapes.Sunny, size, insetRatio = 0.03f)
-            MaterialWidgetShape.PUFFY -> normalizedPolygonToPath(MaterialShapes.Puffy, size, insetRatio = 0.04f)
         }
     }
 
@@ -189,7 +193,8 @@ object WidgetMaterialShapeRenderer {
         val tintColor = WidgetCanvasRenderer.getConditionIconTint(condition, isDay, isLightSurface)
         val drawable = ContextCompat.getDrawable(context, resId)?.mutate()
         if (drawable != null) {
-            DrawableCompat.setTint(drawable, tintColor)
+            drawable.alpha = 255
+            DrawableCompat.setTint(drawable, WidgetCanvasRenderer.withAlpha(tintColor, 255))
             val half = (iconSize / 2f).toInt()
             val cxInt = cx.toInt()
             val cyInt = cy.toInt()
@@ -246,17 +251,27 @@ object WidgetMaterialShapeRenderer {
             WidgetStyle.FROSTED_GLASS -> {
                 val myPalette = WidgetCanvasRenderer.resolveMaterialYouPalette(context, isSystemDark)
                 val alphaByte = (glassOpacity.coerceIn(0.15f, 0.95f) * 255f).toInt()
-                val textPrimary = if (myPalette.isLightSurface && glassOpacity >= 0.45f) {
-                    myPalette.shapeTextColor
-                } else {
-                    Color.WHITE
-                }
+                val lightSurface = myPalette.isLightSurface && glassOpacity >= 0.55f
+                val textPrimary = WidgetCanvasRenderer.withAlpha(
+                    if (lightSurface) myPalette.shapeTextColor else Color.WHITE,
+                    255
+                )
                 ShapePalette(
                     fillColor = WidgetCanvasRenderer.withAlpha(myPalette.shapeContainerColor, alphaByte),
                     gradientBottomColor = WidgetCanvasRenderer.withAlpha(myPalette.shapeContainerColor, alphaByte),
                     primaryTextColor = textPrimary,
-                    secondaryTextColor = WidgetCanvasRenderer.withAlpha(textPrimary, 205),
-                    isLightSurface = myPalette.isLightSurface && glassOpacity >= 0.45f
+                    secondaryTextColor = textPrimary,
+                    isLightSurface = lightSurface
+                )
+            }
+
+            WidgetStyle.TRANSPARENT -> {
+                ShapePalette(
+                    fillColor = Color.TRANSPARENT,
+                    gradientBottomColor = Color.TRANSPARENT,
+                    primaryTextColor = Color.WHITE,
+                    secondaryTextColor = Color.argb(220, 255, 255, 255),
+                    isLightSurface = false
                 )
             }
         }

@@ -1,9 +1,13 @@
 package io.github.nemynew.expressiveweather.data
 
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
 
@@ -382,5 +386,246 @@ class JmaWeatherParserAccuracyTest {
                 nowcastPrecipMm = 2.5
             )
         )
+    }
+
+    @Test
+    fun testParseIncludesOpenMeteoAttributionOnlyWhenSupplementProvided() {
+        val tokyo = City("tokyo", "東京", "Tokyo", "日本", 35.6895, 139.6917)
+        val muni = JmaMunicipality("1310100", "131016", "千代田区", "ちよだく", "130000", "東京都", "東京都")
+
+        val jmaOnly = JmaWeatherParser.parse(
+            city = tokyo,
+            forecastArray = JSONArray(),
+            amedasJson = null,
+            overviewJson = null,
+            warningJson = null,
+            supplementaryAqiJson = null,
+            supplementaryHighResJson = null,
+            resolvedMunicipality = muni
+        )
+        assertEquals("気象データ提供元: 気象庁 (JMA)", jmaOnly.dataSourceName)
+        assertFalse(jmaOnly.dataSourceName.contains("Open-Meteo"))
+
+        val withAqiSupplement = JmaWeatherParser.parse(
+            city = tokyo,
+            forecastArray = JSONArray(),
+            amedasJson = null,
+            overviewJson = null,
+            warningJson = null,
+            supplementaryAqiJson = JSONObject(),
+            supplementaryHighResJson = null,
+            resolvedMunicipality = muni
+        )
+        assertEquals("気象データ提供元: 気象庁 (JMA) ＆ Open-Meteo", withAqiSupplement.dataSourceName)
+
+        val withHighResSupplement = JmaWeatherParser.parse(
+            city = tokyo,
+            forecastArray = JSONArray(),
+            amedasJson = null,
+            overviewJson = null,
+            warningJson = null,
+            supplementaryAqiJson = null,
+            supplementaryHighResJson = JSONObject(),
+            resolvedMunicipality = muni
+        )
+        assertEquals("気象データ提供元: 気象庁 (JMA) ＆ Open-Meteo", withHighResSupplement.dataSourceName)
+    }
+
+    @Test
+    fun testResolveCurrentVisibilityKmUsesOpenMeteoAndHandlesEdgeCases() {
+        val cal = Calendar.getInstance(jst).apply {
+            timeInMillis = isoFormat.parse("2026-12-31T20:15")!!.time
+        }
+
+        // 1. 現在時刻の hourly.visibility (m) を小数1桁の km へ変換
+        assertEquals(
+            41.2,
+            JmaWeatherParser.resolveCurrentVisibilityKm(
+                hourlyVisibilityMetersByKey = mapOf("2026-12-31T20" to 41240.0),
+                currentVisibilityMeters = null,
+                currentCal = cal,
+                timeZone = jst
+            ),
+            0.001
+        )
+        assertEquals(
+            1.6,
+            JmaWeatherParser.resolveCurrentVisibilityKm(
+                hourlyVisibilityMetersByKey = mapOf("2026-12-31T20" to 1600.0),
+                currentVisibilityMeters = null,
+                currentCal = cal,
+                timeZone = jst
+            ),
+            0.001
+        )
+
+        // 2. 極小視程は 0.1km に下限クランプ
+        assertEquals(
+            0.1,
+            JmaWeatherParser.resolveCurrentVisibilityKm(
+                hourlyVisibilityMetersByKey = mapOf("2026-12-31T20" to 40.0),
+                currentVisibilityMeters = null,
+                currentCal = cal,
+                timeZone = jst
+            ),
+            0.001
+        )
+
+        // 3. 現在時刻スロット欠測時は前後1時間から補完
+        assertEquals(
+            5.4,
+            JmaWeatherParser.resolveCurrentVisibilityKm(
+                hourlyVisibilityMetersByKey = mapOf("2026-12-31T19" to 5400.0),
+                currentVisibilityMeters = null,
+                currentCal = cal,
+                timeZone = jst
+            ),
+            0.001
+        )
+
+        // 4. 補完データが無い場合はフォールバック 20.0km
+        assertEquals(
+            20.0,
+            JmaWeatherParser.resolveCurrentVisibilityKm(
+                hourlyVisibilityMetersByKey = emptyMap(),
+                currentVisibilityMeters = null,
+                currentCal = cal,
+                timeZone = jst
+            ),
+            0.001
+        )
+    }
+
+    @Test
+    fun testResolveCurrentVisibilityKmPrefersDirectCurrentAndRejectsInvalidValues() {
+        val cal = Calendar.getInstance(jst).apply {
+            timeInMillis = isoFormat.parse("2026-12-31T20:15")!!.time
+        }
+
+        // direct current.visibility が有効なら最優先で採用
+        assertEquals(
+            8.4,
+            JmaWeatherParser.resolveCurrentVisibilityKm(
+                hourlyVisibilityMetersByKey = mapOf("2026-12-31T20" to 15000.0),
+                currentVisibilityMeters = 8360.0,
+                currentCal = cal,
+                timeZone = jst
+            ),
+            0.001
+        )
+
+        // NaN / 0 / 負値は無視して +1h の有効スロットへフォールバック
+        assertEquals(
+            3.5,
+            JmaWeatherParser.resolveCurrentVisibilityKm(
+                hourlyVisibilityMetersByKey = mapOf(
+                    "2026-12-31T20" to 0.0,
+                    "2026-12-31T21" to 3460.0
+                ),
+                currentVisibilityMeters = Double.NaN,
+                currentCal = cal,
+                timeZone = jst
+            ),
+            0.001
+        )
+    }
+
+    @Test
+    fun testResolveDailyWindMaxReturnsDistinctValuesPerDayInsteadOfCurrentWind() {
+        val dailyWindMap = mapOf(
+            "2026-12-31" to 12.0,
+            "2027-01-01" to 28.5,
+            "2027-01-02" to 7.2
+        )
+        val dailyGustMap = mapOf(
+            "2026-12-31" to 21.0,
+            "2027-01-01" to 46.0,
+            "2027-01-02" to 14.0
+        )
+
+        val (d0Speed, d0Gust) = JmaWeatherParser.resolveDailyWindMax(
+            dateKey = "2026-12-31",
+            dailyWindMaxByDate = dailyWindMap,
+            dailyWindGustMaxByDate = dailyGustMap,
+            fallbackWindSpeedKmH = 10.0,
+            fallbackWindGustsKmH = 14.0,
+            isToday = true,
+            currentObservedWindKmH = 15.0,
+            currentObservedGustKmH = 22.0
+        )
+        assertEquals(15.0, d0Speed, 0.001)
+        assertEquals(22.0, d0Gust, 0.001)
+
+        val (d1Speed, d1Gust) = JmaWeatherParser.resolveDailyWindMax(
+            dateKey = "2027-01-01",
+            dailyWindMaxByDate = dailyWindMap,
+            dailyWindGustMaxByDate = dailyGustMap,
+            fallbackWindSpeedKmH = 10.0,
+            fallbackWindGustsKmH = 14.0
+        )
+        assertEquals(28.5, d1Speed, 0.001)
+        assertEquals(46.0, d1Gust, 0.001)
+
+        val (d2Speed, d2Gust) = JmaWeatherParser.resolveDailyWindMax(
+            dateKey = "2027-01-02",
+            dailyWindMaxByDate = dailyWindMap,
+            dailyWindGustMaxByDate = dailyGustMap,
+            fallbackWindSpeedKmH = 10.0,
+            fallbackWindGustsKmH = 14.0
+        )
+        assertEquals(7.2, d2Speed, 0.001)
+        assertEquals(14.0, d2Gust, 0.001)
+    }
+
+    @Test
+    fun testResolveHourlyWindSpeedsAndPeakWindUseOpenMeteoForecast() {
+        val hourlySpeeds = mapOf(
+            "2026-12-31T20" to 10.0,
+            "2026-12-31T21" to 18.0,
+            "2026-12-31T22" to 26.0
+        )
+        val hourlyGusts = mapOf(
+            "2026-12-31T20" to 15.0,
+            "2026-12-31T21" to 29.0,
+            "2026-12-31T22" to 41.5
+        )
+
+        // step 0 はアメダス実測を維持
+        val (s0, g0) = JmaWeatherParser.resolveHourlyWindSpeeds(
+            step = 0,
+            hourKey = "2026-12-31T20",
+            hourlyWindSpeedByKey = hourlySpeeds,
+            hourlyWindGustByKey = hourlyGusts,
+            currentWindSpeedKmH = 12.6,
+            currentWindGustsKmH = 17.0,
+            diurnalFraction = 0.5
+        )
+        assertEquals(12.6, s0, 0.001)
+        assertEquals(17.0, g0, 0.001)
+
+        // step >= 1 は Open-Meteo 予報値を採用
+        val (s2, g2) = JmaWeatherParser.resolveHourlyWindSpeeds(
+            step = 2,
+            hourKey = "2026-12-31T22",
+            hourlyWindSpeedByKey = hourlySpeeds,
+            hourlyWindGustByKey = hourlyGusts,
+            currentWindSpeedKmH = 12.6,
+            currentWindGustsKmH = 17.0,
+            diurnalFraction = 0.5
+        )
+        assertEquals(26.0, s2, 0.001)
+        assertEquals(41.5, g2, 0.001)
+
+        // ピーク風速は最大突風時間帯を返す
+        val (peakTime, peakSpeed) = JmaWeatherParser.resolvePeakWind(
+            hourlyWind = listOf(
+                HourlyWindItem(timeLabel = "現在", hour = 20, windSpeedKmH = s0, windGustsKmH = g0, windDegree = 90f),
+                HourlyWindItem(timeLabel = "21:00", hour = 21, windSpeedKmH = 18.0, windGustsKmH = 29.0, windDegree = 110f),
+                HourlyWindItem(timeLabel = "22:00", hour = 22, windSpeedKmH = s2, windGustsKmH = g2, windDegree = 130f)
+            ),
+            fallbackGustKmH = g0
+        )
+        assertEquals("22:00", peakTime)
+        assertEquals(41.5, peakSpeed, 0.001)
     }
 }

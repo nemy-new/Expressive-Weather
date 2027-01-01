@@ -231,6 +231,58 @@ object MaterialYouHarmonizer {
         return (bright + 0.05) / (dark + 0.05)
     }
 
+    /**
+     * 指定アクセント色 [color] の色相を保ったまま、背景色 [background] に対して
+     * 最低コントラスト比 [minContrast]（既定 WCAG AA 4.5:1）を満たす視認性の高いテキスト色へ自動補正する。
+     */
+    fun ensureReadableTextColor(
+        color: Color,
+        background: Color,
+        isDark: Boolean,
+        minContrast: Double = 4.5,
+        chromaBoost: Float = 1.0f
+    ): Color {
+        val lch = colorToOkLch(color)
+        val targetChroma = (lch.c * chromaBoost).coerceIn(0.04f, 0.28f)
+        val initial = if (chromaBoost != 1.0f && lch.c >= 0.02f) {
+            okLchToColor(lch.l, targetChroma, lch.hDeg)
+        } else {
+            color
+        }
+        if (contrastRatio(initial, background) >= minContrast) return initial
+        var best = initial
+        var bestRatio = contrastRatio(initial, background)
+        if (isDark) {
+            var l = lch.l.coerceAtLeast(0.55f)
+            while (l <= 0.96f) {
+                l = (l + 0.025f).coerceAtMost(0.96f)
+                val chroma = (targetChroma * (1f - ((l - 0.80f).coerceAtLeast(0f) * 2.2f))).coerceAtLeast(0.03f)
+                val candidate = okLchToColor(l, chroma, lch.hDeg)
+                val ratio = contrastRatio(candidate, background)
+                if (ratio > bestRatio) {
+                    best = candidate
+                    bestRatio = ratio
+                }
+                if (ratio >= minContrast) return candidate
+                if (l >= 0.96f) break
+            }
+        } else {
+            var l = lch.l.coerceAtMost(0.68f)
+            while (l >= 0.20f) {
+                l = (l - 0.025f).coerceAtLeast(0.20f)
+                val candidate = okLchToColor(l, targetChroma, lch.hDeg)
+                val ratio = contrastRatio(candidate, background)
+                if (ratio > bestRatio) {
+                    best = candidate
+                    bestRatio = ratio
+                }
+                if (ratio >= minContrast) return candidate
+                if (l <= 0.20f) break
+            }
+        }
+        return best
+    }
+
     private fun relativeLuminance(c: Color): Double {
         val r = srgbToLinear(c.red).toDouble()
         val g = srgbToLinear(c.green).toDouble()

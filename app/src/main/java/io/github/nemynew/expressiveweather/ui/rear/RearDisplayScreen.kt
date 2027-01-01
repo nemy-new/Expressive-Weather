@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import io.github.nemynew.expressiveweather.data.AiWeatherContextBuilder
 import io.github.nemynew.expressiveweather.data.AppLanguage
 import io.github.nemynew.expressiveweather.data.RearCameraAvoidance
 import io.github.nemynew.expressiveweather.data.RearDisplayConfig
@@ -601,60 +602,79 @@ private fun RearHeroWeatherPage(
             }
         }
 
-        // 下段：最高/最低気温 + 降水確率ピル
-        Row(
+        // 下段：最高/最低気温 + 降水確率ピル + 出典フッター
+        val localizedSources = remember(weather.dataSourceName, language) {
+            AiWeatherContextBuilder.localizeDataSourceNames(weather.dataSourceName, language)
+        }
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            RearGlassSurface(
-                shape = CircleShape,
-                hazeState = hazeState,
-                isFrosted = isFrosted,
-                isPureBlack = isPureBlack,
-                isDarkTheme = isDarkTheme,
-                blurRadius = 18.dp
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "↑$maxT°  ↓$minT°",
-                    fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = if (isNarrow) 11.sp else 12.sp,
-                    color = cardTextPrimary,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
-
-            val precipProb = weather.hourlyForecast.firstOrNull()?.precipProb ?: weather.precipitationProbabilityMax
-            val isHighPrecip = precipProb >= 50
-            RearGlassSurface(
-                shape = CircleShape,
-                hazeState = hazeState,
-                isFrosted = isFrosted,
-                isPureBlack = isPureBlack,
-                isDarkTheme = isDarkTheme,
-                customContainerColor = if (isHighPrecip) MaterialTheme.colorScheme.primaryContainer else null,
-                blurRadius = 18.dp
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                RearGlassSurface(
+                    shape = CircleShape,
+                    hazeState = hazeState,
+                    isFrosted = isFrosted,
+                    isPureBlack = isPureBlack,
+                    isDarkTheme = isDarkTheme,
+                    blurRadius = 18.dp
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.WaterDrop,
-                        contentDescription = null,
-                        tint = if (isHighPrecip) MaterialTheme.colorScheme.onPrimaryContainer else Color(0xFF0284C7),
-                        modifier = Modifier.size(12.dp)
-                    )
                     Text(
-                        text = "$precipProb%",
+                        text = "↑$maxT°  ↓$minT°",
                         fontFamily = GoogleSansFlex,
                         fontWeight = FontWeight.Bold,
                         fontSize = if (isNarrow) 11.sp else 12.sp,
-                        color = if (isHighPrecip) MaterialTheme.colorScheme.onPrimaryContainer else cardTextPrimary
+                        color = cardTextPrimary,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                     )
                 }
+
+                val precipProb = weather.hourlyForecast.firstOrNull()?.precipProb ?: weather.precipitationProbabilityMax
+                val isHighPrecip = precipProb >= 50
+                RearGlassSurface(
+                    shape = CircleShape,
+                    hazeState = hazeState,
+                    isFrosted = isFrosted,
+                    isPureBlack = isPureBlack,
+                    isDarkTheme = isDarkTheme,
+                    customContainerColor = if (isHighPrecip) MaterialTheme.colorScheme.primaryContainer else null,
+                    blurRadius = 18.dp
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WaterDrop,
+                            contentDescription = null,
+                            tint = if (isHighPrecip) MaterialTheme.colorScheme.onPrimaryContainer else Color(0xFF0284C7),
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Text(
+                            text = "$precipProb%",
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = if (isNarrow) 11.sp else 12.sp,
+                            color = if (isHighPrecip) MaterialTheme.colorScheme.onPrimaryContainer else cardTextPrimary
+                        )
+                    }
+                }
+            }
+            if (localizedSources.isNotEmpty()) {
+                Text(
+                    text = localizedSources.joinToString(" · "),
+                    fontFamily = GoogleSansFlex,
+                    fontSize = 10.sp,
+                    color = (if (isPureBlack) Color.White else skyTextSecondary).copy(alpha = 0.65f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.End)
+                )
             }
         }
     }
@@ -744,6 +764,7 @@ private fun RearHourlyStripPage(
                                     AppLanguage.PORTUGUESE -> "Agora"
                                     AppLanguage.RUSSIAN -> "Сейч."
                                     AppLanguage.VIETNAMESE -> "Nay"
+                                    AppLanguage.ITALIAN -> "Ora"
                                 }
                             } else {
                                 item.timeLabel.take(5)
@@ -886,6 +907,7 @@ private fun RearCompactBentoPage(
                     AppLanguage.PORTUGUESE -> "Umidade"
                     AppLanguage.RUSSIAN -> "Влажность"
                     AppLanguage.VIETNAMESE -> "Độ ẩm"
+                    AppLanguage.ITALIAN -> "Umidità"
                 },
                 value = "${weather.humidity}%",
                 isNarrow = isNarrow,
@@ -922,6 +944,7 @@ private fun RearCompactBentoPage(
                     AppLanguage.PORTUGUESE -> "Sensação"
                     AppLanguage.RUSSIAN -> "Ощущается"
                     AppLanguage.VIETNAMESE -> "Cảm giác"
+                    AppLanguage.ITALIAN -> "Percepita"
                 },
                 value = feelsText,
                 isNarrow = isNarrow,
@@ -1111,6 +1134,6 @@ private fun rearConditionIconTint(condition: WeatherCondition, isDay: Boolean): 
         WeatherCondition.CLOUDY, WeatherCondition.FOG -> Color(0xFFF1F5F9)
         WeatherCondition.RAIN, WeatherCondition.HEAVY_RAIN -> Color(0xFF7DD3FC)
         WeatherCondition.THUNDERSTORM -> Color(0xFFFCD34D)
-        WeatherCondition.SNOW -> Color(0xFFE0F2FE)
+        WeatherCondition.SNOW -> Color.White
     }
 }

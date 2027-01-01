@@ -63,6 +63,66 @@ class CurrentLocationProvider(context: Context) {
     }
 
     companion object {
+        private val GENERIC_SUBLOCALITY_REGEX = Regex(
+            "^(ward|sector|block|phase|stage|zone|area|district|no\\.?|part)\\s*[0-9a-zA-Z-]*$",
+            RegexOption.IGNORE_CASE
+        )
+
+        /**
+         * Geocoder の住所要素から表示に最適な地名を生成する（#23 長大複合地名のはみ出し対策）
+         * - 日本語地名（市＋区・区＋町等）は従来通り詳細結合を維持
+         * - 海外の長大な「locality + subLocality」（例: "Thiruvananthapuram" + "Pallippuram"）は
+         *   22文字を超える場合に主要な短い地名（独立した地区名 subLocality、無意味な番号区画なら locality）へ最適化
+         */
+        internal fun formatDetailedLocationName(
+            admin: String,
+            locality: String,
+            subLocality: String,
+            thoroughfare: String,
+            fallback: String = "現在地"
+        ): String {
+            val cleanAdmin = admin.trim()
+            val cleanLocality = locality.trim()
+            val cleanSub = subLocality.trim()
+            val cleanThoroughfare = thoroughfare.trim()
+
+            // 日本語地名は既存の「市区」「区町」結合をそのまま維持
+            if (cleanLocality.endsWith("市") && cleanSub.endsWith("区")) {
+                return "$cleanLocality $cleanSub"
+            }
+            if (cleanLocality.endsWith("区") && cleanSub.isNotBlank() && !cleanSub.endsWith("市")) {
+                return "$cleanLocality $cleanSub"
+            }
+
+            if (cleanLocality.isNotBlank() && cleanSub.isNotBlank() && !cleanSub.endsWith("市")) {
+                if (cleanLocality.equals(cleanSub, ignoreCase = true)) return cleanLocality
+                if (cleanLocality.contains(cleanSub, ignoreCase = true)) return cleanLocality
+                if (cleanSub.contains(cleanLocality, ignoreCase = true)) return cleanSub
+
+                val combined = "$cleanLocality $cleanSub"
+                val isJapaneseLike = cleanLocality.any { it in '\u3040'..'\u30FF' || it in '\u4E00'..'\u9FFF' }
+                if (isJapaneseLike || combined.length <= 22) {
+                    return combined
+                }
+                // 海外の長大複合地名（例: Thiruvananthapuram + Pallippuram -> Pallippuram）
+                val isMeaningfulSub = cleanSub.length >= 3 &&
+                    !cleanSub.all { it.isDigit() || it == '-' || it == ' ' } &&
+                    !GENERIC_SUBLOCALITY_REGEX.matches(cleanSub)
+                return if (isMeaningfulSub && cleanSub.length <= 22) cleanSub else cleanLocality
+            }
+
+            return when {
+                cleanLocality.isNotBlank() -> cleanLocality
+                cleanSub.isNotBlank() -> cleanSub
+                cleanAdmin.isNotBlank() && cleanThoroughfare.isNotBlank() -> {
+                    val combined = "$cleanAdmin $cleanThoroughfare"
+                    if (combined.length <= 22) combined else cleanAdmin
+                }
+                cleanAdmin.isNotBlank() -> cleanAdmin
+                else -> fallback
+            }
+        }
+
         @SuppressLint("BatteryLife")
         fun requestIgnoreBatteryOptimizations(context: Context) {
             if (!BuildConfig.ALLOW_BATTERY_OPTIMIZATION_REQUEST_DIALOG) {
@@ -283,6 +343,7 @@ class CurrentLocationProvider(context: Context) {
             AppLanguage.PORTUGUESE -> Locale("pt", "BR")
             AppLanguage.RUSSIAN -> Locale("ru", "RU")
             AppLanguage.VIETNAMESE -> Locale.forLanguageTag("vi-VN")
+            AppLanguage.ITALIAN -> Locale.ITALY
         }
         val fallbackCurrentName = when (savedLanguage) {
             AppLanguage.JAPANESE -> "現在地"
@@ -295,6 +356,7 @@ class CurrentLocationProvider(context: Context) {
             AppLanguage.PORTUGUESE -> "Localização atual"
             AppLanguage.RUSSIAN -> "Текущее местоположение"
             AppLanguage.VIETNAMESE -> "Vị trí hiện tại"
+            AppLanguage.ITALIAN -> "Posizione attuale"
         }
 
         var displayName = ""
@@ -309,6 +371,7 @@ class CurrentLocationProvider(context: Context) {
                 AppLanguage.PORTUGUESE -> "Japão"
                 AppLanguage.RUSSIAN -> "Япония"
                 AppLanguage.VIETNAMESE -> "Nhật Bản"
+                AppLanguage.ITALIAN -> "Giappone"
             }
         } else ""
 
@@ -404,20 +467,12 @@ class CurrentLocationProvider(context: Context) {
     }
 
     private fun resolveDetailedName(addr: android.location.Address, fallback: String = "現在地"): String {
-        val admin = addr.adminArea?.trim().orEmpty()
-        val locality = addr.locality?.trim().orEmpty()
-        val subLocality = addr.subLocality?.trim().orEmpty()
-        val thoroughfare = addr.thoroughfare?.trim().orEmpty()
-
-        return when {
-            locality.endsWith("市") && subLocality.endsWith("区") -> "$locality $subLocality"
-            locality.endsWith("区") && subLocality.isNotBlank() && !subLocality.endsWith("市") -> "$locality $subLocality"
-            locality.isNotBlank() && subLocality.isNotBlank() && !subLocality.endsWith("市") -> "$locality $subLocality"
-            locality.isNotBlank() -> locality
-            subLocality.isNotBlank() -> subLocality
-            admin.isNotBlank() && thoroughfare.isNotBlank() -> "$admin $thoroughfare"
-            admin.isNotBlank() -> admin
-            else -> fallback
-        }
+        return formatDetailedLocationName(
+            admin = addr.adminArea?.trim().orEmpty(),
+            locality = addr.locality?.trim().orEmpty(),
+            subLocality = addr.subLocality?.trim().orEmpty(),
+            thoroughfare = addr.thoroughfare?.trim().orEmpty(),
+            fallback = fallback
+        )
     }
 }

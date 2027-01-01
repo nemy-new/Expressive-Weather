@@ -36,6 +36,11 @@ import io.github.nemynew.expressiveweather.ui.screens.BentoDetailDataHolder
 
 import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
 
+internal fun shouldStartAtMainOnLaunch(
+  isSetupCompleted: Boolean,
+  hasWidgetLaunchRequest: Boolean
+): Boolean = isSetupCompleted || hasWidgetLaunchRequest
+
 @Composable
 fun MainNavigation(
   widgetLaunchRequest: WidgetLaunchRequest? = null,
@@ -48,13 +53,15 @@ fun MainNavigation(
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
           val database = WeatherDatabase.getInstance(context.applicationContext)
+          val initialPinnedCity = widgetLaunchRequest?.takeUnless { it.selectCurrentLocation }?.pinnedCity
           return MainScreenViewModel(
             repository = WeatherRepository(
               weatherDao = database.weatherDao(),
               savedCityDao = database.savedCityDao(),
               context = context.applicationContext
             ),
-            locationProvider = CurrentLocationProvider(context.applicationContext)
+            locationProvider = CurrentLocationProvider(context.applicationContext),
+            initialCityOverride = initialPinnedCity
           ) as T
         }
       }
@@ -63,10 +70,17 @@ fun MainNavigation(
 
   val uiState by mainViewModel.uiState.collectAsState()
   val isSetupDone = remember { WeatherRepository.isSetupCompleted(context.applicationContext) }
-  val backStack = rememberNavBackStack(if (isSetupDone) Main else Setup)
+  val startAtMain = remember {
+    shouldStartAtMainOnLaunch(
+      isSetupCompleted = isSetupDone,
+      hasWidgetLaunchRequest = widgetLaunchRequest != null
+    )
+  }
+  val backStack = rememberNavBackStack(if (startAtMain) Main else Setup)
 
   LaunchedEffect(widgetLaunchRequest?.eventId) {
     val req = widgetLaunchRequest ?: return@LaunchedEffect
+    WeatherRepository.setSetupCompleted(context.applicationContext, true)
     if (req.selectCurrentLocation) {
       mainViewModel.selectCurrentLocation()
     } else if (req.pinnedCity != null) {
@@ -189,7 +203,7 @@ fun MainNavigation(
                 weatherAdaptiveThemeEnabled = uiState.weatherAdaptiveThemeEnabled,
                 themePreset = uiState.themePreset,
                 themeMode = uiState.themeMode,
-                isDay = uiState.weatherData?.isDay ?: true,
+                isDay = uiState.weatherData?.resolveLiveIsDay() ?: true,
                 isRadarDebugZoomEnabled = uiState.isRadarDebugZoomEnabled,
                 showAllJapanRadarLayers = uiState.showAllJapanRadarLayers,
                 weatherCondition = uiState.weatherData?.condition

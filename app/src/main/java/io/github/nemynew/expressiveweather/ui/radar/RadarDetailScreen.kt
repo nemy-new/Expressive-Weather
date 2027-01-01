@@ -141,6 +141,7 @@ import io.github.nemynew.expressiveweather.data.AqiFieldRepository
 import io.github.nemynew.expressiveweather.data.WindFieldBounds
 import io.github.nemynew.expressiveweather.data.WindFieldGrid
 import io.github.nemynew.expressiveweather.data.WindFieldRepository
+import io.github.nemynew.expressiveweather.data.WindSpatialModel
 import io.github.nemynew.expressiveweather.data.getLocalizedWindDirection
 import io.github.nemynew.expressiveweather.data.windFlowRotationDegrees
 import io.github.nemynew.expressiveweather.data.isLocationOrCountryInJapan
@@ -196,7 +197,10 @@ data class RainIntensityLevel(
     val warningRu: String,
     val nameVi: String,
     val impactVi: String,
-    val warningVi: String
+    val warningVi: String,
+    val nameIt: String,
+    val impactIt: String,
+    val warningIt: String
 ) {
     fun name(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> nameJa
@@ -209,6 +213,7 @@ data class RainIntensityLevel(
         AppLanguage.PORTUGUESE -> namePt
         AppLanguage.RUSSIAN -> nameRu
         AppLanguage.VIETNAMESE -> nameVi
+        AppLanguage.ITALIAN -> nameIt
     }
     fun impact(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> impactJa
@@ -221,6 +226,7 @@ data class RainIntensityLevel(
         AppLanguage.PORTUGUESE -> impactPt
         AppLanguage.RUSSIAN -> impactRu
         AppLanguage.VIETNAMESE -> impactVi
+        AppLanguage.ITALIAN -> impactIt
     }
     fun warning(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> warningJa
@@ -233,6 +239,7 @@ data class RainIntensityLevel(
         AppLanguage.PORTUGUESE -> warningPt
         AppLanguage.RUSSIAN -> warningRu
         AppLanguage.VIETNAMESE -> warningVi
+        AppLanguage.ITALIAN -> warningIt
     }
 }
 
@@ -270,7 +277,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Крайняя опасность бедствия. Максимальная тревога по наводнениям и оползням.",
         nameVi = "Mưa xối xả cực đoan",
         impactVi = "Cảm giác ngột ngạt khó thở; màn nước mù mịt che khuất hoàn toàn tầm nhìn phía trước.",
-        warningVi = "Nguy cơ thiên tai nghiêm trọng ở mức cực cao. Cảnh giác tối đa lũ quét, ngập lụt và sạt lở đất."
+        warningVi = "Nguy cơ thiên tai nghiêm trọng ở mức cực cao. Cảnh giác tối đa lũ quét, ngập lụt và sạt lở đất.",
+        nameIt = "Pioggia torrenziale",
+        impactIt = "Sensazione soffocante che rende difficile respirare; visibilità azzerata dagli spruzzi.",
+        warningIt = "Rischio estremo di catastrofe. Massima allerta per esondazioni e frane."
     ),
     RainIntensityLevel(
         rangeLabel = "50〜80",
@@ -305,7 +315,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Опасность подтопления низин и подвалов, оползней и резкого подъёма рек.",
         nameVi = "Mưa rất to",
         impactVi = "Mưa đổ xuống như thác; ô hoàn toàn không có tác dụng.",
-        warningVi = "Cảnh giác ngập úng vùng trũng và tầng hầm, sạt lở đất và nước sông dâng nhanh."
+        warningVi = "Cảnh giác ngập úng vùng trũng và tầng hầm, sạt lở đất và nước sông dâng nhanh.",
+        nameIt = "Pioggia molto intensa",
+        impactIt = "Scende come una cascata; l'ombrello è del tutto inutile.",
+        warningIt = "Allerta per allagamenti di zone basse e seminterrati, frane e piene improvvise."
     ),
     RainIntensityLevel(
         rangeLabel = "30〜50",
@@ -340,7 +353,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Дороги превращаются в потоки воды; на высокой скорости велик риск аквапланирования.",
         nameVi = "Mưa to dữ dội",
         impactVi = "Mưa xối xả như trút nước.",
-        warningVi = "Đường phố biến thành sông; xe chạy tốc độ cao có nguy cơ trượt nước."
+        warningVi = "Đường phố biến thành sông; xe chạy tốc độ cao có nguy cơ trượt nước.",
+        nameIt = "Pioggia intensa",
+        impactIt = "Piove a dirotto, come secchiate d'acqua.",
+        warningIt = "Le strade diventano fiumi; rischio aquaplaning per i veicoli ad alta velocità."
     ),
     RainIntensityLevel(
         rangeLabel = "20〜30",
@@ -375,7 +391,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Ливнёвки, канавы и небольшие ручьи могут переполниться.",
         nameVi = "Mưa lớn",
         impactVi = "Mưa rào nặng hạt; quần áo vẫn bị ướt ngay cả khi che ô.",
-        warningVi = "Rãnh thoát nước, cống và các con suối nhỏ có thể bị tràn."
+        warningVi = "Rãnh thoát nước, cống và các con suối nhỏ có thể bị tràn.",
+        nameIt = "Pioggia forte",
+        impactIt = "Pioggia battente; ci si bagna anche con l'ombrello.",
+        warningIt = "Tombini, canali di scolo e piccoli corsi d'acqua possono straripare."
     ),
     RainIntensityLevel(
         rangeLabel = "10〜20",
@@ -410,7 +429,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Повсюду образуются лужи; при долгом пребывании на улице одежда промокает.",
         nameVi = "Mưa vừa đến lớn",
         impactVi = "Tiếng mưa rơi rào rào rõ rệt; giày dép và chân dễ bị ướt.",
-        warningVi = "Vũng nước hình thành khắp mặt đường; ở ngoài trời lâu quần áo sẽ bị thấm ướt."
+        warningVi = "Vũng nước hình thành khắp mặt đường; ở ngoài trời lâu quần áo sẽ bị thấm ướt.",
+        nameIt = "Pioggia moderata",
+        impactIt = "Pioggia sonora e sostenuta; scarpe e piedi si bagnano facilmente.",
+        warningIt = "Si formano pozzanghere ovunque; a lungo l'umidità penetra nei vestiti."
     ),
     RainIntensityLevel(
         rangeLabel = "5〜10",
@@ -445,7 +467,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Для прогулки необходим зонт; образуются многочисленные лужи.",
         nameVi = "Mưa đều",
         impactVi = "Mưa rơi liên tục, nghe rõ tiếng mưa xung quanh.",
-        warningVi = "Cần che ô khi đi bộ ngoài trời; xuất hiện nhiều vũng nước nhỏ."
+        warningVi = "Cần che ô khi đi bộ ngoài trời; xuất hiện nhiều vũng nước nhỏ.",
+        nameIt = "Pioggia costante",
+        impactIt = "Pioggia continua dal rumore ben udibile.",
+        warningIt = "Ombrello necessario per camminare all'aperto; diffuse piccole pozzanghere."
     ),
     RainIntensityLevel(
         rangeLabel = "1〜5",
@@ -480,7 +505,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Рекомендуется взять с собой складной зонт.",
         nameVi = "Mưa nhẹ",
         impactVi = "Mưa rơi lất phất; không che ô sẽ bị ướt.",
-        warningVi = "Nên mang theo ô gấp gọn khi ra ngoài."
+        warningVi = "Nên mang theo ô gấp gọn khi ra ngoài.",
+        nameIt = "Pioggia debole",
+        impactIt = "Pioggia fine e leggera; senza riparo ci si bagna.",
+        warningIt = "Consigliabile portare un ombrello pieghevole per uscire."
     ),
     RainIntensityLevel(
         rangeLabel = "0.1〜1",
@@ -515,7 +543,10 @@ val RAIN_INTENSITY_LEVELS = listOf(
         warningRu = "Земля слегка влажная; при долгой ходьбе пригодится зонт.",
         nameVi = "Mưa phùn",
         impactVi = "Mưa rất nhỏ hoặc mưa bụi, có thể chịu được trong thời gian ngắn mà không cần ô.",
-        warningVi = "Mặt đất chỉ hơi ẩm; nên mang theo ô nếu đi bộ đường dài."
+        warningVi = "Mặt đất chỉ hơi ẩm; nên mang theo ô nếu đi bộ đường dài.",
+        nameIt = "Pioviggine",
+        impactIt = "Leggera pioviggine sopportabile brevemente senza ombrello.",
+        warningIt = "Terreno leggermente umido; l'ombrello è utile per lunghe camminate."
     )
 )
 
@@ -571,7 +602,10 @@ data class RadarLegendLevelItem(
     val warningRu: String,
     val nameVi: String,
     val impactVi: String,
-    val warningVi: String
+    val warningVi: String,
+    val nameIt: String,
+    val impactIt: String,
+    val warningIt: String
 ) {
     fun name(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> nameJa
@@ -584,6 +618,7 @@ data class RadarLegendLevelItem(
         AppLanguage.PORTUGUESE -> namePt
         AppLanguage.RUSSIAN -> nameRu
         AppLanguage.VIETNAMESE -> nameVi
+        AppLanguage.ITALIAN -> nameIt
     }
     fun impact(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> impactJa
@@ -596,6 +631,7 @@ data class RadarLegendLevelItem(
         AppLanguage.PORTUGUESE -> impactPt
         AppLanguage.RUSSIAN -> impactRu
         AppLanguage.VIETNAMESE -> impactVi
+        AppLanguage.ITALIAN -> impactIt
     }
     fun warning(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> warningJa
@@ -608,6 +644,7 @@ data class RadarLegendLevelItem(
         AppLanguage.PORTUGUESE -> warningPt
         AppLanguage.RUSSIAN -> warningRu
         AppLanguage.VIETNAMESE -> warningVi
+        AppLanguage.ITALIAN -> warningIt
     }
 }
 
@@ -645,7 +682,10 @@ val LIGHTNING_ACTIVITY_LEVELS = listOf(
         warningRu = "Крайняя опасность молний. Немедленно укройтесь в прочном здании или автомобиле.",
         nameVi = "Sấm sét dữ dội",
         impactVi = "Hoạt động sét cực mạnh; rất dễ kèm theo giông lốc và mưa đá.",
-        warningVi = "Nguy hiểm sét đánh cực cao. Hãy lập tức trú ẩn trong tòa nhà kiên cố hoặc ô tô kín."
+        warningVi = "Nguy hiểm sét đánh cực cao. Hãy lập tức trú ẩn trong tòa nhà kiên cố hoặc ô tô kín.",
+        nameIt = "Fulmini violenti",
+        impactIt = "Attività elettrica intensa; molto probabili forti raffiche e grandine.",
+        warningIt = "Pericolo estremo di fulmini. Riparati subito in un edificio solido o in auto."
     ),
     RadarLegendLevelItem(
         rangeLabel = "活動度 3",
@@ -680,7 +720,10 @@ val LIGHTNING_ACTIVITY_LEVELS = listOf(
         warningRu = "Высокий риск удара молнии. Как можно скорее перейдите в помещение.",
         nameVi = "Sấm sét mạnh",
         impactVi = "Ghi nhận nhiều cú sét đánh; nguy cơ sét đánh rất cao.",
-        warningVi = "Nguy cơ bị sét đánh cao. Nhanh chóng di chuyển vào trong nhà để trú ẩn."
+        warningVi = "Nguy cơ bị sét đánh cao. Nhanh chóng di chuyển vào trong nhà để trú ẩn.",
+        nameIt = "Fulmini frequenti",
+        impactIt = "Osservati numerosi fulmini; elevato rischio di scariche elettriche.",
+        warningIt = "Alto rischio di fulminazione. Spostati subito al chiuso."
     ),
     RadarLegendLevelItem(
         rangeLabel = "活動度 2",
@@ -715,7 +758,10 @@ val LIGHTNING_ACTIVITY_LEVELS = listOf(
         warningRu = "Следите за небом на открытом воздухе и будьте готовы укрыться.",
         nameVi = "Có khả năng có sét",
         impactVi = "Khả năng cao xảy ra sét đánh trong vòng 1 giờ tới; mây giông đang phát triển mạnh.",
-        warningVi = "Theo dõi bầu trời khi hoạt động ngoài trời và sẵn sàng tìm nơi trú ẩn."
+        warningVi = "Theo dõi bầu trời khi hoạt động ngoài trời và sẵn sàng tìm nơi trú ẩn.",
+        nameIt = "Fulmini probabili",
+        impactIt = "Alta probabilità di fulmini entro 1 ora; nubi temporalesche in sviluppo.",
+        warningIt = "Osserva il cielo durante le attività all'aperto e preparati a ripararti."
     ),
     RadarLegendLevelItem(
         rangeLabel = "活動度 1",
@@ -750,7 +796,10 @@ val LIGHTNING_ACTIVITY_LEVELS = listOf(
         warningRu = "Остерегайтесь внезапных ливней и порывов ветра.",
         nameVi = "Dấu hiệu có sét",
         impactVi = "Có khả năng hình thành sấm sét trong vòng 1 giờ tới.",
-        warningVi = "Đề phòng mưa rào bất chợt hoặc gió giật mạnh khi mây giông phát triển."
+        warningVi = "Đề phòng mưa rào bất chợt hoặc gió giật mạnh khi mây giông phát triển.",
+        nameIt = "Segnali di fulmini",
+        impactIt = "Possibile sviluppo di fulmini nell'arco di 1 ora.",
+        warningIt = "Fai attenzione a rovesci improvvisi o raffiche di vento."
     )
 )
 
@@ -788,7 +837,10 @@ val KIKIKURU_RISK_LEVELS = listOf(
         warningRu = "Немедленно примите меры для спасения жизни и обеспечьте безопасность.",
         nameVi = "Khẩn cấp (Cấp 5)",
         impactVi = "Thiên tai đã xảy ra hoặc sắp ập đến; nguy hiểm trực tiếp đến tính mạng.",
-        warningVi = "Hành động ngay lập tức để bảo vệ tính mạng và đảm bảo an toàn cho bản thân."
+        warningVi = "Hành động ngay lập tức để bảo vệ tính mạng và đảm bảo an toàn cho bản thân.",
+        nameIt = "Emergenza (Livello 5)",
+        impactIt = "Catastrofe già in corso o imminente; estremo pericolo di vita.",
+        warningIt = "Agisci subito per metterti in salvo senza indugio."
     ),
     RadarLegendLevelItem(
         rangeLabel = "Lv 4",
@@ -823,7 +875,10 @@ val KIKIKURU_RISK_LEVELS = listOf(
         warningRu = "Соответствует уровню тревоги 4. Немедленно покиньте опасные зоны.",
         nameVi = "Nguy hiểm (Cấp 4)",
         impactVi = "Khả năng rất cao xảy ra thiên tai nghiêm trọng; tất cả người dân cần sơ tán.",
-        warningVi = "Tương đương Cảnh báo cấp 4. Khẩn trương sơ tán khỏi khu vực nguy hiểm."
+        warningVi = "Tương đương Cảnh báo cấp 4. Khẩn trương sơ tán khỏi khu vực nguy hiểm.",
+        nameIt = "Pericolo (Livello 4)",
+        impactIt = "Probabilità molto alta di catastrofe grave; evacuazione generale richiesta.",
+        warningIt = "Equivalente al livello di allerta 4. Evacua subito le zone a rischio."
     ),
     RadarLegendLevelItem(
         rangeLabel = "Lv 3",
@@ -858,7 +913,10 @@ val KIKIKURU_RISK_LEVELS = listOf(
         warningRu = "Соответствует уровню тревоги 3. Пожилым и уязвимым следует начать эвакуацию.",
         nameVi = "Cảnh báo (Cấp 3)",
         impactVi = "Vượt ngưỡng cảnh báo; người cao tuổi và nhóm dễ bị tổn thương cần sơ tán.",
-        warningVi = "Tương đương Cảnh báo cấp 3. Người cao tuổi và người cần hỗ trợ nên bắt đầu sơ tán."
+        warningVi = "Tương đương Cảnh báo cấp 3. Người cao tuổi và người cần hỗ trợ nên bắt đầu sơ tán.",
+        nameIt = "Allerta (Livello 3)",
+        impactIt = "Soglie di allerta superate; necessaria l'evacuazione delle persone vulnerabili.",
+        warningIt = "Equivalente al livello di allerta 3. Anziani e soggetti vulnerabili devono evacuare."
     ),
     RadarLegendLevelItem(
         rangeLabel = "Lv 2",
@@ -893,7 +951,10 @@ val KIKIKURU_RISK_LEVELS = listOf(
         warningRu = "Соответствует уровню тревоги 2. Проверьте карты рисков и маршруты эвакуации.",
         nameVi = "Chú ý (Cấp 2)",
         impactVi = "Vượt ngưỡng khuyến cáo; cần theo dõi sát diễn biến thời tiết.",
-        warningVi = "Tương đương Cảnh báo cấp 2. Kiểm tra bản đồ nguy cơ và tuyến đường sơ tán."
+        warningVi = "Tương đương Cảnh báo cấp 2. Kiểm tra bản đồ nguy cơ và tuyến đường sơ tán.",
+        nameIt = "Avviso (Livello 2)",
+        impactIt = "Soglie di avviso superate; si raccomanda di verificare i preparativi.",
+        warningIt = "Equivalente al livello di allerta 2. Controlla mappe di rischio e vie di evacuazione."
     ),
     RadarLegendLevelItem(
         rangeLabel = "Lv 1",
@@ -928,7 +989,10 @@ val KIKIKURU_RISK_LEVELS = listOf(
         warningRu = "Следите за свежими метеосводками и обновлениями.",
         nameVi = "Thận trọng (Cấp 1)",
         impactVi = "Mức độ nguy hiểm hiện còn thấp, nhưng cần theo dõi diễn biến mưa sắp tới.",
-        warningVi = "Cập nhật thường xuyên các bản tin dự báo và cảnh báo thiên tai mới nhất."
+        warningVi = "Cập nhật thường xuyên các bản tin dự báo và cảnh báo thiên tai mới nhất.",
+        nameIt = "Attenzione (Livello 1)",
+        impactIt = "Pericolo attualmente basso, ma monitora l'evoluzione del meteo.",
+        warningIt = "Segui gli ultimi bollettini e aggiornamenti meteorologici."
     )
 )
 
@@ -966,7 +1030,10 @@ val SNOW_DEPTH_LEVELS = listOf(
         warningRu = "Крайняя лавинная опасность. Избегайте любых необязательных поездок.",
         nameVi = "Từ 200 cm trở lên",
         impactVi = "Tuyết dày kỷ lục; nguy cơ sập công trình, cô lập khu dân cư và tê liệt giao thông.",
-        warningVi = "Nguy cơ lở tuyết cực cao. Tuyệt đối tránh ra ngoài nếu không thật sự cần thiết."
+        warningVi = "Nguy cơ lở tuyết cực cao. Tuyệt đối tránh ra ngoài nếu không thật sự cần thiết.",
+        nameIt = "200 cm o più",
+        impactIt = "Nevicata record catastrofica; rischio di crolli strutturali e isolamento.",
+        warningIt = "Pericolo estremo di valanghe. Evita ogni spostamento non necessario."
     ),
     RadarLegendLevelItem(
         rangeLabel = "100〜200",
@@ -1001,7 +1068,10 @@ val SNOW_DEPTH_LEVELS = listOf(
         warningRu = "Остерегайтесь лавин, схода снега с крыш и снежных заносов.",
         nameVi = "100 đến 200 cm",
         impactVi = "Lớp tuyết rất dày; nhiều tuyến đường bị phong tỏa và nguy hiểm khi dọn tuyết trên mái.",
-        warningVi = "Cảnh giác lở tuyết, tuyết rơi từ mái nhà và nguy cơ xe bị mắc kẹt."
+        warningVi = "Cảnh giác lở tuyết, tuyết rơi từ mái nhà và nguy cơ xe bị mắc kẹt.",
+        nameIt = "Da 100 a 200 cm",
+        impactIt = "Manto nevoso molto spesso; diffuse chiusure stradali e rischi nello sgombero dei tetti.",
+        warningIt = "Allerta per valanghe, caduta di neve dai tetti e veicoli bloccati."
     ),
     RadarLegendLevelItem(
         rangeLabel = "50〜100",
@@ -1036,7 +1106,10 @@ val SNOW_DEPTH_LEVELS = listOf(
         warningRu = "Обязательны зимние шины или цепи. Остерегайтесь падений на скользком покрытии.",
         nameVi = "50 đến 100 cm",
         impactVi = "Tuyết dày đáng kể; thường xuyên xảy ra xe kẹt tuyết và mặt đường đóng băng trơn trượt.",
-        warningVi = "Bắt buộc dùng lốp mùa đông hoặc xích chống trượt. Cẩn thận trượt ngã khi đi bộ."
+        warningVi = "Bắt buộc dùng lốp mùa đông hoặc xích chống trượt. Cẩn thận trượt ngã khi đi bộ.",
+        nameIt = "Da 50 a 100 cm",
+        impactIt = "Neve abbondante; frequenti veicoli bloccati e strade fortemente ghiacciate.",
+        warningIt = "Pneumatici invernali o catene obbligatori. Attenzione a cadute su superfici scivolose."
     ),
     RadarLegendLevelItem(
         rangeLabel = "20〜50",
@@ -1071,7 +1144,10 @@ val SNOW_DEPTH_LEVELS = listOf(
         warningRu = "Ведите машину осторожно и закладывайте дополнительное время в пути.",
         nameVi = "20 đến 50 cm",
         impactVi = "Tuyết dày ngập bàn chân; giao thông công cộng bị chậm trễ và cần dọn tuyết.",
-        warningVi = "Lái xe cẩn thận tránh trơn trượt và dự trù thêm thời gian di chuyển."
+        warningVi = "Lái xe cẩn thận tránh trơn trượt và dự trù thêm thời gian di chuyển.",
+        nameIt = "Da 20 a 50 cm",
+        impactIt = "Neve profonda che copre i piedi; ritardi nei trasporti e sgombero necessario.",
+        warningIt = "Guida con prudenza per evitare sbandate e prevedi tempi di percorrenza più lunghi."
     ),
     RadarLegendLevelItem(
         rangeLabel = "5〜20",
@@ -1106,7 +1182,10 @@ val SNOW_DEPTH_LEVELS = listOf(
         warningRu = "Не выезжайте на летних шинах. Остерегайтесь чёрного льда.",
         nameVi = "5 đến 20 cm",
         impactVi = "Tuyết phủ kín mặt đường; xe không trang bị lốp mùa đông sẽ dễ bị mắc kẹt.",
-        warningVi = "Không lái xe bằng lốp thường. Đề phòng băng đen ẩn trên mặt đường."
+        warningVi = "Không lái xe bằng lốp thường. Đề phòng băng đen ẩn trên mặt đường.",
+        nameIt = "Da 5 a 20 cm",
+        impactIt = "Suolo completamente coperto; i veicoli senza dotazioni invernali restano bloccati.",
+        warningIt = "Non guidare con pneumatici estivi. Attenzione al ghiaccio nero."
     ),
     RadarLegendLevelItem(
         rangeLabel = "1〜5",
@@ -1141,7 +1220,10 @@ val SNOW_DEPTH_LEVELS = listOf(
         warningRu = "Остерегайтесь гололёда на мостах и в тенистых участках дорог.",
         nameVi = "1 đến 5 cm",
         impactVi = "Tuyết phủ mỏng trắng mặt đất; dễ có điểm trơn trượt và băng đen.",
-        warningVi = "Cẩn thận băng đen trên cầu và các đoạn đường râm mát."
+        warningVi = "Cẩn thận băng đen trên cầu và các đoạn đường râm mát.",
+        nameIt = "Da 1 a 5 cm",
+        impactIt = "Sottile spolverata bianca; punti scivolosi e rischio di ghiaccio nero.",
+        warningIt = "Attenzione al ghiaccio nero su ponti e tratti in ombra."
     )
 )
 
@@ -1179,7 +1261,10 @@ val SNOWFALL_3H_LEVELS = listOf(
         warningRu = "Максимальная тревога из-за паралича движения и застрявших машин.",
         nameVi = "Từ 20 cm trở lên",
         impactVi = "Tuyết rơi dữ dội trên 20 cm trong 3 giờ; tuyết tích tụ tăng vọt.",
-        warningVi = "Cảnh giác tối đa tình trạng tê liệt giao thông nhanh và xe cộ bị mắc kẹt."
+        warningVi = "Cảnh giác tối đa tình trạng tê liệt giao thông nhanh và xe cộ bị mắc kẹt.",
+        nameIt = "20 cm o più",
+        impactIt = "Nevicata intensa superiore a 20 cm in 3 ore; accumulo rapido e drastico.",
+        warningIt = "Massima allerta per rapida paralisi del traffico e veicoli bloccati."
     ),
     RadarLegendLevelItem(
         rangeLabel = "10〜20",
@@ -1214,7 +1299,10 @@ val SNOWFALL_3H_LEVELS = listOf(
         warningRu = "Высокий риск нулевой видимости и быстрого ухудшения дорожных условий.",
         nameVi = "10 đến 20 cm",
         impactVi = "Tuyết rơi rất dày 10–20 cm trong 3 giờ; công tác dọn tuyết khó theo kịp.",
-        warningVi = "Nguy cơ cao mất tầm nhìn trắng xóa và điều kiện đường sá xấu đi nhanh chóng."
+        warningVi = "Nguy cơ cao mất tầm nhìn trắng xóa và điều kiện đường sá xấu đi nhanh chóng.",
+        nameIt = "Da 10 a 20 cm",
+        impactIt = "Neve molto intensa (10–20 cm in 3 ore); lo sgombero non riesce a tenere il passo.",
+        warningIt = "Alto pericolo di whiteout e rapido peggioramento delle strade."
     ),
     RadarLegendLevelItem(
         rangeLabel = "5〜10",
@@ -1249,7 +1337,10 @@ val SNOWFALL_3H_LEVELS = listOf(
         warningRu = "Используйте зимние шины и значительно снизьте скорость.",
         nameVi = "5 đến 10 cm",
         impactVi = "Dải tuyết rơi mạnh; tình trạng đường sá xấu đi nhanh trong thời gian ngắn.",
-        warningVi = "Sử dụng lốp mùa đông và giảm tốc độ đáng kể khi lái xe."
+        warningVi = "Sử dụng lốp mùa đông và giảm tốc độ đáng kể khi lái xe.",
+        nameIt = "Da 5 a 10 cm",
+        impactIt = "Forte fascia nevosa; le condizioni stradali peggiorano rapidamente.",
+        warningIt = "Usa pneumatici invernali e riduci sensibilmente la velocità."
     ),
     RadarLegendLevelItem(
         rangeLabel = "3〜5",
@@ -1284,7 +1375,10 @@ val SNOWFALL_3H_LEVELS = listOf(
         warningRu = "Будьте осторожны на обледенелой или заснеженной дороге.",
         nameVi = "3 đến 5 cm",
         impactVi = "Tuyết rơi đều liên tục bắt đầu phủ trắng mặt đường.",
-        warningVi = "Cẩn thận mặt đường đóng băng hoặc tuyết tan trơn nhầy."
+        warningVi = "Cẩn thận mặt đường đóng băng hoặc tuyết tan trơn nhầy.",
+        nameIt = "Da 3 a 5 cm",
+        impactIt = "Nevicata continua e costante che copre la carreggiata.",
+        warningIt = "Prudenza su strade ghiacciate o coperte di fanghiglia."
     ),
     RadarLegendLevelItem(
         rangeLabel = "1〜3",
@@ -1319,7 +1413,10 @@ val SNOWFALL_3H_LEVELS = listOf(
         warningRu = "Носите нескользящую обувь и будьте осторожны при ходьбе.",
         nameVi = "1 đến 3 cm",
         impactVi = "Tuyết rơi vừa, cảnh vật xung quanh bắt đầu phủ trắng.",
-        warningVi = "Mang giày chống trượt và chú ý bước chân khi đi bộ."
+        warningVi = "Mang giày chống trượt và chú ý bước chân khi đi bộ.",
+        nameIt = "Da 1 a 3 cm",
+        impactIt = "Nevicata moderata che inizia a imbiancare il paesaggio.",
+        warningIt = "Indossa calzature antiscivolo e fai attenzione dove cammini."
     ),
     RadarLegendLevelItem(
         rangeLabel = "0.5〜1",
@@ -1354,7 +1451,10 @@ val SNOWFALL_3H_LEVELS = listOf(
         warningRu = "При низкой температуре возможен гололёд.",
         nameVi = "0,5 đến 1 cm",
         impactVi = "Tuyết bay lất phất hoặc tuyết rơi nhẹ.",
-        warningVi = "Đề phòng đóng băng mặt đường khi nhiệt độ xuống thấp."
+        warningVi = "Đề phòng đóng băng mặt đường khi nhiệt độ xuống thấp.",
+        nameIt = "Da 0,5 a 1 cm",
+        impactIt = "Fiocchi sparsi o debole nevicata.",
+        warningIt = "Attenzione al gelo quando le temperature sono basse."
     )
 )
 
@@ -1392,7 +1492,10 @@ val SNOWFALL_24H_LEVELS = listOf(
         warningRu = "Возможны отмена транспорта, отключения электричества и падение деревьев.",
         nameVi = "Từ 50 cm trở lên",
         impactVi = "Tuyết tích tụ nghiêm trọng trên 50 cm trong 24 giờ; mức cảnh báo tuyết lớn.",
-        warningVi = "Chuẩn bị sẵn sàng cho khả năng tạm ngừng giao thông, mất điện và cây đổ."
+        warningVi = "Chuẩn bị sẵn sàng cho khả năng tạm ngừng giao thông, mất điện và cây đổ.",
+        nameIt = "50 cm o più",
+        impactIt = "Accumulo grave oltre 50 cm in 24 ore; livello di allerta neve intensa.",
+        warningIt = "Preparati a sospensioni dei trasporti, blackout e caduta di alberi."
     ),
     RadarLegendLevelItem(
         rangeLabel = "30〜50",
@@ -1427,7 +1530,10 @@ val SNOWFALL_24H_LEVELS = listOf(
         warningRu = "Воздержитесь от необязательных поездок.",
         nameVi = "30 đến 50 cm",
         impactVi = "Đạt ngưỡng cảnh báo tuyết lớn; nguy cơ xe bị mắc kẹt tăng cao.",
-        warningVi = "Hạn chế tối đa các chuyến đi không cần thiết."
+        warningVi = "Hạn chế tối đa các chuyến đi không cần thiết.",
+        nameIt = "Da 30 a 50 cm",
+        impactIt = "Soglie di allerta neve intensa raggiunte; alto rischio di restare bloccati.",
+        warningIt = "Evita uscite non essenziali."
     ),
     RadarLegendLevelItem(
         rangeLabel = "20〜30",
@@ -1462,7 +1568,10 @@ val SNOWFALL_24H_LEVELS = listOf(
         warningRu = "Воздержитесь от вождения без опыта зимней езды.",
         nameVi = "20 đến 30 cm",
         impactVi = "Tuyết rơi nhiều gây cản trở giao thông trên đường đèo và đường dân sinh.",
-        warningVi = "Tránh tự lái xe nếu chưa quen di chuyển trong điều kiện đường tuyết."
+        warningVi = "Tránh tự lái xe nếu chưa quen di chuyển trong điều kiện đường tuyết.",
+        nameIt = "Da 20 a 30 cm",
+        impactIt = "Nevicata consistente con disagi al traffico su passi e strade locali.",
+        warningIt = "Evita di guidare se non sei abituato alle condizioni invernali."
     ),
     RadarLegendLevelItem(
         rangeLabel = "10〜20",
@@ -1497,7 +1606,10 @@ val SNOWFALL_24H_LEVELS = listOf(
         warningRu = "Возможны задержки транспорта в часы пик.",
         nameVi = "10 đến 20 cm",
         impactVi = "Tuyết rơi vừa ở mức khuyến cáo; cần tiến hành dọn tuyết.",
-        warningVi = "Lưu ý khả năng giao thông công cộng chậm chuyến vào giờ cao điểm."
+        warningVi = "Lưu ý khả năng giao thông công cộng chậm chuyến vào giờ cao điểm.",
+        nameIt = "Da 10 a 20 cm",
+        impactIt = "Neve moderata a livello di avviso; necessario spalare la neve.",
+        warningIt = "Previsti ritardi nei trasporti negli orari di punta."
     ),
     RadarLegendLevelItem(
         rangeLabel = "5〜10",
@@ -1532,7 +1644,10 @@ val SNOWFALL_24H_LEVELS = listOf(
         warningRu = "Подготовьте средства против скольжения перед выходом.",
         nameVi = "5 đến 10 cm",
         impactVi = "Tuyết phủ rõ rệt trên mặt đất; đường sá đóng băng trơn trượt.",
-        warningVi = "Chuẩn bị đầy đủ trang bị chống trượt trước khi ra ngoài."
+        warningVi = "Chuẩn bị đầy đủ trang bị chống trượt trước khi ra ngoài.",
+        nameIt = "Da 5 a 10 cm",
+        impactIt = "Innevamento apprezzabile; strade ghiacciate e scivolose.",
+        warningIt = "Prepara dotazioni antiscivolo prima di uscire."
     ),
     RadarLegendLevelItem(
         rangeLabel = "1〜5",
@@ -1567,7 +1682,10 @@ val SNOWFALL_24H_LEVELS = listOf(
         warningRu = "Остерегайтесь гололёда утром и ночью.",
         nameVi = "1 đến 5 cm",
         impactVi = "Lớp tuyết mỏng; dễ xuất hiện mảng băng ở khu vực râm mát.",
-        warningVi = "Đề phòng mặt đường đóng băng vào sáng sớm và ban đêm."
+        warningVi = "Đề phòng mặt đường đóng băng vào sáng sớm và ban đêm.",
+        nameIt = "Da 1 a 5 cm",
+        impactIt = "Leggero manto nevoso; lastre di ghiaccio nelle zone in ombra.",
+        warningIt = "Attenzione al ghiaccio stradale al mattino e di notte."
     )
 )
 
@@ -1608,7 +1726,10 @@ val WIND_SPEED_LEVELS = listOf(
         warningRu = "Оставайтесь в прочном здании подальше от окон.",
         nameVi = "Gió dữ dội",
         impactVi = "Cực kỳ nguy hiểm ngoài trời; có thể gây hư hại nghiêm trọng công trình và đổ cây.",
-        warningVi = "Ở trong nhà kiên cố, tránh xa cửa kính."
+        warningVi = "Ở trong nhà kiên cố, tránh xa cửa kính.",
+        nameIt = "Tempesta violenta",
+        impactIt = "Estremamente pericoloso all'aperto; gravi danni strutturali e alberi sradicati.",
+        warningIt = "Resta al chiuso in un edificio solido lontano dalle finestre."
     ),
     RadarLegendLevelItem(
         rangeLabel = "20〜30",
@@ -1643,7 +1764,10 @@ val WIND_SPEED_LEVELS = listOf(
         warningRu = "Избегайте выхода на улицу и берегитесь обломков.",
         nameVi = "Gió rất mạnh",
         impactVi = "Khó đứng vững nếu không bám víu; nguy cơ vật bay và tốc mái.",
-        warningVi = "Hạn chế ra ngoài, đề phòng vật thể bay."
+        warningVi = "Hạn chế ra ngoài, đề phòng vật thể bay.",
+        nameIt = "Burrasca forte",
+        impactIt = "Molto difficile reggersi in piedi; possibili detriti volanti e danni ai tetti.",
+        warningIt = "Evita di uscire e fai attenzione a oggetti trasportati dal vento."
     ),
     RadarLegendLevelItem(
         rangeLabel = "15〜20",
@@ -1678,7 +1802,10 @@ val WIND_SPEED_LEVELS = listOf(
         warningRu = "Будьте осторожны за рулём и закрепите лёгкие предметы.",
         nameVi = "Gió mạnh",
         impactVi = "Khó đi ngược gió; xe cộ dễ bị lắc ngang trên đường cao tốc.",
-        warningVi = "Cẩn trọng khi lái xe, đi xe đạp và cố định đồ ngoài trời."
+        warningVi = "Cẩn trọng khi lái xe, đi xe đạp và cố định đồ ngoài trời.",
+        nameIt = "Vento forte",
+        impactIt = "Difficile camminare controvento; forti raffiche laterali alla guida.",
+        warningIt = "Presta cautela alla guida o in bicicletta e fissa gli oggetti esterni."
     ),
     RadarLegendLevelItem(
         rangeLabel = "10〜15",
@@ -1713,7 +1840,10 @@ val WIND_SPEED_LEVELS = listOf(
         warningRu = "Берегите лёгкие вещи на балконе и остерегайтесь порывов.",
         nameVi = "Gió khá mạnh",
         impactVi = "Khó dùng ô; cả tán cây rung lắc mạnh.",
-        warningVi = "Chú ý gió giật và cố định quần áo, đồ nhẹ ngoài ban công."
+        warningVi = "Chú ý gió giật và cố định quần áo, đồ nhẹ ngoài ban công.",
+        nameIt = "Vento teso",
+        impactIt = "Difficile usare l'ombrello; gli alberi oscillano sensibilmente.",
+        warningIt = "Attenzione a raffiche improvvise; fissa bucato e oggetti sui balconi."
     ),
     RadarLegendLevelItem(
         rangeLabel = "5〜10",
@@ -1748,7 +1878,10 @@ val WIND_SPEED_LEVELS = listOf(
         warningRu = "Лёгкая ветровка сделает прогулку комфортнее.",
         nameVi = "Gió vừa",
         impactVi = "Cờ bay rõ rệt, lá khô và bụi bay nhẹ; cảm giác hơi mát hơn.",
-        warningVi = "Nên mang áo khoác mỏng nếu ra ngoài lâu."
+        warningVi = "Nên mang áo khoác mỏng nếu ra ngoài lâu.",
+        nameIt = "Brezza moderata",
+        impactIt = "Le bandiere sventolano bene e si sollevano polvere e foglie.",
+        warningIt = "Una giacca leggera può risultare comoda; lieve vento contrario in bici."
     ),
     RadarLegendLevelItem(
         rangeLabel = "2〜5",
@@ -1783,7 +1916,10 @@ val WIND_SPEED_LEVELS = listOf(
         warningRu = "Комфортная погода для прогулок.",
         nameVi = "Gió nhẹ",
         impactVi = "Gió thoang thoảng dễ chịu trên mặt, lá cây khẽ lay động.",
-        warningVi = "Thời tiết gió rất thoải mái cho hoạt động ngoài trời."
+        warningVi = "Thời tiết gió rất thoải mái cho hoạt động ngoài trời.",
+        nameIt = "Brezza leggera",
+        impactIt = "Brezza piacevole sul viso; le foglie frusciano dolcemente.",
+        warningIt = "Condizioni confortevoli per passeggiate e attività all'aperto."
     ),
     RadarLegendLevelItem(
         rangeLabel = "0〜2",
@@ -1818,7 +1954,10 @@ val WIND_SPEED_LEVELS = listOf(
         warningRu = "Влияние ветра практически отсутствует.",
         nameVi = "Gió lặng",
         impactVi = "Gần như không gió; khói bay gần như thẳng đứng.",
-        warningVi = "Hầu như không chịu ảnh hưởng của gió."
+        warningVi = "Hầu như không chịu ảnh hưởng của gió.",
+        nameIt = "Calma di vento",
+        impactIt = "Quasi assenza di vento; il fumo sale quasi verticalmente.",
+        warningIt = "Praticamente nessun effetto del vento."
     )
 )
 
@@ -1859,7 +1998,10 @@ val AIR_QUALITY_LEVELS = listOf(
         warningRu = "Исключите пребывание на улице и закройте окна.",
         nameVi = "Nguy hại",
         impactVi = "Cảnh báo khẩn cấp về sức khỏe; mọi người đều có thể bị ảnh hưởng nghiêm trọng.",
-        warningVi = "Tránh hoàn toàn hoạt động ngoài trời và đóng kín cửa sổ."
+        warningVi = "Tránh hoàn toàn hoạt động ngoài trời và đóng kín cửa sổ.",
+        nameIt = "Pericolosa",
+        impactIt = "Allerta sanitaria d'emergenza: tutta la popolazione rischia gravi effetti.",
+        warningIt = "Evita ogni attività fisica all'aperto e tieni le finestre chiuse."
     ),
     RadarLegendLevelItem(
         rangeLabel = "201〜300",
@@ -1894,7 +2036,10 @@ val AIR_QUALITY_LEVELS = listOf(
         warningRu = "Избегайте нагрузок на улице и используйте маску.",
         nameVi = "Rất không tốt",
         impactVi = "Cảnh báo sức khỏe: nguy cơ ảnh hưởng tăng cao đối với mọi người.",
-        warningVi = "Tránh vận động mạnh ngoài trời và đeo khẩu trang khi ra ngoài."
+        warningVi = "Tránh vận động mạnh ngoài trời và đeo khẩu trang khi ra ngoài.",
+        nameIt = "Molto insalubre",
+        impactIt = "Allerta sanitaria: aumenta il rischio di effetti sulla salute per tutti.",
+        warningIt = "Evita sforzi intensi all'aperto e indossa una mascherina se esci."
     ),
     RadarLegendLevelItem(
         rangeLabel = "151〜200",
@@ -1929,7 +2074,10 @@ val AIR_QUALITY_LEVELS = listOf(
         warningRu = "Сократите длительные и интенсивные нагрузки на улице.",
         nameVi = "Không tốt",
         impactVi = "Một số người dân có thể bắt đầu chịu ảnh hưởng sức khỏe.",
-        warningVi = "Giảm các hoạt động ngoài trời kéo dài hoặc gắng sức."
+        warningVi = "Giảm các hoạt động ngoài trời kéo dài hoặc gắng sức.",
+        nameIt = "Insalubre",
+        impactIt = "Parte della popolazione generale può avvertire effetti sulla salute.",
+        warningIt = "Riduci gli sforzi prolungati o intensi all'aperto."
     ),
     RadarLegendLevelItem(
         rangeLabel = "101〜150",
@@ -1964,7 +2112,10 @@ val AIR_QUALITY_LEVELS = listOf(
         warningRu = "Уязвимым группам стоит ограничить нагрузки на улице.",
         nameVi = "Kém (Nhóm nhạy cảm)",
         impactVi = "Trẻ em, người cao tuổi và người có bệnh hô hấp dễ bị ảnh hưởng.",
-        warningVi = "Nhóm nhạy cảm nên hạn chế vận động mạnh ngoài trời."
+        warningVi = "Nhóm nhạy cảm nên hạn chế vận động mạnh ngoài trời.",
+        nameIt = "Scarsa per i soggetti sensibili",
+        impactIt = "Bambini, anziani e persone con patologie respiratorie possono risentirne.",
+        warningIt = "I soggetti sensibili dovrebbero limitare gli sforzi prolungati all'aperto."
     ),
     RadarLegendLevelItem(
         rangeLabel = "51〜100",
@@ -1999,7 +2150,10 @@ val AIR_QUALITY_LEVELS = listOf(
         warningRu = "Обычная активность на улице безопасна.",
         nameVi = "Trung bình",
         impactVi = "Chất lượng không khí chấp nhận được; rủi ro nhẹ cho người rất nhạy cảm.",
-        warningVi = "Các hoạt động ngoài trời thông thường vẫn ổn."
+        warningVi = "Các hoạt động ngoài trời thông thường vẫn ổn.",
+        nameIt = "Moderata",
+        impactIt = "Qualità dell'aria accettabile; lieve rischio per le persone molto sensibili.",
+        warningIt = "Le normali attività all'aperto non presentano problemi."
     ),
     RadarLegendLevelItem(
         rangeLabel = "0〜50",
@@ -2034,7 +2188,10 @@ val AIR_QUALITY_LEVELS = listOf(
         warningRu = "Отличные условия для прогулок и проветривания.",
         nameVi = "Tốt",
         impactVi = "Không khí trong lành, hầu như không có nguy cơ ô nhiễm.",
-        warningVi = "Điều kiện lý tưởng để hoạt động ngoài trời và mở cửa thông gió."
+        warningVi = "Điều kiện lý tưởng để hoạt động ngoài trời và mở cửa thông gió.",
+        nameIt = "Buona",
+        impactIt = "Qualità dell'aria soddisfacente con rischio di inquinamento minimo o nullo.",
+        warningIt = "Condizioni ideali per le attività all'aperto e per arieggiare."
     )
 )
 
@@ -2500,8 +2657,12 @@ fun RadarDetailScreen(
         }
     }
 
-    val relativeTimeLabel = remember(currentTimestamp, currentObsTime, currentFrameIndex, language) {
-        if (currentTimestamp <= 0L) ""
+    val isSyntheticRadarFrame = radarData?.isSyntheticData == true || currentFrame?.isSyntheticFallback == true
+
+    val relativeTimeLabel = remember(currentTimestamp, currentObsTime, currentFrameIndex, language, radarData, currentFrame) {
+        if (radarData?.isSyntheticData == true || currentFrame?.isSyntheticFallback == true) {
+            syntheticRadarTimeLabel(language)
+        } else if (currentTimestamp <= 0L) ""
         else {
             val diffSec = currentTimestamp - currentObsTime
             val diffMin = Math.round(diffSec / 60.0).toInt()
@@ -2517,6 +2678,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "Agora"
                     AppLanguage.RUSSIAN -> "Сейчас"
                     AppLanguage.VIETNAMESE -> "Hiện tại"
+                    AppLanguage.ITALIAN -> "Ora"
                 }
                 diffMin < 0 -> {
                     val absMin = -diffMin
@@ -2534,6 +2696,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> if (mins == 0) "Há ${hours}h" else "Há ${hours}h ${mins}m"
                             AppLanguage.RUSSIAN -> if (mins == 0) "${hours} ч назад" else "${hours} ч ${mins} м назад"
                             AppLanguage.VIETNAMESE -> if (mins == 0) "${hours} giờ trước" else "${hours}g ${mins}p trước"
+                            AppLanguage.ITALIAN -> if (mins == 0) "${hours}h fa" else "${hours}h ${mins}m fa"
                         }
                     } else {
                         when (language) {
@@ -2547,6 +2710,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> "Há ${absMin}m"
                             AppLanguage.RUSSIAN -> "${absMin} мин назад"
                             AppLanguage.VIETNAMESE -> "${absMin} phút trước"
+                            AppLanguage.ITALIAN -> "${absMin}m fa"
                         }
                     }
                 }
@@ -2565,6 +2729,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> if (mins == 0) "+${hours}h" else "+${hours}h ${mins}m"
                             AppLanguage.RUSSIAN -> if (mins == 0) "+${hours} ч" else "+${hours} ч ${mins} м"
                             AppLanguage.VIETNAMESE -> if (mins == 0) "+${hours} giờ" else "+${hours}g ${mins}p"
+                            AppLanguage.ITALIAN -> if (mins == 0) "+${hours}h" else "+${hours}h ${mins}m"
                         }
                     } else {
                         when (language) {
@@ -2578,6 +2743,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> "+${diffMin}m"
                             AppLanguage.RUSSIAN -> "+${diffMin} м"
                             AppLanguage.VIETNAMESE -> "+${diffMin} phút"
+                            AppLanguage.ITALIAN -> "+${diffMin}m"
                         }
                     }
                 }
@@ -2680,6 +2846,7 @@ fun RadarDetailScreen(
                 AppLanguage.PORTUGUESE -> "Radar de vento"
                 AppLanguage.RUSSIAN -> "Радар ветра"
                 AppLanguage.VIETNAMESE -> "Radar gió"
+                AppLanguage.ITALIAN -> "Radar del vento"
             },
             icon = Icons.Rounded.Air,
             isSelected = isWindRadarMode,
@@ -2700,6 +2867,7 @@ fun RadarDetailScreen(
                 AppLanguage.PORTUGUESE -> "Mapa de qualidade do ar"
                 AppLanguage.RUSSIAN -> "Карта качества воздуха"
                 AppLanguage.VIETNAMESE -> "Bản đồ chất lượng không khí"
+                AppLanguage.ITALIAN -> "Mappa qualità dell'aria"
             },
             icon = Icons.Rounded.Grain,
             isSelected = isAqiRadarMode,
@@ -2725,6 +2893,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Nowcast de precipitação"
                         AppLanguage.RUSSIAN -> "Наукаст осадков"
                         AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời"
+                        AppLanguage.ITALIAN -> "Nowcast precipitazioni"
                     },
                     icon = Icons.Rounded.WaterDrop,
                     isSelected = !isCustomSpatialMode && selectedJmaLayer == JmaLayerType.HRPNS,
@@ -2747,6 +2916,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Nowcast de raios"
                         AppLanguage.RUSSIAN -> "Наукаст гроз"
                         AppLanguage.VIETNAMESE -> "Dự báo sấm sét tức thời"
+                        AppLanguage.ITALIAN -> "Nowcast fulmini"
                     },
                     icon = Icons.Rounded.Thunderstorm,
                     isSelected = !isCustomSpatialMode && selectedJmaLayer == JmaLayerType.THNS,
@@ -2765,6 +2935,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Risco Kikikuru"
                         AppLanguage.RUSSIAN -> "Риски Kikikuru"
                         AppLanguage.VIETNAMESE -> "Mức độ nguy cơ Kikikuru"
+                        AppLanguage.ITALIAN -> "Rischio Kikikuru"
                     },
                     icon = Icons.Rounded.Warning,
                     isSelected = !isWindRadarMode && selectedJmaLayer.category == JmaLayerCategory.RISK,
@@ -2795,6 +2966,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Neve e precipitação de neve"
                         AppLanguage.RUSSIAN -> "Снег и снегопады"
                         AppLanguage.VIETNAMESE -> "Tuyết và lượng tuyết rơi"
+                        AppLanguage.ITALIAN -> "Neve e nevicate"
                     },
                     icon = Icons.Rounded.AcUnit,
                     isSelected = !isWindRadarMode && selectedJmaLayer.category == JmaLayerCategory.SNOW,
@@ -2824,11 +2996,34 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Trajetória e alertas de tufão"
                         AppLanguage.RUSSIAN -> "Траектория и оповещения о тайфунах"
                         AppLanguage.VIETNAMESE -> "Đường đi & cảnh báo bão"
+                        AppLanguage.ITALIAN -> "Traiettoria e allerte tifoni"
                     },
                     icon = Icons.Rounded.Air,
                     iconRes = R.drawable.ic_storm,
                     isSelected = !isWindRadarMode && selectedJmaLayer == JmaLayerType.TYPHOON,
                     onClick = { switchJmaLayer(JmaLayerType.TYPHOON) }
+                ),
+                // index 6: レーダー提供元切替 (#33: デフォルトJMAスピードダイヤルからも自動/他提供元へ切替可能にする)
+                SpeedDialItemData(
+                    title = when (language) {
+                        AppLanguage.JAPANESE -> "レーダー提供元切替"
+                        AppLanguage.KOREAN -> "레이더 제공처 전환"
+                        AppLanguage.ENGLISH -> "Switch Radar Source"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "切换雷达源"
+                        AppLanguage.TRADITIONAL_CHINESE -> "切換雷達來源"
+                        AppLanguage.SPANISH -> "Cambiar fuente de radar"
+                        AppLanguage.FRENCH -> "Changer de source radar"
+                        AppLanguage.PORTUGUESE -> "Trocar fonte do radar"
+                        AppLanguage.RUSSIAN -> "Сменить источник радара"
+                        AppLanguage.VIETNAMESE -> "Đổi nguồn radar"
+                        AppLanguage.ITALIAN -> "Cambia fonte radar"
+                    },
+                    icon = Icons.Rounded.Map,
+                    isSelected = false,
+                    onClick = {
+                        isSpeedDialOpen = false
+                        showSourceDialog = true
+                    }
                 )
             )
         } else {
@@ -2846,6 +3041,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Nowcast de precipitação"
                         AppLanguage.RUSSIAN -> "Наукаст осадков"
                         AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời"
+                        AppLanguage.ITALIAN -> "Nowcast precipitazioni"
                     },
                     icon = Icons.Rounded.WaterDrop,
                     isSelected = !isWindRadarMode && selectedJmaLayer == JmaLayerType.HRPNS,
@@ -2868,6 +3064,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Raios / Tornado"
                         AppLanguage.RUSSIAN -> "Грозы / Торнадо"
                         AppLanguage.VIETNAMESE -> "Sấm sét / Lốc xoáy"
+                        AppLanguage.ITALIAN -> "Temporali / Tornado"
                     },
                     icon = Icons.Rounded.Thunderstorm,
                     isSelected = !isCustomSpatialMode && (selectedJmaLayer == JmaLayerType.THNS || selectedJmaLayer == JmaLayerType.TRNS),
@@ -2886,6 +3083,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Risco Kikikuru"
                         AppLanguage.RUSSIAN -> "Риски Kikikuru"
                         AppLanguage.VIETNAMESE -> "Mức độ nguy cơ Kikikuru"
+                        AppLanguage.ITALIAN -> "Rischio Kikikuru"
                     },
                     icon = Icons.Rounded.Warning,
                     isSelected = !isWindRadarMode && selectedJmaLayer.category == JmaLayerCategory.RISK,
@@ -2916,6 +3114,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Satélite Himawari"
                         AppLanguage.RUSSIAN -> "Спутник Himawari"
                         AppLanguage.VIETNAMESE -> "Vệ tinh Himawari"
+                        AppLanguage.ITALIAN -> "Satellite Himawari"
                     },
                     icon = Icons.Rounded.Public,
                     isSelected = !isWindRadarMode && selectedJmaLayer.category == JmaLayerCategory.HIMAWARI,
@@ -2934,6 +3133,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Clima e temp. prevista"
                         AppLanguage.RUSSIAN -> "Погода и прогноз темп."
                         AppLanguage.VIETNAMESE -> "Thời tiết & dự báo nhiệt độ"
+                        AppLanguage.ITALIAN -> "Meteo e temp. previste"
                     },
                     icon = Icons.Rounded.Thermostat,
                     isSelected = !isWindRadarMode && selectedJmaLayer.category == JmaLayerCategory.WEATHER_DIST,
@@ -2952,6 +3152,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Neve e precipitação de neve"
                         AppLanguage.RUSSIAN -> "Снег и снегопады"
                         AppLanguage.VIETNAMESE -> "Tuyết và lượng tuyết rơi"
+                        AppLanguage.ITALIAN -> "Neve e nevicate"
                     },
                     icon = Icons.Rounded.AcUnit,
                     isSelected = !isWindRadarMode && selectedJmaLayer.category == JmaLayerCategory.SNOW,
@@ -2970,6 +3171,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Trajetória e alertas de tufão"
                         AppLanguage.RUSSIAN -> "Траектория и оповещения о тайфунах"
                         AppLanguage.VIETNAMESE -> "Đường đi & cảnh báo bão"
+                        AppLanguage.ITALIAN -> "Traiettoria e allerte tifoni"
                     },
                     icon = Icons.Rounded.Air,
                     iconRes = R.drawable.ic_storm,
@@ -2989,6 +3191,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Todas as camadas (${JmaLayerType.entries.size})"
                         AppLanguage.RUSSIAN -> "Все слои (${JmaLayerType.entries.size})"
                         AppLanguage.VIETNAMESE -> "Tất cả các lớp (${JmaLayerType.entries.size})"
+                        AppLanguage.ITALIAN -> "Tutti i livelli (${JmaLayerType.entries.size})"
                     },
                     icon = Icons.Rounded.Layers,
                     isSelected = false,
@@ -2996,6 +3199,28 @@ fun RadarDetailScreen(
                         isSpeedDialOpen = false
                         sheetCategory = selectedJmaLayer.category
                         showFullLayerSheet = true
+                    }
+                ),
+                // index 9: レーダー提供元切替 (海外等からJMAへ切替後も自動/他プロバイダへ戻せるようにする #33)
+                SpeedDialItemData(
+                    title = when (language) {
+                        AppLanguage.JAPANESE -> "レーダー提供元切替"
+                        AppLanguage.KOREAN -> "레이더 제공처 전환"
+                        AppLanguage.ENGLISH -> "Switch Radar Source"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "切换雷达源"
+                        AppLanguage.TRADITIONAL_CHINESE -> "切換雷達來源"
+                        AppLanguage.SPANISH -> "Cambiar fuente de radar"
+                        AppLanguage.FRENCH -> "Changer de source radar"
+                        AppLanguage.PORTUGUESE -> "Trocar fonte do radar"
+                        AppLanguage.RUSSIAN -> "Сменить источник радара"
+                        AppLanguage.VIETNAMESE -> "Đổi nguồn radar"
+                        AppLanguage.ITALIAN -> "Cambia fonte radar"
+                    },
+                    icon = Icons.Rounded.Map,
+                    isSelected = false,
+                    onClick = {
+                        isSpeedDialOpen = false
+                        showSourceDialog = true
                     }
                 )
             )
@@ -3016,6 +3241,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "EUA NEXRAD / HRRR"
                     AppLanguage.RUSSIAN -> "США NEXRAD / HRRR"
                     AppLanguage.VIETNAMESE -> "Hoa Kỳ NEXRAD / HRRR"
+                    AppLanguage.ITALIAN -> "USA NEXRAD / HRRR"
                 },
                 icon = Icons.Rounded.WaterDrop,
                 isSelected = !isWindRadarMode && !isAqiRadarMode && selectedUsLayer == UsRadarLayerType.UNIFIED_ALL,
@@ -3040,6 +3266,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "Todas as camadas dos EUA (${UsRadarLayerType.entries.size})"
                     AppLanguage.RUSSIAN -> "Все слои США (${UsRadarLayerType.entries.size})"
                     AppLanguage.VIETNAMESE -> "Tất cả lớp Hoa Kỳ (${UsRadarLayerType.entries.size})"
+                    AppLanguage.ITALIAN -> "Tutti i livelli USA (${UsRadarLayerType.entries.size})"
                 },
                 icon = Icons.Rounded.Layers,
                 isSelected = !isWindRadarMode && selectedUsLayer != UsRadarLayerType.UNIFIED_ALL,
@@ -3061,6 +3288,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "Trocar fonte do radar"
                     AppLanguage.RUSSIAN -> "Сменить источник радара"
                     AppLanguage.VIETNAMESE -> "Đổi nguồn radar"
+                    AppLanguage.ITALIAN -> "Cambia fonte radar"
                 },
                 icon = Icons.Rounded.Map,
                 isSelected = false,
@@ -3086,6 +3314,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "Radar global (RainViewer)"
                     AppLanguage.RUSSIAN -> "Глобальный радар (RainViewer)"
                     AppLanguage.VIETNAMESE -> "Radar toàn cầu (RainViewer)"
+                    AppLanguage.ITALIAN -> "Radar globale (RainViewer)"
                 },
                 icon = Icons.Rounded.Public,
                 isSelected = !isWindRadarMode && !isAqiRadarMode,
@@ -3109,6 +3338,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "Trocar fonte do radar"
                     AppLanguage.RUSSIAN -> "Сменить источник радара"
                     AppLanguage.VIETNAMESE -> "Đổi nguồn radar"
+                    AppLanguage.ITALIAN -> "Cambia fonte radar"
                 },
                 icon = Icons.Rounded.Map,
                 isSelected = false,
@@ -3269,6 +3499,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
                             AppLanguage.VIETNAMESE -> "Quay lại"
+                            AppLanguage.ITALIAN -> "Indietro"
                         },
                         tint = colorScheme.onSurface,
                         modifier = Modifier.size(20.dp)
@@ -3287,6 +3518,7 @@ fun RadarDetailScreen(
                                 AppLanguage.PORTUGUESE -> "Radar de vento"
                                 AppLanguage.RUSSIAN -> "Радар ветра"
                                 AppLanguage.VIETNAMESE -> "Radar gió"
+                                AppLanguage.ITALIAN -> "Radar del vento"
                             }
                         } else if (isAqiRadarMode) {
                             when (language) {
@@ -3300,6 +3532,7 @@ fun RadarDetailScreen(
                                 AppLanguage.PORTUGUESE -> "Mapa de qualidade do ar"
                                 AppLanguage.RUSSIAN -> "Карта качества воздуха"
                                 AppLanguage.VIETNAMESE -> "Bản đồ chất lượng không khí"
+                                AppLanguage.ITALIAN -> "Mappa qualità dell'aria"
                             }
                         } else when (dataSource) {
                             RadarDataSource.JMA_NOWCAST -> {
@@ -3315,6 +3548,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "JMA Radar e prev. de curto prazo"
                                         AppLanguage.RUSSIAN -> "Радар и краткосрочный прогноз JMA"
                                         AppLanguage.VIETNAMESE -> "Radar & dự báo ngắn hạn JMA"
+                                        AppLanguage.ITALIAN -> "Radar e prev. a breve termine JMA"
                                     }
                                 } else {
                                     val jmaPrefix = when (language) {
@@ -3328,6 +3562,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "JMA"
                                         AppLanguage.RUSSIAN -> "JMA"
                                         AppLanguage.VIETNAMESE -> "JMA"
+                                        AppLanguage.ITALIAN -> "JMA"
                                     }
                                     "$jmaPrefix ${selectedJmaLayer.shortName(language)}"
                                 }
@@ -3345,6 +3580,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "EUA NEXRAD / HRRR (Obs., Extrap., Prev.)"
                                         AppLanguage.RUSSIAN -> "США NEXRAD / HRRR (Набл., Экстрап., Прогноз)"
                                         AppLanguage.VIETNAMESE -> "Hoa Kỳ NEXRAD / HRRR (Thực đo, Ngoại suy, Dự báo)"
+                                        AppLanguage.ITALIAN -> "USA NEXRAD / HRRR (Oss., Nowcast, Prev.)"
                                     }
                                 } else {
                                     selectedUsLayer.displayName(language)
@@ -3362,6 +3598,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Radar global (RainViewer)"
                                     AppLanguage.RUSSIAN -> "Глобальный радар (RainViewer)"
                                     AppLanguage.VIETNAMESE -> "Radar toàn cầu (RainViewer)"
+                                    AppLanguage.ITALIAN -> "Radar globale (RainViewer)"
                                 }
                             }
                         },
@@ -3408,6 +3645,7 @@ fun RadarDetailScreen(
                                 AppLanguage.PORTUGUESE -> "Carregando qualidade do ar…"
                                 AppLanguage.RUSSIAN -> "Загрузка данных AQI…"
                                 AppLanguage.VIETNAMESE -> "Đang tải dữ liệu không khí…"
+                                AppLanguage.ITALIAN -> "Caricamento qualità dell'aria…"
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
@@ -3448,6 +3686,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Carregando campo de vento…"
                                     AppLanguage.RUSSIAN -> "Загрузка данных о ветре…"
                                     AppLanguage.VIETNAMESE -> "Đang tải dữ liệu gió…"
+                                    AppLanguage.ITALIAN -> "Caricamento campo del vento…"
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
@@ -3565,6 +3804,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Selecionar camada do mapa"
                                     AppLanguage.RUSSIAN -> "Выбрать слой карты"
                                     AppLanguage.VIETNAMESE -> "Chọn lớp bản đồ"
+                                    AppLanguage.ITALIAN -> "Seleziona livello mappa"
                                 },
                                 tint = colorScheme.onPrimary,
                                 modifier = Modifier
@@ -3621,18 +3861,7 @@ fun RadarDetailScreen(
                             }
                             val windRelativeLabel = if (isSpatialTimelineMode && activeSpatialTimestamps != null) {
                                 if (activeSpatialHourIndex == 0 || windElapsedHours == 0) {
-                                    when (language) {
-                                        AppLanguage.JAPANESE -> "現在"
-                                        AppLanguage.KOREAN -> "현재"
-                                        AppLanguage.ENGLISH -> "Now"
-                                        AppLanguage.SIMPLIFIED_CHINESE -> "当前"
-                                        AppLanguage.TRADITIONAL_CHINESE -> "當前"
-                                        AppLanguage.SPANISH -> "Ahora"
-                                        AppLanguage.FRENCH -> "Direct"
-                                        AppLanguage.PORTUGUESE -> "Agora"
-                                        AppLanguage.RUSSIAN -> "Сейчас"
-                                        AppLanguage.VIETNAMESE -> "Hiện tại"
-                                    }
+                                    spatialLatestModelBadgeLabel(language)
                                 } else {
                                     when (language) {
                                         AppLanguage.JAPANESE -> "+${windElapsedHours}時間"
@@ -3645,6 +3874,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "+${windElapsedHours}h"
                                         AppLanguage.RUSSIAN -> "+${windElapsedHours} ч"
                                         AppLanguage.VIETNAMESE -> "+${windElapsedHours}g"
+                                        AppLanguage.ITALIAN -> "+${windElapsedHours}h"
                                     }
                                 }
                             } else {
@@ -3654,32 +3884,36 @@ fun RadarDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
-                                Text(
-                                    text = if (isSpatialTimelineMode) {
-                                        if (windDisplayEpochSec > 0L) {
-                                            timeFormatter.format(Date(windDisplayEpochSec * 1000L))
+                                if (!(!isSpatialTimelineMode && isSyntheticRadarFrame)) {
+                                    Text(
+                                        text = if (isSpatialTimelineMode) {
+                                            if (windDisplayEpochSec > 0L) {
+                                                timeFormatter.format(Date(windDisplayEpochSec * 1000L))
+                                            } else {
+                                                "--:--"
+                                            }
+                                        } else if (dataSource == RadarDataSource.JMA_NOWCAST && (selectedJmaLayer.isStatic || selectedJmaLayer == JmaLayerType.TYPHOON)) {
+                                            selectedJmaLayer.shortName(language)
+                                        } else if (currentTimestamp > 0) {
+                                            timeFormatter.format(Date(currentTimestamp * 1000L))
                                         } else {
                                             "--:--"
-                                        }
-                                    } else if (dataSource == RadarDataSource.JMA_NOWCAST && (selectedJmaLayer.isStatic || selectedJmaLayer == JmaLayerType.TYPHOON)) {
-                                        selectedJmaLayer.shortName(language)
-                                    } else if (currentTimestamp > 0) {
-                                        timeFormatter.format(Date(currentTimestamp * 1000L))
-                                    } else {
-                                        "--:--"
-                                    },
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Black,
-                                    color = colorScheme.onPrimary,
-                                    fontSize = 18.sp,
-                                    lineHeight = 20.sp,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                )
+                                        },
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Black,
+                                        color = colorScheme.onPrimary,
+                                        fontSize = 18.sp,
+                                        lineHeight = 20.sp,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                }
                                 val badgeLabel = if (isSpatialTimelineMode) windRelativeLabel else relativeTimeLabel
                                 if (badgeLabel.isNotBlank() && (isSpatialTimelineMode || !(dataSource == RadarDataSource.JMA_NOWCAST && (selectedJmaLayer.isStatic || selectedJmaLayer == JmaLayerType.TYPHOON)))) {
-                                    Spacer(modifier = Modifier.width(6.dp))
+                                    if (!(!isSpatialTimelineMode && isSyntheticRadarFrame)) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                    }
                                     Surface(
                                         shape = CircleShape,
                                         color = colorScheme.onPrimary,
@@ -3691,6 +3925,8 @@ fun RadarDetailScreen(
                                             fontWeight = FontWeight.Black,
                                             color = colorScheme.primary,
                                             fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                                         )
                                     }
@@ -3701,17 +3937,12 @@ fun RadarDetailScreen(
                                 isAqiRadarMode -> aqiFieldGrid?.let { it.precisionMode.localizedTag(it.spatialModel, language) } ?: "CAMS / Open-Meteo"
                                 isWindRadarMode -> when {
                                     windFieldGrid?.spatialModel != null -> windFieldGrid?.spatialModel?.localizedLabel(language)
-                                    windFieldGrid?.isHighResJmaMsm == true -> when (language) {
-                                        AppLanguage.JAPANESE -> "気象庁 MSM (5km)"
-                                        AppLanguage.KOREAN -> "일본 기상청 MSM (5km)"
-                                        AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅 MSM (5km)"
-                                        AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳 MSM (5km)"
-                                        else -> "JMA MSM (5km)"
-                                    }
-                                    dataSource == RadarDataSource.JMA_NOWCAST -> "Open-Meteo / JMA"
-                                    else -> "Open-Meteo Wind"
+                                    windFieldGrid?.isHighResJmaMsm == true -> WindSpatialModel.JMA_MSM.localizedLabel(language)
+                                    dataSource == RadarDataSource.JMA_NOWCAST -> "Open-Meteo (JMA / GFS / ECMWF)"
+                                    else -> "Open-Meteo (GFS / ECMWF)"
                                 }
                                 dataSource == RadarDataSource.RAIN_VIEWER -> null
+                                isSyntheticRadarFrame -> syntheticRadarResTag(language)
                                 dataSource == RadarDataSource.US_NEXRAD_HRRR -> {
                                     when {
                                         currentFrame?.isExtrapolation == true -> "NEXRAD"
@@ -3731,6 +3962,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Trajetória e alertas"
                                         AppLanguage.RUSSIAN -> "Траектория и угрозы"
                                         AppLanguage.VIETNAMESE -> "Đường đi & cảnh báo"
+                                        AppLanguage.ITALIAN -> "Traiettoria e allerte"
                                     }
                                 }
                                 currentFrame?.isExtrapolation == true -> {
@@ -3745,6 +3977,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Nowcast (0-60 min)"
                                         AppLanguage.RUSSIAN -> "Наукаст (0–60 мин)"
                                         AppLanguage.VIETNAMESE -> "Dự báo tức thời (0-60p)"
+                                        AppLanguage.ITALIAN -> "Nowcast (0-60 min)"
                                     }
                                 }
                                 currentFrame?.isForecast == true -> {
@@ -3759,6 +3992,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Modelo de previsão"
                                         AppLanguage.RUSSIAN -> "Прогнозная модель"
                                         AppLanguage.VIETNAMESE -> "Mô hình dự báo"
+                                        AppLanguage.ITALIAN -> "Modello di previsione"
                                     }
                                 }
                                 else -> currentFrame?.resolutionInfo?.takeIf { it.isNotBlank() }
@@ -3774,6 +4008,7 @@ fun RadarDetailScreen(
                                 AppLanguage.PORTUGUESE -> "Agora"
                                 AppLanguage.RUSSIAN -> "Сейчас"
                                 AppLanguage.VIETNAMESE -> "Hiện tại"
+                                AppLanguage.ITALIAN -> "Ora"
                             }
                             RadarNowClockText(
                                 nowPrefix = nowPrefix,
@@ -3810,6 +4045,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Localização atual"
                                     AppLanguage.RUSSIAN -> "Текущее местоположение"
                                     AppLanguage.VIETNAMESE -> "Vị trí hiện tại"
+                                    AppLanguage.ITALIAN -> "Posizione attuale"
                                 },
                                 tint = colorScheme.onPrimary,
                                 modifier = Modifier.size(26.dp)
@@ -3881,18 +4117,7 @@ fun RadarDetailScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = when (language) {
-                                        AppLanguage.JAPANESE -> "現在"
-                                        AppLanguage.KOREAN -> "현재"
-                                        AppLanguage.ENGLISH -> "Now"
-                                        AppLanguage.SIMPLIFIED_CHINESE -> "当前"
-                                        AppLanguage.TRADITIONAL_CHINESE -> "當前"
-                                        AppLanguage.SPANISH -> "Ahora"
-                                        AppLanguage.FRENCH -> "Direct"
-                                        AppLanguage.PORTUGUESE -> "Agora"
-                                        AppLanguage.RUSSIAN -> "Сейчас"
-                                        AppLanguage.VIETNAMESE -> "Hiện tại"
-                                    },
+                                    text = spatialLatestModelBadgeLabel(language),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Black,
                                     color = colorScheme.primary,
@@ -4037,6 +4262,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Obs. -2h"
                                         AppLanguage.RUSSIAN -> "Набл. -2 ч"
                                         AppLanguage.VIETNAMESE -> "Thực đo -2g"
+                                        AppLanguage.ITALIAN -> "Oss. -2h"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4055,6 +4281,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Agora 0m"
                                         AppLanguage.RUSSIAN -> "Сейчас 0 м"
                                         AppLanguage.VIETNAMESE -> "Hiện tại 0p"
+                                        AppLanguage.ITALIAN -> "Ora 0m"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Black,
@@ -4073,6 +4300,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Nowcast +60m"
                                         AppLanguage.RUSSIAN -> "Наукаст +60 м"
                                         AppLanguage.VIETNAMESE -> "Tức thời +60p"
+                                        AppLanguage.ITALIAN -> "Nowcast +60m"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4085,6 +4313,24 @@ fun RadarDetailScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = timelinePalette.radarForecast,
                                     fontSize = 10.sp
+                                )
+                            }
+                        } else if (radarData?.isSyntheticData == true && frames.size > 1) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = syntheticRadarTimeLabel(language),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = colorScheme.onSurfaceVariant,
+                                    fontSize = 10.5.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         } else if (dataSource == RadarDataSource.JMA_NOWCAST && selectedJmaLayer == JmaLayerType.HRPNS && pastSize > 0) {
@@ -4107,6 +4353,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Há 2h"
                                         AppLanguage.RUSSIAN -> "2 ч назад"
                                         AppLanguage.VIETNAMESE -> "2 giờ trước"
+                                        AppLanguage.ITALIAN -> "2h fa"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4125,6 +4372,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Agora"
                                         AppLanguage.RUSSIAN -> "Сейчас"
                                         AppLanguage.VIETNAMESE -> "Hiện tại"
+                                        AppLanguage.ITALIAN -> "Ora"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Black,
@@ -4143,6 +4391,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "+15h"
                                         AppLanguage.RUSSIAN -> "+15 ч"
                                         AppLanguage.VIETNAMESE -> "+15 giờ"
+                                        AppLanguage.ITALIAN -> "+15h"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4172,6 +4421,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Há 2h"
                                         AppLanguage.RUSSIAN -> "2 ч назад"
                                         AppLanguage.VIETNAMESE -> "2 giờ trước"
+                                        AppLanguage.ITALIAN -> "2h fa"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4191,6 +4441,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Agora"
                                             AppLanguage.RUSSIAN -> "Сейчас"
                                             AppLanguage.VIETNAMESE -> "Hiện tại"
+                                            AppLanguage.ITALIAN -> "Ora"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
@@ -4210,6 +4461,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "+${nowcastMin}m"
                                             AppLanguage.RUSSIAN -> "+${nowcastMin} м"
                                             AppLanguage.VIETNAMESE -> "+${nowcastMin} phút"
+                                            AppLanguage.ITALIAN -> "+${nowcastMin}m"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
@@ -4229,6 +4481,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Há 1h"
                                             AppLanguage.RUSSIAN -> "1 ч назад"
                                             AppLanguage.VIETNAMESE -> "1 giờ trước"
+                                            AppLanguage.ITALIAN -> "1h fa"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Normal,
@@ -4247,6 +4500,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Agora (Ao vivo)"
                                             AppLanguage.RUSSIAN -> "Сейчас (Live)"
                                             AppLanguage.VIETNAMESE -> "Hiện tại (Trực tiếp)"
+                                            AppLanguage.ITALIAN -> "Ora (In diretta)"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Black,
@@ -4275,6 +4529,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Há 1h"
                                         AppLanguage.RUSSIAN -> "1 ч назад"
                                         AppLanguage.VIETNAMESE -> "1 giờ trước"
+                                        AppLanguage.ITALIAN -> "1h fa"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4293,6 +4548,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Agora"
                                         AppLanguage.RUSSIAN -> "Сейчас"
                                         AppLanguage.VIETNAMESE -> "Hiện tại"
+                                        AppLanguage.ITALIAN -> "Ora"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Black,
@@ -4311,6 +4567,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "+60m"
                                         AppLanguage.RUSSIAN -> "+60 м"
                                         AppLanguage.VIETNAMESE -> "+60 phút"
+                                        AppLanguage.ITALIAN -> "+60m"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4339,6 +4596,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Passado"
                                         AppLanguage.RUSSIAN -> "Прошлое"
                                         AppLanguage.VIETNAMESE -> "Quá khứ"
+                                        AppLanguage.ITALIAN -> "Passato"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
@@ -4357,6 +4615,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Agora"
                                         AppLanguage.RUSSIAN -> "Сейчас"
                                         AppLanguage.VIETNAMESE -> "Hiện tại"
+                                        AppLanguage.ITALIAN -> "Ora"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Black,
@@ -4376,6 +4635,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Previsão"
                                             AppLanguage.RUSSIAN -> "Прогноз"
                                             AppLanguage.VIETNAMESE -> "Dự báo"
+                                            AppLanguage.ITALIAN -> "Previsione"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
@@ -4410,19 +4670,21 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "JMA Trajetória e alertas de tufão (Atual / Previsão)"
                                         AppLanguage.RUSSIAN -> "Траектория и предупреждения о тайфунах JMA (Сейчас / Прогноз)"
                                         AppLanguage.VIETNAMESE -> "Đường đi & cảnh báo bão JMA (Hiện tại / Dự báo)"
+                                        AppLanguage.ITALIAN -> "Traiettoria e allerte tifoni JMA (Attuale / Previsione)"
                                     }
                                 } else {
                                     when (language) {
-                                        AppLanguage.JAPANESE -> "公式背景地図レイヤー表示中"
-                                        AppLanguage.KOREAN -> "공식 배경 지도 레이어 표시 중"
+                                        AppLanguage.JAPANESE -> "背景地図レイヤー表示中"
+                                        AppLanguage.KOREAN -> "배경 지도 레이어 표시 중"
                                         AppLanguage.ENGLISH -> "Base map layer active"
-                                        AppLanguage.SIMPLIFIED_CHINESE -> "官方背景地图图层显示中"
-                                        AppLanguage.TRADITIONAL_CHINESE -> "官方背景地圖圖層顯示中"
+                                        AppLanguage.SIMPLIFIED_CHINESE -> "背景地图图层显示中"
+                                        AppLanguage.TRADITIONAL_CHINESE -> "背景地圖圖層顯示中"
                                         AppLanguage.SPANISH -> "Capa de mapa base activa"
                                         AppLanguage.FRENCH -> "Couche de fond de carte active"
                                         AppLanguage.PORTUGUESE -> "Camada de mapa base ativa"
                                         AppLanguage.RUSSIAN -> "Активен базовый слой карты"
                                         AppLanguage.VIETNAMESE -> "Đang hiển thị lớp bản đồ nền"
+                                        AppLanguage.ITALIAN -> "Livello mappa base attivo"
                                     }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
@@ -4513,6 +4775,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Quadro anterior"
                                             AppLanguage.RUSSIAN -> "Предыдущий кадр"
                                             AppLanguage.VIETNAMESE -> "Khung hình trước"
+                                            AppLanguage.ITALIAN -> "Fotogramma precedente"
                                         },
                                         tint = colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(24.dp)
@@ -4552,6 +4815,7 @@ fun RadarDetailScreen(
                                                 AppLanguage.PORTUGUESE -> "Pausar"
                                                 AppLanguage.RUSSIAN -> "Пауза"
                                                 AppLanguage.VIETNAMESE -> "Tạm dừng"
+                                                AppLanguage.ITALIAN -> "Pausa"
                                             }
                                         } else {
                                             when (language) {
@@ -4565,6 +4829,7 @@ fun RadarDetailScreen(
                                                 AppLanguage.PORTUGUESE -> "Reproduzir"
                                                 AppLanguage.RUSSIAN -> "Воспроизвести"
                                                 AppLanguage.VIETNAMESE -> "Phát"
+                                                AppLanguage.ITALIAN -> "Riproduci"
                                             }
                                         },
                                         tint = colorScheme.primary,
@@ -4631,6 +4896,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Próximo quadro"
                                             AppLanguage.RUSSIAN -> "Следующий кадр"
                                             AppLanguage.VIETNAMESE -> "Khung hình tiếp theo"
+                                            AppLanguage.ITALIAN -> "Fotogramma successivo"
                                         },
                                         tint = colorScheme.onPrimaryContainer,
                                         modifier = Modifier.size(24.dp)
@@ -4721,6 +4987,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Refletividade do radar (dBZ)"
                         AppLanguage.RUSSIAN -> "Отражаемость радара (dBZ)"
                         AppLanguage.VIETNAMESE -> "Độ phản hồi radar (dBZ)"
+                        AppLanguage.ITALIAN -> "Riflettività radar (dBZ)"
                     }
                     RadarLegendKind.RAIN_INTENSITY -> when (language) {
                         AppLanguage.JAPANESE -> "雨の強さ (mm/h)"
@@ -4733,6 +5000,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Intensidade da chuva (mm/h)"
                         AppLanguage.RUSSIAN -> "Интенсивность дождя (мм/ч)"
                         AppLanguage.VIETNAMESE -> "Cường độ mưa (mm/h)"
+                        AppLanguage.ITALIAN -> "Intensità pioggia (mm/h)"
                     }
                     RadarLegendKind.LIGHTNING -> when (language) {
                         AppLanguage.JAPANESE -> "雷活動度 (活動度1〜4)"
@@ -4745,6 +5013,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Atividade de raios (1-4)"
                         AppLanguage.RUSSIAN -> "Грозовая активность (1–4)"
                         AppLanguage.VIETNAMESE -> "Mức độ sấm sét (1–4)"
+                        AppLanguage.ITALIAN -> "Attività fulmini (1-4)"
                     }
                     RadarLegendKind.KIKIKURU -> when (selectedJmaLayer) {
                         JmaLayerType.LANDSLIDE -> when (language) {
@@ -4758,6 +5027,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> "Risco de deslizamento (Kikikuru)"
                             AppLanguage.RUSSIAN -> "Риск оползней (Kikikuru)"
                             AppLanguage.VIETNAMESE -> "Nguy cơ sạt lở (Kikikuru)"
+                            AppLanguage.ITALIAN -> "Rischio frane (Kikikuru)"
                         }
                         JmaLayerType.INUNDATION -> when (language) {
                             AppLanguage.JAPANESE -> "浸水キキクル (危険度)"
@@ -4770,6 +5040,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> "Risco de alagamento (Kikikuru)"
                             AppLanguage.RUSSIAN -> "Риск подтоплений (Kikikuru)"
                             AppLanguage.VIETNAMESE -> "Nguy cơ ngập úng (Kikikuru)"
+                            AppLanguage.ITALIAN -> "Rischio allagamenti (Kikikuru)"
                         }
                         JmaLayerType.FLOOD -> when (language) {
                             AppLanguage.JAPANESE -> "洪水キキクル (危険度)"
@@ -4782,6 +5053,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> "Risco de enchente (Kikikuru)"
                             AppLanguage.RUSSIAN -> "Риск наводнений (Kikikuru)"
                             AppLanguage.VIETNAMESE -> "Nguy cơ lũ lụt (Kikikuru)"
+                            AppLanguage.ITALIAN -> "Rischio esondazioni (Kikikuru)"
                         }
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "キキクル (危険度分布)"
@@ -4794,6 +5066,7 @@ fun RadarDetailScreen(
                             AppLanguage.PORTUGUESE -> "Kikikuru (Risco de desastre)"
                             AppLanguage.RUSSIAN -> "Kikikuru (Уровень опасности)"
                             AppLanguage.VIETNAMESE -> "Kikikuru (Mức độ nguy cơ)"
+                            AppLanguage.ITALIAN -> "Kikikuru (Livello di rischio)"
                         }
                     }
                     RadarLegendKind.SNOW_DEPTH -> when (language) {
@@ -4807,6 +5080,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Profundidade da neve (cm)"
                         AppLanguage.RUSSIAN -> "Высота снега (см)"
                         AppLanguage.VIETNAMESE -> "Độ dày tuyết (cm)"
+                        AppLanguage.ITALIAN -> "Altezza neve (cm)"
                     }
                     RadarLegendKind.SNOWFALL_3H -> when (language) {
                         AppLanguage.JAPANESE -> "3時間降雪量 (cm)"
@@ -4819,6 +5093,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Neve em 3 horas (cm)"
                         AppLanguage.RUSSIAN -> "Снегопад за 3 ч (см)"
                         AppLanguage.VIETNAMESE -> "Lượng tuyết rơi 3 giờ (cm)"
+                        AppLanguage.ITALIAN -> "Nevicata in 3 ore (cm)"
                     }
                     RadarLegendKind.SNOWFALL_24H -> when (language) {
                         AppLanguage.JAPANESE -> "24時間降雪量 (cm)"
@@ -4831,6 +5106,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Neve em 24 horas (cm)"
                         AppLanguage.RUSSIAN -> "Снегопад за 24 ч (см)"
                         AppLanguage.VIETNAMESE -> "Lượng tuyết rơi 24 giờ (cm)"
+                        AppLanguage.ITALIAN -> "Nevicata in 24 ore (cm)"
                     }
                     RadarLegendKind.WIND_SPEED -> when (language) {
                         AppLanguage.JAPANESE -> "風速 (m/s)"
@@ -4843,6 +5119,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Velocidade do vento (m/s)"
                         AppLanguage.RUSSIAN -> "Скорость ветра (м/с)"
                         AppLanguage.VIETNAMESE -> "Tốc độ gió (m/s)"
+                        AppLanguage.ITALIAN -> "Velocità del vento (m/s)"
                     }
                     RadarLegendKind.AIR_QUALITY -> when (language) {
                         AppLanguage.JAPANESE -> "大気質指数 (US AQI)"
@@ -4855,6 +5132,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Qualidade do ar (US AQI)"
                         AppLanguage.RUSSIAN -> "Качество воздуха (US AQI)"
                         AppLanguage.VIETNAMESE -> "Chất lượng không khí (US AQI)"
+                        AppLanguage.ITALIAN -> "Qualità dell'aria (US AQI)"
                     }
                 }
 
@@ -4959,6 +5237,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Fechar"
                                         AppLanguage.RUSSIAN -> "Закрыть"
                                         AppLanguage.VIETNAMESE -> "Đóng"
+                                        AppLanguage.ITALIAN -> "Chiudi"
                                     },
                                     tint = colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(15.dp)
@@ -5047,6 +5326,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Guia detalhado ❯"
                                     AppLanguage.RUSSIAN -> "Подробнее ❯"
                                     AppLanguage.VIETNAMESE -> "Hướng dẫn chi tiết ❯"
+                                    AppLanguage.ITALIAN -> "Guida dettagliata ❯"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
@@ -5143,6 +5423,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Mapas meteorológicos dos EUA"
                                             AppLanguage.RUSSIAN -> "Погодные карты США"
                                             AppLanguage.VIETNAMESE -> "Bản đồ thời tiết & dự báo Hoa Kỳ"
+                                            AppLanguage.ITALIAN -> "Mappe meteo e previsioni USA"
                                         }
                                     } else {
                                         when (language) {
@@ -5156,6 +5437,7 @@ fun RadarDetailScreen(
                                             AppLanguage.PORTUGUESE -> "Camadas do mapa meteorológico"
                                             AppLanguage.RUSSIAN -> "Слои погодной карты"
                                             AppLanguage.VIETNAMESE -> "Các lớp bản đồ thời tiết"
+                                            AppLanguage.ITALIAN -> "Livelli della mappa meteo"
                                         }
                                     },
                                     style = MaterialTheme.typography.titleMedium,
@@ -5176,21 +5458,11 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Simulação NOAA / NEXRAD / HRRR (${UsRadarLayerType.entries.size} camadas)"
                                         AppLanguage.RUSSIAN -> "Модель NOAA / NEXRAD / HRRR (${UsRadarLayerType.entries.size} сл.)"
                                         AppLanguage.VIETNAMESE -> "Mô phỏng NOAA / NEXRAD / HRRR (${UsRadarLayerType.entries.size} lớp)"
+                                        AppLanguage.ITALIAN -> "Simulazione NOAA / NEXRAD / HRRR (${UsRadarLayerType.entries.size} livelli)"
                                     }
                                 } else {
                                     val count = JmaLayerType.entries.count { isJmaLayerPermitted(it) }
-                                    when (language) {
-                                        AppLanguage.JAPANESE -> "気象庁公式配信タイル (全${count}種類)"
-                                        AppLanguage.KOREAN -> "일본 기상청 공식 타일 (총 ${count}종)"
-                                        AppLanguage.ENGLISH -> "JMA Official Tiles ($count Layers)"
-                                        AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅官方切片 (全${count}种)"
-                                        AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳官方圖磚 (全${count}種)"
-                                        AppLanguage.SPANISH -> "Mosaicos oficiales de JMA ($count capas)"
-                                        AppLanguage.FRENCH -> "Tuiles officielles JMA ($count couches)"
-                                        AppLanguage.PORTUGUESE -> "Blocos oficiais da JMA ($count camadas)"
-                                        AppLanguage.RUSSIAN -> "Официальные тайлы JMA ($count сл.)"
-                                        AppLanguage.VIETNAMESE -> "Bản đồ chính thức JMA ($count lớp)"
-                                    }
+                                    jmaPublicTilesCountLabel(count, language)
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colorScheme.onSurfaceVariant
@@ -5213,6 +5485,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Fechar"
                                     AppLanguage.RUSSIAN -> "Закрыть"
                                     AppLanguage.VIETNAMESE -> "Đóng"
+                                    AppLanguage.ITALIAN -> "Chiudi"
                                 },
                                 tint = colorScheme.onSurfaceVariant
                             )
@@ -5330,6 +5603,7 @@ fun RadarDetailScreen(
                                                         AppLanguage.PORTUGUESE -> "Atual. a cada ${layer.updateIntervalMinutes} min"
                                                         AppLanguage.RUSSIAN -> "Обн. каждые ${layer.updateIntervalMinutes} мин"
                                                         AppLanguage.VIETNAMESE -> "Cập nhật mỗi ${layer.updateIntervalMinutes}p"
+                                                        AppLanguage.ITALIAN -> "Agg. ogni ${layer.updateIntervalMinutes} min"
                                                     }
                                                     Text(
                                                         text = updateText,
@@ -5534,6 +5808,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de refletividade dBZ (EUA)"
                                         AppLanguage.RUSSIAN -> "Шкала отражаемости dBZ (США)"
                                         AppLanguage.VIETNAMESE -> "Thang độ phản hồi dBZ (Hoa Kỳ)"
+                                        AppLanguage.ITALIAN -> "Scala di riflettività dBZ (USA)"
                                     }
                                     RadarLegendKind.RAIN_VIEWER -> when (language) {
                                         AppLanguage.JAPANESE -> "世界レーダー dBZ 反射強度基準"
@@ -5546,6 +5821,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de refletividade dBZ (Global)"
                                         AppLanguage.RUSSIAN -> "Шкала отражаемости dBZ (Мир)"
                                         AppLanguage.VIETNAMESE -> "Thang độ phản hồi dBZ (Toàn cầu)"
+                                        AppLanguage.ITALIAN -> "Scala di riflettività dBZ (Globale)"
                                     }
                                     RadarLegendKind.LIGHTNING -> when (language) {
                                         AppLanguage.JAPANESE -> "雷ナウキャスト 活動度基準・ガイド"
@@ -5558,6 +5834,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala e guia de atividade de raios"
                                         AppLanguage.RUSSIAN -> "Шкала и справочник грозовой активности"
                                         AppLanguage.VIETNAMESE -> "Thang mức độ & hướng dẫn sấm sét"
+                                        AppLanguage.ITALIAN -> "Scala e guida all'attività dei fulmini"
                                     }
                                     RadarLegendKind.KIKIKURU -> when (language) {
                                         AppLanguage.JAPANESE -> "キキクル（危険度分布）判定基準・ガイド"
@@ -5570,6 +5847,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de risco Kikikuru e guia de ação"
                                         AppLanguage.RUSSIAN -> "Шкала рисков Kikikuru и рекомендации"
                                         AppLanguage.VIETNAMESE -> "Thang nguy cơ Kikikuru & hướng dẫn ứng phó"
+                                        AppLanguage.ITALIAN -> "Scala di rischio Kikikuru e guida all'azione"
                                     }
                                     RadarLegendKind.SNOW_DEPTH -> when (language) {
                                         AppLanguage.JAPANESE -> "現在の積雪の深さ 区分・目安"
@@ -5582,6 +5860,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de profundidade da neve e guia"
                                         AppLanguage.RUSSIAN -> "Шкала высоты снежного покрова"
                                         AppLanguage.VIETNAMESE -> "Thang độ dày tuyết & hướng dẫn di chuyển"
+                                        AppLanguage.ITALIAN -> "Scala dell'altezza neve e guida stradale"
                                     }
                                     RadarLegendKind.SNOWFALL_3H -> when (language) {
                                         AppLanguage.JAPANESE -> "3時間降雪量 区分・目安"
@@ -5594,6 +5873,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de neve em 3 horas"
                                         AppLanguage.RUSSIAN -> "Шкала снегопада за 3 часа"
                                         AppLanguage.VIETNAMESE -> "Thang lượng tuyết rơi trong 3 giờ"
+                                        AppLanguage.ITALIAN -> "Scala delle nevicate in 3 ore"
                                     }
                                     RadarLegendKind.SNOWFALL_24H -> when (language) {
                                         AppLanguage.JAPANESE -> "24時間降雪量 区分・目安"
@@ -5606,6 +5886,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de neve em 24 horas"
                                         AppLanguage.RUSSIAN -> "Шкала снегопада за 24 часа"
                                         AppLanguage.VIETNAMESE -> "Thang lượng tuyết rơi trong 24 giờ"
+                                        AppLanguage.ITALIAN -> "Scala delle nevicate in 24 ore"
                                     }
                                     RadarLegendKind.WIND_SPEED -> when (language) {
                                         AppLanguage.JAPANESE -> "風の強さと風速の目安"
@@ -5618,6 +5899,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de intensidade e velocidade do vento"
                                         AppLanguage.RUSSIAN -> "Шкала силы и скорости ветра"
                                         AppLanguage.VIETNAMESE -> "Thang cường độ và tốc độ gió"
+                                        AppLanguage.ITALIAN -> "Scala di intensità e velocità del vento"
                                     }
                                     RadarLegendKind.AIR_QUALITY -> when (language) {
                                         AppLanguage.JAPANESE -> "空気質指数 (US AQI) 区分・目安"
@@ -5630,6 +5912,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala do Índice de Qualidade do Ar (US AQI)"
                                         AppLanguage.RUSSIAN -> "Шкала индекса качества воздуха (US AQI)"
                                         AppLanguage.VIETNAMESE -> "Thang chỉ số chất lượng không khí (US AQI)"
+                                        AppLanguage.ITALIAN -> "Scala dell'indice di qualità dell'aria (US AQI)"
                                     }
                                     else -> when (language) {
                                         AppLanguage.JAPANESE -> "雨の強さと降水量の目安"
@@ -5642,6 +5925,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de intensidade da chuva"
                                         AppLanguage.RUSSIAN -> "Шкала интенсивности дождя"
                                         AppLanguage.VIETNAMESE -> "Thang cường độ và lượng mưa"
+                                        AppLanguage.ITALIAN -> "Scala di intensità delle precipitazioni"
                                     }
                                 },
                                 style = MaterialTheme.typography.titleMedium,
@@ -5662,6 +5946,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Paleta padrão NOAA / NEXRAD / MRMS (dBZ)"
                                         AppLanguage.RUSSIAN -> "Стандартная палитра NOAA / NEXRAD / MRMS (dBZ)"
                                         AppLanguage.VIETNAMESE -> "Bảng màu chuẩn NOAA / NEXRAD / MRMS (dBZ)"
+                                        AppLanguage.ITALIAN -> "Tavolozza standard NOAA / NEXRAD / MRMS (dBZ)"
                                     }
                                     RadarLegendKind.RAIN_VIEWER -> when (language) {
                                         AppLanguage.JAPANESE -> "RainViewer Universal Blue 標準カラーパレット (dBZ)"
@@ -5674,6 +5959,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Paleta RainViewer Universal Blue (dBZ)"
                                         AppLanguage.RUSSIAN -> "Палитра RainViewer Universal Blue (dBZ)"
                                         AppLanguage.VIETNAMESE -> "Bảng màu RainViewer Universal Blue (dBZ)"
+                                        AppLanguage.ITALIAN -> "Tavolozza RainViewer Universal Blue (dBZ)"
                                     }
                                     RadarLegendKind.LIGHTNING -> when (language) {
                                         AppLanguage.JAPANESE -> "気象庁 雷ナウキャスト（活動度4〜1）基準"
@@ -5686,6 +5972,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Níveis de atividade de raios JMA (1–4)"
                                         AppLanguage.RUSSIAN -> "Уровни грозовой активности JMA (1–4)"
                                         AppLanguage.VIETNAMESE -> "Các cấp độ hoạt động sấm sét JMA (1–4)"
+                                        AppLanguage.ITALIAN -> "Livelli di attività fulmini JMA (1–4)"
                                     }
                                     RadarLegendKind.KIKIKURU -> when (language) {
                                         AppLanguage.JAPANESE -> "気象庁 警戒レベル・災害切迫度（Lv1〜Lv5）"
@@ -5698,6 +5985,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Níveis de alerta e evacuação JMA (Nv1–Nv5)"
                                         AppLanguage.RUSSIAN -> "Уровни тревоги и эвакуации JMA (Ур. 1–5)"
                                         AppLanguage.VIETNAMESE -> "Cấp cảnh báo & hướng dẫn sơ tán JMA (Cấp 1–5)"
+                                        AppLanguage.ITALIAN -> "Livelli di allerta ed evacuazione JMA (Liv. 1–5)"
                                     }
                                     RadarLegendKind.SNOW_DEPTH -> when (language) {
                                         AppLanguage.JAPANESE -> "気象庁 解析積雪深・アメダス積雪階級（cm）"
@@ -5710,6 +5998,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Padrões JMA de profundidade da neve (cm)"
                                         AppLanguage.RUSSIAN -> "Стандарты высоты снежного покрова JMA (см)"
                                         AppLanguage.VIETNAMESE -> "Tiêu chuẩn độ dày tuyết phân tích JMA (cm)"
+                                        AppLanguage.ITALIAN -> "Standard JMA di altezza della neve (cm)"
                                     }
                                     RadarLegendKind.SNOWFALL_3H -> when (language) {
                                         AppLanguage.JAPANESE -> "気象庁 3時間解析降雪量・短時間豪雪警戒（cm）"
@@ -5722,6 +6011,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Padrões JMA de neve em 3 h (cm)"
                                         AppLanguage.RUSSIAN -> "Стандарты снегопада JMA за 3 ч (см)"
                                         AppLanguage.VIETNAMESE -> "Tiêu chuẩn tuyết rơi 3 giờ JMA (cm)"
+                                        AppLanguage.ITALIAN -> "Standard JMA di nevicata in 3 h (cm)"
                                     }
                                     RadarLegendKind.SNOWFALL_24H -> when (language) {
                                         AppLanguage.JAPANESE -> "気象庁 24時間解析降雪量・大雪警戒（cm）"
@@ -5734,6 +6024,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Padrões JMA de neve em 24 h (cm)"
                                         AppLanguage.RUSSIAN -> "Стандарты снегопада JMA за 24 ч (см)"
                                         AppLanguage.VIETNAMESE -> "Tiêu chuẩn tuyết rơi 24 giờ JMA (cm)"
+                                        AppLanguage.ITALIAN -> "Standard JMA di nevicata in 24 h (cm)"
                                     }
                                     RadarLegendKind.WIND_SPEED -> when (language) {
                                         AppLanguage.JAPANESE -> "地上10m風速・流線マップ色基準（m/s）"
@@ -5746,6 +6037,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de vento a 10 m e linhas de fluxo (m/s)"
                                         AppLanguage.RUSSIAN -> "Шкала скорости ветра на высоте 10 м (м/с)"
                                         AppLanguage.VIETNAMESE -> "Thang màu tốc độ gió bề mặt 10 m (m/s)"
+                                        AppLanguage.ITALIAN -> "Scala del vento al suolo a 10 m e linee di flusso (m/s)"
                                     }
                                     RadarLegendKind.AIR_QUALITY -> when (language) {
                                         AppLanguage.JAPANESE -> "US EPA 総合 AQI 基準（0〜500・CAMS 空間データ）"
@@ -5758,6 +6050,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Padrão US EPA IQA composto (0–500 · CAMS)"
                                         AppLanguage.RUSSIAN -> "Шкала US EPA AQI (0–500 · CAMS)"
                                         AppLanguage.VIETNAMESE -> "Chuẩn US EPA AQI tổng hợp (0–500 · CAMS)"
+                                        AppLanguage.ITALIAN -> "Scala US EPA AQI composita (0–500 · CAMS)"
                                     }
                                     else -> when (language) {
                                         AppLanguage.JAPANESE -> "気象庁 降水ナウキャスト色基準・予報一覧"
@@ -5770,6 +6063,7 @@ fun RadarDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Escala de cores e previsão JMA Nowcast"
                                         AppLanguage.RUSSIAN -> "Цветовая шкала и прогноз JMA Nowcast"
                                         AppLanguage.VIETNAMESE -> "Thang màu & dự báo mưa tức thời JMA"
+                                        AppLanguage.ITALIAN -> "Scala colori e previsioni JMA Nowcast"
                                     }
                                 },
                                 style = MaterialTheme.typography.bodySmall,
@@ -5793,6 +6087,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Fechar"
                                     AppLanguage.RUSSIAN -> "Закрыть"
                                     AppLanguage.VIETNAMESE -> "Đóng"
+                                    AppLanguage.ITALIAN -> "Chiudi"
                                 },
                                 tint = colorScheme.onSurfaceVariant
                             )
@@ -6112,6 +6407,7 @@ fun RadarDetailScreen(
                                     AppLanguage.PORTUGUESE -> "Fechar"
                                     AppLanguage.RUSSIAN -> "Закрыть"
                                     AppLanguage.VIETNAMESE -> "Đóng"
+                                    AppLanguage.ITALIAN -> "Chiudi"
                                 },
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.Bold
@@ -6160,6 +6456,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "Selecionar fonte do radar"
                     AppLanguage.RUSSIAN -> "Выбрать источник радара"
                     AppLanguage.VIETNAMESE -> "Chọn nguồn radar"
+                    AppLanguage.ITALIAN -> "Seleziona fonte radar"
                 },
                 options = listOf(
                     RadarSourceMode.AUTO to when (language) {
@@ -6173,6 +6470,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Automático (Por localização)"
                         AppLanguage.RUSSIAN -> "Авто (По местоположению)"
                         AppLanguage.VIETNAMESE -> "Tự động (Theo vị trí)"
+                        AppLanguage.ITALIAN -> "Automatico (In base alla posizione)"
                     },
                     RadarSourceMode.US_NEXRAD_HRRR to when (language) {
                         AppLanguage.JAPANESE -> "全米 NEXRAD / HRRR (実況・外挿予測・予報)"
@@ -6185,6 +6483,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "EUA NEXRAD / HRRR (Obs., Nowcast, Prev.)"
                         AppLanguage.RUSSIAN -> "США NEXRAD / HRRR (Набл., Наукаст, Прогноз)"
                         AppLanguage.VIETNAMESE -> "Hoa Kỳ NEXRAD / HRRR (Thực đo, Tức thời, Dự báo)"
+                        AppLanguage.ITALIAN -> "USA NEXRAD / HRRR (Oss., Nowcast, Prev.)"
                     },
                     RadarSourceMode.JMA to when (language) {
                         AppLanguage.JAPANESE -> "気象庁 高解像度降水ナウキャスト"
@@ -6197,6 +6496,7 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "JMA Nowcast de precipitação de alta resolução"
                         AppLanguage.RUSSIAN -> "Высокоточный наукаст осадков JMA"
                         AppLanguage.VIETNAMESE -> "Dự báo mưa tức thời độ phân giải cao JMA"
+                        AppLanguage.ITALIAN -> "JMA Nowcast precipitazioni ad alta risoluzione"
                     },
                     RadarSourceMode.RAIN_VIEWER to when (language) {
                         AppLanguage.JAPANESE -> "世界レーダー (RainViewer)"
@@ -6209,10 +6509,13 @@ fun RadarDetailScreen(
                         AppLanguage.PORTUGUESE -> "Radar global (RainViewer)"
                         AppLanguage.RUSSIAN -> "Глобальный радар (RainViewer)"
                         AppLanguage.VIETNAMESE -> "Radar toàn cầu (RainViewer)"
+                        AppLanguage.ITALIAN -> "Radar globale (RainViewer)"
                     }
                 ),
                 selectedOption = sourceMode,
                 onOptionSelected = { newMode ->
+                    isWindRadarMode = false
+                    isAqiRadarMode = false
                     repo.setSourceMode(newMode)
                     showSourceDialog = false
                 },
@@ -6228,6 +6531,7 @@ fun RadarDetailScreen(
                     AppLanguage.PORTUGUESE -> "Cancelar"
                     AppLanguage.RUSSIAN -> "Отмена"
                     AppLanguage.VIETNAMESE -> "Hủy"
+                    AppLanguage.ITALIAN -> "Annulla"
                 }
             )
         }
@@ -6397,6 +6701,7 @@ private fun TyphoonInfoCard(
                             AppLanguage.PORTUGUESE -> "Fechar"
                             AppLanguage.RUSSIAN -> "Закрыть"
                             AppLanguage.VIETNAMESE -> "Đóng"
+                            AppLanguage.ITALIAN -> "Chiudi"
                         },
                         tint = colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
@@ -6422,6 +6727,7 @@ private fun TyphoonInfoCard(
                         AppLanguage.PORTUGUESE -> "Pressão"
                         AppLanguage.RUSSIAN -> "Давление"
                         AppLanguage.VIETNAMESE -> "Áp suất tâm bão"
+                        AppLanguage.ITALIAN -> "Pressione"
                     },
                     value = analysis.pressureHpa?.let { "$it hPa" } ?: "---",
                     accentColor = colorScheme.primary,
@@ -6442,6 +6748,7 @@ private fun TyphoonInfoCard(
                         AppLanguage.PORTUGUESE -> "Deslocamento"
                         AppLanguage.RUSSIAN -> "Движение"
                         AppLanguage.VIETNAMESE -> "Hướng & tốc độ"
+                        AppLanguage.ITALIAN -> "Spostamento"
                     },
                     value = if (analysis.course.isNotBlank()) "${analysis.course} ${analysis.speedText}" else analysis.speedText.ifBlank { "---" },
                     accentColor = colorScheme.onSurface,
@@ -6467,6 +6774,7 @@ private fun TyphoonInfoCard(
                         AppLanguage.PORTUGUESE -> "Vento máx."
                         AppLanguage.RUSSIAN -> "Макс. ветер"
                         AppLanguage.VIETNAMESE -> "Gió mạnh nhất"
+                        AppLanguage.ITALIAN -> "Vento max"
                     },
                     value = analysis.maxWindMs?.let { "$it m/s" } ?: "---",
                     subtitle = analysis.maxWindMs?.let {
@@ -6482,6 +6790,7 @@ private fun TyphoonInfoCard(
                             AppLanguage.PORTUGUESE -> "~$kmh km/h"
                             AppLanguage.RUSSIAN -> "~$kmh км/ч"
                             AppLanguage.VIETNAMESE -> "~$kmh km/h"
+                            AppLanguage.ITALIAN -> "~$kmh km/h"
                         }
                     },
                     accentColor = colorScheme.tertiary,
@@ -6502,6 +6811,7 @@ private fun TyphoonInfoCard(
                         AppLanguage.PORTUGUESE -> "Rajada máx."
                         AppLanguage.RUSSIAN -> "Макс. порыв"
                         AppLanguage.VIETNAMESE -> "Gió giật tối đa"
+                        AppLanguage.ITALIAN -> "Raffica max"
                     },
                     value = analysis.gustWindMs?.let { "$it m/s" } ?: "---",
                     subtitle = analysis.gustWindMs?.let {
@@ -6517,6 +6827,7 @@ private fun TyphoonInfoCard(
                             AppLanguage.PORTUGUESE -> "~$kmh km/h"
                             AppLanguage.RUSSIAN -> "~$kmh км/ч"
                             AppLanguage.VIETNAMESE -> "~$kmh km/h"
+                            AppLanguage.ITALIAN -> "~$kmh km/h"
                         }
                     },
                     accentColor = colorScheme.error,
@@ -6557,6 +6868,7 @@ private fun TyphoonInfoCard(
                             AppLanguage.PORTUGUESE -> "Tempestade (≥25 m/s): "
                             AppLanguage.RUSSIAN -> "Шторм (≥25 м/с): "
                             AppLanguage.VIETNAMESE -> "Vùng gió bão (≥25 m/s): "
+                            AppLanguage.ITALIAN -> "Tempesta (≥25 m/s): "
                         },
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
@@ -6575,6 +6887,7 @@ private fun TyphoonInfoCard(
                                 AppLanguage.PORTUGUESE -> "Raio ${it.toInt()} km"
                                 AppLanguage.RUSSIAN -> "Радиус ${it.toInt()} км"
                                 AppLanguage.VIETNAMESE -> "Bán kính ${it.toInt()} km"
+                                AppLanguage.ITALIAN -> "Raggio ${it.toInt()} km"
                             }
                         } ?: when (language) {
                             AppLanguage.JAPANESE -> "なし"
@@ -6587,6 +6900,7 @@ private fun TyphoonInfoCard(
                             AppLanguage.PORTUGUESE -> "Nenhum"
                             AppLanguage.RUSSIAN -> "Нет"
                             AppLanguage.VIETNAMESE -> "Không có"
+                            AppLanguage.ITALIAN -> "Nessuno"
                         },
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Bold,
@@ -6617,6 +6931,7 @@ private fun TyphoonInfoCard(
                             AppLanguage.PORTUGUESE -> "Ventania (≥15 m/s): "
                             AppLanguage.RUSSIAN -> "Сильный ветер (≥15 м/с): "
                             AppLanguage.VIETNAMESE -> "Vùng gió mạnh (≥15 m/s): "
+                            AppLanguage.ITALIAN -> "Burrasca (≥15 m/s): "
                         },
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.Medium,
@@ -6635,6 +6950,7 @@ private fun TyphoonInfoCard(
                                 AppLanguage.PORTUGUESE -> "Raio ${it.toInt()} km"
                                 AppLanguage.RUSSIAN -> "Радиус ${it.toInt()} км"
                                 AppLanguage.VIETNAMESE -> "Bán kính ${it.toInt()} km"
+                                AppLanguage.ITALIAN -> "Raggio ${it.toInt()} km"
                             }
                         } ?: "---",
                         style = MaterialTheme.typography.bodySmall,
@@ -6672,6 +6988,7 @@ private fun TyphoonInfoCard(
                     AppLanguage.PORTUGUESE -> "JMA"
                     AppLanguage.RUSSIAN -> "JMA"
                     AppLanguage.VIETNAMESE -> "JMA"
+                    AppLanguage.ITALIAN -> "JMA"
                 }
                 Text(
                     text = "${typhoon.formattedIssueTime} ($agencyLabel)",
@@ -6900,4 +7217,60 @@ private fun AnimatedSpeedDialItem(
             }
         }
     }
+}
+
+internal fun syntheticRadarTimeLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.JAPANESE -> "時刻未確認（参考）"
+    AppLanguage.KOREAN -> "시각 미확인(참고)"
+    AppLanguage.ENGLISH -> "Unverified time (fallback)"
+    AppLanguage.SIMPLIFIED_CHINESE -> "时间未确认（参考）"
+    AppLanguage.TRADITIONAL_CHINESE -> "時間未確認（參考）"
+    AppLanguage.SPANISH -> "Hora no verificada (ref.)"
+    AppLanguage.FRENCH -> "Heure non vérifiée (réf.)"
+    AppLanguage.PORTUGUESE -> "Hora não verificada (ref.)"
+    AppLanguage.RUSSIAN -> "Время не подтверждено"
+    AppLanguage.VIETNAMESE -> "Chưa xác nhận giờ (tham khảo)"
+    AppLanguage.ITALIAN -> "Orario non verificato (rif.)"
+}
+
+internal fun syntheticRadarResTag(language: AppLanguage): String = when (language) {
+    AppLanguage.JAPANESE -> "参考表示（オフライン）"
+    AppLanguage.KOREAN -> "참고 표시(오프라인)"
+    AppLanguage.ENGLISH -> "Fallback (Unverified)"
+    AppLanguage.SIMPLIFIED_CHINESE -> "参考显示（未联网）"
+    AppLanguage.TRADITIONAL_CHINESE -> "參考顯示（未連線）"
+    AppLanguage.SPANISH -> "Referencia (sin conexión)"
+    AppLanguage.FRENCH -> "Référence (hors ligne)"
+    AppLanguage.PORTUGUESE -> "Referência (offline)"
+    AppLanguage.RUSSIAN -> "Справка (офлайн)"
+    AppLanguage.VIETNAMESE -> "Tham khảo (ngoại tuyến)"
+    AppLanguage.ITALIAN -> "Riferimento (offline)"
+}
+
+internal fun spatialLatestModelBadgeLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.JAPANESE -> "最新モデル"
+    AppLanguage.KOREAN -> "최신 모델"
+    AppLanguage.ENGLISH -> "Latest Model"
+    AppLanguage.SIMPLIFIED_CHINESE -> "最新模型"
+    AppLanguage.TRADITIONAL_CHINESE -> "最新模型"
+    AppLanguage.SPANISH -> "Último modelo"
+    AppLanguage.FRENCH -> "Dernier modèle"
+    AppLanguage.PORTUGUESE -> "Último modelo"
+    AppLanguage.RUSSIAN -> "Последняя модель"
+    AppLanguage.VIETNAMESE -> "Mô hình mới nhất"
+    AppLanguage.ITALIAN -> "Ultimo modello"
+}
+
+internal fun jmaPublicTilesCountLabel(count: Int, language: AppLanguage): String = when (language) {
+    AppLanguage.JAPANESE -> "気象庁公開配信タイル (全${count}種類)"
+    AppLanguage.KOREAN -> "일본 기상청 공개 타일 (총 ${count}종)"
+    AppLanguage.ENGLISH -> "JMA Public Map Tiles ($count Layers)"
+    AppLanguage.SIMPLIFIED_CHINESE -> "日本气象厅公开切片 (全${count}种)"
+    AppLanguage.TRADITIONAL_CHINESE -> "日本氣象廳公開圖磚 (全${count}種)"
+    AppLanguage.SPANISH -> "Mosaicos públicos de JMA ($count capas)"
+    AppLanguage.FRENCH -> "Tuiles publiques JMA ($count couches)"
+    AppLanguage.PORTUGUESE -> "Blocos públicos da JMA ($count camadas)"
+    AppLanguage.RUSSIAN -> "Публичные тайлы JMA ($count сл.)"
+    AppLanguage.VIETNAMESE -> "Bản đồ công khai JMA ($count lớp)"
+    AppLanguage.ITALIAN -> "Mappe pubbliche JMA ($count livelli)"
 }

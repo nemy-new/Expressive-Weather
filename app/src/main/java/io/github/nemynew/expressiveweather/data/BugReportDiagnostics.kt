@@ -33,7 +33,8 @@ enum class FeatureRequestCategory(
     val labelFr: String,
     val labelPt: String,
     val labelRu: String,
-    val labelVi: String
+    val labelVi: String,
+    val labelIt: String
 ) {
     UI_DESIGN(
         issueTag = "UI / Design",
@@ -46,7 +47,8 @@ enum class FeatureRequestCategory(
         labelFr = "UI et design",
         labelPt = "UI e design",
         labelRu = "Интерфейс и дизайн",
-        labelVi = "Giao diện & Thiết kế"
+        labelVi = "Giao diện & Thiết kế",
+        labelIt = "UI e design"
     ),
     RADAR(
         issueTag = "Radar",
@@ -59,7 +61,8 @@ enum class FeatureRequestCategory(
         labelFr = "Radar de pluie",
         labelPt = "Radar de chuva",
         labelRu = "Радар осадков",
-        labelVi = "Radar mưa"
+        labelVi = "Radar mưa",
+        labelIt = "Radar pioggia"
     ),
     WIDGET(
         issueTag = "Widget",
@@ -72,7 +75,8 @@ enum class FeatureRequestCategory(
         labelFr = "Widget",
         labelPt = "Widget",
         labelRu = "Виджет",
-        labelVi = "Tiện ích (Widget)"
+        labelVi = "Tiện ích (Widget)",
+        labelIt = "Widget"
     ),
     ALERTS_NOTIFICATIONS(
         issueTag = "Alerts / Notifications",
@@ -85,7 +89,8 @@ enum class FeatureRequestCategory(
         labelFr = "Alertes et notifications",
         labelPt = "Alertas e notificações",
         labelRu = "Оповещения и уведомления",
-        labelVi = "Cảnh báo & Thông báo"
+        labelVi = "Cảnh báo & Thông báo",
+        labelIt = "Allerte e notifiche"
     ),
     WEATHER_DATA_REGION(
         issueTag = "Weather Data / Region",
@@ -98,7 +103,8 @@ enum class FeatureRequestCategory(
         labelFr = "Données et régions",
         labelPt = "Dados e regiões",
         labelRu = "Данные и регионы",
-        labelVi = "Dữ liệu thời tiết & Khu vực"
+        labelVi = "Dữ liệu thời tiết & Khu vực",
+        labelIt = "Dati meteo e regioni"
     ),
     SETTINGS_USABILITY(
         issueTag = "Settings / UX",
@@ -111,7 +117,8 @@ enum class FeatureRequestCategory(
         labelFr = "Paramètres et UX",
         labelPt = "Configurações e UX",
         labelRu = "Настройки и удобство",
-        labelVi = "Cài đặt & Trải nghiệm"
+        labelVi = "Cài đặt & Trải nghiệm",
+        labelIt = "Impostazioni ed esperienza"
     ),
     OTHER(
         issueTag = "Feature",
@@ -124,7 +131,8 @@ enum class FeatureRequestCategory(
         labelFr = "Autre",
         labelPt = "Outro",
         labelRu = "Другое",
-        labelVi = "Khác"
+        labelVi = "Khác",
+        labelIt = "Altro"
     );
 
     fun label(language: AppLanguage): String = when (language) {
@@ -138,6 +146,7 @@ enum class FeatureRequestCategory(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        AppLanguage.ITALIAN -> labelIt
     }
 }
 
@@ -155,7 +164,8 @@ enum class BugReportCategory(
     val labelFr: String,
     val labelPt: String,
     val labelRu: String,
-    val labelVi: String
+    val labelVi: String,
+    val labelIt: String
 ) {
     WEATHER_DATA(
         issueTag = "Weather Data",
@@ -168,7 +178,8 @@ enum class BugReportCategory(
         labelFr = "Données météo",
         labelPt = "Dados meteorológicos",
         labelRu = "Данные о погоде",
-        labelVi = "Dữ liệu thời tiết"
+        labelVi = "Dữ liệu thời tiết",
+        labelIt = "Dati meteo"
     ),
     RADAR(
         issueTag = "Radar",
@@ -181,7 +192,8 @@ enum class BugReportCategory(
         labelFr = "Radar de pluie",
         labelPt = "Radar de chuva",
         labelRu = "Радар осадков",
-        labelVi = "Radar mưa"
+        labelVi = "Radar mưa",
+        labelIt = "Radar pioggia"
     ),
     ALERTS_NOTIFICATIONS(
         issueTag = "Alerts / Notifications",
@@ -194,7 +206,8 @@ enum class BugReportCategory(
         labelFr = "Alertes et notifications",
         labelPt = "Alertas e notificações",
         labelRu = "Оповещения и уведомления",
-        labelVi = "Cảnh báo & Thông báo"
+        labelVi = "Cảnh báo & Thông báo",
+        labelIt = "Allerte e notifiche"
     ),
     WIDGET(
         issueTag = "Widget",
@@ -207,7 +220,8 @@ enum class BugReportCategory(
         labelFr = "Widget",
         labelPt = "Widget",
         labelRu = "Виджет",
-        labelVi = "Tiện ích (Widget)"
+        labelVi = "Tiện ích (Widget)",
+        labelIt = "Widget"
     ),
     UI_LAYOUT(
         issueTag = "UI / Layout",
@@ -220,7 +234,8 @@ enum class BugReportCategory(
         labelFr = "UI et mise en page",
         labelPt = "UI e layout",
         labelRu = "Интерфейс и вёрстка",
-        labelVi = "Giao diện & Bố cục"
+        labelVi = "Giao diện & Bố cục",
+        labelIt = "UI e layout"
     ),
     CRASH_PERFORMANCE(
         issueTag = "Crash / Freeze",
@@ -233,7 +248,8 @@ enum class BugReportCategory(
         labelFr = "Plantage / Lenteur",
         labelPt = "Travamento / Lentidão",
         labelRu = "Сбои / тормоза",
-        labelVi = "Lỗi văng ứng dụng / Chậm"
+        labelVi = "Lỗi văng ứng dụng / Chậm",
+        labelIt = "Crash / Lentezza"
     ),
     OTHER(
         issueTag = "Other",
@@ -246,7 +262,8 @@ enum class BugReportCategory(
         labelFr = "Autre",
         labelPt = "Outro",
         labelRu = "Другое",
-        labelVi = "Khác"
+        labelVi = "Khác",
+        labelIt = "Altro"
     );
 
     fun label(language: AppLanguage): String = when (language) {
@@ -260,6 +277,7 @@ enum class BugReportCategory(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        AppLanguage.ITALIAN -> labelIt
     }
 }
 

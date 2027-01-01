@@ -15,6 +15,9 @@ import java.net.URLEncoder
 object PhotonGeocodingService {
 
     private const val BASE_URL = "https://photon.komoot.io/api/"
+    private val NON_SETTLEMENT_OSM_KEYS = setOf(
+        "waterway", "highway", "railway", "amenity", "shop", "tourism", "leisure", "building", "natural"
+    )
 
     suspend fun search(
         query: String,
@@ -90,6 +93,9 @@ object PhotonGeocodingService {
                     if (!seenKeys.add(key)) continue
 
                     val properties = feature.optJSONObject("properties") ?: JSONObject()
+                    val osmKey = properties.optNonNullString("osm_key").lowercase()
+                    // 河川 (waterway: 岡山県の「旭川」等) や道路・施設 POI は都市検索候補から除外 (#31)
+                    if (osmKey in NON_SETTLEMENT_OSM_KEYS) continue
                     val name = properties.optNonNullString("name").ifBlank {
                         properties.optNonNullString("city").ifBlank { query }
                     }

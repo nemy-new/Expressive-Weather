@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import io.github.nemynew.expressiveweather.data.LocalAppLanguage
 import io.github.nemynew.expressiveweather.data.LocalAppStrings
+import io.github.nemynew.expressiveweather.data.DebugOptionsPolicy
 import io.github.nemynew.expressiveweather.data.MoonPhaseSimulator
 import io.github.nemynew.expressiveweather.data.WeatherRepository
 import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
@@ -95,7 +96,7 @@ class AppInfoActivity : ComponentActivity() {
                 isSystemDark = isSystemDark
             )
             var isDebugUnlocked by remember {
-                mutableStateOf(prefs.getBoolean("debug_settings_unlocked", false))
+                mutableStateOf(DebugOptionsPolicy.isDebugUnlocked(prefs))
             }
 
             ExpressiveWeatherTheme(
@@ -118,10 +119,12 @@ class AppInfoActivity : ComponentActivity() {
                         versionCode = versionCode,
                         appIconBitmap = appIconBitmap,
                         language = initialLang,
-                        isDebugUnlocked = isDebugUnlocked,
+                        isDebugUnlocked = DebugOptionsPolicy.isAvailable && isDebugUnlocked,
                         onUnlockDebug = {
-                            isDebugUnlocked = true
-                            prefs.edit().putBoolean("debug_settings_unlocked", true).apply()
+                            if (DebugOptionsPolicy.isAvailable) {
+                                isDebugUnlocked = true
+                                prefs.edit().putBoolean("debug_settings_unlocked", true).apply()
+                            }
                         },
                         onLockDebug = {
                             isDebugUnlocked = false

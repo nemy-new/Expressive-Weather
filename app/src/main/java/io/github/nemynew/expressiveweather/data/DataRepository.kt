@@ -15,6 +15,7 @@ import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.AccentColorMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.ui.components.BentoCardType
+import io.github.nemynew.expressiveweather.ui.components.DashboardTileType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +40,7 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.SimpleTimeZone
+import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 import kotlinx.serialization.encodeToString
@@ -209,6 +211,8 @@ class WeatherRepository(
     }
 
     companion object {
+        const val DEFAULT_FROSTED_GLASS_OPACITY = 0.85f
+
         internal fun isSameCityForNotification(a: City, b: City): Boolean {
             if (a.id.isNotBlank() && a.id == b.id && a.id != "current") return true
             return LocationKeyNormalizer.normalize(a.latitude, a.longitude) ==
@@ -437,6 +441,76 @@ class WeatherRepository(
         notifySettingsChanged()
     }
 
+    fun isHomeAiSummaryVisible(): Boolean = getPrefBoolean("home_show_ai_summary", true)
+    fun setHomeAiSummaryVisible(visible: Boolean) {
+        putPrefBoolean("home_show_ai_summary", visible)
+        notifySettingsChanged()
+    }
+
+    fun getTabletDashboardOrder(): List<DashboardTileType> {
+        val raw = getPrefString("tablet_dashboard_order", null)
+        if (raw.isNullOrBlank()) {
+            return DashboardTileType.defaultOrderFromBento(getBentoCardOrder())
+        }
+        val parsed = raw.split(",").mapNotNull { id ->
+            DashboardTileType.fromId(id.trim())
+        }
+        return if (parsed.isEmpty()) {
+            DashboardTileType.defaultOrderFromBento(getBentoCardOrder())
+        } else {
+            DashboardTileType.normalizeOrder(parsed)
+        }
+    }
+
+    fun setTabletDashboardOrder(order: List<DashboardTileType>) {
+        val normalized = DashboardTileType.normalizeOrder(order)
+        val encoded = normalized.joinToString(",") { it.id }
+        putPrefString("tablet_dashboard_order", encoded)
+        notifySettingsChanged()
+    }
+
+    fun getTabletTileSpanYOverrides(): Map<DashboardTileType, Int> {
+        val raw = getPrefString("tablet_tile_span_y", null) ?: return emptyMap()
+        if (raw.isBlank()) return emptyMap()
+        val result = mutableMapOf<DashboardTileType, Int>()
+        for (entry in raw.split(",")) {
+            val parts = entry.split(":")
+            if (parts.size != 2) continue
+            val tile = DashboardTileType.fromId(parts[0].trim())?.takeIf { it.supportsTallResize } ?: continue
+            val spanY = parts[1].trim().toIntOrNull()?.takeIf { it == 1 || it == 2 } ?: continue
+            if (spanY != tile.defaultSpanY) {
+                result[tile] = spanY
+            }
+        }
+        return result
+    }
+
+    fun setTabletTileSpanYOverrides(overrides: Map<DashboardTileType, Int>) {
+        val encoded = overrides.entries
+            .filter { (tile, spanY) -> tile.supportsTallResize && (spanY == 1 || spanY == 2) && spanY != tile.defaultSpanY }
+            .joinToString(",") { (tile, spanY) -> "${tile.id}:$spanY" }
+        putPrefString("tablet_tile_span_y", encoded)
+        notifySettingsChanged()
+    }
+
+    fun resetTabletDashboardLayout() {
+        val p = prefs
+        if (p != null) {
+            p.edit()
+                .remove("tablet_dashboard_order")
+                .remove("tablet_tall_tiles")
+                .remove("tablet_tile_span_y")
+                .putBoolean("home_show_ai_summary", true)
+                .apply()
+        } else {
+            fallbackPrefs.remove("tablet_dashboard_order")
+            fallbackPrefs.remove("tablet_tall_tiles")
+            fallbackPrefs.remove("tablet_tile_span_y")
+            fallbackPrefs["home_show_ai_summary"] = true
+        }
+        notifySettingsChanged()
+    }
+
     fun getThemePreset(): ThemePreset {
         val savedId = getPrefString("theme_preset", null)
         if (savedId != null) {
@@ -522,7 +596,7 @@ class WeatherRepository(
 
     fun getFrostedGlassOpacity(): Float {
         val raw = getPrefString("frosted_glass_opacity", null)?.toFloatOrNull()
-        return (raw ?: 0.72f).coerceIn(0.40f, 0.95f)
+        return (raw ?: DEFAULT_FROSTED_GLASS_OPACITY).coerceIn(0.40f, 0.95f)
     }
 
     fun setFrostedGlassOpacity(opacity: Float) {
@@ -555,47 +629,50 @@ class WeatherRepository(
     }
 
     fun getRadarDebugZoomEnabled(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return false
         return getPrefBoolean("radar_debug_zoom_enabled", false)
     }
 
     fun setRadarDebugZoomEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("radar_debug_zoom_enabled", enabled)
         notifySettingsChanged()
     }
 
     fun getRadarDebugSourceEnabled(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return true
         return getPrefBoolean("radar_debug_source_enabled", true)
     }
 
     fun setRadarDebugSourceEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("radar_debug_source_enabled", enabled)
         notifySettingsChanged()
     }
 
     fun getShowAllJapanRadarLayers(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return false
         return getPrefBoolean("radar_debug_show_all_japan_layers", false)
     }
 
     fun setShowAllJapanRadarLayers(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("radar_debug_show_all_japan_layers", enabled)
         notifySettingsChanged()
     }
 
-    fun getWindRadarEnabled(): Boolean {
-        return getPrefBoolean("experimental_wind_radar_enabled", true)
-    }
+    // 風レーダー・空気質マップは正式機能のため常時有効（レーダー画面下部のレイヤー切替から利用）
+    fun getWindRadarEnabled(): Boolean = true
 
     fun setWindRadarEnabled(enabled: Boolean) {
-        putPrefBoolean("experimental_wind_radar_enabled", enabled)
+        putPrefBoolean("experimental_wind_radar_enabled", true)
         notifySettingsChanged()
     }
 
-    fun getAqiMapEnabled(): Boolean {
-        return getPrefBoolean("experimental_aqi_map_enabled", true)
-    }
+    fun getAqiMapEnabled(): Boolean = true
 
     fun setAqiMapEnabled(enabled: Boolean) {
-        putPrefBoolean("experimental_aqi_map_enabled", enabled)
+        putPrefBoolean("experimental_aqi_map_enabled", true)
         notifySettingsChanged()
     }
 
@@ -605,6 +682,9 @@ class WeatherRepository(
 
     fun setAiWeatherSummaryEnabled(enabled: Boolean) {
         putPrefBoolean("experimental_ai_weather_summary_enabled", enabled)
+        if (enabled) {
+            putPrefBoolean("home_show_ai_summary", true)
+        }
         notifySettingsChanged()
     }
 
@@ -703,46 +783,56 @@ class WeatherRepository(
     }
 
     fun getKikikuruTestEnabled(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return false
         return getPrefBoolean("kikikuru_test_enabled", false)
     }
 
     fun setKikikuruTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("kikikuru_test_enabled", enabled)
         notifySettingsChanged()
     }
 
     fun getNwsTestEnabled(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return false
         return getPrefBoolean("nws_test_enabled", false)
     }
 
     fun setNwsTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("nws_test_enabled", enabled)
         notifySettingsChanged()
     }
 
     fun getGdacsTestEnabled(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return false
         return getPrefBoolean("gdacs_test_enabled", false)
     }
 
     fun setGdacsTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("gdacs_test_enabled", enabled)
         notifySettingsChanged()
     }
 
     fun getWmoTestEnabled(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return false
         return getPrefBoolean("wmo_test_enabled", false)
     }
 
     fun setWmoTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("wmo_test_enabled", enabled)
         notifySettingsChanged()
     }
 
     fun getMeteoAlarmTestEnabled(): Boolean {
+        if (!DebugOptionsPolicy.isAvailable) return false
         return getPrefBoolean("meteoalarm_test_enabled", false)
     }
 
     fun setMeteoAlarmTestEnabled(enabled: Boolean) {
+        if (!DebugOptionsPolicy.isAvailable) return
         putPrefBoolean("meteoalarm_test_enabled", enabled)
         notifySettingsChanged()
     }
@@ -1040,20 +1130,23 @@ class WeatherRepository(
         }
     }
 
-    private fun enrichWeatherData(weather: WeatherData, fetchedAtMillis: Long, city: City): WeatherData {
+    internal fun enrichWeatherData(weather: WeatherData, fetchedAtMillis: Long, city: City): WeatherData {
         val isJapanLoc = isLocationOrCountryInJapan(city.country, city.latitude, city.longitude)
         val isUSLoc = isLocationOrCountryInUnitedStates(city.country, city.latitude, city.longitude)
         val isEuropeLoc = isLocationOrCountryInEurope(city.country, city.latitude, city.longitude)
-        val resolvedSource = if (weather.dataSourceName.isNotBlank() && !weather.dataSourceName.contains("Open-Meteo ＆ NOAA") && (!isJapanLoc || !weather.dataSourceName.contains("Open-Meteo"))) {
+        val resolvedSource = if (weather.dataSourceName.isNotBlank()) {
             weather.dataSourceName
         } else {
             when {
                 isJapanLoc -> "気象データ提供元: 気象庁 (JMA)"
-                isUSLoc -> "気象データ提供元: 米国気象局 (NOAA/NWS)"
-                isEuropeLoc -> "気象データ提供元: 欧州中期予報センター (ECMWF) ＆ RainViewer"
-                else -> "気象データ提供元: Open-Meteo ＆ NOAA ＆ RainViewer"
+                isUSLoc -> "気象データ提供元: Open-Meteo ＆ NOAA/NWS ＆ RainViewer"
+                isEuropeLoc -> "気象データ提供元: Open-Meteo (ECMWF等) ＆ MeteoAlarm ＆ RainViewer"
+                else -> "気象データ提供元: Open-Meteo ＆ RainViewer"
             }
         }
+        val sourceIndicatesOpenMeteoOnly = resolvedSource.contains("Open-Meteo", ignoreCase = true) &&
+            !resolvedSource.contains("気象庁") &&
+            !Regex("(?<![A-Za-z0-9_])JMA(?![A-Za-z0-9_])", RegexOption.IGNORE_CASE).containsMatchIn(resolvedSource)
         val enrichedNowcast = weather.precipitationNowcast?.let { nowcast ->
             val updated = if (nowcast.localizedHeadlines.isEmpty()) {
                 val languages = AppLanguage.entries
@@ -1074,12 +1167,31 @@ class WeatherRepository(
             } else {
                 nowcast
             }
-            if (isJapanLoc && !updated.isJapan) {
+            val nowcastIsOpenMeteoFallback = updated.dataSourceName?.contains("Open-Meteo", ignoreCase = true) == true
+            val nowcastClaimsJma = updated.isJapan || updated.dataSourceName?.contains("気象庁") == true
+            if (sourceIndicatesOpenMeteoOnly && nowcastClaimsJma) {
+                updated.copy(
+                    isJapan = false,
+                    dataSourceName = if (updated.isEstimatedFallback) {
+                        "天気予報データ (参考推定)"
+                    } else {
+                        "Open-Meteo"
+                    }
+                )
+            } else if (updated.isEstimatedFallback) {
+                updated
+            } else if (isJapanLoc && !updated.isJapan && !sourceIndicatesOpenMeteoOnly && !nowcastIsOpenMeteoFallback) {
                 updated.copy(isJapan = true, dataSourceName = "気象庁 (JMA)")
             } else if (isUSLoc && !updated.isUS) {
-                updated.copy(isUS = true, dataSourceName = "米国気象局 (NOAA/NWS)")
+                updated.copy(
+                    isUS = true,
+                    dataSourceName = updated.dataSourceName?.takeIf { it.isNotBlank() } ?: "Open-Meteo ＆ NOAA/NWS"
+                )
             } else if (isEuropeLoc && !updated.isEurope) {
-                updated.copy(isEurope = true, dataSourceName = "欧州中期予報センター (ECMWF) / 各気象機関")
+                updated.copy(
+                    isEurope = true,
+                    dataSourceName = updated.dataSourceName?.takeIf { it.isNotBlank() } ?: "Open-Meteo (ECMWF等) / 各気象機関"
+                )
             } else {
                 updated
             }
@@ -1092,8 +1204,10 @@ class WeatherRepository(
             .filter { gdacsEnabled || it.source != AlertSource.GDACS }
             .filter { (wmoEnabled && !isWmoExcluded) || it.source != AlertSource.WMO }
             .filter { meteoEnabled || it.source != AlertSource.METEOALARM }
+        val liveIsDay = weather.resolveLiveIsDay()
         return weather.copy(
             city = city,
+            isDay = liveIsDay,
             fetchedAtMillis = fetchedAtMillis,
             dataSourceName = resolvedSource,
             globalAlerts = filteredAlerts,
@@ -1181,11 +1295,24 @@ class WeatherRepository(
      * 気象庁（JMA）公式APIから直接データを取得して WeatherData を生成
      */
     private suspend fun fetchJmaWeatherData(city: City): WeatherData = coroutineScope {
+        context?.let { JmaMunicipalityResolver.init(it) }
+        val resolvedMunicipality = if (JmaMunicipalityResolver.isInitialized()) {
+            JmaMunicipalityResolver.resolveFromLocation(
+                latitude = city.latitude,
+                longitude = city.longitude,
+                cityName = city.name,
+                adminArea = city.country,
+                englishName = city.nameEn
+            )
+        } else {
+            null
+        }
         val areaInfo = JmaAreaResolver.resolve(city.latitude, city.longitude, city.name, city.country)
+        val effectiveOfficeCode = resolvedMunicipality?.officeCode?.ifBlank { null } ?: areaInfo.officeCode
 
-        val forecastDeferred = async { JmaWeatherRepository.fetchForecast(areaInfo.officeCode) }
-        val overviewDeferred = async { JmaWeatherRepository.fetchOverview(areaInfo.officeCode) }
-        val warningsDeferred = async { JmaWeatherRepository.fetchWarnings(areaInfo.officeCode) }
+        val forecastDeferred = async { JmaWeatherRepository.fetchForecast(effectiveOfficeCode) }
+        val overviewDeferred = async { JmaWeatherRepository.fetchOverview(effectiveOfficeCode) }
+        val warningsDeferred = async { JmaWeatherRepository.fetchWarnings(effectiveOfficeCode) }
         val aqiDeferred = async { fetchAirQuality(city) }
 
         val amedasDeferred = async {
@@ -1279,7 +1406,8 @@ class WeatherRepository(
             supplementaryAqiJson = aqiJson,
             supplementaryHighResJson = highResJson,
             jmaMinutelySeries = hrpnsSeries?.points,
-            kikikuruRisk = kikikuruRisk
+            kikikuruRisk = kikikuruRisk,
+            resolvedMunicipality = resolvedMunicipality
         )
         val combinedAlerts = (gdacsAlerts + wmoAlerts).distinctBy { it.id }
         parsed.copy(globalAlerts = combinedAlerts)
@@ -1356,18 +1484,22 @@ class WeatherRepository(
         val combinedAlerts = (nwsAlerts + meteoAlarmAlerts + gdacsAlerts + wmoAlerts).distinctBy { it.id }
 
         val parsed = parseWeatherData(city, weatherJson, aqiJson)
+        val isEurope = isLocationOrCountryInEurope(city.country, city.latitude, city.longitude)
         val gdacsSource = if (getGdacsAlertsEnabled()) " ＆ GDACS" else ""
         val wmoSource = if (wmoAlerts.isNotEmpty() || shouldFetchWmo) " ＆ WMO" else ""
         val source = if (isUs) {
             "気象データ提供元: Open-Meteo ＆ NOAA/NWS ＆ RainViewer$gdacsSource$wmoSource"
-        } else if (isMeteoAlarm) {
-            "気象データ提供元: Open-Meteo ＆ MeteoAlarm ＆ RainViewer$gdacsSource$wmoSource"
+        } else if (isMeteoAlarm || isEurope) {
+            val meteoPart = if (isMeteoAlarm) " ＆ MeteoAlarm" else ""
+            "気象データ提供元: Open-Meteo (ECMWF等)$meteoPart ＆ RainViewer$gdacsSource$wmoSource"
         } else {
             "気象データ提供元: Open-Meteo ＆ RainViewer$wmoSource$gdacsSource"
         }
+        val normalizedNowcast = parsed.precipitationNowcast?.let { sanitizeOpenMeteoNowcast(it, isJapanCity = isLocationOrCountryInJapan(city.country, city.latitude, city.longitude)) }
         parsed.copy(
             dataSourceName = source,
-            globalAlerts = combinedAlerts
+            globalAlerts = combinedAlerts,
+            precipitationNowcast = normalizedNowcast
         )
     }
 
@@ -1426,15 +1558,22 @@ class WeatherRepository(
                 AppLanguage.PORTUGUESE -> "default"
                 AppLanguage.RUSSIAN -> "default"
                 AppLanguage.VIETNAMESE -> "default"
+                AppLanguage.ITALIAN -> "default"
             }
+            val localMasterMatches = CitySearchEngine.searchLocalMaster(trimmed, language)
             val photonResults = PhotonGeocodingService.search(
                 query = trimmed,
                 lang = langCode,
                 lat = lat,
                 lon = lon
             )
-            if (photonResults.isNotEmpty()) {
-                return@withContext photonResults
+            val combined = localMasterMatches.map {
+                CitySearchEngine.RankedCityCandidate(city = it, isMaster = true)
+            } + photonResults.map {
+                CitySearchEngine.RankedCityCandidate(city = it, isMaster = false)
+            }
+            if (combined.isNotEmpty()) {
+                return@withContext CitySearchEngine.rankAndDeduplicateCandidates(trimmed, combined, language)
             }
             CitySearchEngine.search(trimmed, language, context)
         } catch (e: CancellationException) {
@@ -1547,7 +1686,7 @@ class WeatherRepository(
 
         val currentTemp = current.optDouble("temperature_2m", 0.0).takeIf { it.isFinite() }?.roundToInt() ?: 0
         val feelsLike = current.optDouble("apparent_temperature", currentTemp.toDouble()).takeIf { it.isFinite() }?.roundToInt() ?: currentTemp
-        val isDay = current.optInt("is_day", 1) == 1
+        val apiIsDay = current.optInt("is_day", 1) == 1
         val humidity = current.optInt("relative_humidity_2m", 50).coerceIn(0, 100)
         val weatherCode = current.optInt("weather_code", 0)
         val windSpeed = current.optDouble("wind_speed_10m", 0.0).takeIf { it.isFinite() } ?: 0.0
@@ -1555,8 +1694,6 @@ class WeatherRepository(
         val windGusts = current.optDouble("wind_gusts_10m", windSpeed * 1.35).takeIf { it.isFinite() } ?: (windSpeed * 1.35)
         val pressure = current.optDouble("surface_pressure", 1013.0).takeIf { it.isFinite() }?.roundToInt() ?: 1013
         val precipMm = current.optDouble("precipitation", 0.0).takeIf { it.isFinite() } ?: 0.0
-
-        val condition = mapWmoCode(weatherCode, isDay)
 
         // Daily Arrays (past_days=1 により先頭に昨日の日付が入るため、日付一致で今日のインデックスを特定)
         val dailyTimeList = daily.optJSONArray("time")
@@ -1581,6 +1718,20 @@ class WeatherRepository(
             if (dailyMaxList.length() >= 8) 1 else 0
         }
 
+        val yesterdaySameHourTempC: Int? = run {
+            val hTimes = hourly.optJSONArray("time")
+            val hTemps = hourly.optJSONArray("temperature_2m")
+            if (hTimes != null && hTemps != null) {
+                val yesterdayHourIso = SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).apply {
+                    timeZone = cityTimeZone
+                }.format(Date(System.currentTimeMillis() - 24L * 3600L * 1000L))
+                val idx = (0 until minOf(hTimes.length(), hTemps.length())).firstOrNull {
+                    hTimes.optString(it).startsWith(yesterdayHourIso)
+                }
+                idx?.let { hTemps.optDouble(it, Double.NaN).takeIf { v -> v.isFinite() }?.roundToInt() }
+            } else null
+        }
+
         val yesterdayWeather: YesterdayWeatherSummary? = if (todayDailyIdx > 0) {
             val yIdx = todayDailyIdx - 1
             val yMax = dailyMaxList.optDouble(yIdx, Double.NaN).takeIf { it.isFinite() }?.roundToInt()
@@ -1592,7 +1743,8 @@ class WeatherRepository(
                     maxTempC = yMax,
                     minTempC = yMin,
                     precipitationSumMm = dailyPrecipSumList?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0,
-                    windSpeedMaxKmH = dailyWindMaxList?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0
+                    windSpeedMaxKmH = dailyWindMaxList?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0,
+                    sameHourTempC = yesterdaySameHourTempC
                 )
             } else null
         } else null
@@ -1607,6 +1759,14 @@ class WeatherRepository(
         val sunsetIso = sunsetList.optString(todayDailyIdx, "")
         val sunriseTime = formatTimeFromIso(sunriseIso)
         val sunsetTime = formatTimeFromIso(sunsetIso)
+        // Open-Meteo current.is_day は15分更新のため日没直後に遅延し得る。表示中の日の出・日の入時刻から即座に昼夜判定する (#28)
+        val isDay = WeatherData.resolveIsDayForSunSchedule(
+            sunrise = sunriseTime,
+            sunset = sunsetTime,
+            utcOffsetSeconds = utcOffsetSeconds,
+            fallbackIsDay = apiIsDay
+        )
+        val condition = mapWmoCode(weatherCode, isDay)
         val daylightSeconds = daylightList?.optDouble(todayDailyIdx, 43200.0)?.takeIf { it.isFinite() }?.toLong() ?: 43200L
         val daylightHoursStr = formatDaylightDuration(daylightSeconds)
 
@@ -1723,18 +1883,12 @@ class WeatherRepository(
             val dWindDir = dailyWindDirDominantList?.optDouble(i, windDegree.toDouble())?.takeIf { it.isFinite() }?.toFloat() ?: windDegree
 
             val dateIso = dailyTimeList?.optString(i, "") ?: ""
-            val dLabel = when (offset) {
-                0 -> "今日"
-                1 -> "明日"
-                else -> {
-                    val parsedDate = try { dailyIsoDateParser.parse(dateIso) } catch (_: Exception) { null }
-                    if (parsedDate != null) {
-                        dayOfWeekFormatter.format(parsedDate)
-                    } else {
-                        val fallbackCal = Calendar.getInstance(cityTimeZone).apply { add(Calendar.DAY_OF_YEAR, offset) }
-                        dayOfWeekFormatter.format(fallbackCal.time)
-                    }
-                }
+            val parsedDate = try { dailyIsoDateParser.parse(dateIso) } catch (_: Exception) { null }
+            val dLabel = if (parsedDate != null) {
+                dayOfWeekFormatter.format(parsedDate)
+            } else {
+                val fallbackCal = Calendar.getInstance(cityTimeZone).apply { add(Calendar.DAY_OF_YEAR, offset) }
+                dayOfWeekFormatter.format(fallbackCal.time)
             }
 
             // Real date from time array
@@ -1857,20 +2011,25 @@ class WeatherRepository(
         }
 
         val isUs = isLocationOrCountryInUnitedStates(city.country, city.latitude, city.longitude)
+        val isEurope = isLocationOrCountryInEurope(city.country, city.latitude, city.longitude)
 
-        val precipitationNowcast = PrecipitationAnalyzer.analyze(
-            currentPrecipMm = precipMm,
-            currentCondition = condition,
+        val precipitationNowcast = analyzeOpenMeteoNowcast(
+            city = city,
+            precipMm = precipMm,
+            condition = condition,
             minutelyTimes = minutelyTimes,
             minutelyPrecips = minutelyPrecips,
             minutelyCodes = minutelyCodes,
             hourlyForecast = hourlyForecast,
-            country = city.country,
-            latitude = city.latitude,
-            longitude = city.longitude,
             conditionName = specificName,
             timeZone = cityTimeZone
         )
+
+        val baseSourceName = when {
+            isUs -> "気象データ提供元: Open-Meteo ＆ NOAA/NWS ＆ RainViewer"
+            isEurope -> "気象データ提供元: Open-Meteo (ECMWF等) ＆ MeteoAlarm ＆ RainViewer"
+            else -> "気象データ提供元: Open-Meteo ＆ RainViewer"
+        }
 
         return WeatherData(
             city = city,
@@ -1906,11 +2065,60 @@ class WeatherRepository(
             precipitationSumMm = precipSumToday,
             precipitationProbabilityMax = precipProbToday,
             windDetails = windDetails,
-            dataSourceName = if (isUs) "気象データ提供元: NOAA ＆ Open-Meteo" else "気象データ提供元: Open-Meteo",
+            dataSourceName = baseSourceName,
             precipitationNowcast = precipitationNowcast,
             utcOffsetSeconds = utcOffsetSeconds,
             yesterdayWeather = yesterdayWeather
         )
+    }
+
+    internal fun analyzeOpenMeteoNowcast(
+        city: City,
+        precipMm: Double,
+        condition: WeatherCondition,
+        minutelyTimes: List<String>?,
+        minutelyPrecips: List<Double>?,
+        minutelyCodes: List<Int>?,
+        hourlyForecast: List<HourlyForecast>,
+        conditionName: String,
+        timeZone: TimeZone
+    ): PrecipitationNowcast {
+        val isJapanCity = isLocationOrCountryInJapan(city.country, city.latitude, city.longitude)
+        val raw = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = precipMm,
+            currentCondition = condition,
+            minutelyTimes = minutelyTimes,
+            minutelyPrecips = minutelyPrecips,
+            minutelyCodes = minutelyCodes,
+            hourlyForecast = hourlyForecast,
+            country = if (isJapanCity) null else city.country,
+            latitude = if (isJapanCity) null else city.latitude,
+            longitude = if (isJapanCity) null else city.longitude,
+            conditionName = conditionName,
+            timeZone = timeZone
+        )
+        return sanitizeOpenMeteoNowcast(raw, isJapanCity = isJapanCity)
+    }
+
+    internal fun sanitizeOpenMeteoNowcast(
+        nowcast: PrecipitationNowcast,
+        isJapanCity: Boolean = false
+    ): PrecipitationNowcast {
+        val claimsJma = nowcast.isJapan || nowcast.dataSourceName?.contains("気象庁") == true
+        if (!claimsJma && !isJapanCity && !nowcast.dataSourceName.isNullOrBlank()) {
+            return nowcast
+        }
+        if (nowcast.isEstimatedFallback) {
+            val safeSource = nowcast.dataSourceName
+                ?.takeIf { it.isNotBlank() && !it.contains("気象庁") }
+                ?: "天気予報データ (参考推定)"
+            return nowcast.copy(isJapan = false, dataSourceName = safeSource)
+        }
+        return if (claimsJma || isJapanCity || nowcast.dataSourceName.isNullOrBlank()) {
+            nowcast.copy(isJapan = false, dataSourceName = "Open-Meteo")
+        } else {
+            nowcast
+        }
     }
 
     private fun parseAirQuality(aqiJson: JSONObject?): AirQuality {

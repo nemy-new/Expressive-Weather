@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -56,12 +58,12 @@ fun HourlyForecastSection(
     onCardClick: (() -> Unit)? = null,
     condition: io.github.nemynew.expressiveweather.data.WeatherCondition? = null,
     isFrostedGlassEnabled: Boolean = true,
-    hazeState: dev.chrisbanes.haze.HazeState? = null
+    hazeState: dev.chrisbanes.haze.HazeState? = null,
+    isTileMode: Boolean = false
 ) {
     val isDark = io.github.nemynew.expressiveweather.theme.LocalDarkTheme.current
     val cardColor = getFrostedCardColor(isFrostedGlassEnabled, isDark, MaterialTheme.colorScheme)
     val cardBorder = getFrostedCardBorder(isFrostedGlassEnabled, isDark)
-    val isSnowing = condition == io.github.nemynew.expressiveweather.data.WeatherCondition.SNOW
 
     val cardShape = RoundedCornerShape(28.dp)
     Card(
@@ -70,15 +72,8 @@ fun HourlyForecastSection(
         border = cardBorder,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
             .frostedGlassEffect(hazeState, isFrostedGlassEnabled, shape = cardShape)
-            .snowTileAccumulation(
-                isSnowing = isSnowing,
-                isDark = atmosphere.isDark,
-                shape = SnowTileShape.ROUNDED_RECT,
-                cornerRadiusDp = 28.dp,
-                seed = 101
-            )
             .then(
                 if (onCardClick != null) {
                     Modifier.clickable(
@@ -93,8 +88,9 @@ fun HourlyForecastSection(
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp)
+                .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                .padding(vertical = if (isTileMode) 8.dp else 12.dp),
+            verticalArrangement = if (isTileMode) Arrangement.Center else Arrangement.Top
         ) {
             val scrollState = rememberScrollState()
             Row(
@@ -139,21 +135,32 @@ private fun HourlyCard(
         label = "HourlyScale"
     )
 
+    val isPureBlack = LocalPureBlackCardStyle.current
+
     // デバイステーマカラー追従: 選択時は primaryContainer、非選択時は surfaceContainerHighest (完全不透明)
-    val selectedContainerColor = MaterialTheme.colorScheme.primaryContainer
-    val normalContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+    // ピュアブラック時は真っ黒背景＋細い白線
+    val selectedContainerColor = if (isPureBlack) Color.Black else MaterialTheme.colorScheme.primaryContainer
+    val normalContainerColor = if (isPureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainerHighest
 
     val containerColor by animateColorAsState(
         targetValue = if (isSelected) selectedContainerColor else normalContainerColor,
         animationSpec = spring(stiffness = Spring.StiffnessLow),
         label = "HourlyColor"
     )
+    val itemBorder = if (isPureBlack) {
+        androidx.compose.foundation.BorderStroke(
+            width = 1.dp,
+            color = Color.White.copy(alpha = if (isSelected) 0.85f else 0.35f)
+        )
+    } else {
+        null
+    }
 
     val strings = io.github.nemynew.expressiveweather.data.LocalAppStrings.current
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = containerColor,
-        border = null, // 枠線完全削除
+        border = itemBorder,
         modifier = Modifier
             .width(56.dp)
             .scale(scale)

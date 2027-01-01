@@ -215,7 +215,7 @@ object JmaPointTileSampler {
 
     /**
      * 中心ピクセルと近傍ウィンドウからキキクル危険度を算出
-     * requireTwoPixels=true のときは2px以上一致を要求（洪水ライン用には false で1px検出を許可）
+     * requireTwoPixels=true のときは2px以上一致を要求し、単一ピクセルノイズによる誤昇格を抑止する
      */
     fun sampleWindowRiskLevel(
         pixels: IntArray,
@@ -330,6 +330,18 @@ object JmaPointTileSampler {
         }
     }
 
+    internal data class RiskSamplingPolicy(
+        val radiusPx: Int,
+        val requireTwoPixels: Boolean
+    )
+
+    internal fun riskSamplingPolicyFor(layer: JmaLayerType): RiskSamplingPolicy = when (layer) {
+        JmaLayerType.LANDSLIDE,
+        JmaLayerType.INUNDATION,
+        JmaLayerType.FLOOD -> RiskSamplingPolicy(radiusPx = 2, requireTwoPixels = true)
+        else -> RiskSamplingPolicy(radiusPx = 2, requireTwoPixels = true)
+    }
+
     /**
      * 指定座標の気象庁 キキクル（土砂・浸水・洪水危険度分布）実測レベルを取得
      */
@@ -341,16 +353,19 @@ object JmaPointTileSampler {
         try {
             val jmaRepo = JmaNowcastRepository.getInstance()
             val coord = latLonToTilePixel(latitude, longitude, zoom = 10)
+            val landPolicy = riskSamplingPolicyFor(JmaLayerType.LANDSLIDE)
+            val inundPolicy = riskSamplingPolicyFor(JmaLayerType.INUNDATION)
+            val floodPolicy = riskSamplingPolicyFor(JmaLayerType.FLOOD)
 
             coroutineScope {
                 val landDef = async {
-                    sampleLatestLayerRisk(jmaRepo, JmaLayerType.LANDSLIDE, coord, radiusPx = 2, requireTwo = true)
+                    sampleLatestLayerRisk(jmaRepo, JmaLayerType.LANDSLIDE, coord, landPolicy.radiusPx, landPolicy.requireTwoPixels)
                 }
                 val inundDef = async {
-                    sampleLatestLayerRisk(jmaRepo, JmaLayerType.INUNDATION, coord, radiusPx = 2, requireTwo = true)
+                    sampleLatestLayerRisk(jmaRepo, JmaLayerType.INUNDATION, coord, inundPolicy.radiusPx, inundPolicy.requireTwoPixels)
                 }
                 val floodDef = async {
-                    sampleLatestLayerRisk(jmaRepo, JmaLayerType.FLOOD, coord, radiusPx = 4, requireTwo = false)
+                    sampleLatestLayerRisk(jmaRepo, JmaLayerType.FLOOD, coord, floodPolicy.radiusPx, floodPolicy.requireTwoPixels)
                 }
 
                 val landLvl = landDef.await()

@@ -21,27 +21,27 @@
 - **Tilt-Responsive Weather Effects**: Real-time raindrop, glass condensation, and snow accumulation rendering driven by device tilt sensors.
 - **Rich Bento Metrics**: Includes Wind, UV, US AQI, Humidity & Dryness Index, Sun arc, Moon Phase (with traditional moon names), Barometric Pressure, Visibility, Precipitation, and Feels Like cards.
 - **Phone, Foldable, Tablet & Rear Display**: Responsive single-pane phone UI, two-pane tablet/foldable navigation rail, Android **DayDream screensaver** (charging docks & Pixel Tablet Hub Mode), and dedicated **Rear Display mode** (Xiaomi HyperOS rear screen / Flip & Fold; optional Shizuku keep-alive in GitHub builds).
-- **10 Full Languages**: **English**, **Japanese**, **Korean**, **Simplified Chinese**, **Traditional Chinese**, **Spanish**, **French**, **Portuguese**, **Russian**, and **Vietnamese**, with an instant switcher in Setup and Settings.
+- **11 Full Languages**: **English**, **Japanese**, **Korean**, **Simplified Chinese**, **Traditional Chinese**, **Spanish**, **French**, **Portuguese**, **Russian**, **Vietnamese**, and **Italian**, with an instant switcher in Setup and Settings.
 
 ---
 
-## 2. On-Device AI Weather Summary & Outfit Suggestions
+## 2. On-Device Weather Summary & Outfit Suggestions
 
-- **100% On-Device Generation**: Uses **Android AICore (Gemini Nano / ML Kit GenAI Prompt API)** on supported devices—and automatically falls back to a built-in 10-language on-device rules engine on other devices—to deliver a concise weather briefing plus practical clothing and accessory recommendations (umbrella, windbreaker, UV protection, layers).
-- **Privacy Guaranteed**: Weather context is never transmitted to any external AI server or cloud LLM. Enable via **Settings → Experimental Features**.
+- **100% On-Device Generation (AICore-Supported Devices Only)**: Uses **Android AICore (Gemini Nano / ML Kit GenAI Prompt API)** exclusively on supported devices—with no rule-based fallback on unsupported devices (the summary card is hidden when AICore is unavailable)—to summarize provided public weather data and deliver practical clothing and accessory tips (umbrella, windbreaker, UV protection, layers) plus follow-up Q&A. It does not perform independent weather forecasting or issue official warnings.
+- **Privacy Guaranteed**: Weather context is never transmitted to any external server or cloud LLM. Enable via **Settings → Experimental Features**.
 
 ---
 
-## 3. Precipitation Countdown & Android 16 Live Updates
+## 3. Precipitation Nowcast Display & Android 16 Live Updates
 
-- **Minute-Level Rain Analysis**: Combines high-resolution precipitation nowcasts and short-range forecasts (`PrecipitationAnalyzer`) to calculate minutes until rain begins or clears.
+- **Minute-Level Public Nowcast Reference**: Combines public high-resolution precipitation nowcasts and short-range forecasts (`PrecipitationAnalyzer`) to display estimated rain onset or clearing times (clearly marked as forecast-based reference estimates when radar nowcasts are unavailable).
 - **Android 16 Rich Ongoing Notifications**: Supports Live Updates (`shortCriticalText` and live countdown status) in the status bar and lock screen, with optional automatic location tracking.
 
 ---
 
 ## 4. Multi-Region Weather, Wind & AQI Radars
 
-- **Wind Radar (Enabled by Default)**: High-density animated wind streamlines and wind speed heatmap overlay.
+- **Wind Radar (Enabled by Default)**: High-density animated wind streamlines and wind speed heatmap overlay powered by Open-Meteo numerical weather prediction models (JMA MSM, DWD ICON-EU, NOAA GFS, ECMWF IFS).
 - **High-Precision AQI Radar**: Global Open-Meteo CAMS spatial air quality field fused with real-time Japan Ministry of the Environment **Soramame** monitoring stations.
 - **Japan (JMA)**:
   - 250m High-Resolution Precipitation Nowcast (HRPNS)

@@ -2,6 +2,7 @@ package io.github.nemynew.expressiveweather.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +28,15 @@ import dev.chrisbanes.haze.materials.HazeMaterials
 /**
  * タイル・カード・フローティングボタンのフロスト不透明度 (0.40f 〜 0.95f)
  */
-val LocalFrostedGlassOpacity = compositionLocalOf { 0.72f }
+val LocalFrostedGlassOpacity = compositionLocalOf {
+    io.github.nemynew.expressiveweather.data.WeatherRepository.DEFAULT_FROSTED_GLASS_OPACITY
+}
+
+/**
+ * DayDream ピュアブラック (OLED省電力) モード用：
+ * すべてのタイル・カードを真っ黒背景 (`Color.Black`) + 白い枠線で統一描画する。
+ */
+val LocalPureBlackCardStyle = compositionLocalOf { false }
 
 /**
  * フロストすりガラスの透過配色を取得。
@@ -41,6 +50,7 @@ fun getFrostedCardColor(
     colorScheme: ColorScheme,
     frostedAlpha: Float? = null
 ): Color {
+    if (LocalPureBlackCardStyle.current) return Color.Black
     val themeColor = colorScheme.primary
     val surfaceColor = if (isDark) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainer
     return if (isFrosted) {
@@ -62,9 +72,15 @@ fun getFrostedCardColor(
 }
 
 /**
- * フロストすりガラスのボーダー（ユーザー要望により枠線は完全撤廃）
+ * フロストすりガラスのボーダー（通常時は枠線なし、DayDream ピュアブラック時は白い枠線を表示）
  */
-fun getFrostedCardBorder(isFrosted: Boolean, isDark: Boolean): BorderStroke? = null
+@Composable
+fun getFrostedCardBorder(isFrosted: Boolean, isDark: Boolean): BorderStroke? =
+    if (LocalPureBlackCardStyle.current) {
+        BorderStroke(1.dp, Color.White.copy(alpha = 0.72f))
+    } else {
+        null
+    }
 
 /**
  * 詳細画面カード用の半透明フロストサーフェス色を取得。
@@ -101,7 +117,7 @@ fun Modifier.frostedGlassEffect(
     blurRadius: Dp = 18.dp,
     shape: Shape? = null
 ): Modifier {
-    if (!isFrosted || hazeState == null) return this
+    if (!isFrosted || hazeState == null || LocalPureBlackCardStyle.current) return this
     val isDark = io.github.nemynew.expressiveweather.theme.LocalDarkTheme.current
     val base = if (shape != null) this.clip(shape) else this
     return base.then(
@@ -155,5 +171,81 @@ fun Modifier.horizontalScrollFade(
                     blendMode = BlendMode.DstIn
                 )
             }
+        }
+)
+
+/**
+ * LazyRow の左右見切れ部分を滑らかにフェードアウトする Modifier
+ */
+fun Modifier.lazyRowHorizontalFade(
+    listState: LazyListState,
+    fadeWidth: Dp = 22.dp
+): Modifier = this.then(
+    Modifier
+        .graphicsLayer {
+            val needsFade = listState.canScrollBackward || listState.canScrollForward
+            compositingStrategy = if (needsFade) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+        }
+        .drawWithContent {
+            drawContent()
+            val canLeft = listState.canScrollBackward
+            val canRight = listState.canScrollForward
+            if (!canLeft && !canRight) return@drawWithContent
+            val width = size.width
+            if (width <= 0f) return@drawWithContent
+
+            val fadeWidthPx = fadeWidth.toPx()
+            val leftAlpha = if (canLeft) 0f else 1f
+            val rightAlpha = if (canRight) 0f else 1f
+            val leftFadeFraction = (fadeWidthPx / width).coerceIn(0f, 0.45f)
+            val rightFadeFraction = (1f - fadeWidthPx / width).coerceIn(0.55f, 1f)
+
+            drawRect(
+                brush = Brush.horizontalGradient(
+                    0.0f to Color.Black.copy(alpha = leftAlpha),
+                    leftFadeFraction to Color.Black,
+                    rightFadeFraction to Color.Black,
+                    1.0f to Color.Black.copy(alpha = rightAlpha)
+                ),
+                blendMode = BlendMode.DstIn
+            )
+        }
+)
+
+/**
+ * LazyColumn の上下見切れ部分を滑らかにフェードアウトする Modifier
+ */
+fun Modifier.lazyColumnVerticalFade(
+    listState: LazyListState,
+    topFadeHeight: Dp = 28.dp,
+    bottomFadeHeight: Dp = 20.dp
+): Modifier = this.then(
+    Modifier
+        .graphicsLayer {
+            val needsFade = listState.canScrollBackward || listState.canScrollForward
+            compositingStrategy = if (needsFade) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+        }
+        .drawWithContent {
+            drawContent()
+            val canTop = listState.canScrollBackward
+            val canBottom = listState.canScrollForward
+            if (!canTop && !canBottom) return@drawWithContent
+            val height = size.height
+            if (height <= 0f) return@drawWithContent
+
+            val topAlpha = if (canTop && topFadeHeight > 0.dp) 0f else 1f
+            val bottomAlpha = if (canBottom && bottomFadeHeight > 0.dp) 0f else 1f
+            val topFraction = (topFadeHeight.toPx() / height).coerceIn(0f, 0.35f)
+            val bottomFraction = (1f - bottomFadeHeight.toPx() / height).coerceIn(0.65f, 1f)
+
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0.0f to Color.Black.copy(alpha = topAlpha),
+                    topFraction to Color.Black,
+                    bottomFraction to Color.Black,
+                    1.0f to Color.Black.copy(alpha = bottomAlpha)
+                ),
+                blendMode = BlendMode.DstIn
+            )
         }
 )

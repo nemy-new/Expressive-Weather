@@ -119,6 +119,12 @@ enum class UsRadarLayerFilter(
             EXTRAPOLATION_ONLY -> "Dự báo cực ngắn ngoại suy (0–60 phút)"
             HRRR_FORECAST_ONLY -> "Radar dự báo (Mô phỏng HRRR)"
         }
+        AppLanguage.ITALIAN -> when (this) {
+            ALL -> "Timeline unificata (Oss. + Nowcast + Previsioni)"
+            OBSERVATION_ONLY -> "Radar osservazioni (NEXRAD / MRMS)"
+            EXTRAPOLATION_ONLY -> "Estrapolazione immediata (0-60 min)"
+            HRRR_FORECAST_ONLY -> "Radar previsioni (Simulazione HRRR)"
+        }
         else -> titleEn
     }
     fun description(language: AppLanguage): String = when (language) {
@@ -153,6 +159,12 @@ enum class UsRadarLayerFilter(
             OBSERVATION_ONLY -> "Theo dõi quan trắc độ phân giải cao trong 2 giờ qua"
             EXTRAPOLATION_ONLY -> "Dự báo cực ngắn theo vector di chuyển cho 60 phút tới"
             HRRR_FORECAST_ONLY -> "Mô phỏng dự báo khí tượng số lên đến 18 giờ tới"
+        }
+        AppLanguage.ITALIAN -> when (this) {
+            ALL -> "Riproduzione continua da 2 ore fa fino a 18 ore avanti"
+            OBSERVATION_ONLY -> "Tracciamento osservazioni ad alta risoluzione delle ultime 2 ore"
+            EXTRAPOLATION_ONLY -> "Nowcast estrapolato dai vettori di moto per i prossimi 60 min"
+            HRRR_FORECAST_ONLY -> "Simulazione numerica meteo fino a 18 ore avanti"
         }
         else -> descriptionEn
     }
@@ -248,6 +260,12 @@ enum class UsLayerCategory(
             NOWCAST -> "Dự báo cực ngắn (0–60 phút)"
             OBSERVATION -> "Radar quan trắc"
         }
+        AppLanguage.ITALIAN -> when (this) {
+            UNIFIED -> "Timeline unificata"
+            HRRR_FORECAST -> "Previsioni HRRR"
+            NOWCAST -> "Estrapolazione nowcast (0-60 min)"
+            OBSERVATION -> "Radar osservazioni"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -300,6 +318,12 @@ enum class UsLayerCategory(
             HRRR_FORECAST -> "Mô phỏng 18 giờ từ mô hình độ phân giải cao NOAA HRRR"
             NOWCAST -> "Dự báo cực ngắn 60 phút theo vector phản hồi radar NEXRAD"
             OBSERVATION -> "Quan trắc đa radar NEXRAD & MRMS trên toàn nước Mỹ"
+        }
+        AppLanguage.ITALIAN -> when (this) {
+            UNIFIED -> "Riproduzione continua dalle osservazioni passate alle previsioni HRRR 18 h"
+            HRRR_FORECAST -> "Simulazioni a 18 ore del modello ad alta risoluzione NOAA HRRR"
+            NOWCAST -> "Previsione immediata tramite vettori di moto radar NEXRAD (60 min)"
+            OBSERVATION -> "Osservazioni multiradar NEXRAD e MRMS su tutti gli USA"
         }
     }
 }
@@ -599,6 +623,20 @@ enum class UsRadarLayerType(
             MRMS_ECHO_TOPS -> "Độ cao đỉnh phản hồi MRMS (18 / 50 dBZ)"
             MRMS_QPE_1H -> "Ước tính lượng mưa radar MRMS 1 giờ (QPE)"
         }
+        AppLanguage.ITALIAN -> when (this) {
+            UNIFIED_ALL -> "Radar unificato (Oss. + Nowcast + HRRR)"
+            HRRR_COMPOSITE_REFL -> "Riflettività simulata HRRR 1 km"
+            HRRR_PRECIP_TYPE -> "Tipo precipitazione HRRR (Pioggia/Neve/Ghiaccio)"
+            HRRR_TOTAL_PRECIP -> "Precipitazioni accumulate HRRR (18 h)"
+            HRRR_WIND_GUSTS -> "Raffiche di vento al suolo HRRR"
+            HRRR_TORNADO_POTENTIAL -> "Indice tornado ed elicità HRRR (STP/UH)"
+            HRRR_CLOUD_COVER -> "Simulazione nuvolosità e nebbia HRRR"
+            NEXRAD_NOWCAST_EXTRAPOLATION -> "Estrapolazione nowcast NEXRAD (0-60 min)"
+            NEXRAD_STORM_MOTION -> "Moto e tracciamento temporali NEXRAD"
+            MRMS_BASE_REFLECTIVITY -> "Riflettività di base continua MRMS"
+            MRMS_ECHO_TOPS -> "Sommità echi radar MRMS (18 dBZ / 50 dBZ)"
+            MRMS_QPE_1H -> "Stima pioggia radar MRMS 1 ora (QPE)"
+        }
     }
 
     fun shortName(language: AppLanguage): String = when (language) {
@@ -716,6 +754,20 @@ enum class UsRadarLayerType(
             MRMS_ECHO_TOPS -> "Đỉnh phản hồi"
             MRMS_QPE_1H -> "MRMS 1 giờ"
         }
+        AppLanguage.ITALIAN -> when (this) {
+            UNIFIED_ALL -> "Unificato"
+            HRRR_COMPOSITE_REFL -> "Riflettività HRRR"
+            HRRR_PRECIP_TYPE -> "Tipo precip. HRRR"
+            HRRR_TOTAL_PRECIP -> "Accumulo HRRR"
+            HRRR_WIND_GUSTS -> "Raffiche HRRR"
+            HRRR_TORNADO_POTENTIAL -> "Tornado/UH HRRR"
+            HRRR_CLOUD_COVER -> "Nubi/Nebbia HRRR"
+            NEXRAD_NOWCAST_EXTRAPOLATION -> "NEXRAD Nowcast"
+            NEXRAD_STORM_MOTION -> "Traccia temporali"
+            MRMS_BASE_REFLECTIVITY -> "MRMS Base"
+            MRMS_ECHO_TOPS -> "Sommità echi"
+            MRMS_QPE_1H -> "MRMS 1 h"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -832,6 +884,20 @@ enum class UsRadarLayerType(
             MRMS_BASE_REFLECTIVITY -> "Quan trắc phản hồi mặt đất đa cảm biến NEXRAD toàn quốc"
             MRMS_ECHO_TOPS -> "Theo dõi độ cao đỉnh mây đối lưu phát triển nhanh"
             MRMS_QPE_1H -> "Ước tính lượng mưa định lượng đa cảm biến bằng radar trong 1 giờ"
+        }
+        AppLanguage.ITALIAN -> when (this) {
+            UNIFIED_ALL -> "Riproduzione continua da 2 ore di osservazioni a 18 ore di previsioni HRRR"
+            HRRR_COMPOSITE_REFL -> "Previsione di riflettività radar simulata a 1 km AGL fino a 18 ore"
+            HRRR_PRECIP_TYPE -> "Tipo di precipitazione simulato: pioggia, neve, nevischio e pioggia congelante"
+            HRRR_TOTAL_PRECIP -> "Simulazione delle precipitazioni totali accumulate nelle prossime 18 ore"
+            HRRR_WIND_GUSTS -> "Previsione delle raffiche di vento al suolo e rischio downburst"
+            HRRR_TORNADO_POTENTIAL -> "Simulazione dell'elicità ascensionale e parametro tornado significativo"
+            HRRR_CLOUD_COVER -> "Previsione di copertura nuvolosa totale, nebbia e bassa visibilità"
+            NEXRAD_NOWCAST_EXTRAPOLATION -> "Nowcast radar estrapolato tramite vettori di moto per i prossimi 60 min"
+            NEXRAD_STORM_MOTION -> "Tracciamento delle celle temporalesche e previsione della traiettoria"
+            MRMS_BASE_REFLECTIVITY -> "Osservazione nazionale multisensore NEXRAD della riflettività al suolo"
+            MRMS_ECHO_TOPS -> "Altezza delle sommità nuvolose per monitorare lo sviluppo convettivo rapido"
+            MRMS_QPE_1H -> "Stima quantitativa radar multisensore delle precipitazioni in 1 ora"
         }
     }
 }
@@ -982,6 +1048,15 @@ data class DbzColorLevel(
             55 -> "Mưa xối xả"
             else -> "Giông dữ dội / Mưa đá"
         }
+        AppLanguage.ITALIAN -> when (dbzValue) {
+            5 -> "Debole / Pioviggine"
+            15 -> "Pioggia debole"
+            25 -> "Pioggia moderata"
+            35 -> "Pioggia forte"
+            45 -> "Pioggia molto forte"
+            55 -> "Acquazzone intenso"
+            else -> "Temporale severo / Grandine"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -1066,6 +1141,15 @@ data class DbzColorLevel(
             45 -> "Mưa rất to kèm sấm sét (15–30 mm/h)"
             55 -> "Mưa xối xả, nguy cơ ngập cục bộ (30–60 mm/h)"
             else -> "Phản hồi cực đại; nguy cơ cao siêu ổ giông và mưa đá lớn (60+ mm/h)"
+        }
+        AppLanguage.ITALIAN -> when (dbzValue) {
+            5 -> "Pioviggine leggerissima o gocce sparse (0,1-0,5 mm/h)"
+            15 -> "Pioggia leggera, consigliato l'ombrello (1-2 mm/h)"
+            25 -> "Pioggia costante, asfalto bagnato (2-5 mm/h)"
+            35 -> "Pioggia forte con formazione di pozzanghere (5-15 mm/h)"
+            45 -> "Pioggia battente accompagnata da tuoni (15-30 mm/h)"
+            55 -> "Nubifragio violento, rischio allagamenti locali (30-60 mm/h)"
+            else -> "Riflettività massima; alto rischio di supercelle e grandine grossa (60+ mm/h)"
         }
     }
 }
@@ -1175,6 +1259,7 @@ fun isLocationOrCountryInUnitedStates(country: String?, latitude: Double, longit
             lower.contains("estados unidos") ||
             lower.contains("états-unis") ||
             lower.contains("etats-unis") ||
+            lower.contains("stati uniti") ||
             lower.contains("hoa kỳ") ||
             Regex("\\bu\\.?s\\.?a\\.?\\b").containsMatchIn(lower) ||
             trimmed.equals("US", ignoreCase = true) ||
@@ -1194,6 +1279,7 @@ fun isLocationOrCountryInUnitedStates(country: String?, latitude: Double, longit
             lower.contains("mexico") ||
             lower.contains("méxico") ||
             lower.contains("mexique") ||
+            lower.contains("messico") ||
             trimmed.contains("メキシコ") ||
             trimmed.contains("墨西哥") ||
             trimmed.contains("멕시코") ||

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg_material_you"
+    android:paddingStart="20dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="14dp"
+    tools:ignore="UseAppTint">
+
+    <!-- Top-Right: App Weather Icon + Temp + High/Low + Location Name -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_fluent_weather_sunny_24"
+                android:tint="@color/widget_my_accent" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/google_sans_flex_clock"
+                android:fontVariationSettings="'wght' 600, 'ROND' 100"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.02"
+                android:maxLines="1"
+                android:text="22°C"
+                android:textColor="@color/widget_my_text_primary"
+                android:textSize="48sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/google_sans_flex_regular"
+            android:fontVariationSettings="'wght' 550, 'ROND' 100"
+            android:maxLines="1"
+            android:text="↑24° ↓15°"
+            android:textColor="@color/widget_my_text_secondary"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:gravity="center_vertical|end"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_marginEnd="3dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_widget_location_24"
+                android:tint="@color/widget_my_text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/google_sans_flex_regular"
+                android:fontVariationSettings="'wght' 550, 'ROND' 100"
+                android:maxLines="1"
+                android:text="@string/widget_preview_city"
+                android:textColor="@color/widget_my_text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom-Left: Date & Large Clock grouped tightly -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:gravity="start"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/google_sans_flex_regular"
+            android:fontVariationSettings="'wght' 550, 'ROND' 100"
+            android:maxLines="1"
+            android:text="@string/widget_preview_clock_date"
+            android:textColor="@color/widget_my_text_secondary"
+            android:textSize="21sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:fontFamily="@font/google_sans_flex_clock"
+            android:fontVariationSettings="'wght' 600, 'ROND' 100"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.02"
+            android:maxLines="1"
+            android:text="12:34"
+            android:textColor="@color/widget_my_text_primary"
+            android:textSize="60sp" />
+    </LinearLayout>
+</FrameLayout>

@@ -16,6 +16,14 @@ enum class TemperatureUnit(val symbol: String) {
             FAHRENHEIT -> ((tempC * 9.0 / 5.0) + 32.0).roundToInt()
         }
     }
+
+    /**
+     * 2つの摂氏気温の差を現在の表示単位で算出する (#39)。
+     * 画面表示の気温（[convert] 済み）と完全に一致する差分を返す。
+     */
+    fun convertDelta(todayTempC: Int, baselineTempC: Int): Int {
+        return convert(todayTempC) - convert(baselineTempC)
+    }
 }
 
 /**
@@ -33,15 +41,16 @@ enum class WeatherUpdateInterval(
     val labelFr: String,
     val labelPt: String,
     val labelRu: String,
-    val labelVi: String
+    val labelVi: String,
+    val labelIt: String
 ) {
-    MINUTES_15(15, "15分ごと (おすすめ)", "Every 15 minutes (Recommended)", "15분마다 (권장)", "每15分钟 (推荐)", "每15分鐘 (推薦)", "Cada 15 minutos (Recomendado)", "Toutes les 15 minutes (Recommandé)", "A cada 15 minutos (Recomendado)", "Каждые 15 минут (Рекомендуется)", "Mỗi 15 phút (Khuyên dùng)"),
-    MINUTES_30(30, "30分ごと", "Every 30 minutes", "30분마다", "每30分钟", "每30分鐘", "Cada 30 minutos", "Toutes les 30 minutes", "A cada 30 minutos", "Каждые 30 минут", "Mỗi 30 phút"),
-    HOUR_1(60, "1時間ごと", "Every 1 hour", "1시간마다", "每1小时", "每1小時", "Cada hora", "Toutes les heures", "A cada 1 hora", "Каждый час", "Mỗi 1 giờ"),
-    HOURS_2(120, "2時間ごと", "Every 2 hours", "2시간마다", "每2小时", "每2小時", "Cada 2 horas", "Toutes les 2 heures", "A cada 2 horas", "Каждые 2 часа", "Mỗi 2 giờ"),
-    HOURS_3(180, "3時間ごと", "Every 3 hours", "3시간마다", "每3小时", "每3小時", "Cada 3 horas", "Toutes les 3 horas", "A cada 3 horas", "Каждые 3 часа", "Mỗi 3 giờ"),
-    HOURS_6(360, "6時間ごと", "Every 6 hours", "6시간마다", "每6小时", "每6小時", "Cada 6 horas", "Toutes les 6 heures", "A cada 6 horas", "Каждые 6 часов", "Mỗi 6 giờ"),
-    OFF(0, "オフ (自動更新なし)", "Off (Manual only)", "끄기 (수동 새로고침)", "关闭 (仅手动刷新)", "關閉 (僅手動重新整理)", "Desactivado (Solo manual)", "Désactivé (Manuel uniquement)", "Desativado (Apenas manual)", "Выкл. (Только вручную)", "Tắt (Chỉ làm mới thủ công)");
+    MINUTES_15(15, "15分ごと (おすすめ)", "Every 15 minutes (Recommended)", "15분마다 (권장)", "每15分钟 (推荐)", "每15分鐘 (推薦)", "Cada 15 minutos (Recomendado)", "Toutes les 15 minutes (Recommandé)", "A cada 15 minutos (Recomendado)", "Каждые 15 минут (Рекомендуется)", "Mỗi 15 phút (Khuyên dùng)", "Ogni 15 minuti (Consigliato)"),
+    MINUTES_30(30, "30分ごと", "Every 30 minutes", "30분마다", "每30分钟", "每30分鐘", "Cada 30 minutos", "Toutes les 30 minutes", "A cada 30 minutos", "Каждые 30 минут", "Mỗi 30 phút", "Ogni 30 minuti"),
+    HOUR_1(60, "1時間ごと", "Every 1 hour", "1시간마다", "每1小时", "每1小時", "Cada hora", "Toutes les heures", "A cada 1 hora", "Каждый час", "Mỗi 1 giờ", "Ogni ora"),
+    HOURS_2(120, "2時間ごと", "Every 2 hours", "2시간마다", "每2小时", "每2小時", "Cada 2 horas", "Toutes les 2 heures", "A cada 2 horas", "Каждые 2 часа", "Mỗi 2 giờ", "Ogni 2 ore"),
+    HOURS_3(180, "3時間ごと", "Every 3 hours", "3시간마다", "每3小时", "每3小時", "Cada 3 horas", "Toutes les 3 horas", "A cada 3 horas", "Каждые 3 часа", "Mỗi 3 giờ", "Ogni 3 ore"),
+    HOURS_6(360, "6時間ごと", "Every 6 hours", "6시간마다", "每6小时", "每6小時", "Cada 6 horas", "Toutes les 6 heures", "A cada 6 horas", "Каждые 6 часов", "Mỗi 6 giờ", "Ogni 6 ore"),
+    OFF(0, "オフ (自動更新なし)", "Off (Manual only)", "끄기 (수동 새로고침)", "关闭 (仅手动刷新)", "關閉 (僅手動重新整理)", "Desactivado (Solo manual)", "Désactivé (Manuel uniquement)", "Desativado (Apenas manual)", "Выкл. (Только вручную)", "Tắt (Chỉ làm mới thủ công)", "Disattivato (Solo manuale)");
 
     fun getLabel(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> labelJa
@@ -54,6 +63,7 @@ enum class WeatherUpdateInterval(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        AppLanguage.ITALIAN -> labelIt
     }
 
     companion object {
@@ -81,12 +91,13 @@ enum class HapticIntensity(
     val labelFr: String,
     val labelPt: String,
     val labelRu: String,
-    val labelVi: String
+    val labelVi: String,
+    val labelIt: String
 ) {
-    OFF("off", 0f, "オフ", "Off", "끄기", "关闭", "關閉", "Desactivada", "Désactivé", "Desativada", "Выкл.", "Tắt"),
-    GENTLE("gentle", 0.55f, "控えめ", "Gentle", "약하게", "轻柔", "輕柔", "Suave", "Léger", "Suave", "Мягкий", "Nhẹ"),
-    STANDARD("standard", 1.0f, "標準 (Expressive)", "Standard (Expressive)", "표준 (Expressive)", "标准 (Expressive)", "標準 (Expressive)", "Estándar (Expressive)", "Standard (Expressive)", "Padrão (Expressive)", "Стандартный (Expressive)", "Tiêu chuẩn (Expressive)"),
-    EXPRESSIVE("expressive", 1.35f, "ダイナミック (強)", "Dynamic (Strong)", "강하게 (Dynamic)", "强劲 (Dynamic)", "強勁 (Dynamic)", "Dinámica (Fuerte)", "Dynamique (Fort)", "Dinâmica (Forte)", "Динамичный (Сильный)", "Mạnh mẽ (Dynamic)");
+    OFF("off", 0f, "オフ", "Off", "끄기", "关闭", "關閉", "Desactivada", "Désactivé", "Desativada", "Выкл.", "Tắt", "Disattivata"),
+    GENTLE("gentle", 0.55f, "控えめ", "Gentle", "약하게", "轻柔", "輕柔", "Suave", "Léger", "Suave", "Мягкий", "Nhẹ", "Leggera"),
+    STANDARD("standard", 1.0f, "標準 (Expressive)", "Standard (Expressive)", "표준 (Expressive)", "标准 (Expressive)", "標準 (Expressive)", "Estándar (Expressive)", "Standard (Expressive)", "Padrão (Expressive)", "Стандартный (Expressive)", "Tiêu chuẩn (Expressive)", "Standard (Expressive)"),
+    EXPRESSIVE("expressive", 1.35f, "ダイナミック (強)", "Dynamic (Strong)", "강하게 (Dynamic)", "强劲 (Dynamic)", "強勁 (Dynamic)", "Dinámica (Fuerte)", "Dynamique (Fort)", "Dinâmica (Forte)", "Динамичный (Сильный)", "Mạnh mẽ (Dynamic)", "Dinamica (Forte)");
 
     fun getLabel(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> labelJa
@@ -99,6 +110,7 @@ enum class HapticIntensity(
         AppLanguage.PORTUGUESE -> labelPt
         AppLanguage.RUSSIAN -> labelRu
         AppLanguage.VIETNAMESE -> labelVi
+        AppLanguage.ITALIAN -> labelIt
     }
 
     companion object {
@@ -218,6 +230,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Avisos e superiores (Nível 2+)"
             AppLanguage.RUSSIAN -> "Предупреждения и выше (Уровень 2+)"
             AppLanguage.VIETNAMESE -> "Lưu ý trở lên (Mức 2+)"
+            AppLanguage.ITALIAN -> "Avvisi e superiori (Livello 2+)"
         }
         WARNING_AND_ABOVE -> when (language) {
             AppLanguage.JAPANESE -> "警報以上（レベル3以上）"
@@ -230,6 +243,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Alertas e superiores (Nível 3+)"
             AppLanguage.RUSSIAN -> "Тревоги и выше (Уровень 3+)"
             AppLanguage.VIETNAMESE -> "Cảnh báo trở lên (Mức 3+)"
+            AppLanguage.ITALIAN -> "Allerte e superiori (Livello 3+)"
         }
         EMERGENCY_ONLY -> when (language) {
             AppLanguage.JAPANESE -> "特別警報・危険のみ（レベル4以上）"
@@ -242,6 +256,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Apenas emergência / crítico (Nível 4+)"
             AppLanguage.RUSSIAN -> "Только экстренные (Уровень 4+)"
             AppLanguage.VIETNAMESE -> "Chỉ khẩn cấp / Nguy hiểm (Mức 4+)"
+            AppLanguage.ITALIAN -> "Solo emergenze / critico (Livello 4+)"
         }
         OFF -> when (language) {
             AppLanguage.JAPANESE -> "通知オフ"
@@ -254,6 +269,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Desativado"
             AppLanguage.RUSSIAN -> "Выкл"
             AppLanguage.VIETNAMESE -> "Tắt"
+            AppLanguage.ITALIAN -> "Disattivato"
         }
     }
 
@@ -269,6 +285,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Notifica todos os alertas a partir do nível de aviso"
             AppLanguage.RUSSIAN -> "Уведомлять обо всех оповещениях начиная с уровня внимания"
             AppLanguage.VIETNAMESE -> "Thông báo mọi cảnh báo bắt đầu từ mức lưu ý"
+            AppLanguage.ITALIAN -> "Notifica tutte le allerte a partire dal livello di avviso"
         }
         WARNING_AND_ABOVE -> when (language) {
             AppLanguage.JAPANESE -> "大雨・洪水・暴風等の警報、高齢者等避難（レベル3）以上を通知"
@@ -281,6 +298,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Notifica alertas severos e avisos de evacuação (Nível 3+)"
             AppLanguage.RUSSIAN -> "Уведомлять о серьёзных тревогах и рекомендациях эвакуации (Уровень 3+)"
             AppLanguage.VIETNAMESE -> "Thông báo cảnh báo nghiêm trọng và khuyến nghị sơ tán (Mức 3+)"
+            AppLanguage.ITALIAN -> "Notifica allerte gravi e avvisi di evacuazione (Livello 3+)"
         }
         EMERGENCY_ONLY -> when (language) {
             AppLanguage.JAPANESE -> "避難指示（レベル4）や特別警報・氾濫発生（レベル5）のみ通知"
@@ -293,6 +311,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Notifica apenas ordens de emergência e alertas especiais (Nível 4+)"
             AppLanguage.RUSSIAN -> "Уведомлять только о приказах об эвакуации и особых тревогах (Уровень 4+)"
             AppLanguage.VIETNAMESE -> "Chỉ thông báo lệnh sơ tán khẩn cấp và cảnh báo đặc biệt (Mức 4+)"
+            AppLanguage.ITALIAN -> "Notifica solo ordini di emergenza e allerte speciali (Livello 4+)"
         }
         OFF -> when (language) {
             AppLanguage.JAPANESE -> "警戒レベル・キキクル通知を行いません"
@@ -305,6 +324,7 @@ enum class AlertNotificationThreshold(val minLevel: Int, val id: String) {
             AppLanguage.PORTUGUESE -> "Nenhuma notificação de alerta de desastre será enviada"
             AppLanguage.RUSSIAN -> "Уведомления о стихийных бедствиях не будут отправляться"
             AppLanguage.VIETNAMESE -> "Không gửi thông báo cảnh báo thiên tai"
+            AppLanguage.ITALIAN -> "Non verrà inviata alcuna notifica di allerta disastri"
         }
     }
 
@@ -484,6 +504,7 @@ enum class BeaufortScale(
     val namePt: String,
     val nameRu: String,
     val nameVi: String,
+    val nameIt: String,
     val descJa: String,
     val descEn: String,
     val descKo: String,
@@ -493,21 +514,22 @@ enum class BeaufortScale(
     val descFr: String,
     val descPt: String,
     val descRu: String,
-    val descVi: String
+    val descVi: String,
+    val descIt: String
 ) {
-    CALM(0, 0.0, 0.2, "静穏", "Calm", "고요", "无风", "無風", "Calma", "Calme", "Calmaria", "Штиль", "Lặng gió", "煙は直立して昇る。風の気配はほとんどない。", "Smoke rises vertically. Calm air.", "연기가 수직으로 올라갑니다. 바람이 거의 느껴지지 않습니다.", "烟直上，地面平静无风。", "煙直上，地面平靜無風。", "El humo asciende verticalmente. Aire en calma.", "La fumée s'élève verticalement. Air calme.", "A fumaça sobe verticalmente. Ar calmo.", "Дым поднимается вертикально. Воздух неподвижен.", "Khói bay thẳng đứng. Không khí hoàn toàn lặng gió."),
-    LIGHT_AIR(1, 0.3, 1.5, "至軽風", "Light Air", "실바람", "软风", "軟風", "Ventolina", "Très légère brise", "Aragem", "Тихий", "Gió rất nhẹ", "煙がわずかになびくが、風向計は動かない。", "Smoke drift indicates wind direction, leaves still.", "연기가 약간 날려 풍향을 알 수 있으나 풍향계는 움직이지 않습니다.", "烟能表示风向，风向标不转动。", "煙能表示風向，風向標不轉動。", "El humo indica la dirección del viento, pero las hojas no se mueven.", "La fumée indique la direction du vent, les feuilles restent immobiles.", "A fumaça indica a direção do vento, mas as folhas ficam paradas.", "Направление ветра заметно по сносу дыма, листья неподвижны.", "Khói nghiêng nhẹ theo hướng gió, lá cây đứng yên."),
-    LIGHT_BREEZE(2, 1.6, 3.3, "軽風", "Light Breeze", "남실바람", "轻风", "輕風", "Brisa muy débil", "Légère brise", "Brisa leve", "Лёгкий", "Gió nhẹ", "顔に風を感じる。木の葉がかすかに揺れる。", "Wind felt on face; leaves rustle; vane moved by wind.", "얼굴에 바람이 느껴지고 나뭇잎이 살짝 흔들립니다.", "人面感觉有风，树叶微响，风向标转动。", "人面感覺有風，樹葉微響，風向標轉動。", "Se siente el viento en la cara; las hojas susurran y la veleta gira.", "On sent le vent sur le visage ; les feuilles bruissent et la girouette tourne.", "Sente-se o vento no rosto; as folhas farfalham e o cata-vento se move.", "Ветер ощущается лицом; шелестят листья, флюгер приходит в движение.", "Cảm nhận được gió trên mặt; lá cây xào xạc nhẹ."),
-    GENTLE_BREEZE(3, 3.4, 5.4, "軟風", "Gentle Breeze", "산들바람", "微风", "微風", "Brisa débil", "Petite brise", "Brisa fraca", "Слабый", "Gió yếu", "木の葉や小枝が絶えず揺れる。旗が広がる。", "Leaves and small twigs constantly in motion; flags extend.", "나뭇잎과 작은 가지가 계속 흔들리고 깃발이 펼쳐집니다.", "树叶及微枝摇动不息，旗帜展开。", "樹葉及微枝搖動不息，旗幟展開。", "Las hojas y ramitas se agitan constantemente; las banderas se despliegan.", "Les feuilles et les rameaux sont constamment agités ; les drapeaux se déploient.", "Folhas e pequenos galhos agitam-se continuamente; bandeiras se estendem.", "Листья и тонкие ветки постоянно колышутся; развеваются флаги.", "Lá cây và cành nhỏ đung đưa liên tục; cờ bay phấp phới."),
-    MODERATE_BREEZE(4, 5.5, 7.9, "和風", "Moderate Breeze", "건들바람", "和风", "和風", "Brisa moderada", "Jolie brise", "Brisa moderada", "Умеренный", "Gió vừa", "砂埃が立ち、紙片が舞う。小枝が動く。", "Dust and loose paper raised; small branches move.", "먼지와 종이 조각이 날리고 작은 나뭇가지가 흔들립니다.", "能吹起地面灰尘和纸张，树小枝摇动。", "能吹起地面灰塵和紙張，樹小枝搖動。", "Se levanta polvo y papeles sueltos; se mueven las ramas pequeñas.", "La poussière et les papiers volent ; les petites branches bougent.", "Levanta poeira e papéis soltos; galhos pequenos se movem.", "Ветер поднимает пыль и бумажки; качаются тонкие ветви деревьев.", "Bụi và giấy nhẹ bị cuốn bay; các cành nhỏ lay động."),
-    FRESH_BREEZE(5, 8.0, 10.7, "疾風", "Fresh Breeze", "흔들바람", "清风", "清風", "Brisa fresca", "Bonne brise", "Brisa forte", "Свежий", "Gió khá mạnh", "葉のある低木が揺れ始める。水面に波頭が立つ。", "Small trees in leaf begin to sway; crested wavelets form.", "잎이 무성한 작은 나무가 흔들리고 수면에 잔물결이 일어납니다.", "有叶的小树摇摆，水面起小波。", "有葉的小樹搖擺，水面起小波。", "Los árboles pequeños con hojas comienzan a balancearse; se forman pequeñas olas.", "Les arbustes feuillus commencent à se balancer ; de petites vagues se forment.", "Árvores pequenas com folhas começam a balançar; formam-se pequenas ondas.", "Качаются тонкие стволы деревьев; на воде образуются волны с гребнями.", "Cây nhỏ nhiều lá bắt đầu nghiêng ngả; mặt nước nổi sóng nhỏ có bọt trắng."),
-    STRONG_BREEZE(6, 10.8, 13.8, "雄風", "Strong Breeze", "된바람", "强风", "強風", "Brisa fuerte", "Vent frais", "Vento fresco", "Сильный", "Gió mạnh", "大枝が揺れ、電線が鳴る。傘がさしにくくなる。", "Large branches in motion; umbrellas used with difficulty.", "큰 나뭇가지가 흔들리고 전선이 울리며 우산을 쓰기 어렵습니다.", "大树枝摇动，电线呼呼有声，撑伞困难。", "大樹枝搖動，電線呼呼有聲，撐傘困難。", "Se agitan ramas grandes; es difícil usar el paraguas.", "Les grosses branches s'agitent ; l'usage d'un parapluie devient difficile.", "Galhos grandes se agitam; é difícil usar guarda-chuva.", "Качаются толстые ветви деревьев; трудно пользоваться зонтом.", "Cành cây lớn lay động mạnh; rất khó dùng ô (dù)."),
-    HIGH_WIND(7, 13.9, 17.1, "強風", "Near Gale", "센바람", "疾风", "疾風", "Viento fuerte", "Grand frais", "Vento forte", "Крепкий", "Gió rất mạnh", "樹木全体が揺れ、風に向かって歩きにくい。", "Whole trees in motion; inconvenience felt walking against wind.", "나무 전체가 흔들리고 바람을 맞고 걷기 불편합니다.", "全树摇动，迎风步行感觉不便。", "全樹搖動，迎風步行感覺不便。", "Todos los árboles se mueven; cuesta caminar contra el viento.", "Les arbres entiers s'agitent ; il devient pénible de marcher contre le vent.", "Árvores inteiras balançam; é difícil caminhar contra o vento.", "Качаются стволы деревьев; идти против ветра затруднительно.", "Cả thân cây rung lắc; khó đi bộ ngược chiều gió."),
-    GALE(8, 17.2, 20.7, "疾強風", "Gale", "큰바람", "大风", "大風", "Temporal", "Coup de vent", "Ventania", "Очень крепкий", "Gió giật mạnh", "小枝が折れる。風に向かって歩くのが極めて困難。", "Twigs break off trees; generally impedes progress.", "작은 나뭇가지가 꺾이고 바람을 거슬러 걷기 매우 어렵습니다.", "微枝折断，迎风行走极其困难。", "微枝折斷，迎風行走極其困難。", "Se rompen ramitas de los árboles; avanzar contra el viento es muy difícil.", "Les rameaux se cassent ; la marche contre le vent est très difficile.", "Galhos pequenos se quebram; caminhar contra o vento é muito difícil.", "Ветер ломает тонкие ветви; идти против ветра очень трудно.", "Gãy cành cây nhỏ; gần như không thể đi ngược chiều gió."),
-    STRONG_GALE(9, 20.8, 24.4, "大強風", "Strong Gale", "큰센바람", "烈风", "烈風", "Temporal fuerte", "Fort coup de vent", "Ventania forte", "Шторм", "Gió rất mạnh (Áp thấp)", "家屋に小被害（煙突や瓦が飛ぶ恐れあり）。", "Slight structural damage occurs; chimney pots removed.", "건물에 경미한 피해(기와나 간판 낙하 등)가 발생할 수 있습니다.", "房屋受轻微损坏（烟囱、瓦片飞走）。", "房屋受輕微損壞（煙囪、瓦片飛走）。", "Daños estructurales leves; pueden desprenderse tejas o chimeneas.", "Légers dommages aux bâtiments ; des tuiles ou cheminées peuvent s'arracher.", "Pequenos danos estruturais; telhas e chaminés podem ser arrancadas.", "Небольшие повреждения построек; может срывать черепицу и трубы.", "Công trình bị hư hại nhẹ; ngói lợp và biển hiệu có thể bị thổi bay."),
-    STORM(10, 24.5, 28.4, "暴風", "Storm", "노대바람", "狂风", "狂風", "Temporal muy fuerte", "Tempête", "Tempestade", "Сильный шторм", "Bão", "樹木が根こそぎ倒れる。陸上では滅多にない強風。", "Trees uprooted; considerable structural damage occurs.", "나무가 뿌리째 뽑히고 건물에 상당한 피해가 발생합니다.", "陆上少见，树木连根拔起，房屋受损严重。", "陸上少見，樹木連根拔起，房屋受損嚴重。", "Árboles arrancados de raíz; daños estructurales considerables.", "Arbres déracinés ; dommages importants aux bâtiments.", "Árvores arrancadas pela raiz; danos estruturais consideráveis.", "Деревья вырываются с корнем; значительные разрушения строений.", "Cây xanh bị bật gốc; nhà cửa và công trình hư hại đáng kể."),
-    VIOLENT_STORM(11, 28.5, 32.6, "狂風", "Violent Storm", "왕바람", "暴风", "暴風", "Borrasca violenta", "Violente tempête", "Tempestade violenta", "Жестокий шторм", "Bão rất mạnh", "広範囲にわたる甚大な破壊が発生する危険。", "Widespread damage occurs. Rarely experienced on land.", "광범위한 지역에 심각한 피해가 발생할 위험이 있습니다.", "陆上极罕见，造成大范围重大破坏。", "陸上極罕見，造成大範圍重大破壞。", "Daños generalizados. Muy poco frecuente en tierra firme.", "Dégâts étendus et graves. Très rare à l'intérieur des terres.", "Danos generalizados. Muito raro em terra firme.", "Большие разрушения на обширной территории. На суше бывает редко.", "Thiệt hại nghiêm trọng trên diện rộng. Hiếm khi xảy ra trên đất liền."),
-    HURRICANE(12, 32.7, 999.0, "颶風", "Hurricane", "싹쓸바람", "飓风", "颶風", "Huracán", "Ouragan", "Furacão", "Ураган", "Siêu bão", "甚大な壊滅的被害。外出は極めて危険。", "Devastation occurs. Extremely dangerous.", "막대한 파괴적 피해가 우려됩니다. 외출은 매우 위험합니다.", "摧毁性破坏，外出极其危险。", "摧毀性破壞，外出極其危險。", "Daños devastadores. Extremadamente peligroso salir al exterior.", "Dégâts dévastateurs. Sortir est extrêmement dangereux.", "Danos devastadores. Extremamente perigoso sair ao ar livre.", "Опустошительные разрушения. Выходить на улицу крайне опасно.", "Tàn phá nghiêm trọng. Ra ngoài cực kỳ nguy hiểm.");
+    CALM(0, 0.0, 0.2, "静穏", "Calm", "고요", "无风", "無風", "Calma", "Calme", "Calmaria", "Штиль", "Lặng gió", "Calma", "煙は直立して昇る。風の気配はほとんどない。", "Smoke rises vertically. Calm air.", "연기가 수직으로 올라갑니다. 바람이 거의 느껴지지 않습니다.", "烟直上，地面平静无风。", "煙直上，地面平靜無風。", "El humo asciende verticalmente. Aire en calma.", "La fumée s'élève verticalement. Air calme.", "A fumaça sobe verticalmente. Ar calmo.", "Дым поднимается вертикально. Воздух неподвижен.", "Khói bay thẳng đứng. Không khí hoàn toàn lặng gió.", "Il fumo sale verticalmente. Aria calma."),
+    LIGHT_AIR(1, 0.3, 1.5, "至軽風", "Light Air", "실바람", "软风", "軟風", "Ventolina", "Très légère brise", "Aragem", "Тихий", "Gió rất nhẹ", "Bava di vento", "煙がわずかになびくが、風向計は動かない。", "Smoke drift indicates wind direction, leaves still.", "연기가 약간 날려 풍향을 알 수 있으나 풍향계는 움직이지 않습니다.", "烟能表示风向，风向标不转动。", "煙能表示風向，風向標不轉動。", "El humo indica la dirección del viento, pero las hojas no se mueven.", "La fumée indique la direction du vent, les feuilles restent immobiles.", "A fumaça indica a direção do vento, mas as folhas ficam paradas.", "Направление ветра заметно по сносу дыма, листья неподвижны.", "Khói nghiêng nhẹ theo hướng gió, lá cây đứng yên.", "Il fumo indica la direzione del vento; le foglie restano immobili."),
+    LIGHT_BREEZE(2, 1.6, 3.3, "軽風", "Light Breeze", "남실바람", "轻风", "輕風", "Brisa muy débil", "Légère brise", "Brisa leve", "Лёгкий", "Gió nhẹ", "Brezza leggera", "顔に風を感じる。木の葉がかすかに揺れる。", "Wind felt on face; leaves rustle; vane moved by wind.", "얼굴에 바람이 느껴지고 나뭇잎이 살짝 흔들립니다.", "人面感觉有风，树叶微响，风向标转动。", "人面感覺有風，樹葉微響，風向標轉動。", "Se siente el viento en la cara; las hojas susurran y la veleta gira.", "On sent le vent sur le visage ; les feuilles bruissent et la girouette tourne.", "Sente-se o vento no rosto; as folhas farfalham e o cata-vento se move.", "Ветер ощущается лицом; шелестят листья, флюгер приходит в движение.", "Cảm nhận được gió trên mặt; lá cây xào xạc nhẹ.", "Si avverte il vento sul viso; le foglie stormiscono e la banderuola gira."),
+    GENTLE_BREEZE(3, 3.4, 5.4, "軟風", "Gentle Breeze", "산들바람", "微风", "微風", "Brisa débil", "Petite brise", "Brisa fraca", "Слабый", "Gió yếu", "Brezza tesa", "木の葉や小枝が絶えず揺れる。旗が広がる。", "Leaves and small twigs constantly in motion; flags extend.", "나뭇잎과 작은 가지가 계속 흔들리고 깃발이 펼쳐집니다.", "树叶及微枝摇动不息，旗帜展开。", "樹葉及微枝搖動不息，旗幟展開。", "Las hojas y ramitas se agitan constantemente; las banderas se despliegan.", "Les feuilles et les rameaux sont constamment agités ; les drapeaux se déploient.", "Folhas e pequenos galhos agitam-se continuamente; bandeiras se estendem.", "Листья и тонкие ветки постоянно колышутся; развеваются флаги.", "Lá cây và cành nhỏ đung đưa liên tục; cờ bay phấp phới.", "Foglie e ramoscelli in continuo movimento; le bandiere si distendono."),
+    MODERATE_BREEZE(4, 5.5, 7.9, "和風", "Moderate Breeze", "건들바람", "和风", "和風", "Brisa moderada", "Jolie brise", "Brisa moderada", "Умеренный", "Gió vừa", "Vento moderato", "砂埃が立ち、紙片が舞う。小枝が動く。", "Dust and loose paper raised; small branches move.", "먼지와 종이 조각이 날리고 작은 나뭇가지가 흔들립니다.", "能吹起地面灰尘和纸张，树小枝摇动。", "能吹起地面灰塵和紙張，樹小枝搖動。", "Se levanta polvo y papeles sueltos; se mueven las ramas pequeñas.", "La poussière et les papiers volent ; les petites branches bougent.", "Levanta poeira e papéis soltos; galhos pequenos se movem.", "Ветер поднимает пыль и бумажки; качаются тонкие ветви деревьев.", "Bụi và giấy nhẹ bị cuốn bay; các cành nhỏ lay động.", "Solleva polvere e fogli di carta; i piccoli rami si muovono."),
+    FRESH_BREEZE(5, 8.0, 10.7, "疾風", "Fresh Breeze", "흔들바람", "清风", "清風", "Brisa fresca", "Bonne brise", "Brisa forte", "Свежий", "Gió khá mạnh", "Vento teso", "葉のある低木が揺れ始める。水面に波頭が立つ。", "Small trees in leaf begin to sway; crested wavelets form.", "잎이 무성한 작은 나무가 흔들리고 수면에 잔물결이 일어납니다.", "有叶的小树摇摆，水面起小波。", "有葉的小樹搖擺，水面起小波。", "Los árboles pequeños con hojas comienzan a balancearse; se forman pequeñas olas.", "Les arbustes feuillus commencent à se balancer ; de petites vagues se forment.", "Árvores pequenas com folhas começam a balançar; formam-se pequenas ondas.", "Качаются тонкие стволы деревьев; на воде образуются волны с гребнями.", "Cây nhỏ nhiều lá bắt đầu nghiêng ngả; mặt nước nổi sóng nhỏ có bọt trắng.", "Gli alberelli frondosi ondeggiano; si formano piccole onde sull'acqua."),
+    STRONG_BREEZE(6, 10.8, 13.8, "雄風", "Strong Breeze", "된바람", "强风", "強風", "Brisa fuerte", "Vent frais", "Vento fresco", "Сильный", "Gió mạnh", "Vento fresco", "大枝が揺れ、電線が鳴る。傘がさしにくくなる。", "Large branches in motion; umbrellas used with difficulty.", "큰 나뭇가지가 흔들리고 전선이 울리며 우산을 쓰기 어렵습니다.", "大树枝摇动，电线呼呼有声，撑伞困难。", "大樹枝搖動，電線呼呼有聲，撐傘困難。", "Se agitan ramas grandes; es difícil usar el paraguas.", "Les grosses branches s'agitent ; l'usage d'un parapluie devient difficile.", "Galhos grandes se agitam; é difícil usar guarda-chuva.", "Качаются толстые ветви деревьев; трудно пользоваться зонтом.", "Cành cây lớn lay động mạnh; rất khó dùng ô (dù).", "Si agitano i rami grossi; difficile usare l'ombrello."),
+    HIGH_WIND(7, 13.9, 17.1, "強風", "Near Gale", "센바람", "疾风", "疾風", "Viento fuerte", "Grand frais", "Vento forte", "Крепкий", "Gió rất mạnh", "Vento forte", "樹木全体が揺れ、風に向かって歩きにくい。", "Whole trees in motion; inconvenience felt walking against wind.", "나무 전체가 흔들리고 바람을 맞고 걷기 불편합니다.", "全树摇动，迎风步行感觉不便。", "全樹搖動，迎風步行感覺不便。", "Todos los árboles se mueven; cuesta caminar contra el viento.", "Les arbres entiers s'agitent ; il devient pénible de marcher contre le vent.", "Árvores inteiras balançam; é difícil caminhar contra o vento.", "Качаются стволы деревьев; идти против ветра затруднительно.", "Cả thân cây rung lắc; khó đi bộ ngược chiều gió.", "Interi alberi in movimento; faticoso camminare controvento."),
+    GALE(8, 17.2, 20.7, "疾強風", "Gale", "큰바람", "大风", "大風", "Temporal", "Coup de vent", "Ventania", "Очень крепкий", "Gió giật mạnh", "Burrasca", "小枝が折れる。風に向かって歩くのが極めて困難。", "Twigs break off trees; generally impedes progress.", "작은 나뭇가지가 꺾이고 바람을 거슬러 걷기 매우 어렵습니다.", "微枝折断，迎风行走极其困难。", "微枝折斷，迎風行走極其困難。", "Se rompen ramitas de los árboles; avanzar contra el viento es muy difícil.", "Les rameaux se cassent ; la marche contre le vent est très difficile.", "Galhos pequenos se quebram; caminhar contra o vento é muito difícil.", "Ветер ломает тонкие ветви; идти против ветра очень трудно.", "Gãy cành cây nhỏ; gần như không thể đi ngược chiều gió.", "Si spezzano i ramoscelli; molto difficile avanzare controvento."),
+    STRONG_GALE(9, 20.8, 24.4, "大強風", "Strong Gale", "큰센바람", "烈风", "烈風", "Temporal fuerte", "Fort coup de vent", "Ventania forte", "Шторм", "Gió rất mạnh (Áp thấp)", "Burrasca forte", "家屋に小被害（煙突や瓦が飛ぶ恐れあり）。", "Slight structural damage occurs; chimney pots removed.", "건물에 경미한 피해(기와나 간판 낙하 등)가 발생할 수 있습니다.", "房屋受轻微损坏（烟囱、瓦片飞走）。", "房屋受輕微損壞（煙囪、瓦片飛走）。", "Daños estructurales leves; pueden desprenderse tejas o chimeneas.", "Légers dommages aux bâtiments ; des tuiles ou cheminées peuvent s'arracher.", "Pequenos danos estruturais; telhas e chaminés podem ser arrancadas.", "Небольшие повреждения построек; может срывать черепицу и трубы.", "Công trình bị hư hại nhẹ; ngói lợp và biển hiệu có thể bị thổi bay.", "Lievi danni strutturali; tegole e comignoli possono staccarsi."),
+    STORM(10, 24.5, 28.4, "暴風", "Storm", "노대바람", "狂风", "狂風", "Temporal muy fuerte", "Tempête", "Tempestade", "Сильный шторм", "Bão", "Tempesta", "樹木が根こそぎ倒れる。陸上では滅多にない強風。", "Trees uprooted; considerable structural damage occurs.", "나무가 뿌리째 뽑히고 건물에 상당한 피해가 발생합니다.", "陆上少见，树木连根拔起，房屋受损严重。", "陸上少見，樹木連根拔起，房屋受損嚴重。", "Árboles arrancados de raíz; daños estructurales considerables.", "Arbres déracinés ; dommages importants aux bâtiments.", "Árvores arrancadas pela raiz; danos estruturais consideráveis.", "Деревья вырываются с корнем; значительные разрушения строений.", "Cây xanh bị bật gốc; nhà cửa và công trình hư hại đáng kể.", "Alberi sradicati; danni strutturali considerevoli."),
+    VIOLENT_STORM(11, 28.5, 32.6, "狂風", "Violent Storm", "왕바람", "暴风", "暴風", "Borrasca violenta", "Violente tempête", "Tempestade violenta", "Жестокий шторм", "Bão rất mạnh", "Fortunale", "広範囲にわたる甚大な破壊が発生する危険。", "Widespread damage occurs. Rarely experienced on land.", "광범위한 지역에 심각한 피해가 발생할 위험이 있습니다.", "陆上极罕见，造成大范围重大破坏。", "陸上極罕見，造成大範圍重大破壞。", "Daños generalizados. Muy poco frecuente en tierra firme.", "Dégâts étendus et graves. Très rare à l'intérieur des terres.", "Danos generalizados. Muito raro em terra firme.", "Большие разрушения на обширной территории. На суше бывает редко.", "Thiệt hại nghiêm trọng trên diện rộng. Hiếm khi xảy ra trên đất liền.", "Danni gravi ed estesi. Molto raro sulla terraferma."),
+    HURRICANE(12, 32.7, 999.0, "颶風", "Hurricane", "싹쓸바람", "飓风", "颶風", "Huracán", "Ouragan", "Furacão", "Ураган", "Siêu bão", "Uragano", "甚大な壊滅的被害。外出は極めて危険。", "Devastation occurs. Extremely dangerous.", "막대한 파괴적 피해가 우려됩니다. 외출은 매우 위험합니다.", "摧毁性破坏，外出极其危险。", "摧毀性破壞，外出極其危險。", "Daños devastadores. Extremadamente peligroso salir al exterior.", "Dégâts dévastateurs. Sortir est extrêmement dangereux.", "Danos devastadores. Extremamente perigoso sair ao ar livre.", "Опустошительные разрушения. Выходить на улицу крайне опасно.", "Tàn phá nghiêm trọng. Ra ngoài cực kỳ nguy hiểm.", "Danni devastanti. Estremamente pericoloso uscire all'aperto.");
 
     fun getName(language: AppLanguage): String = when (language) {
         AppLanguage.JAPANESE -> nameJa
@@ -520,6 +542,7 @@ enum class BeaufortScale(
         AppLanguage.PORTUGUESE -> namePt
         AppLanguage.RUSSIAN -> nameRu
         AppLanguage.VIETNAMESE -> nameVi
+        AppLanguage.ITALIAN -> nameIt
     }
 
     fun getDescription(language: AppLanguage): String = when (language) {
@@ -533,6 +556,7 @@ enum class BeaufortScale(
         AppLanguage.PORTUGUESE -> descPt
         AppLanguage.RUSSIAN -> descRu
         AppLanguage.VIETNAMESE -> descVi
+        AppLanguage.ITALIAN -> descIt
     }
 
     companion object {
@@ -569,7 +593,8 @@ data class YesterdayWeatherSummary(
     val maxTempC: Int,
     val minTempC: Int,
     val precipitationSumMm: Double = 0.0,
-    val windSpeedMaxKmH: Double = 0.0
+    val windSpeedMaxKmH: Double = 0.0,
+    val sameHourTempC: Int? = null
 )
 
 @Serializable
@@ -616,7 +641,49 @@ data class WeatherData(
     val globalAlerts: List<GlobalAlertItem> = emptyList(),
     val utcOffsetSeconds: Int? = null,
     val yesterdayWeather: YesterdayWeatherSummary? = null
-)
+) {
+    /**
+     * 都市のタイムゾーンと sunSchedule（日の出・日の入時刻）から、指定時刻時点で昼間かどうかをリアルタイム判定する (#28)。
+     * キャッシュ復元時や Open-Meteo current.is_day の15分更新遅延により、日没後も昼間テーマが残る現象を防ぐ。
+     */
+    fun resolveLiveIsDay(nowMillis: Long = System.currentTimeMillis()): Boolean {
+        return resolveIsDayForSunSchedule(
+            sunrise = sunSchedule.sunrise,
+            sunset = sunSchedule.sunset,
+            utcOffsetSeconds = utcOffsetSeconds,
+            fallbackIsDay = isDay,
+            nowMillis = nowMillis
+        )
+    }
+
+    companion object {
+        internal fun parseHhMmToMinutes(timeStr: String): Int? {
+            val parts = timeStr.trim().split(":")
+            if (parts.size < 2) return null
+            val h = parts[0].toIntOrNull() ?: return null
+            val m = parts[1].take(2).toIntOrNull() ?: return null
+            if (h !in 0..23 || m !in 0..59) return null
+            return h * 60 + m
+        }
+
+        fun resolveIsDayForSunSchedule(
+            sunrise: String,
+            sunset: String,
+            utcOffsetSeconds: Int?,
+            fallbackIsDay: Boolean,
+            nowMillis: Long = System.currentTimeMillis()
+        ): Boolean {
+            val sunriseMin = parseHhMmToMinutes(sunrise) ?: return fallbackIsDay
+            val sunsetMin = parseHhMmToMinutes(sunset) ?: return fallbackIsDay
+            if (sunriseMin >= sunsetMin) return fallbackIsDay
+            val tz = utcOffsetSeconds?.let { java.util.SimpleTimeZone(it * 1000, "CityTZ") }
+                ?: java.util.TimeZone.getDefault()
+            val cal = java.util.Calendar.getInstance(tz).apply { timeInMillis = nowMillis }
+            val nowMin = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+            return nowMin in sunriseMin until sunsetMin
+        }
+    }
+}
 
 @Serializable
 enum class RainStatus {
@@ -661,7 +728,9 @@ data class PrecipitationNowcast(
     val isJapan: Boolean = false,
     val isUS: Boolean = false,
     val isEurope: Boolean = false,
-    val dataSourceName: String? = null
+    val dataSourceName: String? = null,
+    val isEstimatedFallback: Boolean = false,
+    val hasEstimatedPrecipValues: Boolean = false
 ) {
     fun localizedHeadline(language: AppLanguage): String {
         val direct = localizedHeadlines[language.code]

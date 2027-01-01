@@ -182,6 +182,20 @@ object WidgetCanvasRenderer {
         return resolved
     }
 
+    internal fun computeAutoFitTextSizeSp(
+        textSizeSp: Float,
+        minTextSizeSp: Float,
+        measuredWidthPx: Float,
+        maxWidthPx: Float
+    ): Float {
+        if (measuredWidthPx <= 0f || maxWidthPx <= 0f || measuredWidthPx <= maxWidthPx) {
+            return textSizeSp
+        }
+        val safeMin = minTextSizeSp.coerceAtMost(textSizeSp).coerceAtLeast(1f)
+        // 0.98f のマージンを入れてヒンティング丸めによる ellipsize 発動を防ぐ
+        return (textSizeSp * (maxWidthPx / measuredWidthPx) * 0.98f).coerceIn(safeMin, textSizeSp)
+    }
+
     /**
      * 四角ウィジェット上で Samsung One UI 等のシステムフォント上書きを受けず、
      * 確実に Google Sans Flex（wght + ROND=100）を描画するための軽量テキストビットマップ生成。
@@ -196,7 +210,8 @@ object WidgetCanvasRenderer {
         letterSpacing: Float = 0f,
         maxWidthDp: Float = 0f,
         densityDpi: Int = DisplayMetrics.DENSITY_XHIGH,
-        softShadow: Boolean = false
+        softShadow: Boolean = false,
+        autoFitMinTextSizeSp: Float = 0f
     ): Bitmap {
         val safeText = text.ifEmpty { " " }
         val scale = densityDpi / 160f
@@ -210,6 +225,32 @@ object WidgetCanvasRenderer {
             this.letterSpacing = letterSpacing
             if (softShadow) {
                 setShadowLayer(3f * scale, 0f, 1f * scale, Color.argb(115, 0, 0, 0))
+            }
+        }
+
+        // maxWidthDp 超過時、autoFitMinTextSizeSp が指定されていれば省略前にフォントサイズを自動縮小して見切れを防止 (#29)
+        if (maxWidthDp > 0f && autoFitMinTextSizeSp > 0f && autoFitMinTextSizeSp < textSizeSp) {
+            val maxWidthPx = maxWidthDp * scale
+            val measured = paint.measureText(safeText)
+            if (measured > maxWidthPx && measured > 0f) {
+                var fittedSp = computeAutoFitTextSizeSp(
+                    textSizeSp = textSizeSp,
+                    minTextSizeSp = autoFitMinTextSizeSp,
+                    measuredWidthPx = measured,
+                    maxWidthPx = maxWidthPx
+                )
+                paint.textSize = fittedSp * scale
+                // フォントのカーニング・ヒンティング丸めで僅かに超過した場合の 1 段補正
+                val remeasured = paint.measureText(safeText)
+                if (remeasured > maxWidthPx && fittedSp > autoFitMinTextSizeSp) {
+                    fittedSp = computeAutoFitTextSizeSp(
+                        textSizeSp = fittedSp,
+                        minTextSizeSp = autoFitMinTextSizeSp,
+                        measuredWidthPx = remeasured,
+                        maxWidthPx = maxWidthPx
+                    )
+                    paint.textSize = fittedSp * scale
+                }
             }
         }
 
@@ -259,7 +300,7 @@ object WidgetCanvasRenderer {
             WidgetSizeTier.WIDE_HOURLY -> 220 to 64
             WidgetSizeTier.COMPACT -> 128 to 128
             WidgetSizeTier.MEDIUM -> 160 to 80
-            WidgetSizeTier.LARGE, WidgetSizeTier.WEEKLY -> 144 to 144
+            WidgetSizeTier.MEDIUM_TALL, WidgetSizeTier.LARGE, WidgetSizeTier.WEEKLY -> 144 to 144
         }
 
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -311,6 +352,10 @@ object WidgetCanvasRenderer {
                 val opacity = glassOpacity.coerceIn(0.15f, 0.95f)
                 val alphaByte = (opacity * 255f).toInt().coerceIn(32, 245)
                 canvas.drawColor(withAlpha(myPalette.cardTopColor, alphaByte))
+            }
+
+            WidgetStyle.TRANSPARENT -> {
+                canvas.drawColor(Color.TRANSPARENT)
             }
         }
 
@@ -446,7 +491,7 @@ object WidgetCanvasRenderer {
         val rainDropBottom = if (isLightSurface) Color.rgb(2, 136, 209) else Color.rgb(41, 182, 246)
         val moonTop = Color.rgb(255, 236, 179)
         val moonBottom = Color.rgb(255, 193, 7)
-        val snowColor = if (isLightSurface) Color.rgb(3, 169, 244) else Color.rgb(179, 229, 252)
+        val snowColor = Color.WHITE
 
         when (condition) {
             WeatherCondition.CLEAR -> {
@@ -696,7 +741,7 @@ object WidgetCanvasRenderer {
                 WeatherCondition.CLOUDY -> Color.rgb(120, 144, 156)
                 WeatherCondition.RAIN, WeatherCondition.HEAVY_RAIN -> Color.rgb(2, 136, 209)
                 WeatherCondition.THUNDERSTORM -> Color.rgb(126, 87, 194)
-                WeatherCondition.SNOW -> Color.rgb(79, 195, 247)
+                WeatherCondition.SNOW -> Color.WHITE
                 WeatherCondition.FOG -> Color.rgb(144, 164, 174)
             }
         }
@@ -706,7 +751,7 @@ object WidgetCanvasRenderer {
             WeatherCondition.CLOUDY -> Color.rgb(224, 234, 244)
             WeatherCondition.RAIN, WeatherCondition.HEAVY_RAIN -> Color.rgb(79, 195, 247)
             WeatherCondition.THUNDERSTORM -> Color.rgb(179, 157, 219)
-            WeatherCondition.SNOW -> Color.rgb(129, 212, 250)
+            WeatherCondition.SNOW -> Color.WHITE
             WeatherCondition.FOG -> Color.rgb(207, 216, 220)
         }
     }
@@ -714,15 +759,16 @@ object WidgetCanvasRenderer {
     fun blendColors(colorA: Int, colorB: Int, ratioB: Float): Int {
         val t = ratioB.coerceIn(0f, 1f)
         val inv = 1f - t
-        val a = (Color.alpha(colorA) * inv + Color.alpha(colorB) * t).toInt().coerceIn(0, 255)
-        val r = (Color.red(colorA) * inv + Color.red(colorB) * t).toInt().coerceIn(0, 255)
-        val g = (Color.green(colorA) * inv + Color.green(colorB) * t).toInt().coerceIn(0, 255)
-        val b = (Color.blue(colorA) * inv + Color.blue(colorB) * t).toInt().coerceIn(0, 255)
-        return Color.argb(a, r, g, b)
+        val a = (((colorA ushr 24) and 0xFF) * inv + ((colorB ushr 24) and 0xFF) * t).toInt().coerceIn(0, 255)
+        val r = (((colorA ushr 16) and 0xFF) * inv + ((colorB ushr 16) and 0xFF) * t).toInt().coerceIn(0, 255)
+        val g = (((colorA ushr 8) and 0xFF) * inv + ((colorB ushr 8) and 0xFF) * t).toInt().coerceIn(0, 255)
+        val b = ((colorA and 0xFF) * inv + (colorB and 0xFF) * t).toInt().coerceIn(0, 255)
+        return (a shl 24) or (r shl 16) or (g shl 8) or b
     }
 
     fun withAlpha(color: Int, alpha: Int): Int {
-        return Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
+        val a = alpha.coerceIn(0, 255)
+        return (a shl 24) or (color and 0x00FFFFFF)
     }
 
     private fun iconPolygonPath(

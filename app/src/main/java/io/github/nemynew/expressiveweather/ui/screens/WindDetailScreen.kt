@@ -86,7 +86,7 @@ import io.github.nemynew.expressiveweather.data.LocalAppStrings
 import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.WindSpeedUnit
 import io.github.nemynew.expressiveweather.data.windFlowRotationDegrees
-import io.github.nemynew.expressiveweather.data.getLocalizedDayLabel
+import io.github.nemynew.expressiveweather.data.getLocalizedWeekdayLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedTimeLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedWindDirection
 import io.github.nemynew.expressiveweather.data.localizedName
@@ -148,6 +148,7 @@ fun WindDetailScreen(
                         AppLanguage.PORTUGUESE -> "Os dados do tempo não estão disponíveis"
                         AppLanguage.RUSSIAN -> "Данные о погоде временно недоступны"
                         AppLanguage.VIETNAMESE -> "Hiện không có dữ liệu thời tiết"
+                        AppLanguage.ITALIAN -> "I dati meteo non sono al momento disponibili"
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -165,6 +166,7 @@ fun WindDetailScreen(
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
                             AppLanguage.VIETNAMESE -> "Quay lại"
+                            AppLanguage.ITALIAN -> "Indietro"
                         }
                     )
                 }
@@ -309,6 +311,7 @@ fun WindDetailScreen(
                                                 AppLanguage.PORTUGUESE -> "Mapa de vento"
                                                 AppLanguage.RUSSIAN -> "Карта ветра"
                                                 AppLanguage.VIETNAMESE -> "Bản đồ gió"
+                                                AppLanguage.ITALIAN -> "Mappa del vento"
                                             },
                                             fontFamily = GoogleSansFlex,
                                             fontWeight = FontWeight.Bold,
@@ -776,8 +779,14 @@ private fun DailyWindForecastSection(
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                dailyWind.forEach { day ->
-                    val dayLabel = getLocalizedDayLabel(day.dayLabel, language)
+                dailyWind.forEachIndexed { index, day ->
+                    val dayLabel = getLocalizedWeekdayLabel(
+                        dayLabel = day.dayLabel,
+                        language = language,
+                        dateLabel = day.dateLabel,
+                        nextDayLabel = dailyWind.getOrNull(index + 1)?.dayLabel,
+                        dayOffsetFallback = index
+                    )
                     val dirText = getLocalizedWindDirection(day.dominantWindDegree, language)
 
                     Row(
@@ -786,8 +795,8 @@ private fun DailyWindForecastSection(
                             .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // 曜日 & 日付（改行を絶対にしないように十分な固定幅を確保 & maxLines=1, softWrap=false）
-                        Column(modifier = Modifier.width(82.dp)) {
+                        // 曜日 & 日付（全言語短縮曜日表示のためコンパクト幅）
+                        Column(modifier = Modifier.width(52.dp)) {
                             Text(
                                 text = dayLabel,
                                 fontFamily = GoogleSansFlex,
@@ -935,7 +944,7 @@ private fun BeaufortAndLifeInsightsSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(CircleShape)
                         .background(colorScheme.surfaceContainerHighest)
                 ) {
                     val progress = (beaufort.level / 12f).coerceIn(0.05f, 1f)
@@ -943,6 +952,7 @@ private fun BeaufortAndLifeInsightsSection(
                         modifier = Modifier
                             .fillMaxWidth(progress)
                             .fillMaxHeight()
+                            .clip(CircleShape)
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(
@@ -993,6 +1003,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Secagem lenta"
                             AppLanguage.RUSSIAN -> "Медленная сушка"
                             AppLanguage.VIETNAMESE -> "Lâu khô"
+                            AppLanguage.ITALIAN -> "Asciugatura lenta"
                         } to colorScheme.onSurfaceVariant
                         windMs < 8.0 -> when (language) {
                             AppLanguage.JAPANESE -> "外干しに最適"
@@ -1005,6 +1016,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Ótimo para secar"
                             AppLanguage.RUSSIAN -> "Отлично для сушки"
                             AppLanguage.VIETNAMESE -> "Rất tốt để phơi"
+                            AppLanguage.ITALIAN -> "Ideale per asciugare"
                         } to colorScheme.primary
                         windMs < 10.8 -> when (language) {
                             AppLanguage.JAPANESE -> "飛ばされないよう留める"
@@ -1017,6 +1029,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Prender bem"
                             AppLanguage.RUSSIAN -> "Надёжно закрепите"
                             AppLanguage.VIETNAMESE -> "Kẹp cố định chắc chắn"
+                            AppLanguage.ITALIAN -> "Fissare bene"
                         } to colorScheme.tertiary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "部屋干し推奨"
@@ -1029,6 +1042,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Secar em ambiente interno"
                             AppLanguage.RUSSIAN -> "Сушите в помещении"
                             AppLanguage.VIETNAMESE -> "Nên phơi trong nhà"
+                            AppLanguage.ITALIAN -> "Asciugare al chiuso"
                         } to colorScheme.error
                     }
                     InsightTile(
@@ -1052,6 +1066,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Uso seguro"
                             AppLanguage.RUSSIAN -> "Безопасно"
                             AppLanguage.VIETNAMESE -> "Dùng ô an toàn"
+                            AppLanguage.ITALIAN -> "Uso sicuro"
                         } to colorScheme.primary
                         windMs < 10.8 -> when (language) {
                             AppLanguage.JAPANESE -> "両手でしっかり保持"
@@ -1064,6 +1079,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Segurar firme"
                             AppLanguage.RUSSIAN -> "Держите крепче"
                             AppLanguage.VIETNAMESE -> "Giữ chặt tay"
+                            AppLanguage.ITALIAN -> "Tenere saldamente"
                         } to colorScheme.tertiary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "傘破損・転倒の恐れ"
@@ -1076,6 +1092,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Ventos fortes"
                             AppLanguage.RUSSIAN -> "Опасный ветер"
                             AppLanguage.VIETNAMESE -> "Gió mạnh nguy hiểm"
+                            AppLanguage.ITALIAN -> "Venti forti"
                         } to colorScheme.error
                     }
                     InsightTile(
@@ -1104,6 +1121,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Pedalada tranquila"
                             AppLanguage.RUSSIAN -> "Комфортная езда"
                             AppLanguage.VIETNAMESE -> "Đi xe êm ái"
+                            AppLanguage.ITALIAN -> "Percorso comodo"
                         } to colorScheme.primary
                         windMs < 13.9 -> when (language) {
                             AppLanguage.JAPANESE -> "横風に煽られ注意"
@@ -1116,6 +1134,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Atenção ao vento lateral"
                             AppLanguage.RUSSIAN -> "Осторожно: боковой ветер"
                             AppLanguage.VIETNAMESE -> "Cẩn thận gió ngang"
+                            AppLanguage.ITALIAN -> "Attenzione al vento laterale"
                         } to colorScheme.tertiary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "転倒の恐れあり危険"
@@ -1128,6 +1147,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Perigoso"
                             AppLanguage.RUSSIAN -> "Опасно"
                             AppLanguage.VIETNAMESE -> "Nguy hiểm"
+                            AppLanguage.ITALIAN -> "Pericoloso"
                         } to colorScheme.error
                     }
                     InsightTile(
@@ -1151,6 +1171,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Boa ventilação"
                             AppLanguage.RUSSIAN -> "Хорошее проветривание"
                             AppLanguage.VIETNAMESE -> "Thông thoáng tốt"
+                            AppLanguage.ITALIAN -> "Buona aerazione"
                         } to colorScheme.primary
                         else -> when (language) {
                             AppLanguage.JAPANESE -> "強風のため戸締まり推奨"
@@ -1163,6 +1184,7 @@ private fun BeaufortAndLifeInsightsSection(
                             AppLanguage.PORTUGUESE -> "Mantenha as janelas fechadas"
                             AppLanguage.RUSSIAN -> "Держите окна закрытыми"
                             AppLanguage.VIETNAMESE -> "Nên đóng kín cửa sổ"
+                            AppLanguage.ITALIAN -> "Tieni chiuse le finestre"
                         } to colorScheme.error
                     }
                     InsightTile(

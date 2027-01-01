@@ -21,6 +21,7 @@ enum class ThemeMode(
     val ptName: String,
     val ruName: String,
     val viName: String,
+    val itName: String,
     val jaDesc: String,
     val enDesc: String,
     val koDesc: String,
@@ -30,7 +31,8 @@ enum class ThemeMode(
     val frDesc: String,
     val ptDesc: String,
     val ruDesc: String,
-    val viDesc: String
+    val viDesc: String,
+    val itDesc: String
 ) {
     WEATHER(
         id = "weather",
@@ -44,6 +46,7 @@ enum class ThemeMode(
         ptName = "Seguir o clima (dia/noite)",
         ruName = "По погоде (день/ночь)",
         viName = "Theo thời tiết (Ngày/Đêm)",
+        itName = "Segui il meteo (Giorno/Notte)",
         jaDesc = "現在地の日の出・日の入り時刻（昼夜）に合わせて自動切り替え",
         enDesc = "Automatically switches between day and night based on local sun position",
         koDesc = "현재 위치의 일출·일몰 시각에 따라 주간/야간 자동 전환",
@@ -53,7 +56,8 @@ enum class ThemeMode(
         frDesc = "Bascule automatiquement entre le jour et la nuit selon le soleil local",
         ptDesc = "Alterna automaticamente entre dia e noite conforme o nascer e pôr do sol local",
         ruDesc = "Автоматически переключается между днём и ночью по местному положению солнца",
-        viDesc = "Tự động chuyển đổi giữa sáng và tối theo giờ mặt trời mọc và lặn tại địa phương"
+        viDesc = "Tự động chuyển đổi giữa sáng và tối theo giờ mặt trời mọc và lặn tại địa phương",
+        itDesc = "Passa automaticamente tra giorno e notte in base alla posizione locale del sole"
     ),
     SYSTEM(
         id = "system",
@@ -67,6 +71,7 @@ enum class ThemeMode(
         ptName = "Seguir o sistema",
         ruName = "Как в системе",
         viName = "Theo hệ thống",
+        itName = "Segui il sistema",
         jaDesc = "端末のシステムダークモード設定に合わせて自動切り替え",
         enDesc = "Matches device-wide system dark theme setting",
         koDesc = "기기의 시스템 다크 모드 설정에 맞춰 자동 전환",
@@ -76,7 +81,8 @@ enum class ThemeMode(
         frDesc = "Suit le réglage du thème sombre du système",
         ptDesc = "Segue a configuração de tema escuro do dispositivo",
         ruDesc = "Соответствует системной настройке тёмной темы устройства",
-        viDesc = "Tự động khớp với cài đặt giao diện tối của hệ thống thiết bị"
+        viDesc = "Tự động khớp với cài đặt giao diện tối của hệ thống thiết bị",
+        itDesc = "Si adatta all'impostazione del tema scuro di sistema del dispositivo"
     ),
     LIGHT(
         id = "light",
@@ -90,6 +96,7 @@ enum class ThemeMode(
         ptName = "Sempre claro",
         ruName = "Всегда светлая",
         viName = "Luôn sáng",
+        itName = "Sempre chiaro",
         jaDesc = "昼夜や端末設定に関わらず、明るいライトテーマを維持",
         enDesc = "Always use light theme regardless of time or device setting",
         koDesc = "시간이나 기기 설정과 관계없이 항상 밝은 라이트 테마 유지",
@@ -99,7 +106,8 @@ enum class ThemeMode(
         frDesc = "Utilise toujours le thème clair, quelle que soit l'heure ou le réglage système",
         ptDesc = "Mantém sempre o tema claro, independentemente da hora ou do dispositivo",
         ruDesc = "Всегда использовать светлую тему независимо от времени и настроек",
-        viDesc = "Luôn sử dụng giao diện sáng bất kể thời gian hay cài đặt thiết bị"
+        viDesc = "Luôn sử dụng giao diện sáng bất kể thời gian hay cài đặt thiết bị",
+        itDesc = "Usa sempre il tema chiaro indipendentemente dall'ora o dalle impostazioni di sistema"
     ),
     DARK(
         id = "dark",
@@ -113,6 +121,7 @@ enum class ThemeMode(
         ptName = "Sempre escuro",
         ruName = "Всегда тёмная",
         viName = "Luôn tối",
+        itName = "Sempre scuro",
         jaDesc = "昼夜や端末設定に関わらず、落ち着いたダークテーマを維持",
         enDesc = "Always use dark theme regardless of time or device setting",
         koDesc = "시간이나 기기 설정과 관계없이 항상 차분한 다크 테마 유지",
@@ -122,7 +131,8 @@ enum class ThemeMode(
         frDesc = "Utilise toujours le thème sombre, quelle que soit l'heure ou le réglage système",
         ptDesc = "Mantém sempre o tema escuro, independentemente da hora ou do dispositivo",
         ruDesc = "Всегда использовать тёмную тему независимо от времени и настроек",
-        viDesc = "Luôn sử dụng giao diện tối bất kể thời gian hay cài đặt thiết bị"
+        viDesc = "Luôn sử dụng giao diện tối bất kể thời gian hay cài đặt thiết bị",
+        itDesc = "Usa sempre il tema scuro indipendentemente dall'ora o dalle impostazioni di sistema"
     );
 
     fun displayName(language: AppLanguage): String = when (language) {
@@ -136,6 +146,7 @@ enum class ThemeMode(
         AppLanguage.PORTUGUESE -> ptName
         AppLanguage.RUSSIAN -> ruName
         AppLanguage.VIETNAMESE -> viName
+        AppLanguage.ITALIAN -> itName
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -149,6 +160,7 @@ enum class ThemeMode(
         AppLanguage.PORTUGUESE -> ptDesc
         AppLanguage.RUSSIAN -> ruDesc
         AppLanguage.VIETNAMESE -> viDesc
+        AppLanguage.ITALIAN -> itDesc
     }
 
     companion object {
@@ -170,6 +182,28 @@ enum class ThemeMode(
                 LIGHT -> false
                 DARK -> true
             }
+        }
+
+        /**
+         * weatherData が読み込み中・キャッシュ未復元 (null) の間に昼間(true)へ一時フォールバックして
+         * ライトモードへちらつく不具合 (#46) を防ぐための昼夜判定ヘルパー。
+         * weatherData がある場合は日の出・日の入りベースのリアルタイム昼夜判定を返し、
+         * null の場合は直前既知値またはローカル時計 (6:00〜17:59 を昼) を返す。
+         */
+        fun resolveEffectiveIsDay(
+            weatherData: io.github.nemynew.expressiveweather.data.WeatherData?,
+            lastKnownIsDay: Boolean? = null,
+            nowMillis: Long = System.currentTimeMillis()
+        ): Boolean {
+            if (weatherData != null) {
+                return weatherData.resolveLiveIsDay(nowMillis)
+            }
+            if (lastKnownIsDay != null) {
+                return lastKnownIsDay
+            }
+            val cal = java.util.Calendar.getInstance().apply { timeInMillis = nowMillis }
+            val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+            return hour in 6..17
         }
     }
 }

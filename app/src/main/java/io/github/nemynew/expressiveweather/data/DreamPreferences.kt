@@ -25,6 +25,7 @@ enum class DreamDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Clima ao vivo (Tela principal)"
             AppLanguage.RUSSIAN -> "Живая погода (как на главном)"
             AppLanguage.VIETNAMESE -> "Thời tiết sống động (như màn chính)"
+            AppLanguage.ITALIAN -> "Meteo dal vivo (Schermata principale)"
         }
         NIGHT_DIM -> when (language) {
             AppLanguage.JAPANESE -> "ナイトディム（夜間自動減光）"
@@ -37,6 +38,7 @@ enum class DreamDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Modo noturno suave"
             AppLanguage.RUSSIAN -> "Ночное затемнение"
             AppLanguage.VIETNAMESE -> "Giảm sáng ban đêm"
+            AppLanguage.ITALIAN -> "Attenuazione notturna"
         }
         OLED_BLACK -> when (language) {
             AppLanguage.JAPANESE -> "ピュアブラック (OLED省電力)"
@@ -49,6 +51,7 @@ enum class DreamDisplayStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Preto puro (OLED)"
             AppLanguage.RUSSIAN -> "Чисто чёрный (OLED)"
             AppLanguage.VIETNAMESE -> "Đen thuần (OLED)"
+            AppLanguage.ITALIAN -> "Nero puro (OLED)"
         }
     }
 
@@ -65,9 +68,26 @@ data class DreamConfig(
     val showWeeklyCardOnLargeScreen: Boolean = true,
     val showSeconds: Boolean = false,
     val burnInShiftEnabled: Boolean = true,
+    val alwaysShowCurrentLocation: Boolean = true,
     val rotateSavedCities: Boolean = false,
     val interactiveMode: Boolean = false
 )
+
+internal fun resolveDreamActiveCity(
+    config: DreamConfig,
+    liveCurrentLocationCity: City?,
+    lastResolvedLocationCity: City?,
+    fallbackCurrentCity: City,
+    cityQueue: List<City>,
+    currentCityIndex: Int,
+    lastSelectedCity: City
+): City {
+    if (config.alwaysShowCurrentLocation) {
+        return liveCurrentLocationCity ?: lastResolvedLocationCity ?: fallbackCurrentCity
+    }
+    if (cityQueue.isEmpty()) return lastSelectedCity
+    return cityQueue.getOrElse(Math.floorMod(currentCityIndex, cityQueue.size)) { lastSelectedCity }
+}
 
 object DreamPreferences {
     private const val PREFS_NAME = "expressive_weather_prefs"
@@ -77,6 +97,7 @@ object DreamPreferences {
     private const val KEY_SHOW_WEEKLY = "dream_show_weekly"
     private const val KEY_SHOW_SECONDS = "dream_show_seconds"
     private const val KEY_BURN_IN_SHIFT = "dream_burn_in_shift"
+    private const val KEY_ALWAYS_CURRENT_LOCATION = "dream_always_current_location"
     private const val KEY_ROTATE_CITIES = "dream_rotate_cities"
     private const val KEY_INTERACTIVE = "dream_interactive_mode"
 
@@ -92,6 +113,7 @@ object DreamPreferences {
             showWeeklyCardOnLargeScreen = prefs.getBoolean(KEY_SHOW_WEEKLY, true),
             showSeconds = prefs.getBoolean(KEY_SHOW_SECONDS, false),
             burnInShiftEnabled = prefs.getBoolean(KEY_BURN_IN_SHIFT, true),
+            alwaysShowCurrentLocation = prefs.getBoolean(KEY_ALWAYS_CURRENT_LOCATION, true),
             rotateSavedCities = prefs.getBoolean(KEY_ROTATE_CITIES, false),
             interactiveMode = prefs.getBoolean(KEY_INTERACTIVE, false)
         )
@@ -110,6 +132,7 @@ object DreamPreferences {
             .putBoolean(KEY_SHOW_WEEKLY, updated.showWeeklyCardOnLargeScreen)
             .putBoolean(KEY_SHOW_SECONDS, updated.showSeconds)
             .putBoolean(KEY_BURN_IN_SHIFT, updated.burnInShiftEnabled)
+            .putBoolean(KEY_ALWAYS_CURRENT_LOCATION, updated.alwaysShowCurrentLocation)
             .putBoolean(KEY_ROTATE_CITIES, updated.rotateSavedCities)
             .putBoolean(KEY_INTERACTIVE, updated.interactiveMode)
             .apply()

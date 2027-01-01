@@ -17,11 +17,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +51,8 @@ fun AccordionDisasterAlertCard(
     isExpanded: Boolean,
     onToggleExpand: () -> Unit,
     modifier: Modifier = Modifier,
+    badgeText: String? = null,
+    footerNotice: String? = null,
     content: @Composable () -> Unit
 ) {
     val colors = WeatherAlertColors.forWarningType(type)
@@ -66,9 +70,9 @@ fun AccordionDisasterAlertCard(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(28.dp))
                 .clickable(onClick = onToggleExpand),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = colors.cardBg,
                 contentColor = colors.contentColor
@@ -116,6 +120,34 @@ fun AccordionDisasterAlertCard(
                     )
                 }
 
+                if (!badgeText.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = colors.contentColor.copy(alpha = 0.12f),
+                        contentColor = colors.contentColor
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Info,
+                                contentDescription = null,
+                                tint = colors.contentColor,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = badgeText,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.contentColor
+                            )
+                        }
+                    }
+                }
+
                 if (!description.isNullOrBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
@@ -124,6 +156,17 @@ fun AccordionDisasterAlertCard(
                         fontWeight = FontWeight.Normal,
                         lineHeight = 18.5.sp,
                         color = colors.contentColor
+                    )
+                }
+
+                if (!footerNotice.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = footerNotice,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 16.sp,
+                        color = colors.contentColor.copy(alpha = 0.9f)
                     )
                 }
             }

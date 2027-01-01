@@ -176,12 +176,13 @@ fun MorphingWeatherHeader(
         )
 
         val cityFontSizeSp = when {
-            cityName.length >= 24 -> 20f
+            cityName.length >= 30 -> 17f
+            cityName.length >= 24 -> 19f
             cityName.length >= 18 -> 22f
             cityName.length >= 13 -> 25f
             else -> 28f
         }
-        val collapsedCityScale = 15f / cityFontSizeSp
+        val collapsedCityScale = (15f / cityFontSizeSp).coerceAtMost(1.0f)
 
         // --- 2. 幾何学的・無段階モーフィングレイアウト ---
         Layout(
@@ -387,14 +388,20 @@ fun MorphingWeatherHeader(
                 }
 
                 // 3. 天気名 (Condition Name) の配置とスケール
-                // 展開時: 水平中央, Y = statusBarTop + 46dp, 24sp
-                // 折りたたみ時: 左端(24dp), Y = statusBarTop + 28.5dp, 26.5sp相当
+                // 展開時: 水平中央, Y = max(statusBarTop + 46dp, 地名下端 + 4dp)（システム大文字設定でも重なりを完全防止 #23）
+                // 折りたたみ時: 左端(24dp), Y = max(statusBarTop + 28.5dp, 折りたたみ地名下端 + 2dp)
                 val condExpandedX = (width - placeableCondition.width) / 2
                 val condCollapsedX = leftMarginPx
                 val condX = (condExpandedX + (condCollapsedX - condExpandedX) * easedProgress).roundToInt()
 
-                val condExpandedY = (statusBarTopPx + 46.dp.toPx()).roundToInt()
-                val condCollapsedY = (statusBarTopPx + 28.5.dp.toPx()).roundToInt()
+                val condExpandedY = maxOf(
+                    (statusBarTopPx + 46.dp.toPx()).roundToInt(),
+                    cityExpandedY + placeableCity.height + 4.dp.roundToPx()
+                )
+                val condCollapsedY = maxOf(
+                    (statusBarTopPx + 28.5.dp.toPx()).roundToInt(),
+                    cityCollapsedY + (placeableCity.height * collapsedCityScale).roundToInt() + 2.dp.roundToPx()
+                )
                 val condY = (condExpandedY + (condCollapsedY - condExpandedY) * easedProgress).roundToInt()
 
                 val condScale = 1.0f + ((26.5f / 24f) - 1.0f) * easedProgress

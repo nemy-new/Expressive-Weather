@@ -245,17 +245,45 @@ class KikikuruAlertTest {
     @Test
     fun testEvacuationInfoMultilingual() {
         assertEquals("緊急安全確保 相当", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.JAPANESE))
-        assertEquals("Emergency Safety Assurance", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.ENGLISH))
+        assertEquals("Emergency Safety Assurance (Equivalent)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.ENGLISH))
+        assertEquals("긴급 안전 확보 상당", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.KOREAN))
         assertEquals("紧急安全确保 相当", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.SIMPLIFIED_CHINESE))
         assertEquals("緊急安全確保 相當", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.TRADITIONAL_CHINESE))
+        assertEquals("Aseguramiento de seguridad de emergencia (Equivalente)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.SPANISH))
+        assertEquals("Mise en sécurité d'urgence (Équivalent)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.FRENCH))
+        assertEquals("Segurança de emergência imediata (Equivalente)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.PORTUGUESE))
+        assertEquals("Немедленное обеспечение безопасности (эквивалент)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.RUSSIAN))
+        assertEquals("Đảm bảo an toàn khẩn cấp (Tương đương)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.VIETNAMESE))
+        assertEquals("Messa in sicurezza d'emergenza (Equivalente)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_5, AppLanguage.ITALIAN))
 
         assertEquals("避難指示 相当", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_4, AppLanguage.JAPANESE))
-        assertEquals("Evacuation Order", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_4, AppLanguage.ENGLISH))
+        assertEquals("Evacuation Order (Equivalent)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_4, AppLanguage.ENGLISH))
 
         assertEquals("高齢者等避難 相当", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_3, AppLanguage.JAPANESE))
-        assertEquals("Evacuate Elderly, etc.", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_3, AppLanguage.ENGLISH))
+        assertEquals("Evacuate Elderly, etc. (Equivalent)", KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_3, AppLanguage.ENGLISH))
 
-        assertNull(KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_2, AppLanguage.JAPANESE))
+        val expectedEquivalentMarkers = mapOf(
+            AppLanguage.JAPANESE to "相当",
+            AppLanguage.KOREAN to "상당",
+            AppLanguage.SIMPLIFIED_CHINESE to "相当",
+            AppLanguage.TRADITIONAL_CHINESE to "相當",
+            AppLanguage.ENGLISH to "Equivalent",
+            AppLanguage.SPANISH to "Equivalente",
+            AppLanguage.FRENCH to "Équivalent",
+            AppLanguage.PORTUGUESE to "Equivalente",
+            AppLanguage.RUSSIAN to "эквивалент",
+            AppLanguage.VIETNAMESE to "Tương đương",
+            AppLanguage.ITALIAN to "Equivalente"
+        )
+        for (lang in AppLanguage.entries) {
+            val marker = expectedEquivalentMarkers.getValue(lang)
+            for (lvl in listOf(AlertLevel.LEVEL_5, AlertLevel.LEVEL_4, AlertLevel.LEVEL_3)) {
+                val text = KikikuruGuidelineContent.getEvacuationInfo(lvl, lang)
+                assertNotNull("Expected evacuation info for $lvl in $lang", text)
+                assertTrue("Expected '$marker' in '$text' for $lvl/$lang", text!!.contains(marker))
+            }
+            assertNull(KikikuruGuidelineContent.getEvacuationInfo(AlertLevel.LEVEL_2, lang))
+        }
     }
 
     @Test
@@ -279,5 +307,123 @@ class KikikuruAlertTest {
         assertEquals(AlertLevel.LEVEL_4, details[1].alertLevel)
         assertEquals(DisasterType.FLOOD, details[3].disasterType)
         assertEquals(AlertLevel.LEVEL_4, details[3].alertLevel)
+    }
+
+    @Test
+    fun testMergeWithKikikuruTileRiskPreservesStormWindAndTracksOrigin() {
+        val muni = JmaMunicipality("1310100", "131016", "千代田区", "ちよだく", "130000", "東京都", "東京都")
+        val stormWarning = MunicipalityWarningItem("05", "暴風警報", "発表", isWarning = true)
+        val base = JmaAlertRepository.evaluateParsedWarnings(
+            municipality = muni,
+            distinctActiveWarnings = listOf(stormWarning),
+            headlineText = "東京地方では、暴風に警戒してください。"
+        )
+        assertTrue(base.disasterDetails.any { it.disasterType == DisasterType.STORM_WIND && it.alertLevel == AlertLevel.LEVEL_3 })
+        assertFalse(base.isFromKikikuruTileRisk)
+
+        // タイル危険度が既存の警報レベルを超えない場合は元の結果をそのまま保持
+        val unchanged = JmaAlertRepository.mergeWithKikikuruTileRisk(
+            base,
+            JmaPointKikikuruRisk(landslideLevel = 0, inundationLevel = 0, floodLevel = 0, sampledAtMillis = 100L)
+        )
+        assertFalse(unchanged.isFromKikikuruTileRisk)
+        assertTrue(unchanged.tileRiskDisasterTypes.isEmpty())
+
+        // タイルで土砂Lv4・洪水Lv2が検知された場合、STORM_WIND と activeWarnings を保持しつつ由来を区別
+        val merged = JmaAlertRepository.mergeWithKikikuruTileRisk(
+            base,
+            JmaPointKikikuruRisk(landslideLevel = 4, inundationLevel = 0, floodLevel = 2, sampledAtMillis = 200L)
+        )
+        assertEquals(AlertLevel.LEVEL_4, merged.alertLevel)
+        assertTrue(merged.isFromKikikuruTileRisk)
+        assertEquals(
+            setOf(DisasterType.HEAVY_RAIN, DisasterType.LANDSLIDE, DisasterType.FLOOD),
+            merged.tileRiskDisasterTypes
+        )
+        assertEquals(listOf(stormWarning), merged.activeWarnings)
+
+        val stormDetail = merged.disasterDetails.firstOrNull { it.disasterType == DisasterType.STORM_WIND }
+        assertNotNull("STORM_WIND detail must be preserved across tile merge", stormDetail)
+        assertEquals(AlertLevel.LEVEL_3, stormDetail!!.alertLevel)
+        assertFalse(stormDetail.isFromKikikuruTileRisk)
+
+        val landslideDetail = merged.disasterDetails.first { it.disasterType == DisasterType.LANDSLIDE }
+        assertEquals(AlertLevel.LEVEL_4, landslideDetail.alertLevel)
+        assertTrue(landslideDetail.isFromKikikuruTileRisk)
+
+        val inundationDetail = merged.disasterDetails.first { it.disasterType == DisasterType.INUNDATION }
+        assertEquals(AlertLevel.LEVEL_0, inundationDetail.alertLevel)
+        assertFalse(inundationDetail.isFromKikikuruTileRisk)
+    }
+
+    @Test
+    fun testNotificationContentBothStylePathsAndTileDistinctionAllLanguages() {
+        val officialAlert = MunicipalityAlertInfo(
+            municipalityCode = "1310100",
+            municipalityName = "千代田区",
+            alertLevel = AlertLevel.LEVEL_3,
+            disasterFlags = DisasterTargetFlags(heavyRain = true, landslide = true),
+            activeWarnings = listOf(MunicipalityWarningItem("03", "大雨警報", "発表", isWarning = true)),
+            targetDisasterPrimary = DisasterType.LANDSLIDE,
+            isFromKikikuruTileRisk = false
+        )
+        val tileOnlyAlert = MunicipalityAlertInfo(
+            municipalityCode = "1310100",
+            municipalityName = "千代田区",
+            alertLevel = AlertLevel.LEVEL_4,
+            disasterFlags = DisasterTargetFlags(heavyRain = true, landslide = true),
+            activeWarnings = emptyList(),
+            targetDisasterPrimary = DisasterType.LANDSLIDE,
+            isFromKikikuruTileRisk = true,
+            tileRiskDisasterTypes = setOf(DisasterType.HEAVY_RAIN, DisasterType.LANDSLIDE)
+        )
+
+        for (lang in AppLanguage.entries) {
+            val officialNotice = KikikuruNotificationManager.buildSourceAttributionNotice(false, lang)
+            val tileNotice = KikikuruNotificationManager.buildSourceAttributionNotice(true, lang)
+            assertTrue(officialNotice.isNotBlank())
+            assertTrue(tileNotice.isNotBlank())
+            assertFalse("Tile notice must differ from official notice in $lang", officialNotice == tileNotice)
+
+            // 1. !useProgressStyle (BigTextStyle path)
+            val officialBig = KikikuruNotificationManager.buildLiveNotificationContent(
+                alertInfo = officialAlert,
+                language = lang,
+                useProgressStyle = false
+            )
+            assertTrue(officialBig.summaryText.isNotBlank())
+            assertTrue("BigText must contain official source notice in $lang", officialBig.bigText.contains(officialNotice))
+
+            val tileBig = KikikuruNotificationManager.buildLiveNotificationContent(
+                alertInfo = tileOnlyAlert,
+                language = lang,
+                useProgressStyle = false
+            )
+            assertTrue("BigText must contain tile notice in $lang", tileBig.bigText.contains(tileNotice))
+            assertFalse(tileBig.warningsText.isBlank())
+
+            // 2. useProgressStyle == true (Android 16+ ProgressStyle path -> contentText)
+            val officialProgress = KikikuruNotificationManager.buildLiveNotificationContent(
+                alertInfo = officialAlert,
+                language = lang,
+                useProgressStyle = true
+            )
+            assertTrue(
+                "ProgressStyle contentText must include official source notice in $lang",
+                officialProgress.contentText.contains(officialNotice)
+            )
+            assertFalse(officialProgress.chipText.contains(officialNotice))
+
+            val tileProgress = KikikuruNotificationManager.buildLiveNotificationContent(
+                alertInfo = tileOnlyAlert,
+                language = lang,
+                useProgressStyle = true
+            )
+            assertTrue(
+                "ProgressStyle contentText must include tile reference notice in $lang",
+                tileProgress.contentText.contains(tileNotice)
+            )
+            assertFalse(tileProgress.chipText.contains(tileNotice))
+        }
     }
 }

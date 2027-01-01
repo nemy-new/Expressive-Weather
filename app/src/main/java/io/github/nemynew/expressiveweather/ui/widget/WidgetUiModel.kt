@@ -1,6 +1,7 @@
 package io.github.nemynew.expressiveweather.ui.widget
 
 import android.graphics.Color
+import io.github.nemynew.expressiveweather.data.AiWeatherContextBuilder
 import io.github.nemynew.expressiveweather.data.AlertLevel
 import io.github.nemynew.expressiveweather.data.AlertSeverity
 import io.github.nemynew.expressiveweather.data.AppLanguage
@@ -12,6 +13,7 @@ import io.github.nemynew.expressiveweather.data.WeatherCondition
 import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.WindSpeedUnit
 import io.github.nemynew.expressiveweather.data.getLocalizedDayLabel
+import io.github.nemynew.expressiveweather.data.getLocalizedWeekdayLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedTimeLabel
 import io.github.nemynew.expressiveweather.data.localizedName
@@ -64,7 +66,8 @@ data class WidgetUiModel(
     val weekMinTemp: Int,
     val weekMaxTemp: Int,
     val hasData: Boolean,
-    val isRefreshing: Boolean = false
+    val isRefreshing: Boolean = false,
+    val sourceAttributionText: String = ""
 )
 
 /**
@@ -110,6 +113,7 @@ object WidgetUiModelBuilder {
                 AppLanguage.PORTUGUESE -> if (isRefreshing) "Atualizando…" else "Toque para carregar o clima"
                 AppLanguage.RUSSIAN -> if (isRefreshing) "Обновление…" else "Нажмите для загрузки погоды"
                 AppLanguage.VIETNAMESE -> if (isRefreshing) "Đang cập nhật…" else "Chạm để tải thời tiết"
+                AppLanguage.ITALIAN -> if (isRefreshing) "Aggiornamento…" else "Tocca per caricare il meteo"
             }
             return WidgetUiModel(
                 targetCity = targetCity,
@@ -131,7 +135,8 @@ object WidgetUiModelBuilder {
                 weekMinTemp = 0,
                 weekMaxTemp = 30,
                 hasData = false,
-                isRefreshing = isRefreshing
+                isRefreshing = isRefreshing,
+                sourceAttributionText = ""
             )
         }
 
@@ -152,6 +157,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Sensação"
             AppLanguage.RUSSIAN -> "Ощущ."
             AppLanguage.VIETNAMESE -> "Cảm giác"
+            AppLanguage.ITALIAN -> "Percepita"
         }
         val feelsLikeText = "$feelsPrefix ${feelsLikeTemp}°"
         val highLowText = "↑${maxTemp}° ↓${minTemp}°"
@@ -167,6 +173,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Umidade"
             AppLanguage.RUSSIAN -> "Влажность"
             AppLanguage.VIETNAMESE -> "Độ ẩm"
+            AppLanguage.ITALIAN -> "Umidità"
         }
         val windLabel = when (language) {
             AppLanguage.JAPANESE -> "風"
@@ -179,6 +186,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Vento"
             AppLanguage.RUSSIAN -> "Ветер"
             AppLanguage.VIETNAMESE -> "Gió"
+            AppLanguage.ITALIAN -> "Vento"
         }
         val windFormatted = windSpeedUnit.formatCompact(weather.windSpeedKmH, language)
         val dotSep = when (language) {
@@ -187,7 +195,8 @@ object WidgetUiModelBuilder {
             AppLanguage.FRENCH,
             AppLanguage.PORTUGUESE,
             AppLanguage.RUSSIAN,
-            AppLanguage.VIETNAMESE -> " • "
+            AppLanguage.VIETNAMESE,
+            AppLanguage.ITALIAN -> " • "
             AppLanguage.KOREAN -> " · "
             AppLanguage.JAPANESE,
             AppLanguage.SIMPLIFIED_CHINESE,
@@ -206,6 +215,7 @@ object WidgetUiModelBuilder {
             AppLanguage.PORTUGUESE -> "Atualizando…"
             AppLanguage.RUSSIAN -> "Обновление…"
             AppLanguage.VIETNAMESE -> "Đang cập nhật…"
+            AppLanguage.ITALIAN -> "Aggiornamento…"
         }
         val updatedTimeText = if (isRefreshing) {
             updatingSuffix
@@ -217,7 +227,7 @@ object WidgetUiModelBuilder {
 
         val compactSubtitle = "$conditionLabel$dotSep$highLowText"
 
-        val hourlyItems = weather.hourlyForecast.take(6).map { item ->
+        val hourlyItems = weather.hourlyForecast.take(10).map { item ->
             val t = temperatureUnit.convert(item.tempC)
             WidgetHourlyItem(
                 timeLabel = getLocalizedTimeLabel(item.timeLabel, language),
@@ -238,6 +248,10 @@ object WidgetUiModelBuilder {
         )
         val weekMinTemp = dailyConverted.minOfOrNull { it.minTempVal } ?: minTemp
         val weekMaxTemp = dailyConverted.maxOfOrNull { it.maxTempVal } ?: maxTemp
+        val sourceAttributionText = AiWeatherContextBuilder
+            .localizeDataSourceNames(weather.dataSourceName, language)
+            .distinct()
+            .joinToString(" · ")
 
         return WidgetUiModel(
             targetCity = targetCity,
@@ -245,7 +259,7 @@ object WidgetUiModelBuilder {
             showLocationIcon = config.useCurrentLocation && config.showLocationIcon,
             cityName = cityName,
             condition = weather.condition,
-            isDay = weather.isDay,
+            isDay = weather.resolveLiveIsDay(nowMillis),
             currentTempText = "${currentTemp}°",
             feelsLikeText = feelsLikeText,
             highLowText = highLowText,
@@ -259,7 +273,8 @@ object WidgetUiModelBuilder {
             weekMinTemp = weekMinTemp,
             weekMaxTemp = maxOf(weekMaxTemp, weekMinTemp + 1),
             hasData = true,
-            isRefreshing = isRefreshing
+            isRefreshing = isRefreshing,
+            sourceAttributionText = sourceAttributionText
         )
     }
 
@@ -403,17 +418,19 @@ object WidgetUiModelBuilder {
             withParsedDates.take(7)
         }
 
-        return effectiveList.map { (day, itemCal) ->
+        return effectiveList.mapIndexed { idx, (day, itemCal) ->
             val dMin = temperatureUnit.convert(day.minTempC)
             val dMax = temperatureUnit.convert(day.maxTempC)
             val resolvedLabel = when {
-                itemCal != null && recentCacheShift && isSameDay(itemCal, todayCal) ->
-                    getLocalizedDayLabel("Today", language)
-                itemCal != null && recentCacheShift && isSameDay(itemCal, tomorrowCal) ->
-                    getLocalizedDayLabel("Tomorrow", language)
-                itemCal != null && recentCacheShift ->
+                itemCal != null ->
                     dayOfWeekKeyToLocalized(itemCal.get(java.util.Calendar.DAY_OF_WEEK), language)
-                else -> getLocalizedDayLabel(day.dayLabel, language)
+                else -> getLocalizedWeekdayLabel(
+                    dayLabel = day.dayLabel,
+                    language = language,
+                    dateLabel = day.dateLabel,
+                    dayOffsetFallback = idx,
+                    nowMillis = nowMillis
+                )
             }
             WidgetDailyItem(
                 dayLabel = resolvedLabel,

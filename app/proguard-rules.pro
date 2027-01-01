@@ -1,5 +1,5 @@
 # Kotlinx Serialization
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 -dontnote kotlinx.serialization.AnnotationsKt
 -keepclassmembers class kotlinx.serialization.json.** {
     *** Companion;
@@ -69,12 +69,16 @@
     <fields>;
 }
 
-# Keep enum names used with valueOf() / .name for SharedPreferences persistence and Intent extras
+# Keep enum names used with valueOf() / .name for SharedPreferences persistence, Intent extras, and Wear sync
 -keep enum io.github.nemynew.expressiveweather.ui.components.BentoCardType { *; }
 -keep enum io.github.nemynew.expressiveweather.data.TemperatureUnit { *; }
 -keep enum io.github.nemynew.expressiveweather.data.WindSpeedUnit { *; }
 -keep enum io.github.nemynew.expressiveweather.data.AlertSource { *; }
 -keep enum io.github.nemynew.expressiveweather.data.RainStatus { *; }
+-keep enum io.github.nemynew.expressiveweather.data.RadarDataSource { *; }
+-keep enum io.github.nemynew.expressiveweather.data.AiCoreDeviceSupport { *; }
+-keep enum io.github.nemynew.expressiveweather.wearsync.WearConditionCode { *; }
+-keep enum io.github.nemynew.expressiveweather.wearsync.WearRainStatus { *; }
 
 # Keep AndroidX NotificationCompat promoted notification reflection targets
 -keepclassmembers class androidx.core.app.NotificationCompat$Builder {

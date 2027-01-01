@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import io.github.nemynew.expressiveweather.ui.widget.WeatherWidgetUpdater
+import io.github.nemynew.expressiveweather.ui.widget.WidgetClockTicker
 import io.github.nemynew.expressiveweather.ui.widget.WidgetRefreshWorker
 
 /**
@@ -29,6 +30,7 @@ class WeatherBootReceiver : BroadcastReceiver() {
                 WidgetRefreshWorker.ensurePeriodicSchedule(appContext)
                 WidgetRefreshWorker.enqueueRefresh(appContext)
             }
+            WidgetClockTicker.syncWithActiveWidgets(appContext)
             if (WeatherRepository.getWeatherUpdateInterval(appContext) != WeatherUpdateInterval.OFF) {
                 WeatherUpdateWorker.enqueueImmediateSync(
                     context = appContext,

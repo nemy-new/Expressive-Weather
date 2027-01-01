@@ -113,6 +113,10 @@ class UsRadarRepository(
             SimpleDateFormat("M/d", Locale.getDefault())
         }
 
+        fun formatUtcCompactTimestamp(epochSeconds: Long): String {
+            return utcCompactFormatLocal.get()!!.format(Date(epochSeconds * 1000L))
+        }
+
         fun getInstance(): UsRadarRepository {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: UsRadarRepository().also { INSTANCE = it }
@@ -220,10 +224,7 @@ class UsRadarRepository(
                 }
                 UsRadarLayerType.MRMS_BASE_REFLECTIVITY -> pastFrames
                 UsRadarLayerType.MRMS_ECHO_TOPS -> pastFrames.map { f ->
-                    val isLatest = (pastFrames.lastOrNull()?.epochSeconds ?: 0L) == f.epochSeconds
-                    val timeParam = if (isLatest) "0" else SimpleDateFormat("yyyyMMddHHmm", Locale.US).apply {
-                        timeZone = TimeZone.getTimeZone("UTC")
-                    }.format(Date(f.epochSeconds * 1000L))
+                    val timeParam = formatUtcCompactTimestamp(f.epochSeconds)
                     f.copy(
                         tileUrlTemplate = DEFAULT_MRMS_ECHO_TOPS_URL.replace("{time}", timeParam),
                         description = "MRMS エコー頂高度 (雲頂高度実況) • ${f.timeLabel}",
@@ -231,10 +232,7 @@ class UsRadarRepository(
                     )
                 }
                 UsRadarLayerType.MRMS_QPE_1H -> pastFrames.map { f ->
-                    val isLatest = (pastFrames.lastOrNull()?.epochSeconds ?: 0L) == f.epochSeconds
-                    val timeParam = if (isLatest) "0" else SimpleDateFormat("yyyyMMddHHmm", Locale.US).apply {
-                        timeZone = TimeZone.getTimeZone("UTC")
-                    }.format(Date(f.epochSeconds * 1000L))
+                    val timeParam = formatUtcCompactTimestamp(f.epochSeconds)
                     f.copy(
                         tileUrlTemplate = DEFAULT_MRMS_QPE_1H_URL.replace("{time}", timeParam),
                         description = "MRMS 1時間積算降水量実況 • ${f.timeLabel}",
@@ -264,17 +262,16 @@ class UsRadarRepository(
         val intervalSeconds = 300L // 5分 (300秒) 間隔
         val intervalMinutes = 5
 
-        val startEpoch = ((currentEpochSeconds - pastWindowSeconds) / intervalSeconds) * intervalSeconds
-        val endEpoch = (currentEpochSeconds / intervalSeconds) * intervalSeconds
-
-        val utcFormat = utcCompactFormatLocal.get()!!
+        // IEM の ridge::USCOMP-N0Q-0 エイリアスはサーバー側タイルキャッシュで新旧スキャンが混在し
+        // 256px タイル境界で雨雲が矩形に分断されるため、確定済みの最新5分スキャンを明示UTC時刻で指定する。
+        val endEpoch = ((currentEpochSeconds - intervalSeconds).coerceAtLeast(0L) / intervalSeconds) * intervalSeconds
+        val startEpoch = (endEpoch - pastWindowSeconds).coerceAtLeast(0L)
 
         var t = startEpoch
         while (t <= endEpoch) {
             val timeLabel = formatLocalTime(t)
             val displayLabel = formatDisplayLabel(t, isForecast = false, isExtrapolation = false)
-            val isLatest = (endEpoch - t) < intervalSeconds
-            val timeParam = if (isLatest) "0" else utcFormat.format(Date(t * 1000L))
+            val timeParam = formatUtcCompactTimestamp(t)
 
             val frame = RadarTimelineFrame(
                 epochSeconds = t,
@@ -410,8 +407,7 @@ class UsRadarRepository(
         val nowSec = System.currentTimeMillis() / 1000L
         val fminVal = snapToHrrrForecastMinute(frame.epochSeconds, nowSec)
         val fminStr = formatHrrrFmin(fminVal)
-        val utcFormat = utcCompactFormatLocal.get()!!
-        val timeParam = if (Math.abs(frame.epochSeconds - nowSec) < 300) "0" else utcFormat.format(Date(frame.epochSeconds * 1000L))
+        val timeParam = formatUtcCompactTimestamp(frame.epochSeconds)
 
         return frame.tileUrlTemplate
             .replace("{timestamp}", timeIso)

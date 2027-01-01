@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -62,14 +63,16 @@ fun KikikuruAlertCard(
     badgeShape: Shape = TwelveSidedScallopShape,
     buttonText: String? = "キキクルマップを確認",
     onButtonClick: (() -> Unit)? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    referenceBadgeText: String? = null,
+    referenceNoticeText: String? = null
 ) {
     val colors = WeatherAlertColors.forKikikuruLevel(level)
 
     val cardModifier = if (onClick != null) {
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(28.dp))
             .clickable(onClick = onClick)
     } else {
         modifier.fillMaxWidth()
@@ -77,7 +80,7 @@ fun KikikuruAlertCard(
 
     Card(
         modifier = cardModifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
             containerColor = colors.cardBg,
             contentColor = colors.cardText
@@ -122,6 +125,34 @@ fun KikikuruAlertCard(
                     lineHeight = 22.sp
                 )
 
+                if (!referenceBadgeText.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = colors.cardText.copy(alpha = 0.12f),
+                        contentColor = colors.cardText
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Info,
+                                contentDescription = null,
+                                tint = colors.cardText,
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = referenceBadgeText,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.cardText
+                            )
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
@@ -131,6 +162,17 @@ fun KikikuruAlertCard(
                     lineHeight = 18.5.sp,
                     color = colors.cardText
                 )
+
+                if (!referenceNoticeText.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = referenceNoticeText,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 16.sp,
+                        color = colors.cardText.copy(alpha = 0.9f)
+                    )
+                }
 
                 // 3. キキクルUI専用アクションボタン（画像準拠のカプセルピルボタン）
                 if (!buttonText.isNullOrBlank()) {
@@ -186,12 +228,23 @@ fun KikikuruAlertCard(
     language: AppLanguage = LocalAppLanguage.current,
     badgeShape: Shape = TwelveSidedScallopShape,
     onButtonClick: (() -> Unit)? = null,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    isTileOnlyNoOfficialWarnings: Boolean = detail.isFromKikikuruTileRisk && detail.activeWarnings.isEmpty(),
+    buttonText: String? = detail.getButtonText(language)
 ) {
     val level = detail.alertLevel
     val title = detail.getTitle(language) + if (!cityName.isNullOrBlank()) " ($cityName)" else ""
     val description = detail.getActionAdvice(language)
-    val buttonText = detail.getButtonText(language)
+    val referenceBadge = if (detail.isFromKikikuruTileRisk) {
+        getKikikuruTileReferenceBadge(language)
+    } else {
+        null
+    }
+    val referenceNotice = if (detail.isFromKikikuruTileRisk && isTileOnlyNoOfficialWarnings) {
+        getKikikuruTileOfficialPriorityNotice(language)
+    } else {
+        null
+    }
 
     KikikuruAlertCard(
         level = level.level,
@@ -201,7 +254,9 @@ fun KikikuruAlertCard(
         badgeShape = badgeShape,
         buttonText = buttonText,
         onButtonClick = onButtonClick,
-        onClick = onClick
+        onClick = onClick,
+        referenceBadgeText = referenceBadge,
+        referenceNoticeText = referenceNotice
     )
 }
 
@@ -231,6 +286,7 @@ fun KikikuruAlertCard(
             AppLanguage.PORTUGUESE -> "Nível de alerta $levelNum $levelTitle"
             AppLanguage.RUSSIAN -> "Уровень угрозы $levelNum $levelTitle"
             AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum $levelTitle"
+            AppLanguage.ITALIAN -> "Livello di allerta $levelNum $levelTitle"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum $levelTitle"
         }
     } else {
@@ -244,6 +300,7 @@ fun KikikuruAlertCard(
             AppLanguage.PORTUGUESE -> "Nível de alerta $levelNum $levelTitle ($cityName)"
             AppLanguage.RUSSIAN -> "Уровень угрозы $levelNum $levelTitle ($cityName)"
             AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum $levelTitle ($cityName)"
+            AppLanguage.ITALIAN -> "Livello di allerta $levelNum $levelTitle ($cityName)"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum $levelTitle（$cityName）"
         }
     }
@@ -258,6 +315,7 @@ fun KikikuruAlertCard(
         AppLanguage.PORTUGUESE -> "Ver mapa de risco Kikikuru"
         AppLanguage.RUSSIAN -> "Карта рисков Kikikuru"
         AppLanguage.VIETNAMESE -> "Xem bản đồ rủi ro Kikikuru"
+        AppLanguage.ITALIAN -> "Apri mappa rischi Kikikuru"
         AppLanguage.JAPANESE -> "キキクルマップを確認"
     }
 
@@ -270,4 +328,32 @@ fun KikikuruAlertCard(
         onButtonClick = onButtonClick,
         onClick = onClick
     )
+}
+
+internal fun getKikikuruTileReferenceBadge(language: AppLanguage): String = when (language) {
+    AppLanguage.JAPANESE -> "キキクル危険度分布（地図色からの参考表示）"
+    AppLanguage.ENGLISH -> "Kikikuru Mesh Risk (Map Reference)"
+    AppLanguage.KOREAN -> "키키쿠루 위험도 분포 (지도 색상 참고 표시)"
+    AppLanguage.SIMPLIFIED_CHINESE -> "危险度分布图（地图色块参考显示）"
+    AppLanguage.TRADITIONAL_CHINESE -> "危險度分佈圖（地圖色塊參考顯示）"
+    AppLanguage.SPANISH -> "Riesgo Kikikuru (Referencia del mapa)"
+    AppLanguage.FRENCH -> "Risque Kikikuru (Référence carte)"
+    AppLanguage.PORTUGUESE -> "Risco Kikikuru (Referência do mapa)"
+    AppLanguage.RUSSIAN -> "Риск Kikikuru (Справка по карте)"
+    AppLanguage.VIETNAMESE -> "Rủi ro Kikikuru (Tham khảo từ bản đồ)"
+    AppLanguage.ITALIAN -> "Rischio Kikikuru (Riferimento mappa)"
+}
+
+internal fun getKikikuruTileOfficialPriorityNotice(language: AppLanguage): String = when (language) {
+    AppLanguage.JAPANESE -> "公式警報の代替ではありません（最新の気象庁・自治体発表を確認）"
+    AppLanguage.ENGLISH -> "Not an official warning — check official JMA/municipal advisories"
+    AppLanguage.KOREAN -> "공식 특보의 대체가 아닙니다 (최신 기상청·지자체 발표 확인)"
+    AppLanguage.SIMPLIFIED_CHINESE -> "非官方预警替代（请确认气象厅及地方政府最新消息）"
+    AppLanguage.TRADITIONAL_CHINESE -> "非官方警報替代（請確認氣象廳及地方政府最新消息）"
+    AppLanguage.SPANISH -> "No sustituye a una alerta oficial — consulte los avisos oficiales de la JMA y locales"
+    AppLanguage.FRENCH -> "Ne remplace pas une alerte officielle — consultez les avis officiels JMA et locaux"
+    AppLanguage.PORTUGUESE -> "Não substitui um alerta oficial — confira os avisos oficiais da JMA e locais"
+    AppLanguage.RUSSIAN -> "Не заменяет официальное предупреждение — сверьтесь со сводками JMA и властей"
+    AppLanguage.VIETNAMESE -> "Không thay thế cảnh báo chính thức — hãy kiểm tra thông báo từ JMA và địa phương"
+    AppLanguage.ITALIAN -> "Non sostituisce un'allerta ufficiale — verifica gli avvisi ufficiali JMA e locali"
 }

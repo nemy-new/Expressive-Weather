@@ -90,6 +90,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -205,6 +206,7 @@ fun ExpressiveFloatingToolbar(
     var searchQuery by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val gearRotation = remember { Animatable(0f) }
 
@@ -249,15 +251,17 @@ fun ExpressiveFloatingToolbar(
     val settingsContainerColor = colorScheme.primary
     val fabContentColor = colorScheme.onPrimary
 
-    // 検索モードに入った時に自動でフォーカス
+    // 検索モードに入った時に自動でフォーカス、解除時はフォーカスとキーボードを確実に閉じる
     LaunchedEffect(activeToolbarMode) {
         if (activeToolbarMode == ToolbarMode.SEARCH) {
             delay(120)
             try {
                 focusRequester.requestFocus()
+                keyboardController?.show()
             } catch (_: Exception) {}
         } else {
             focusManager.clearFocus()
+            keyboardController?.hide()
             searchQuery = ""
             onSearchQueryChange("")
         }
@@ -308,6 +312,11 @@ fun ExpressiveFloatingToolbar(
                             isFrosted = useFrostedBlur,
                             blurRadius = 24.dp,
                             shape = searchPopupShape
+                        )
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {} // 検索候補ポップアップ内の余白タップを消費し、背後スクリムへの透過を防止
                         )
                 ) {
                     if (isSearching) {
@@ -468,11 +477,11 @@ fun ExpressiveFloatingToolbar(
                             shape = mainCapsuleShape
                         )
                         .then(
-                            if (activeToolbarMode == ToolbarMode.SAVED_CITIES) {
+                            if (activeToolbarMode != ToolbarMode.NORMAL) {
                                 Modifier.clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
-                                    onClick = {} // ポップアップ内の余白タップを消費し、背後スクリムへの透過を防止
+                                    onClick = {} // ポップアップ・検索バー内の余白タップを消費し、背後スクリムへの透過を防止
                                 )
                             } else Modifier
                         )
@@ -994,7 +1003,18 @@ fun ExpressiveFloatingToolbar(
                                                 Modifier.m3eBouncyClick {
                                                     setToolbarMode(ToolbarMode.SEARCH)
                                                 }
-                                            } else Modifier
+                                            } else {
+                                                Modifier.clickable(
+                                                    interactionSource = remember { MutableInteractionSource() },
+                                                    indication = null,
+                                                    onClick = {
+                                                        try {
+                                                            focusRequester.requestFocus()
+                                                            keyboardController?.show()
+                                                        } catch (_: Exception) {}
+                                                    }
+                                                )
+                                            }
                                         )
                                 ) {
                                     Box(

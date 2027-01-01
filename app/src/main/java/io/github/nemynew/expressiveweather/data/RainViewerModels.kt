@@ -11,8 +11,12 @@ data class RainViewerResponse(
     val version: String = "2.0",
     val generated: Long = 0L,
     val host: String = "https://tilecache.rainviewer.com",
-    val radar: RadarData = RadarData()
-)
+    val radar: RadarData = RadarData(),
+    val isSyntheticFallback: Boolean = false
+) {
+    val isSyntheticData: Boolean
+        get() = isSyntheticFallback || version.startsWith("JMA-SYNTHETIC")
+}
 
 @Serializable
 data class RadarData(
@@ -29,7 +33,8 @@ data class RadarFrame(
     val tileUrlTemplate: String? = null,
     val sourceName: String = "",
     val resolutionInfo: String = "",
-    val additionalTileUrlTemplates: List<String> = emptyList()
+    val additionalTileUrlTemplates: List<String> = emptyList(),
+    val isSyntheticFallback: Boolean = false
 )
 
 /**
@@ -88,6 +93,7 @@ fun isLocationOrCountryInJapan(country: String?, latitude: Double, longitude: Do
             lower.contains("japão") ||
             lower.contains("япони") ||
             lower.contains("nhật bản") ||
+            lower.contains("giappone") ||
             trimmed.equals("JP", ignoreCase = true) ||
             trimmed.equals("JPN", ignoreCase = true)
         return mentionsJapan && isLocationInJapan(latitude, longitude)
@@ -206,6 +212,15 @@ data class RainViewerColorLevel(
             50 -> "Mưa xối xả"
             else -> "Giông lốc dữ dội"
         }
+        AppLanguage.ITALIAN -> when (dbzValue) {
+            15 -> "Debole / Pioviggine"
+            20 -> "Pioggia debole"
+            25 -> "Pioggia moderata"
+            35 -> "Pioggia forte"
+            45 -> "Pioggia molto forte"
+            50 -> "Acquazzone intenso"
+            else -> "Temporale severo"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -290,6 +305,15 @@ data class RainViewerColorLevel(
             45 -> "Mưa như trút nước (15–30 mm/h)"
             50 -> "Mưa xối xả, nguy cơ ngập đường (30–60 mm/h)"
             else -> "Cường độ cực đại, nguy cơ giông mạnh và mưa đá (60+ mm/h)"
+        }
+        AppLanguage.ITALIAN -> when (dbzValue) {
+            15 -> "Pioggia molto debole o pioviggine (0,1-1 mm/h)"
+            20 -> "Pioggia leggera, consigliato l'ombrello (1-2 mm/h)"
+            25 -> "Pioggia costante, asfalto bagnato (2-5 mm/h)"
+            35 -> "Pioggia forte e continua (5-15 mm/h)"
+            45 -> "Pioggia battente, rovesci intensi (15-30 mm/h)"
+            50 -> "Nubifragio violento, rischio allagamenti urbani (30-60 mm/h)"
+            else -> "Intensità estrema con rischio di forti temporali e grandine (60+ mm/h)"
         }
     }
 }

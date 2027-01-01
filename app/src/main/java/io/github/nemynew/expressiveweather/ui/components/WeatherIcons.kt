@@ -49,7 +49,7 @@ object WeatherIconHelper {
             WeatherCondition.CLOUDY -> colorScheme.onSurfaceVariant
             WeatherCondition.RAIN, WeatherCondition.HEAVY_RAIN -> palette.precipitation.accent
             WeatherCondition.THUNDERSTORM -> palette.pressure.accent
-            WeatherCondition.SNOW -> palette.visibility.accent
+            WeatherCondition.SNOW -> Color.White
             WeatherCondition.FOG -> colorScheme.onSurfaceVariant
         }
     }

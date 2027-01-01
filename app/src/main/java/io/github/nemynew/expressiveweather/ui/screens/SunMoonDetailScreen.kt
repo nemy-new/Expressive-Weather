@@ -50,7 +50,7 @@ import io.github.nemynew.expressiveweather.data.AppLanguage
 import io.github.nemynew.expressiveweather.data.City
 import io.github.nemynew.expressiveweather.data.SunSchedule
 import io.github.nemynew.expressiveweather.data.WeatherData
-import io.github.nemynew.expressiveweather.data.getLocalizedDayLabel
+import io.github.nemynew.expressiveweather.data.getLocalizedWeekdayLabel
 import io.github.nemynew.expressiveweather.theme.GoogleSansFlex
 import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
@@ -97,6 +97,7 @@ fun SunMoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer e pôr do sol"
         AppLanguage.RUSSIAN -> "Восход и закат"
         AppLanguage.VIETNAMESE -> "Bình minh & Hoàng hôn"
+        AppLanguage.ITALIAN -> "Alba e tramonto"
     }
 
     val daylightLabel = when (language) {
@@ -110,6 +111,7 @@ fun SunMoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Luz do dia: ${sunSchedule.daylightHours}"
         AppLanguage.RUSSIAN -> "Световой день: ${sunSchedule.daylightHours}"
         AppLanguage.VIETNAMESE -> "Thời gian ban ngày: ${sunSchedule.daylightHours}"
+        AppLanguage.ITALIAN -> "Ore di luce: ${sunSchedule.daylightHours}"
     }
 
     val sunriseLabel = strings.sunrise
@@ -126,6 +128,7 @@ fun SunMoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer e pôr do sol (7 dias)"
         AppLanguage.RUSSIAN -> "Восход и закат (7 дней)"
         AppLanguage.VIETNAMESE -> "Lịch Mặt trời 7 ngày"
+        AppLanguage.ITALIAN -> "Alba e tramonto (7 giorni)"
     }
 
     DetailScaffold(
@@ -411,7 +414,7 @@ fun SunMoonDetailScreen(
 
                     Spacer(modifier = Modifier.height(14.dp))
 
-                    dailyForecast.take(7).forEach { day ->
+                    dailyForecast.take(7).forEachIndexed { index, day ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -419,14 +422,19 @@ fun SunMoonDetailScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = getLocalizedDayLabel(day.dayLabel, language),
+                                text = getLocalizedWeekdayLabel(
+                                    dayLabel = day.dayLabel,
+                                    language = language,
+                                    dateLabel = day.dateLabel,
+                                    dayOffsetFallback = index
+                                ),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 fontFamily = GoogleSansFlex,
                                 maxLines = 1,
                                 softWrap = false,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                modifier = Modifier.width(84.dp)
+                                modifier = Modifier.width(52.dp)
                             )
 
                             Spacer(modifier = Modifier.weight(1f))

@@ -213,9 +213,14 @@ object WearWeatherSyncPublisher {
                     precipMm = h.precipitationMm.takeIf { it.isFinite() }?.coerceAtLeast(0.0) ?: 0.0
                 )
             },
-            daily = weatherData.dailyForecast.take(5).map { d ->
+            daily = weatherData.dailyForecast.take(5).mapIndexed { idx, d ->
                 WearDailyItem(
-                    dayLabel = d.dayLabel,
+                    dayLabel = getLocalizedWeekdayLabel(
+                        dayLabel = d.dayLabel,
+                        language = language,
+                        dateLabel = d.dateLabel,
+                        dayOffsetFallback = idx
+                    ),
                     dateLabel = d.dateLabel,
                     condition = WearConditionCode.fromName(d.condition.name),
                     minTempC = d.minTempC,
@@ -225,9 +230,20 @@ object WearWeatherSyncPublisher {
             },
             alertHeadline = alertHeadline,
             alertLevel = alertLevel,
-            sourceLabel = weatherData.dataSourceName.takeIf { it.isNotBlank() } ?: "Expressive Weather",
+            sourceLabel = normalizeSourceLabel(weatherData.dataSourceName),
             isFromPhone = true,
-            syncedAtMillis = System.currentTimeMillis()
+            syncedAtMillis = System.currentTimeMillis(),
+            isEstimatedPrecipFallback = nowcast?.isEstimatedFallback == true
         )
+    }
+
+    internal fun normalizeSourceLabel(raw: String): String {
+        val stripped = raw
+            .replace(
+                Regex("^\\s*(?:気象データ提供元|データ提供元|提供元|データ元|出典|Source)\\s*[:：]\\s*", RegexOption.IGNORE_CASE),
+                ""
+            )
+            .trim()
+        return stripped.ifBlank { "Expressive Weather" }
     }
 }

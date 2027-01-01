@@ -147,4 +147,43 @@ class MaterialYouHarmonizerTest {
             }
         }
     }
+
+    @Test
+    fun weeklyMinTemperatureText_maintainsWcagAAContrastAcrossAllModesAndThemes() {
+        val lightFrostedSurface = Color(0xFFCFD8E3)
+        val darkFrostedSurface = Color(0xFF2B3442)
+        val schemes = listOf(
+            SkyOceanLightColorScheme to false,
+            SkyOceanDarkColorScheme to true,
+            EmeraldForestLightColorScheme to false,
+            EmeraldForestDarkColorScheme to true,
+            SunsetAmberLightColorScheme to false,
+            SunsetAmberDarkColorScheme to true,
+            LavenderTwilightLightColorScheme to false,
+            LavenderTwilightDarkColorScheme to true,
+            SakuraBlossomLightColorScheme to false,
+            SakuraBlossomDarkColorScheme to true
+        )
+
+        for ((scheme, isDark) in schemes) {
+            val surface = if (isDark) darkFrostedSurface else lightFrostedSurface
+            for (mode in AccentColorMode.entries) {
+                val palette = MaterialYouHarmonizer.buildPalette(scheme, isDark = isDark, mode = mode)
+                val baseBlue = if (isDark) palette.weeklyMinGradient[0] else palette.weeklyMinGradient[1]
+                val readableMin = MaterialYouHarmonizer.ensureReadableTextColor(
+                    color = baseBlue,
+                    background = surface,
+                    isDark = isDark,
+                    minContrast = if (isDark) 4.8 else 3.8,
+                    chromaBoost = if (isDark) 1.15f else 1.35f
+                )
+                val contrast = MaterialYouHarmonizer.contrastRatio(readableMin, surface)
+                val minExpected = if (isDark) 4.5 else 3.7
+                assertTrue(
+                    "Low min-temp contrast ($contrast) for mode=$mode, isDark=$isDark",
+                    contrast >= minExpected
+                )
+            }
+        }
+    }
 }

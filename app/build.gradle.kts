@@ -29,29 +29,20 @@ val appVersionCode: Int = (project.findProperty("VERSION_CODE")?.toString()
     ?: System.getenv("VERSION_CODE"))
     ?.toIntOrNull()
     ?.coerceAtLeast(1)
-    ?: 6
+    ?: 7
 
 val appVersionName: String = (project.findProperty("VERSION_NAME")?.toString()
     ?: System.getenv("VERSION_NAME"))
     ?.takeIf { it.isNotBlank() }
-    ?: "0.2.0"
+    ?: "0.3.0"
 
 val explicitBugReportFlag: String? = project.findProperty("ENABLE_BUG_REPORT")?.toString()
     ?: System.getenv("ENABLE_BUG_REPORT")
 
-fun isPreReleaseVersionName(versionName: String): Boolean {
-    val normalized = versionName.trim().removePrefix("v").removePrefix("V")
-    val major = normalized.substringBefore('.').substringBefore('-').toIntOrNull()
-    if (major != null && major < 1) return true
-    return normalized.contains("-alpha", ignoreCase = true) ||
-        normalized.contains("-beta", ignoreCase = true) ||
-        normalized.contains("-rc", ignoreCase = true)
-}
-
 val enablePreReleaseBugReport: Boolean = when {
     explicitBugReportFlag.equals("true", ignoreCase = true) -> true
     explicitBugReportFlag.equals("false", ignoreCase = true) -> false
-    else -> isPreReleaseVersionName(appVersionName)
+    else -> true
 }
 
 val requireReleaseConfig: Boolean = (project.findProperty("REQUIRE_RELEASE_CONFIG")?.toString()

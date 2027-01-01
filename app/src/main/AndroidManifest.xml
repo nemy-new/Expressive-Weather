@@ -17,11 +17,15 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- Xiaomi HyperOS SubScreen / Security Center visibility on Android 11+ -->
+    <!-- Xiaomi HyperOS SubScreen / Security Center, Android AICore & Clock app visibility on Android 11+ -->
     <queries>
+        <package android:name="com.google.android.aicore" />
         <package android:name="com.xiaomi.subscreencenter" />
         <package android:name="com.miui.securitycenter" />
         <package android:name="com.miui.powerkeeper" />
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
+        </intent>
     </queries>
 
     <application
@@ -61,6 +65,7 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:resizeableActivity="true"
+            android:configChanges="locale|layoutDirection"
             android:label="@string/app_name"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -81,7 +86,7 @@
             android:supportsPictureInPicture="false"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|uiMode|locale|layoutDirection"
             android:label="@string/app_name">
             <meta-data
                 android:name="miui.rear.policy"
@@ -93,62 +98,76 @@
 
         <activity
             android:name=".ui.rear.RearDisplaySettingsActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <!-- Android DayDream（スクリーンセーバー）設定 Activity（OS 設定の歯車ボタンからも起動可能） -->
         <activity
             android:name=".ui.dream.DreamSettingsActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="true"
             android:label="@string/dream_name" />
 
         <activity
             android:name=".ui.screens.WindDetailActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
 
         <activity
             android:name=".ui.screens.TodayDetailActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.HourlyDetailActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.SettingsActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.LanguageSelectionActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.AppInfoActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.ExperimentalFeaturesActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.RadarDetailActivity"
             android:launchMode="singleTop"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.BentoDetailActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.AlertDetailActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.screens.SetupActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="false" />
 
         <activity
             android:name=".ui.widget.WidgetConfigActivity"
+            android:configChanges="locale|layoutDirection"
             android:exported="true"
             android:label="@string/widget_config_title">
             <intent-filter>
@@ -312,6 +331,26 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info_radar" />
+            <meta-data
+                android:name="com.samsung.android.appwidget.provider"
+                android:resource="@xml/widget_info_samsung_cover" />
+        </receiver>
+
+        <!-- ホーム画面ウィジェット（時計 & 天気 4x2） -->
+        <receiver
+            android:name=".ui.widget.WeatherWidgetClockProvider"
+            android:exported="true"
+            android:label="@string/widget_name_clock">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_clock" />
             <meta-data
                 android:name="com.samsung.android.appwidget.provider"
                 android:resource="@xml/widget_info_samsung_cover" />

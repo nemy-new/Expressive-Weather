@@ -14,7 +14,7 @@ data class WearMoonInfo(
 )
 
 /**
- * スマホ版 MoonPhaseCalculator と整合する天文月相計算（全 10 言語・スタンドアロン対応）。
+ * スマホ版 MoonPhaseCalculator と整合する天文月相計算（全 11 言語・スタンドアロン対応）。
  */
 object WearMoonPhaseCalculator {
     private const val SYNODIC_MONTH = 29.53058867
@@ -49,6 +49,7 @@ object WearMoonPhaseCalculator {
             "pt" -> "Idade ${v}d"
             "ru" -> "Возр. ${v}д"
             "vi" -> "${v} ngày"
+            "it" -> "Età ${v}g"
             else -> "Age ${v}d"
         }
     }
@@ -74,6 +75,7 @@ object WearMoonPhaseCalculator {
             "pt" -> listOf("L. nova", "Crescente", "Q. cresc.", "Gibosa", "L. cheia", "Minguante", "Q. ming.", "Balsâm.")[stage]
             "ru" -> listOf("Новолун.", "Растущая", "1-я четв.", "Прибыв.", "Полнолун.", "Убывающ.", "Посл. ч.", "Старая")[stage]
             "vi" -> listOf("Trăng mới", "Lưỡi liềm", "Bán ng.1", "Trăng non", "Trăng tròn", "Trăng khuyết", "Bán ng.2", "Cuối tháng")[stage]
+            "it" -> listOf("L. nuova", "Crescente", "1° quarto", "Gibbosa", "L. piena", "Calante", "Ultimo q.", "Calante")[stage]
             else -> listOf("New Moon", "Waxing", "First Qtr", "Gibbous", "Full Moon", "Waning", "Last Qtr", "Crescent")[stage]
         }
     }

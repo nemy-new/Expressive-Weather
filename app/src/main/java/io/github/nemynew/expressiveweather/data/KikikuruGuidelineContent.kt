@@ -4,7 +4,7 @@ package io.github.nemynew.expressiveweather.data
  * 気象庁・内閣府ガイドライン「キキクルの色に応じた住民等の行動の例」公式データ定義
  *
  * 大雨キキクル、土砂キキクル、浸水キキクル、洪水キキクルそれぞれの
- * 危険度・警戒レベルに応じた想定周囲状況、住民行動例、避難情報を4言語で完全提供。
+ * 危険度・警戒レベルに応じた想定周囲状況、住民行動例、避難情報を11言語で完全提供。
  */
 object KikikuruGuidelineContent {
 
@@ -14,39 +14,42 @@ object KikikuruGuidelineContent {
     fun getEvacuationInfo(level: AlertLevel, language: AppLanguage): String? {
         return when (level) {
             AlertLevel.LEVEL_5 -> when (language) {
-                AppLanguage.ENGLISH -> "Emergency Safety Assurance"
+                AppLanguage.ENGLISH -> "Emergency Safety Assurance (Equivalent)"
                 AppLanguage.KOREAN -> "긴급 안전 확보 상당"
                 AppLanguage.SIMPLIFIED_CHINESE -> "紧急安全确保 相当"
                 AppLanguage.TRADITIONAL_CHINESE -> "緊急安全確保 相當"
-                AppLanguage.SPANISH -> "Aseguramiento de seguridad de emergencia"
-                AppLanguage.FRENCH -> "Mise en sécurité d'urgence"
-                AppLanguage.PORTUGUESE -> "Segurança de emergência imediata"
-                AppLanguage.RUSSIAN -> "Немедленное обеспечение безопасности"
-                AppLanguage.VIETNAMESE -> "Đảm bảo an toàn khẩn cấp"
+                AppLanguage.SPANISH -> "Aseguramiento de seguridad de emergencia (Equivalente)"
+                AppLanguage.FRENCH -> "Mise en sécurité d'urgence (Équivalent)"
+                AppLanguage.PORTUGUESE -> "Segurança de emergência imediata (Equivalente)"
+                AppLanguage.RUSSIAN -> "Немедленное обеспечение безопасности (эквивалент)"
+                AppLanguage.VIETNAMESE -> "Đảm bảo an toàn khẩn cấp (Tương đương)"
+                AppLanguage.ITALIAN -> "Messa in sicurezza d'emergenza (Equivalente)"
                 AppLanguage.JAPANESE -> "緊急安全確保 相当"
             }
             AlertLevel.LEVEL_4 -> when (language) {
-                AppLanguage.ENGLISH -> "Evacuation Order"
+                AppLanguage.ENGLISH -> "Evacuation Order (Equivalent)"
                 AppLanguage.KOREAN -> "대피 지시 상당"
                 AppLanguage.SIMPLIFIED_CHINESE -> "避难指示 相当"
                 AppLanguage.TRADITIONAL_CHINESE -> "避難指示 相當"
-                AppLanguage.SPANISH -> "Orden de evacuación"
-                AppLanguage.FRENCH -> "Ordre d'évacuation"
-                AppLanguage.PORTUGUESE -> "Ordem de evacuação"
-                AppLanguage.RUSSIAN -> "Приказ об эвакуации"
-                AppLanguage.VIETNAMESE -> "Lệnh sơ tán"
+                AppLanguage.SPANISH -> "Orden de evacuación (Equivalente)"
+                AppLanguage.FRENCH -> "Ordre d'évacuation (Équivalent)"
+                AppLanguage.PORTUGUESE -> "Ordem de evacuação (Equivalente)"
+                AppLanguage.RUSSIAN -> "Приказ об эвакуации (эквивалент)"
+                AppLanguage.VIETNAMESE -> "Lệnh sơ tán (Tương đương)"
+                AppLanguage.ITALIAN -> "Ordine di evacuazione (Equivalente)"
                 AppLanguage.JAPANESE -> "避難指示 相当"
             }
             AlertLevel.LEVEL_3 -> when (language) {
-                AppLanguage.ENGLISH -> "Evacuate Elderly, etc."
+                AppLanguage.ENGLISH -> "Evacuate Elderly, etc. (Equivalent)"
                 AppLanguage.KOREAN -> "고령자 등 대피 상당"
                 AppLanguage.SIMPLIFIED_CHINESE -> "老年人等避难 相当"
                 AppLanguage.TRADITIONAL_CHINESE -> "老年人等避難 相當"
-                AppLanguage.SPANISH -> "Evacuación de personas mayores y vulnerables"
-                AppLanguage.FRENCH -> "Évacuation des personnes âgées et vulnérables"
-                AppLanguage.PORTUGUESE -> "Evacuação de idosos e vulneráveis"
-                AppLanguage.RUSSIAN -> "Эвакуация пожилых и уязвимых лиц"
-                AppLanguage.VIETNAMESE -> "Sơ tán người cao tuổi và nhóm dễ tổn thương"
+                AppLanguage.SPANISH -> "Evacuación de personas mayores y vulnerables (Equivalente)"
+                AppLanguage.FRENCH -> "Évacuation des personnes âgées et vulnérables (Équivalent)"
+                AppLanguage.PORTUGUESE -> "Evacuação de idosos e vulneráveis (Equivalente)"
+                AppLanguage.RUSSIAN -> "Эвакуация пожилых и уязвимых лиц (эквивалент)"
+                AppLanguage.VIETNAMESE -> "Sơ tán người cao tuổi và nhóm dễ tổn thương (Tương đương)"
+                AppLanguage.ITALIAN -> "Evacuazione anziani e persone vulnerabili (Equivalente)"
                 AppLanguage.JAPANESE -> "高齢者等避難 相当"
             }
             else -> null
@@ -72,6 +75,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "(Se evacuar ao ar livre for muito perigoso) Risco de vida! Garanta sua segurança imediatamente em local abrigado."
                     AppLanguage.RUSSIAN -> "(Если выход на улицу слишком опасен) Угроза жизни! Немедленно обеспечьте безопасность в укрытии."
                     AppLanguage.VIETNAMESE -> "(Nếu sơ tán ra ngoài quá nguy hiểm) Nguy hiểm đến tính mạng! Hãy lập tức đảm bảo an toàn ngay trong nhà kiên cố."
+                    AppLanguage.ITALIAN -> "(Se l'evacuazione all'esterno è troppo pericolosa) Pericolo di vita! Mettiti immediatamente al sicuro all'interno."
                     AppLanguage.JAPANESE -> "(立退き避難がかえって危険な場合) 命の危険が迫っています。直ちに身の安全を確保して下さい。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -84,6 +88,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Verifique o entorno e desloque-se para um andar superior seguro contra alagamentos, conforme sua avaliação."
                     AppLanguage.RUSSIAN -> "Оцените обстановку и поднимитесь на верхний этаж, защищённый от затопления."
                     AppLanguage.VIETNAMESE -> "Kiểm tra tình hình xung quanh và chủ động di chuyển lên tầng cao an toàn, tránh ngập nước."
+                    AppLanguage.ITALIAN -> "Controlla l'ambiente circostante e spostati ai piani superiori al riparo dall'acqua."
                     AppLanguage.JAPANESE -> "周囲の状況を確認し、各自の判断で、屋内の浸水が及ばない階に移動して下さい。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -96,6 +101,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Tome medidas de segurança assim que estiver preparado. Idosos e pessoas vulneráveis devem agir imediatamente."
                     AppLanguage.RUSSIAN -> "Примите меры безопасности по мере готовности. Пожилым и уязвимым людям следует действовать немедленно."
                     AppLanguage.VIETNAMESE -> "Hãy hành động đảm bảo an toàn ngay khi sẵn sàng. Người cao tuổi và nhóm dễ tổn thương cần sơ tán kịp thời."
+                    AppLanguage.ITALIAN -> "Agisci per metterti al sicuro non appena sei pronto. Anziani e persone vulnerabili devono mettersi al riparo tempestivamente."
                     AppLanguage.JAPANESE -> "安全確保行動をとる準備が整い次第、早めの行動をとって下さい。高齢者等は速やかに安全確保行動をとって下さい。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -108,6 +114,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Acompanhe atentamente os boletins e a chuva. Saia de porões e mantenha-se longe de passagens subterrâneas."
                     AppLanguage.RUSSIAN -> "Внимательно следите за сводками и дождём. Покиньте подвалы и избегайте подземных переходов."
                     AppLanguage.VIETNAMESE -> "Theo dõi sát bản tin thời tiết và lượng mưa. Rời khỏi tầng hầm và tránh xa các hầm chui đường bộ."
+                    AppLanguage.ITALIAN -> "Segui attentamente gli aggiornamenti meteo e le piogge. Esci dai seminterrati ed evita i sottopassi stradali."
                     AppLanguage.JAPANESE -> "今後の情報や周囲の状況、雨の降り方に注意して下さい。各自の判断で、住宅の地下室からは地上に移動し、道路のアンダーパスには近づかないようにして下さい。"
                 }
                 else -> when (language) {
@@ -120,6 +127,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Fique atento às próximas previsões do tempo e às condições de chuva locais."
                     AppLanguage.RUSSIAN -> "Следите за прогнозом погоды и обстановкой с осадками в вашем районе."
                     AppLanguage.VIETNAMESE -> "Chú ý theo dõi dự báo thời tiết sắp tới và diễn biến mưa tại địa phương."
+                    AppLanguage.ITALIAN -> "Resta aggiornato sulle prossime previsioni meteo e sull'evoluzione delle piogge locali."
                     AppLanguage.JAPANESE -> "今後の情報や周囲の状況、雨の降り方に留意して下さい。"
                 }
             }
@@ -138,6 +146,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Deslizamento com risco de vida iminente ou provavelmente já em curso. Garanta sua segurança imediatamente!"
                     AppLanguage.RUSSIAN -> "Опасный для жизни оползень неизбежен или уже происходит. Немедленно позаботьтесь о безопасности!"
                     AppLanguage.VIETNAMESE -> "Sạt lở đất đe dọa tính mạng sắp xảy ra hoặc rất có thể đã xảy ra. Hãy lập tức đảm bảo an toàn!"
+                    AppLanguage.ITALIAN -> "Frana mortale imminente o molto probabilmente già in corso. Mettiti immediatamente al sicuro!"
                     AppLanguage.JAPANESE -> "命に危険が及ぶ土砂災害が切迫しています。土砂災害がすでに発生している可能性が高い状況です。直ちに身の安全を確保して下さい。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -150,6 +159,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Um deslizamento com risco de vida pode ocorrer a qualquer momento. Evacue imediatamente para fora das áreas de risco."
                     AppLanguage.RUSSIAN -> "Опасный оползень может произойти в любой момент. Немедленно эвакуируйтесь из опасной зоны."
                     AppLanguage.VIETNAMESE -> "Sạt lở đất nguy hiểm có thể xảy ra bất cứ lúc nào. Hãy lập tức sơ tán khỏi khu vực có nguy cơ sạt lở."
+                    AppLanguage.ITALIAN -> "Una frana pericolosa per la vita potrebbe verificarsi in qualsiasi momento. Evacua subito fuori dalle zone a rischio."
                     AppLanguage.JAPANESE -> "命に危険が及ぶ土砂災害がいつ発生してもおかしくない状況です。土砂災害警戒区域等の外へ避難して下さい。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -162,6 +172,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Atenção redobrada para deslizamentos. Idosos devem evacuar as áreas de risco; demais moradores devem suspender atividades rotineiras e preparar a evacuação."
                     AppLanguage.RUSSIAN -> "Повышенная опасность оползней. Пожилым следует покинуть опасную зону; остальным — подготовиться к эвакуации."
                     AppLanguage.VIETNAMESE -> "Cần cảnh giác cao độ với sạt lở đất. Người cao tuổi nên sơ tán khỏi vùng nguy hiểm; người khác cần tạm dừng hoạt động thường ngày và sẵn sàng sơ tán."
+                    AppLanguage.ITALIAN -> "Massima vigilanza per frane. Gli anziani devono evacuare le zone a rischio; gli altri sospendano le attività abituali e si preparino a evacuare."
                     AppLanguage.JAPANESE -> "土砂災害への警戒が必要な状況です。高齢者等は土砂災害警戒区域等の外へ避難して下さい。高齢者等以外の方も、普段の行動を見合わせ始めたり、避難の準備をしたり、自ら避難の判断をして下さい。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -174,6 +185,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Recomenda-se cautela com deslizamentos. Consulte os mapas de risco e rotas de evacuação e acompanhe de perto a chuva."
                     AppLanguage.RUSSIAN -> "Осторожность в связи с риском оползней. Проверьте карты опасностей, маршруты эвакуации и следите за дождём."
                     AppLanguage.VIETNAMESE -> "Cần thận trọng với nguy cơ sạt lở đất. Kiểm tra bản đồ vùng nguy hiểm, lộ trình sơ tán và theo dõi sát diễn biến mưa."
+                    AppLanguage.ITALIAN -> "Prudenza per rischio frane. Consulta le mappe di rischio e i percorsi di evacuazione, e monitora da vicino le piogge."
                     AppLanguage.JAPANESE -> "土砂災害への注意が必要な状況です。ハザードマップ等により土砂災害警戒区域等や避難先、避難経路を確認して下さい。今後の情報や周囲の状況、雨の降り方に留意して下さい。"
                 }
                 else -> when (language) {
@@ -186,6 +198,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Fique atento às previsões do tempo e às chuvas em encostas íngremes."
                     AppLanguage.RUSSIAN -> "Следите за прогнозом погоды и осадками вблизи крутых склонов."
                     AppLanguage.VIETNAMESE -> "Chú ý theo dõi dự báo thời tiết sắp tới và lượng mưa tại các sườn dốc."
+                    AppLanguage.ITALIAN -> "Resta attento alle previsioni meteo e alle piogge sui pendii ripidi."
                     AppLanguage.JAPANESE -> "今後の情報や周囲の状況、雨の降り方に留意して下さい。"
                 }
             }
@@ -204,6 +217,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "(Se evacuar ao ar livre for muito perigoso) Risco de vida! Garanta sua segurança imediatamente em local abrigado."
                     AppLanguage.RUSSIAN -> "(Если выход на улицу слишком опасен) Угроза жизни! Немедленно обеспечьте безопасность в укрытии."
                     AppLanguage.VIETNAMESE -> "(Nếu sơ tán ra ngoài quá nguy hiểm) Nguy hiểm đến tính mạng! Hãy lập tức đảm bảo an toàn ngay trong nhà kiên cố."
+                    AppLanguage.ITALIAN -> "(Se l'evacuazione all'esterno è troppo pericolosa) Pericolo di vita! Mettiti immediatamente al sicuro all'interno."
                     AppLanguage.JAPANESE -> "(立退き避難がかえって危険な場合) 命の危険が迫っています。直ちに身の安全を確保して下さい。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -216,6 +230,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Verifique o entorno e desloque-se para um andar superior seguro contra alagamentos, conforme sua avaliação."
                     AppLanguage.RUSSIAN -> "Оцените обстановку и поднимитесь на верхний этаж, защищённый от затопления."
                     AppLanguage.VIETNAMESE -> "Kiểm tra tình hình xung quanh và chủ động di chuyển lên tầng cao không bị ngập."
+                    AppLanguage.ITALIAN -> "Controlla l'ambiente circostante e spostati ai piani superiori al riparo dall'acqua."
                     AppLanguage.JAPANESE -> "周囲の状況を確認し、各自の判断で、屋内の浸水が及ばない階に移動して下さい。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -228,6 +243,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Tome medidas de segurança assim que estiver preparado. Os idosos devem agir rapidamente."
                     AppLanguage.RUSSIAN -> "Примите меры безопасности по мере готовности. Пожилым людям следует действовать оперативно."
                     AppLanguage.VIETNAMESE -> "Hãy hành động đảm bảo an toàn ngay khi đã chuẩn bị xong. Người cao tuổi cần di chuyển đến nơi an toàn kịp thời."
+                    AppLanguage.ITALIAN -> "Agisci per metterti al sicuro non appena sei pronto. Gli anziani devono mettersi al riparo tempestivamente."
                     AppLanguage.JAPANESE -> "安全確保行動をとる準備が整い次第、早めの行動をとって下さい。高齢者等は速やかに安全確保行動をとって下さい。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -240,6 +256,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Acompanhe atentamente os boletins e a chuva. Saia de porões e evite passagens subterrâneas."
                     AppLanguage.RUSSIAN -> "Внимательно следите за сводками и дождём. Покиньте подвалы и избегайте подземных переходов."
                     AppLanguage.VIETNAMESE -> "Theo dõi sát bản tin thời tiết và lượng mưa. Rời khỏi tầng hầm và tránh đi qua hầm chui đường bộ."
+                    AppLanguage.ITALIAN -> "Segui attentamente gli aggiornamenti meteo e le piogge. Esci dai seminterrati ed evita i sottopassi stradali."
                     AppLanguage.JAPANESE -> "今後の情報や周囲の状況、雨の降り方に注意して下さい。各自の判断で、住宅の地下室からは地上に移動し、道路のアンダーパスには近づかないようにして下さい。"
                 }
                 else -> when (language) {
@@ -252,6 +269,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Fique atento às próximas chuvas e à drenagem em áreas baixas."
                     AppLanguage.RUSSIAN -> "Следите за предстоящими дождями и состоянием дренажа в низинах."
                     AppLanguage.VIETNAMESE -> "Chú ý theo dõi mưa sắp tới và tình trạng thoát nước ở khu vực trũng thấp."
+                    AppLanguage.ITALIAN -> "Resta attento alle prossime piogge e al drenaggio nelle zone depresse."
                     AppLanguage.JAPANESE -> "今後の情報や周囲の状況、雨の降り方に留意して下さい。"
                 }
             }
@@ -270,6 +288,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Risco de vida! Abrigue-se imediatamente em um prédio resistente ou em terreno elevado longe das águas."
                     AppLanguage.RUSSIAN -> "Угроза жизни! Немедленно укройтесь в прочном здании или на возвышенности вдали от воды."
                     AppLanguage.VIETNAMESE -> "Nguy hiểm đến tính mạng! Hãy lập tức trú ẩn tại tòa nhà kiên cố hoặc vùng đất cao tránh xa nước lũ!"
+                    AppLanguage.ITALIAN -> "Pericolo di vita! Mettiti subito al riparo in un edificio solido o in un'area elevata lontano dalle acque!"
                     AppLanguage.JAPANESE -> "命の危険が迫っています。直ちに身の安全を確保して下さい。浸水が及ばない安全な場所や堅牢な建物の上階へ緊急避難して下さい。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -282,6 +301,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Perigo de transbordamento grave de rio (acima do período de retorno de 50 anos). Evacue imediatamente as áreas de risco para abrigos seguros ou locais elevados."
                     AppLanguage.RUSSIAN -> "Опасность сильного разлива реки (выше 50-летнего уровня). Немедленно эвакуируйтесь в безопасные укрытия или на возвышенность."
                     AppLanguage.VIETNAMESE -> "Nguy cơ lũ sông tràn bờ nghiêm trọng (vượt ngưỡng chu kỳ 50 năm). Hãy lập tức sơ tán khỏi vùng ngập lũ đến nơi trú ẩn an toàn hoặc khu vực cao ráo."
+                    AppLanguage.ITALIAN -> "Pericolo di grave esondazione fluviale (oltre la soglia cinquantennale). Evacua subito le zone alluvionali verso rifugi sicuri o terreni elevati."
                     AppLanguage.JAPANESE -> "河川氾濫の危険が極めて高まっています（50年確率値基準超過）。氾濫危険区域から直ちに安全な避難所や高台へ全員避難して下さい。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -294,6 +314,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Risco sério de enchente (atinge o período de retorno de 30 anos). Idosos devem evacuar rapidamente áreas ribeirinhas perigosas; os demais devem preparar a evacuação."
                     AppLanguage.RUSSIAN -> "Серьёзный риск наводнения (30-летний уровень). Пожилым следует срочно покинуть прибрежные зоны; остальным — готовиться к эвакуации."
                     AppLanguage.VIETNAMESE -> "Nguy cơ lũ lụt nghiêm trọng (đạt ngưỡng chu kỳ 30 năm). Người cao tuổi cần sơ tán sớm khỏi khu vực ven sông nguy hiểm; người dân khác chuẩn bị sơ tán."
+                    AppLanguage.ITALIAN -> "Serio rischio di alluvione (soglia trentennale raggiunta). Gli anziani devono evacuare subito le aree fluviali a rischio; gli altri si preparino a evacuare."
                     AppLanguage.JAPANESE -> "河川の水位が上昇し氾濫のおそれがあります（30年確率値基準到達）。高齢者等は危険な場所から速やかに避難して下さい。一般住民も避難準備を整えて下さい。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -306,6 +327,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Limite de aviso fluvial atingido. Monitore de perto o nível da água e a chuva. Nunca se aproxime de rios cheios ou canais de drenagem."
                     AppLanguage.RUSSIAN -> "Достигнут порог паводкового оповещения. Следите за уровнем воды и дождём. Не приближайтесь к полноводным рекам и каналам."
                     AppLanguage.VIETNAMESE -> "Đã chạm ngưỡng lưu ý mực nước sông. Theo dõi sát mực nước và lượng mưa; tuyệt đối không lại gần sông hoặc kênh mương đang dâng cao."
+                    AppLanguage.ITALIAN -> "Soglia di avviso fluviale raggiunta. Monitora attentamente livelli idrici e pioggia; non avvicinarti mai a fiumi in piena o canali."
                     AppLanguage.JAPANESE -> "河川の水位や今後の雨の降り方に注意して下さい。増水した河川や用水路には絶対に近づかないようにして下さい。"
                 }
                 else -> when (language) {
@@ -318,6 +340,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Níveis fluviais normais. Fique atento a elevações repentinas causadas por chuvas a montante."
                     AppLanguage.RUSSIAN -> "Уровень рек в норме. Следите за возможным резким подъёмом воды из-за дождей выше по течению."
                     AppLanguage.VIETNAMESE -> "Mực nước sông ở mức bình thường. Chú ý theo dõi biến động mực nước bất ngờ do mưa ở thượng nguồn."
+                    AppLanguage.ITALIAN -> "Livelli fluviali normali. Resta attento a possibili piene improvvise dovute alle piogge a monte."
                     AppLanguage.JAPANESE -> "最新の河川水位情報や気象情報に留意して下さい。"
                 }
             }
@@ -334,6 +357,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Ventos violentos de tempestade previstos. Permaneça em local fechado, longe de janelas, e atento a objetos arremessados."
                     AppLanguage.RUSSIAN -> "Ожидается штормовой ветер. Оставайтесь в помещении подальше от окон и остерегайтесь летящих предметов."
                     AppLanguage.VIETNAMESE -> "Dự báo có gió bão dữ dội. Hãy ở trong nhà kiên cố, tránh xa cửa sổ và đề phòng vật thể bay."
+                    AppLanguage.ITALIAN -> "Previsti venti di tempesta violenti. Rimani al chiuso lontano dalle finestre e fai attenzione a oggetti scagliati dal vento."
                     AppLanguage.JAPANESE -> "猛烈な暴風が予想されます。頑丈な屋内にとどまり、窓から離れて身の安全を確保して下さい。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -346,6 +370,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Alerta de vendaval em vigor. Evite saídas desnecessárias e prenda objetos soltos em áreas externas."
                     AppLanguage.RUSSIAN -> "Действует штормовое предупреждение. Избегайте лишних выходов и закрепите незакреплённые предметы на улице."
                     AppLanguage.VIETNAMESE -> "Đang có cảnh báo gió mạnh. Hạn chế ra ngoài khi không cần thiết và chằng buộc chắc chắn đồ đạc ngoài trời."
+                    AppLanguage.ITALIAN -> "Allerta burrasca in vigore. Evita spostamenti non essenziali e fissa gli oggetti all'aperto."
                     AppLanguage.JAPANESE -> "強風・暴風に警戒が必要です。不要不急の外出を控え、飛びやすい屋外の物品を固定して下さい。"
                 }
                 else -> when (language) {
@@ -358,6 +383,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Atenção aos ventos fortes. Fique atento a rajadas repentinas e objetos que possam cair."
                     AppLanguage.RUSSIAN -> "Ожидается сильный ветер. Остерегайтесь внезапных порывов и падающих предметов."
                     AppLanguage.VIETNAMESE -> "Lưu ý có gió mạnh. Đề phòng gió giật đột ngột và vật rơi từ trên cao."
+                    AppLanguage.ITALIAN -> "Attenzione ai venti forti. Fai attenzione a raffiche improvvise e oggetti che potrebbero cadere."
                     AppLanguage.JAPANESE -> "強風に注意し、突風や飛来物に留意して下さい。"
                 }
             }
@@ -383,6 +409,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Desastre grave por alagamento ou enchente iminente, ou com altíssima probabilidade de já estar ocorrendo."
                     AppLanguage.RUSSIAN -> "Крупное подтопление или наводнение неизбежно либо с высокой вероятностью уже происходит."
                     AppLanguage.VIETNAMESE -> "Ngập úng hoặc lũ lụt nghiêm trọng sắp xảy ra, hoặc rất có khả năng đã xảy ra."
+                    AppLanguage.ITALIAN -> "Grave allagamento o alluvione imminente, o molto probabilmente già in corso."
                     AppLanguage.JAPANESE -> "重大な浸水害又は洪水害が切迫。又は、すでに発生している可能性が極めて高い状況。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -395,6 +422,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Um desastre grave pode ocorrer a qualquer momento por enxurradas ou cheia de rios. Casas em áreas baixas correm risco de invasão pela água."
                     AppLanguage.RUSSIAN -> "В любой момент возможно крупное наводнение из-за ливней или разлива рек. Домам в низинах грозит затопление."
                     AppLanguage.VIETNAMESE -> "Thiên tai nghiêm trọng có thể xảy ra bất cứ lúc nào do ngập úng nhanh hoặc nước sông dâng cao. Nhà ở vùng trũng có nguy cơ bị nước tràn vào nhà."
+                    AppLanguage.ITALIAN -> "Un grave disastro potrebbe verificarsi in ogni momento per allagamenti improvvisi o piene. Le case nelle zone basse rischiano allagamenti interni."
                     AppLanguage.JAPANESE -> "短時間強雨での浸水または河川増水により重大な災害がいつ発生してもおかしくない。周囲より低い場所にある多くの家屋が、床上まで水に浸かるおそれがある。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -407,6 +435,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Bueiros, galerias ou rios podem transbordar devido a chuvas fortes e rápidas, podendo causar desastres graves."
                     AppLanguage.RUSSIAN -> "Ливнёвки, каналы или реки могут выйти из берегов из-за сильных дождей, вызвав серьёзные последствия."
                     AppLanguage.VIETNAMESE -> "Rãnh thoát nước, cống hoặc sông có thể tràn bờ do mưa lớn ngắn hạn, tiềm ẩn nguy cơ thiên tai nghiêm trọng."
+                    AppLanguage.ITALIAN -> "Tombini, fogne o fiumi possono straripare per forti piogge brevi, con rischio di gravi danni."
                     AppLanguage.JAPANESE -> "短時間強雨により、側溝や下水、または河川があふれ、重大な災害が発生するおそれがある。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -419,6 +448,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Bueiros, galerias ou rios podem transbordar com chuvas fortes e rápidas, causando alagamentos pontuais nas vias."
                     AppLanguage.RUSSIAN -> "Ливнёвки или реки могут переполниться при сильных дождях, вызывая локальные подтопления дорог."
                     AppLanguage.VIETNAMESE -> "Rãnh thoát nước, cống hoặc sông có thể tràn do mưa lớn ngắn hạn, gây ngập cục bộ trên đường."
+                    AppLanguage.ITALIAN -> "Tombini, fogne o fiumi possono straripare per forti piogge brevi, causando allagamenti stradali locali."
                     AppLanguage.JAPANESE -> "短時間強雨により、側溝や下水、または河川があふれ、冠水するおそれがある。"
                 }
                 else -> when (language) {
@@ -431,6 +461,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Condições normais. Durante a chuva, a água se acumula em áreas baixas."
                     AppLanguage.RUSSIAN -> "Обычные условия. Во время дождя вода скапливается в низинах."
                     AppLanguage.VIETNAMESE -> "Tình trạng bình thường. Khi mưa, nước có xu hướng dồn về những nơi trũng thấp."
+                    AppLanguage.ITALIAN -> "Condizioni normali. In caso di pioggia, l'acqua si accumula nelle aree depresse."
                     AppLanguage.JAPANESE -> "普段と同じ状況。雨のときは、雨水が周囲より低い場所に集まる。"
                 }
             }
@@ -449,6 +480,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Deslizamento com risco de vida iminente ou provavelmente já ocorrendo. Perigo crítico."
                     AppLanguage.RUSSIAN -> "Опасный для жизни оползень неизбежен или уже происходит. Критическая опасность."
                     AppLanguage.VIETNAMESE -> "Sạt lở đất đe dọa tính mạng sắp xảy ra hoặc rất có thể đã xảy ra. Nguy hiểm đặc biệt nghiêm trọng."
+                    AppLanguage.ITALIAN -> "Frana mortale imminente o molto probabilmente già in corso. Pericolo critico."
                     AppLanguage.JAPANESE -> "命に危険が及ぶ土砂災害が切迫。土砂災害がすでに発生している可能性が高い極めて危険な状況。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -461,6 +493,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Rachaduras em encostas ou afloramento de água indicam que um deslizamento pode ocorrer a qualquer momento."
                     AppLanguage.RUSSIAN -> "Трещины на склонах или выход грунтовых вод указывают, что оползень может произойти в любой момент."
                     AppLanguage.VIETNAMESE -> "Xuất hiện vết nứt sườn dốc hoặc nước ngầm trào lên, sạt lở đất có thể xảy ra bất cứ lúc nào."
+                    AppLanguage.ITALIAN -> "Crepe sui pendii o risorgive d'acqua indicano che una frana può verificarsi in qualsiasi momento."
                     AppLanguage.JAPANESE -> "斜面のひび割れや湧水など、命に危険が及ぶ土砂災害がいつ発生してもおかしくない極めて危険な状況。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -473,6 +506,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Chuvas prolongadas ou intensas encharcaram o solo. É necessária vigilância redobrada para deslizamentos."
                     AppLanguage.RUSSIAN -> "Продолжительные или сильные дожди переувлажнили грунт. Необходима повышенная бдительность из-за оползней."
                     AppLanguage.VIETNAMESE -> "Mưa kéo dài hoặc mưa lớn làm đất nền suy yếu. Cần nâng cao cảnh giác với nguy cơ sạt lở đất."
+                    AppLanguage.ITALIAN -> "Piogge prolungate o intense hanno reso instabile il terreno. Massima attenzione al rischio frane."
                     AppLanguage.JAPANESE -> "長雨や強雨により地盤が緩み、土砂災害への警戒が必要な状況。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -485,6 +519,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Cautela necessária para deslizamentos devido à chuva. Recomenda-se consultar o mapa de riscos."
                     AppLanguage.RUSSIAN -> "Требуется осторожность из-за риска оползней. Рекомендуется проверить карту опасностей."
                     AppLanguage.VIETNAMESE -> "Cần chú ý nguy cơ sạt lở đất do mưa. Nên kiểm tra lại bản đồ khu vực nguy hiểm."
+                    AppLanguage.ITALIAN -> "Richiesta prudenza per rischio frane dovuto alle piogge. Consigliata la verifica delle mappe di rischio."
                     AppLanguage.JAPANESE -> "降雨に伴い土砂災害への注意が必要な状況。ハザードマップ等の確認が必要。"
                 }
                 else -> when (language) {
@@ -497,6 +532,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Condições normais. Verifique os mapas de risco de encostas íngremes."
                     AppLanguage.RUSSIAN -> "Обычные условия. Ознакомьтесь с картами опасностей крутых склонов."
                     AppLanguage.VIETNAMESE -> "Tình trạng bình thường. Nên xem trước bản đồ nguy cơ tại các sườn dốc."
+                    AppLanguage.ITALIAN -> "Condizioni normali. Consulta le mappe di rischio per i pendii ripidi."
                     AppLanguage.JAPANESE -> "普段と同じ状況。急傾斜地等のハザードマップを確認。"
                 }
             }
@@ -515,6 +551,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Alagamento grave iminente. Altíssima probabilidade de já estar ocorrendo."
                     AppLanguage.RUSSIAN -> "Крупное подтопление неизбежно или, вероятнее всего, уже происходит."
                     AppLanguage.VIETNAMESE -> "Ngập úng nghiêm trọng sắp xảy ra. Khả năng rất cao là tình trạng ngập úng đã diễn ra."
+                    AppLanguage.ITALIAN -> "Grave allagamento imminente. Altissima probabilità che sia già in corso."
                     AppLanguage.JAPANESE -> "重大な浸水害が切迫。浸水害がすでに発生している可能性が極めて高い状況。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -527,6 +564,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Vias totalmente alagadas encobrindo bueiros e tampas. Transporte público afetado. Casas em áreas baixas correm risco de alagamento interno."
                     AppLanguage.RUSSIAN -> "Дороги полностью затоплены, люки скрыты под водой. Возможны сбои транспорта и подтопление домов в низинах."
                     AppLanguage.VIETNAMESE -> "Đường phố ngập sâu, khó nhận biết miệng cống và hố ga. Giao thông công cộng có thể gián đoạn; nhà ở vùng trũng có nguy cơ bị ngập vào sàn."
+                    AppLanguage.ITALIAN -> "Strade completamente allagate con tombini nascosti. Trasporti pubblici interrotti. Case in aree basse a rischio allagamento interno."
                     AppLanguage.JAPANESE -> "道路が一面冠水し、側溝やマンホールの場所が分からなくなるおそれがある。道路冠水等のために鉄道やバスなどの交通機関の運行に影響が出るおそれがある。周囲より低い場所にある多くの家屋が、床上まで水に浸かるおそれがある。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -539,6 +577,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Bueiros e galerias transbordando; alagamento de ruas iminente. Casas em áreas baixas com risco de invasão pela água."
                     AppLanguage.RUSSIAN -> "Ливнёвки переполнены, возможно подтопление улиц и жилых помещений в низинах."
                     AppLanguage.VIETNAMESE -> "Cống và rãnh thoát nước tràn bờ, đường phố có thể ngập bất cứ lúc nào. Nhà ở khu vực trũng có nguy cơ nước tràn vào sàn."
+                    AppLanguage.ITALIAN -> "Tombini e scarichi in straripamento; allagamento stradale imminente. Abitazioni in zone basse a rischio infiltrazione d'acqua."
                     AppLanguage.JAPANESE -> "側溝や下水が溢れ、道路がいつ冠水してもおかしくない。周囲より低い場所にある家屋が、床上まで水に浸かるおそれがある。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -551,6 +590,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Áreas baixas com risco de transbordamento de bueiros e acúmulo nas vias. A água pode invadir porões e passagens subterrâneas."
                     AppLanguage.RUSSIAN -> "В низинах возможен перелив ливнёвок и скопление воды на дорогах, в подвалах и подземных переходах."
                     AppLanguage.VIETNAMESE -> "Khu vực trũng thấp có nguy cơ tràn cống và đọng nước sâu trên đường. Nước có thể tràn vào tầng hầm và hầm chui."
+                    AppLanguage.ITALIAN -> "Rischio di straripamento tombini e ristagni sulle strade nelle zone basse. L'acqua può invadere seminterrati e sottopassi."
                     AppLanguage.JAPANESE -> "周囲より低い場所で側溝や下水が溢れ、道路が冠水するおそれがある。住宅の地下室や道路のアンダーパスに水が流れ込むおそれがある。周囲より低い場所にある家屋が、床下まで水に浸かるおそれがある。"
                 }
                 else -> when (language) {
@@ -563,6 +603,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Condições normais. A água da chuva se acumula em áreas mais baixas."
                     AppLanguage.RUSSIAN -> "Обычные условия. Дождевая вода скапливается в пониженных местах."
                     AppLanguage.VIETNAMESE -> "Tình trạng bình thường. Nước mưa có xu hướng tụ về vùng trũng."
+                    AppLanguage.ITALIAN -> "Condizioni normali. L'acqua piovana si raccoglie nei punti più bassi."
                     AppLanguage.JAPANESE -> "普段と同じ状況。雨のときは、雨水が周囲より低い場所に集まる。"
                 }
             }
@@ -581,6 +622,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Enchente grave (rompimento de dique ou transbordamento) iminente ou já em curso. Perigo extremamente crítico."
                     AppLanguage.RUSSIAN -> "Крупное наводнение (прорыв дамбы или разлив) неизбежно или уже идёт. Крайне критическая опасность."
                     AppLanguage.VIETNAMESE -> "Lũ lụt nghiêm trọng (vỡ đê hoặc tràn bờ sông) sắp xảy ra hoặc đã diễn ra. Nguy hiểm đặc biệt nghiêm trọng."
+                    AppLanguage.ITALIAN -> "Grave alluvione (rottura argini o esondazione) imminente o già in corso. Pericolo estremamente critico."
                     AppLanguage.JAPANESE -> "重大な洪水災害（外水氾濫）が切迫、またはすでに堤防決壊・越水が発生している極めて危険な状況。"
                 }
                 AlertLevel.LEVEL_4 -> when (language) {
@@ -593,6 +635,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Risco extremamente alto de enchente grave por transbordamento de rio (acima do período de retorno de 50 anos). Nível de perigo atingido."
                     AppLanguage.RUSSIAN -> "Чрезвычайно высокий риск крупного наводнения из-за разлива реки (выше 50-летнего уровня). Достигнут опасный уровень."
                     AppLanguage.VIETNAMESE -> "Nguy cơ rất cao xảy ra lũ lụt nghiêm trọng do sông tràn bờ (vượt ngưỡng chu kỳ 50 năm). Đã chạm mực nước nguy hiểm."
+                    AppLanguage.ITALIAN -> "Rischio altissimo di grave alluvione da esondazione fluviale (oltre la soglia cinquantennale). Raggiunto il livello di pericolo."
                     AppLanguage.JAPANESE -> "河川流域で発生した外水氾濫に起因する重大な浸水害が極めて発生しやすい状況（50年確率値基準超過）。氾濫危険水位に達しているおそれ。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -605,6 +648,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Risco de enchente grave por cheia fluvial ou drenagem local (período de retorno de 30 anos). Nível da água acima do patamar de evacuação."
                     AppLanguage.RUSSIAN -> "Риск серьёзного наводнения (30-летний уровень). Уровень воды превысил порог эвакуации."
                     AppLanguage.VIETNAMESE -> "Nguy cơ ngập lụt nghiêm trọng từ sông hoặc hệ thống thoát nước (đạt ngưỡng chu kỳ 30 năm). Mực nước đã vượt ngưỡng cân nhắc sơ tán."
+                    AppLanguage.ITALIAN -> "Rischio di grave alluvione da piena fluviale o drenaggio locale (soglia trentennale raggiunta). Livello idrico oltre la soglia di evacuazione."
                     AppLanguage.JAPANESE -> "河川流域で外水氾濫・内水氾濫に起因する重大な浸水害が発生するおそれ（30年確率値基準到達）。避難判断水位を超過。"
                 }
                 AlertLevel.LEVEL_2 -> when (language) {
@@ -617,6 +661,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Limite de aviso fluvial atingido (70 a 80% do limite de alerta). Atenção à elevação do nível do rio."
                     AppLanguage.RUSSIAN -> "Достигнут порог речного оповещения (70–80% от уровня тревоги). Следите за подъёмом воды."
                     AppLanguage.VIETNAMESE -> "Đã đạt ngưỡng lưu ý mực nước sông (70–80% ngưỡng cảnh báo). Cần chú ý nước sông dâng cao."
+                    AppLanguage.ITALIAN -> "Soglia di avviso fluviale raggiunta (70-80% della soglia di allerta). Attenzione all'innalzamento del livello dell'acqua."
                     AppLanguage.JAPANESE -> "河川流域で外水氾濫・内水氾濫に起因する浸水害を見逃さないための注意報基準（警報基準の7〜8割）に到達。河川増水のおそれ。"
                 }
                 else -> when (language) {
@@ -629,6 +674,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Níveis fluviais normais. Fique atento às chuvas a montante."
                     AppLanguage.RUSSIAN -> "Уровень рек в норме. Следите за осадками выше по течению."
                     AppLanguage.VIETNAMESE -> "Mực nước sông bình thường. Lưu ý mưa lớn ở thượng nguồn."
+                    AppLanguage.ITALIAN -> "Livelli fluviali normali. Attenzione alle piogge a monte."
                     AppLanguage.JAPANESE -> "普段通りの河川水位。上流からの増水等に留意。"
                 }
             }
@@ -644,6 +690,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Danos graves por ventos violentos. Risco de destelhamento, queda de árvores e rompimento de fios elétricos."
                     AppLanguage.RUSSIAN -> "Серьёзный ущерб от ураганного ветра. Возможны срыв крыш, падение деревьев и обрыв ЛЭП."
                     AppLanguage.VIETNAMESE -> "Gió bão dữ dội gây thiệt hại nặng. Có nguy cơ tốc mái, bật gốc cây xanh và đứt đường dây điện."
+                    AppLanguage.ITALIAN -> "Gravi danni da venti violenti. Rischio distacco tegole, caduta alberi e rottura di linee elettriche."
                     AppLanguage.JAPANESE -> "猛烈な暴風により、屋根瓦の飛散や樹木の倒壊、電線切断などの重大被害のおそれ。"
                 }
                 AlertLevel.LEVEL_3 -> when (language) {
@@ -656,6 +703,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Ventos fortes que dificultam caminhar; galhos quebrando e risco de queda de placas."
                     AppLanguage.RUSSIAN -> "Сильный ветер затрудняет ходьбу; ломаются ветки, возможны падения вывесок."
                     AppLanguage.VIETNAMESE -> "Gió rất mạnh khiến việc đi lại khó khăn; có thể gãy cành cây và rơi biển hiệu."
+                    AppLanguage.ITALIAN -> "Forti burrasche rendono difficile camminare; rami spezzati e rischio caduta insegne."
                     AppLanguage.JAPANESE -> "風に向かって歩けなくなるほどの強風。看板やトタンの飛散に注意。"
                 }
                 AlertLevel.LEVEL_2, AlertLevel.LEVEL_1 -> when (language) {
@@ -668,6 +716,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Ventos moderados a fortes. Guarda-chuvas podem virar ao avesso."
                     AppLanguage.RUSSIAN -> "Умеренный или сильный ветер. Зонты может выворачивать наизнанку."
                     AppLanguage.VIETNAMESE -> "Gió mạnh dần, ô (dù) có thể bị lật ngược khi đi ngoài trời."
+                    AppLanguage.ITALIAN -> "Venti moderati o forti. Gli ombrelli potrebbero rovesciarsi."
                     AppLanguage.JAPANESE -> "風が強まり、傘がさしにくくなるおそれがあります。"
                 }
                 else -> when (language) {
@@ -680,6 +729,7 @@ object KikikuruGuidelineContent {
                     AppLanguage.PORTUGUESE -> "Condições de vento normais. Acompanhe as atualizações meteorológicas."
                     AppLanguage.RUSSIAN -> "Обычные ветровые условия. Следите за обновлениями прогноза."
                     AppLanguage.VIETNAMESE -> "Gió ở mức bình thường. Theo dõi các cập nhật thời tiết mới nhất."
+                    AppLanguage.ITALIAN -> "Condizioni di vento normali. Segui gli aggiornamenti meteo."
                     AppLanguage.JAPANESE -> "普段通りの風況。最新の気象情報に留意してください。"
                 }
             }
@@ -701,6 +751,7 @@ object KikikuruGuidelineContent {
                 AppLanguage.PORTUGUESE -> "Ver radar de chuva intensa"
                 AppLanguage.RUSSIAN -> "Открыть радар сильного дождя"
                 AppLanguage.VIETNAMESE -> "Xem radar mưa lớn"
+                AppLanguage.ITALIAN -> "Apri radar pioggia intensa"
                 AppLanguage.JAPANESE -> "雨雲・大雨キキクルを確認"
             }
             DisasterType.LANDSLIDE -> when (language) {
@@ -713,6 +764,7 @@ object KikikuruGuidelineContent {
                 AppLanguage.PORTUGUESE -> "Ver mapa de deslizamentos"
                 AppLanguage.RUSSIAN -> "Открыть карту оползней"
                 AppLanguage.VIETNAMESE -> "Xem bản đồ sạt lở đất"
+                AppLanguage.ITALIAN -> "Apri mappa frane"
                 AppLanguage.JAPANESE -> "土砂キキクルマップを確認"
             }
             DisasterType.INUNDATION -> when (language) {
@@ -725,6 +777,7 @@ object KikikuruGuidelineContent {
                 AppLanguage.PORTUGUESE -> "Ver mapa de alagamentos"
                 AppLanguage.RUSSIAN -> "Открыть карту подтоплений"
                 AppLanguage.VIETNAMESE -> "Xem bản đồ ngập úng"
+                AppLanguage.ITALIAN -> "Apri mappa allagamenti"
                 AppLanguage.JAPANESE -> "浸水キキクルマップを確認"
             }
             DisasterType.FLOOD -> when (language) {
@@ -737,6 +790,7 @@ object KikikuruGuidelineContent {
                 AppLanguage.PORTUGUESE -> "Ver mapa de inundações"
                 AppLanguage.RUSSIAN -> "Открыть карту наводнений"
                 AppLanguage.VIETNAMESE -> "Xem bản đồ lũ lụt"
+                AppLanguage.ITALIAN -> "Apri mappa alluvioni"
                 AppLanguage.JAPANESE -> "洪水キキクルマップを確認"
             }
             DisasterType.STORM_WIND -> when (language) {
@@ -749,6 +803,7 @@ object KikikuruGuidelineContent {
                 AppLanguage.PORTUGUESE -> "Ver radar de vento"
                 AppLanguage.RUSSIAN -> "Открыть радар ветра"
                 AppLanguage.VIETNAMESE -> "Xem radar gió"
+                AppLanguage.ITALIAN -> "Apri radar vento"
                 AppLanguage.JAPANESE -> "強風・レーダーマップを確認"
             }
         }

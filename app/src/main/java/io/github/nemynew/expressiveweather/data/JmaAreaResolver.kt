@@ -438,6 +438,33 @@ object JmaAreaResolver {
      * 座標および地名情報から JmaAreaInfo（officeCode + stationCode）を特定する
      */
     fun resolve(latitude: Double, longitude: Double, cityName: String = "", country: String = ""): JmaAreaInfo {
+        // 自治体マスタ（全1,805市区町村・公式座標付き）が初期化済みの場合は、
+        // 県境・離島（勝浦市・市川市・越谷市・岩国市・対馬市・八丈町・小笠原村等）も含めて
+        // 自治体帰属の公式 officeCode を最優先で使用する
+        if (JmaMunicipalityResolver.isInitialized()) {
+            val muni = JmaMunicipalityResolver.resolveFromLocation(latitude, longitude, cityName, country)
+            val muniOffice = OFFICES.firstOrNull { it.code == muni.officeCode }
+            if (muniOffice != null) {
+                val nearestStation = STATIONS.minByOrNull { st ->
+                    val dLat = st.lat - latitude
+                    val dLon = st.lon - longitude
+                    dLat * dLat + dLon * dLon
+                } ?: AmedasStation("44132", "東京", 35.6917, 139.75)
+                return JmaAreaInfo(
+                    officeCode = muniOffice.code,
+                    officeName = muniOffice.officeName,
+                    stationCode = nearestStation.code,
+                    stationName = nearestStation.name
+                )
+            }
+        }
+        return resolveLegacy(latitude, longitude, cityName, country)
+    }
+
+    /**
+     * 自治体マスタ未初期化時（純粋JVMテスト等）向けのフォールバックオフィス解決
+     */
+    internal fun resolveLegacy(latitude: Double, longitude: Double, cityName: String = "", country: String = ""): JmaAreaInfo {
         // 1. 地名・国名文字列による予報区（オフィス）のマッチング
         // 都市名（cityName）での一致を最優先し、都市名で一致しない場合のみ country を参照する
         // （広域な都道府県名によって道内などの別管区都市が上書きされる誤爆を防止）
@@ -489,8 +516,24 @@ object JmaAreaResolver {
 
         val matchedOffice = findBestOfficeMatch(cityName.trim()) ?: findBestOfficeMatch(country.trim())
 
-        // 2. 文字列で未特定の場合、座標から最近傍の予報区オフィスを特定
-        val selectedOffice = matchedOffice ?: OFFICES.minByOrNull { office ->
+        // 距離ガード: 同名異地域（例: 沖縄県名護市字「旭川」26.6°N と 北海道「旭川地方気象台」43.8°N の約2,300km乖離）で
+        // 地名一致が遠隔気象台へ誤爆し、アメダスと予報区がねじれる現象を防止する (#31)
+        // ※東京都の島嶼部（伊豆諸島・小笠原諸島）は気象庁本庁(130000)から最大約1,050km離れるため特例許容
+        val maxGuardKm = if (matchedOffice?.code == "130000" &&
+            (cityName.contains("大島") || cityName.contains("八丈") || cityName.contains("小笠原") ||
+                cityName.contains("三宅") || cityName.contains("新島") || cityName.contains("神津島") ||
+                cityName.contains("伊豆") || country.contains("東京"))
+        ) {
+            1200.0
+        } else {
+            220.0
+        }
+        val validatedOffice = matchedOffice?.takeIf { office ->
+            approxDistanceKm(office.lat, office.lon, latitude, longitude) <= maxGuardKm
+        }
+
+        // 2. 文字列で未特定または距離乖離の場合、座標から最近傍の予報区オフィスを特定
+        val selectedOffice = validatedOffice ?: OFFICES.minByOrNull { office ->
             val dLat = office.lat - latitude
             val dLon = office.lon - longitude
             dLat * dLat + dLon * dLon
@@ -509,5 +552,16 @@ object JmaAreaResolver {
             stationCode = nearestStation.code,
             stationName = nearestStation.name
         )
+    }
+
+    private fun approxDistanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = kotlin.math.sin(dLat / 2.0) * kotlin.math.sin(dLat / 2.0) +
+            kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) *
+            kotlin.math.sin(dLon / 2.0) * kotlin.math.sin(dLon / 2.0)
+        val c = 2.0 * kotlin.math.atan2(kotlin.math.sqrt(a), kotlin.math.sqrt(1.0 - a))
+        return r * c
     }
 }

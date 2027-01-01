@@ -21,7 +21,7 @@ abstract class BaseWeatherWidgetProvider(
     private val defaultTier: WidgetSizeTier
 ) : AppWidgetProvider() {
 
-    private val receiverScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    protected val receiverScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     override fun onEnabled(context: Context) {
         super.onEnabled(context)
@@ -106,6 +106,7 @@ abstract class BaseWeatherWidgetProvider(
                 try {
                     withTimeoutOrNull(8_000L) {
                         WeatherWidgetUpdater.updateProviderWidgetsFromCache(appCtx, providerComponent)
+                        WeatherWidgetUpdater.updateGeneratedWidgetPreviews(appCtx)
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -129,3 +130,51 @@ class WeatherWidgetLargeProvider : BaseWeatherWidgetProvider(WidgetSizeTier.LARG
 class WeatherWidgetWeeklyProvider : BaseWeatherWidgetProvider(WidgetSizeTier.WEEKLY)
 class WeatherWidgetShapeProvider : BaseWeatherWidgetProvider(WidgetSizeTier.COMPACT)
 class WeatherWidgetRadarProvider : BaseWeatherWidgetProvider(WidgetSizeTier.MEDIUM)
+
+class WeatherWidgetClockProvider : BaseWeatherWidgetProvider(WidgetSizeTier.MEDIUM) {
+    override fun onEnabled(context: Context) {
+        super.onEnabled(context)
+        WidgetClockTicker.syncWithActiveWidgets(context.applicationContext)
+    }
+
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
+    ) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        WidgetClockTicker.syncWithActiveWidgets(context.applicationContext)
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetClockTicker.syncWithActiveWidgets(context.applicationContext)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WidgetClockTicker.stop(context.applicationContext)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == WidgetClockTicker.ACTION_CLOCK_TICK) {
+            val appCtx = context.applicationContext
+            val pendingResult = goAsync()
+            receiverScope.launch {
+                try {
+                    withTimeoutOrNull(8_000L) {
+                        WidgetClockTicker.onAlarmTick(appCtx)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("WeatherWidgetClock", "onAlarmTick error: ${e.message}", e)
+                } finally {
+                    pendingResult.finish()
+                }
+            }
+            return
+        }
+        super.onReceive(context, intent)
+    }
+}

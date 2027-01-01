@@ -38,6 +38,7 @@ enum class AqiPrecisionMode {
             AppLanguage.KOREAN -> "NowCast + 실측동화 (5km)"
             AppLanguage.SIMPLIFIED_CHINESE -> "NowCast + 实测同化 (5km)"
             AppLanguage.TRADITIONAL_CHINESE -> "NowCast + 實測同化 (5km)"
+            AppLanguage.ITALIAN -> "NowCast + Stazioni (5km)"
             else -> "NowCast + Stations (5km)"
         }
         HRRR_SMOKE_3KM -> "HRRR-Smoke (3km)"
@@ -47,6 +48,7 @@ enum class AqiPrecisionMode {
                 AppLanguage.KOREAN -> "CAMS 유럽 NowCast (11km)"
                 AppLanguage.SIMPLIFIED_CHINESE -> "CAMS 欧洲 NowCast (11km)"
                 AppLanguage.TRADITIONAL_CHINESE -> "CAMS 歐洲 NowCast (11km)"
+                AppLanguage.ITALIAN -> "CAMS Europa NowCast (11km)"
                 else -> "CAMS EU NowCast (11km)"
             }
             else -> "CAMS NowCast (40km)"
@@ -73,7 +75,8 @@ enum class AqiSpatialModel(
     val labelKo: String,
     val labelZhCn: String,
     val labelZhTw: String,
-    val labelEn: String
+    val labelEn: String,
+    val labelIt: String
 ) {
     CAMS_EUROPE(
         id = "cams_europe",
@@ -88,7 +91,8 @@ enum class AqiSpatialModel(
         labelKo = "CAMS 유럽 (11km)",
         labelZhCn = "CAMS 欧洲 (11km)",
         labelZhTw = "CAMS 歐洲 (11km)",
-        labelEn = "CAMS Europe (11km)"
+        labelEn = "CAMS Europe (11km)",
+        labelIt = "CAMS Europa (11km)"
     ),
     CAMS_GLOBAL(
         id = "cams_global",
@@ -103,7 +107,8 @@ enum class AqiSpatialModel(
         labelKo = "CAMS 글로벌 (40km)",
         labelZhCn = "CAMS 全球 (40km)",
         labelZhTw = "CAMS 全球 (40km)",
-        labelEn = "CAMS Global (40km)"
+        labelEn = "CAMS Global (40km)",
+        labelIt = "CAMS Globale (40km)"
     );
 
     val latestUrl: String get() = "$baseUrl/latest.json"
@@ -113,6 +118,7 @@ enum class AqiSpatialModel(
         AppLanguage.KOREAN -> labelKo
         AppLanguage.SIMPLIFIED_CHINESE -> labelZhCn
         AppLanguage.TRADITIONAL_CHINESE -> labelZhTw
+        AppLanguage.ITALIAN -> labelIt
         else -> labelEn
     }
 }

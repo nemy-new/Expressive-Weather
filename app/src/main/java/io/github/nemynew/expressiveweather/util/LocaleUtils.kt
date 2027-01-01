@@ -37,13 +37,10 @@ object LocaleUtils {
         return baseContext.createConfigurationContext(config)
     }
 
-    fun applyLocaleToActivity(activity: Activity) {
-        val appLang = getSavedLanguage(activity)
-        val targetLocale = appLang.locale
-        Locale.setDefault(targetLocale)
-
+    fun syncApplicationLocales(context: Context, appLang: AppLanguage) {
+        Locale.setDefault(appLang.locale)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val localeManager = activity.getSystemService(LocaleManager::class.java)
+            val localeManager = context.getSystemService(LocaleManager::class.java)
             if (localeManager != null) {
                 val desiredLocales = LocaleList.forLanguageTags(appLang.code)
                 val currentLocales = localeManager.applicationLocales
@@ -53,6 +50,12 @@ object LocaleUtils {
                 }
             }
         }
+    }
+
+    fun applyLocaleToActivity(activity: Activity) {
+        val appLang = getSavedLanguage(activity)
+        val targetLocale = appLang.locale
+        syncApplicationLocales(activity, appLang)
 
         val config = activity.resources.configuration
         val currentLocale = config.locales.get(0)

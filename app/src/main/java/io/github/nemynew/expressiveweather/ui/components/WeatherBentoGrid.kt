@@ -42,10 +42,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +67,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -98,6 +104,8 @@ import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.sin
 
+private val LocalBentoAnimationsActive = compositionLocalOf { true }
+
 /**
  * Material 3 Expressive ベントグリッド:
  * - 各天候パネルの外枠シェイプは Circle, Square, 6-sided cookie の3種類のみに限定。
@@ -125,7 +133,6 @@ fun WeatherBentoGrid(
     val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
     val effectiveCondition = condition ?: weather.condition
-    val isSnowing = effectiveCondition == io.github.nemynew.expressiveweather.data.WeatherCondition.SNOW
 
     if (cardOrder.isEmpty()) return
 
@@ -152,9 +159,23 @@ fun WeatherBentoGrid(
     val settleAnimOffset = remember { Animatable(Offset.Zero, Offset.VectorConverter) }
 
     val spacing = 16.dp
+    val configuration = LocalConfiguration.current
+    val viewportHeightPx = with(density) { configuration.screenHeightDp.dp.toPx() }
+    val animationMarginPx = with(density) { 120.dp.toPx() }
+    var isGridNearViewport by remember { mutableStateOf(false) }
 
     BoxWithConstraints(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .onGloballyPositioned { coords ->
+                val bounds = coords.boundsInWindow()
+                val near = bounds.height > 0f &&
+                    bounds.top <= viewportHeightPx + animationMarginPx &&
+                    bounds.bottom >= -animationMarginPx
+                if (isGridNearViewport != near) {
+                    isGridNearViewport = near
+                }
+            }
     ) {
         val totalWidth = maxWidth
         val columns = when {
@@ -191,6 +212,7 @@ fun WeatherBentoGrid(
             )
         }
 
+        CompositionLocalProvider(LocalBentoAnimationsActive provides isGridNearViewport) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -229,14 +251,6 @@ fun WeatherBentoGrid(
                         else -> animatedOffset
                     }
 
-                    val snowShape = when (card) {
-                        BentoCardType.UV,
-                        BentoCardType.AQI,
-                        BentoCardType.SUN_CYCLE,
-                        BentoCardType.MOON_PHASE -> SnowTileShape.ROUNDED_RECT
-                        else -> SnowTileShape.CIRCLE
-                    }
-
                     val tileOuterShape = when (card) {
                         BentoCardType.UV,
                         BentoCardType.AQI,
@@ -244,9 +258,6 @@ fun WeatherBentoGrid(
                         BentoCardType.MOON_PHASE -> RoundedCornerShape(44.dp)
                         else -> CircleShape
                     }
-
-                    val latestRenderOffset by rememberUpdatedState(currentRenderOffset)
-                    val tileOffsetProvider = remember(card.id) { { latestRenderOffset } }
 
                     val cardModifier = Modifier
                         .size(tileWidth, tileHeight)
@@ -257,14 +268,6 @@ fun WeatherBentoGrid(
                             scaleY = scale
                         }
                         .zIndex(if (isDragging) 100f else if (isSettling) 50f else 1f)
-                        .snowTileAccumulation(
-                            isSnowing = isSnowing,
-                            isDark = io.github.nemynew.expressiveweather.theme.LocalDarkTheme.current,
-                            shape = snowShape,
-                            cornerRadiusDp = 44.dp,
-                            seed = card.ordinal * 17 + 7,
-                            tileOffsetProvider = tileOffsetProvider
-                        )
                         .frostedGlassEffect(
                             hazeState = hazeState,
                             isFrosted = isFrostedGlassEnabled,
@@ -412,6 +415,42 @@ fun WeatherBentoGrid(
                 }
             }
         }
+        }
+    }
+}
+
+/**
+ * 全 Bento 1×1 タイル共通の統一ヘッダー（アイコンサイズ・間隔・フォントサイズ・太さを完全統一）
+ */
+@Composable
+private fun BentoTileHeader(
+    iconRes: Int,
+    title: String,
+    iconTint: Color,
+    scale: Float,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = modifier.padding(horizontal = (12 * scale).dp)
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = title,
+            tint = iconTint,
+            modifier = Modifier.size((19 * scale).dp)
+        )
+        Spacer(modifier = Modifier.width((5 * scale).dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontSize = (14.5f * scale).sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -419,7 +458,7 @@ fun WeatherBentoGrid(
  * タイル種別に応じた Composable の振り分け
  */
 @Composable
-private fun BentoCardItem(
+internal fun BentoCardItem(
     type: BentoCardType,
     weather: WeatherData,
     tileSize: androidx.compose.ui.unit.Dp,
@@ -473,7 +512,7 @@ private fun WindCard(
     val arrowColor = if (isColorful) accentPalette.wind.accent else MaterialTheme.colorScheme.primary
     val headerIconColor = if (isColorful) accentPalette.wind.accent else MaterialTheme.colorScheme.primary
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
     val outerArrowSize = tileSize * 0.68f
     val innerArrowSize = tileSize * 0.58f
 
@@ -497,28 +536,15 @@ private fun WindCard(
             contentAlignment = Alignment.Center
         ) {
             // ヘッダー: Fluent UI Weather Squalls アイコン + "風"
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+            BentoTileHeader(
+                iconRes = R.drawable.ic_fluent_weather_squalls_24,
+                title = strings.wind,
+                iconTint = headerIconColor,
+                scale = scale,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = (16 * scale).dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_fluent_weather_squalls_24),
-                    contentDescription = strings.wind,
-                    tint = headerIconColor,
-                    modifier = Modifier.size((20 * scale).dp)
-                )
-                Spacer(modifier = Modifier.width((6 * scale).dp))
-                Text(
-                    text = strings.wind,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = (15 * scale).sp
-                )
-            }
+            )
 
             // 風向に回転するArrowシェイプ (ライト/ダーク両対応の高コントラストレイヤー) + 通常向きテキスト
             Box(
@@ -596,6 +622,7 @@ private fun WindCard(
                 AppLanguage.PORTUGUESE -> "Rajadas"
                 AppLanguage.RUSSIAN -> "Порывы"
                 AppLanguage.VIETNAMESE -> "Gió giật"
+                AppLanguage.ITALIAN -> "Raffiche"
             }
             val gustFormatted = windSpeedUnit.formatFromMs(gustsMs, language)
             Text(
@@ -637,11 +664,12 @@ private fun UvCard(
     val onSunnyColor = if (isColorful) accentPalette.uv.onAccent else MaterialTheme.colorScheme.onTertiaryContainer
     val uvIconColor = if (isColorful) accentPalette.uv.accent else MaterialTheme.colorScheme.secondary
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
     val sunnySize = tileSize * 0.62f
 
-    val infiniteTransition = rememberInfiniteTransition(label = "UvAnimation")
-    val rotation by infiniteTransition.animateFloat(
+    val animationsActive = LocalBentoAnimationsActive.current
+    val uvTransition = if (animationsActive) rememberInfiniteTransition(label = "UvAnimation") else null
+    val rotation by (uvTransition?.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
@@ -649,8 +677,8 @@ private fun UvCard(
             repeatMode = RepeatMode.Restart
         ),
         label = "UvRotate"
-    )
-    val pulseScale by infiniteTransition.animateFloat(
+    ) ?: remember { mutableFloatStateOf(0f) })
+    val pulseScale by (uvTransition?.animateFloat(
         initialValue = 0.95f,
         targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
@@ -658,7 +686,7 @@ private fun UvCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "UvScale"
-    )
+    ) ?: remember { mutableFloatStateOf(1f) })
 
     Surface(
         shape = squareShape,
@@ -671,28 +699,15 @@ private fun UvCard(
             contentAlignment = Alignment.Center
         ) {
             // ヘッダー: Fluent UI Weather Sunny High + "紫外線"
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+            BentoTileHeader(
+                iconRes = R.drawable.ic_fluent_weather_sunny_high_24,
+                title = strings.uvIndex,
+                iconTint = uvIconColor,
+                scale = scale,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = (16 * scale).dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_fluent_weather_sunny_high_24),
-                    contentDescription = strings.uvIndex,
-                    tint = uvIconColor,
-                    modifier = Modifier.size((20 * scale).dp)
-                )
-                Spacer(modifier = Modifier.width((6 * scale).dp))
-                Text(
-                    text = strings.uvIndex,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = (15 * scale).sp
-                )
-            }
+            )
 
             // 中央: 回転・パルスするVerySunnyシェイプ + UV指数 & レベルバッジ
             Box(
@@ -812,12 +827,13 @@ private fun AqiCard(
     val puffyColor = if (isColorful) accentPalette.aqi.accent else MaterialTheme.colorScheme.secondary
     val aqiIconColor = if (isColorful) accentPalette.aqi.accent else MaterialTheme.colorScheme.secondary
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
     val outerPuffySize = tileSize * 0.64f
     val innerPuffySize = tileSize * 0.56f
 
-    val infiniteTransition = rememberInfiniteTransition(label = "AqiAnimation")
-    val floatY by infiniteTransition.animateFloat(
+    val animationsActive = LocalBentoAnimationsActive.current
+    val aqiTransition = if (animationsActive) rememberInfiniteTransition(label = "AqiAnimation") else null
+    val floatY by (aqiTransition?.animateFloat(
         initialValue = -3f,
         targetValue = 3f,
         animationSpec = infiniteRepeatable(
@@ -825,8 +841,8 @@ private fun AqiCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "AqiFloatY"
-    )
-    val aqiScale by infiniteTransition.animateFloat(
+    ) ?: remember { mutableFloatStateOf(0f) })
+    val aqiScale by (aqiTransition?.animateFloat(
         initialValue = 0.95f,
         targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
@@ -834,7 +850,7 @@ private fun AqiCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "AqiScale"
-    )
+    ) ?: remember { mutableFloatStateOf(1f) })
 
     Surface(
         shape = squareShape,
@@ -847,28 +863,15 @@ private fun AqiCard(
             contentAlignment = Alignment.Center
         ) {
             // ヘッダー: Fluent UI Weather Duststorm + "空気質"
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+            BentoTileHeader(
+                iconRes = R.drawable.ic_fluent_weather_duststorm_24,
+                title = strings.airQuality,
+                iconTint = aqiIconColor,
+                scale = scale,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = (16 * scale).dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_fluent_weather_duststorm_24),
-                    contentDescription = strings.airQuality,
-                    tint = aqiIconColor,
-                    modifier = Modifier.size((20 * scale).dp)
-                )
-                Spacer(modifier = Modifier.width((6 * scale).dp))
-                Text(
-                    text = strings.airQuality,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = (15 * scale).sp
-                )
-            }
+            )
 
             // 中央: 浮遊・脈動するPuffy(雲/空気)シェイプ (外層オーラ + メイン層、縁取り線なし) + AQI数値 & レベルバッジ
             Box(
@@ -966,9 +969,10 @@ private fun AqiCard(
                 fontSize = (10.5 * scale).sp,
                 fontWeight = FontWeight.Normal,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = (14 * scale).dp, start = 8.dp, end = 8.dp)
+                    .padding(bottom = (15 * scale).dp, start = 10.dp, end = 10.dp)
             )
         }
     }
@@ -1003,13 +1007,14 @@ private fun HumidityCard(
     val onRippleColor = if (isColorful) accentPalette.humidity.onContainer else MaterialTheme.colorScheme.onSecondaryContainer
     val humidityIconColor = if (isColorful) accentPalette.humidity.accent else MaterialTheme.colorScheme.secondary
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
     val outerWaveSize = tileSize * 0.66f
     val midWaveSize = tileSize * 0.57f
     val innerWaveSize = tileSize * 0.48f
 
-    val infiniteTransition = rememberInfiniteTransition(label = "HumidityRipple")
-    val outerScale by infiniteTransition.animateFloat(
+    val animationsActive = LocalBentoAnimationsActive.current
+    val humidityTransition = if (animationsActive) rememberInfiniteTransition(label = "HumidityRipple") else null
+    val outerScale by (humidityTransition?.animateFloat(
         initialValue = 0.96f,
         targetValue = 1.04f,
         animationSpec = infiniteRepeatable(
@@ -1017,8 +1022,8 @@ private fun HumidityCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "HumidityOuterScale"
-    )
-    val midScale by infiniteTransition.animateFloat(
+    ) ?: remember { mutableFloatStateOf(1f) })
+    val midScale by (humidityTransition?.animateFloat(
         initialValue = 0.98f,
         targetValue = 1.03f,
         animationSpec = infiniteRepeatable(
@@ -1026,8 +1031,8 @@ private fun HumidityCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "HumidityMidScale"
-    )
-    val innerScale by infiniteTransition.animateFloat(
+    ) ?: remember { mutableFloatStateOf(1f) })
+    val innerScale by (humidityTransition?.animateFloat(
         initialValue = 0.95f,
         targetValue = 1.05f,
         animationSpec = infiniteRepeatable(
@@ -1035,8 +1040,8 @@ private fun HumidityCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "HumidityInnerScale"
-    )
-    val wobbleAngle by infiniteTransition.animateFloat(
+    ) ?: remember { mutableFloatStateOf(1f) })
+    val wobbleAngle by (humidityTransition?.animateFloat(
         initialValue = -2.5f,
         targetValue = 2.5f,
         animationSpec = infiniteRepeatable(
@@ -1044,7 +1049,7 @@ private fun HumidityCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "HumidityWobble"
-    )
+    ) ?: remember { mutableFloatStateOf(0f) })
 
     Surface(
         shape = circleShape,
@@ -1057,28 +1062,15 @@ private fun HumidityCard(
             contentAlignment = Alignment.Center
         ) {
             // ヘッダー: Fluent UI Weather Humidity + "湿度"
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+            BentoTileHeader(
+                iconRes = R.drawable.ic_fluent_weather_humidity_24,
+                title = strings.humidity,
+                iconTint = humidityIconColor,
+                scale = scale,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = (16 * scale).dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_fluent_weather_humidity_24),
-                    contentDescription = strings.humidity,
-                    tint = humidityIconColor,
-                    modifier = Modifier.size((19 * scale).dp)
-                )
-                Spacer(modifier = Modifier.width((5 * scale).dp))
-                Text(
-                    text = strings.humidity,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = (14 * scale).sp
-                )
-            }
+            )
 
             // 中央: 多層の同心円状Cookie9Sidedリップルシェイプ + 湿度数値
             Box(
@@ -1222,8 +1214,8 @@ private fun SunCard(
     val sunAuraColor = if (isColorful) accentPalette.sun.accent.copy(alpha = 0.28f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     val sunIconColor = if (isColorful) accentPalette.sun.accent else MaterialTheme.colorScheme.primary
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
-    val trackHeight = tileSize * 0.38f
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
+    val trackHeight = tileSize * 0.34f
     val markerSize = (22 * scale).dp
     val auraSize = (32 * scale).dp
 
@@ -1282,26 +1274,13 @@ private fun SunCard(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // ヘッダー: Fluent UI Weather Sunny アイコン + "太陽"
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
+                BentoTileHeader(
+                    iconRes = R.drawable.ic_fluent_weather_sunny_24,
+                    title = strings.sun,
+                    iconTint = sunIconColor,
+                    scale = scale,
                     modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_fluent_weather_sunny_24),
-                        contentDescription = strings.sun,
-                        tint = sunIconColor,
-                        modifier = Modifier.size((19 * scale).dp)
-                    )
-                    Spacer(modifier = Modifier.width((5 * scale).dp))
-                    Text(
-                        text = strings.sun,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = (14 * scale).sp
-                    )
-                }
+                )
 
                 Spacer(modifier = Modifier.height((4 * scale).dp))
 
@@ -1421,7 +1400,7 @@ private fun SunCard(
                 }
 
                 // 軌道と日出没表記の間に十分な間隔を確保
-                Spacer(modifier = Modifier.height((10 * scale).dp))
+                Spacer(modifier = Modifier.height((6 * scale).dp))
 
                 // 日の出・日の入 時刻 (左右端に配置)
                 Row(
@@ -1498,7 +1477,7 @@ private fun PressureCard(
     val progressColor = pressureColor
     val pressureIconColor = if (isColorful) accentPalette.pressure.accent else MaterialTheme.colorScheme.onSurface
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
 
     // 気圧レンジ: 970 hPa 〜 1050 hPa (大気圧変動域 80 hPa)
     val minPressure = 970f
@@ -1512,8 +1491,8 @@ private fun PressureCard(
     )
 
     // 生き生きとした気圧の微小パルスアニメーション
-    val infiniteTransition = rememberInfiniteTransition(label = "PressurePulseAnimation")
-    val pulseScale by infiniteTransition.animateFloat(
+    val pressureTransition = if (LocalBentoAnimationsActive.current) rememberInfiniteTransition(label = "PressurePulseAnimation") else null
+    val pulseScale by (pressureTransition?.animateFloat(
         initialValue = 0.996f,
         targetValue = 1.004f,
         animationSpec = infiniteRepeatable(
@@ -1521,7 +1500,7 @@ private fun PressureCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "PressurePulseScale"
-    )
+    ) ?: remember { mutableFloatStateOf(1f) })
 
     Surface(
         shape = circleShape,
@@ -1583,25 +1562,12 @@ private fun PressureCard(
                 modifier = Modifier.padding(horizontal = (18 * scale).dp)
             ) {
                 // 上段: 気圧アイコン + "気圧"
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_atmospheric_pressure),
-                        contentDescription = strings.pressure,
-                        tint = pressureIconColor,
-                        modifier = Modifier.size((20 * scale).dp)
-                    )
-                    Spacer(modifier = Modifier.width((6 * scale).dp))
-                    Text(
-                        text = strings.pressure,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = (15 * scale).sp
-                    )
-                }
+                BentoTileHeader(
+                    iconRes = R.drawable.ic_atmospheric_pressure,
+                    title = strings.pressure,
+                    iconTint = pressureIconColor,
+                    scale = scale
+                )
 
                 Spacer(modifier = Modifier.height((6 * scale).dp))
 
@@ -1660,10 +1626,10 @@ private fun VisibilityCard(
     val lensColor = if (isColorful) accentPalette.visibility.accent else MaterialTheme.colorScheme.primary
     val eyeIconColor = if (isColorful) accentPalette.visibility.accent else MaterialTheme.colorScheme.onSurface
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "VisibilityPulse")
-    val lensScale by infiniteTransition.animateFloat(
+    val visibilityTransition = if (LocalBentoAnimationsActive.current) rememberInfiniteTransition(label = "VisibilityPulse") else null
+    val lensScale by (visibilityTransition?.animateFloat(
         initialValue = 0.96f,
         targetValue = 1.04f,
         animationSpec = infiniteRepeatable(
@@ -1671,7 +1637,7 @@ private fun VisibilityCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "LensScale"
-    )
+    ) ?: remember { mutableFloatStateOf(1f) })
 
     Surface(
         shape = circleShape,
@@ -1707,7 +1673,7 @@ private fun VisibilityCard(
                 ) {}
             }
 
-            // 中央コンテンツ (縦並び)
+            // 中央コンテンツ (縦並び：元の視程デザイン)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
@@ -1825,7 +1791,7 @@ private fun PrecipitationCard(
     val cardColor = getFrostedCardColor(isFrostedGlassEnabled, isDark, MaterialTheme.colorScheme)
     val cardBorder = getFrostedCardBorder(isFrostedGlassEnabled, isDark)
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
 
     // 水面と文字のカラーパレット（選択アクセントモードに準拠）
     val accentPalette = currentAccentPalette()
@@ -1835,8 +1801,8 @@ private fun PrecipitationCard(
     val waveTextColor = MaterialTheme.colorScheme.onSurface
 
     // ゆったりと水面が揺らめく波アニメーション
-    val infiniteTransition = rememberInfiniteTransition(label = "PrecipWaveTransition")
-    val wavePhase by infiniteTransition.animateFloat(
+    val precipTransition = if (LocalBentoAnimationsActive.current) rememberInfiniteTransition(label = "PrecipWaveTransition") else null
+    val wavePhase by (precipTransition?.animateFloat(
         initialValue = 0f,
         targetValue = (2 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
@@ -1844,7 +1810,7 @@ private fun PrecipitationCard(
             repeatMode = RepeatMode.Restart
         ),
         label = "WavePhase"
-    )
+    ) ?: remember { mutableFloatStateOf(0f) })
 
     Surface(
         shape = circleShape,
@@ -1913,31 +1879,16 @@ private fun PrecipitationCard(
                 )
             }
 
-            // 2. 上部ヘッダー: 傘アイコン + "降水量"
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
+            // 2. 上部ヘッダー: 傘アイコン + "降水量"（他タイルと位置・サイズ統一）
+            BentoTileHeader(
+                iconRes = R.drawable.ic_fluent_umbrella_24,
+                title = strings.precipitation,
+                iconTint = MaterialTheme.colorScheme.primary,
+                scale = scale,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = (14 * scale).dp, start = (12 * scale).dp, end = (12 * scale).dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_fluent_umbrella_24),
-                    contentDescription = strings.precipitation,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size((20 * scale).dp)
-                )
-                Spacer(modifier = Modifier.width((6 * scale).dp))
-                Text(
-                    text = strings.precipitation,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontSize = (15 * scale).sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+                    .padding(top = (16 * scale).dp)
+            )
 
             // 3. 中央〜下部: 水面上の降水量数値 & 補足ラベル
             val formattedPrecip = remember(weather.precipitationSumMm) {
@@ -2006,6 +1957,7 @@ private fun PrecipitationCard(
                             AppLanguage.PORTUGUESE -> "Agora $mmStr mm/h"
                             AppLanguage.RUSSIAN -> "Сейчас $mmStr мм/ч"
                             AppLanguage.VIETNAMESE -> "Hiện tại $mmStr mm/h"
+                            AppLanguage.ITALIAN -> "Ora $mmStr mm/h"
                         }
                     } else {
                         strings.todayTotalPrecip
@@ -2052,18 +2004,22 @@ private fun ComfortCard(
     val cloverColor = if (isColorful) accentPalette.feelsLike.accent else MaterialTheme.colorScheme.tertiary
     val tempIconColor = if (isColorful) accentPalette.feelsLike.accent else MaterialTheme.colorScheme.onSurface
 
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
 
-    val infiniteTransition = rememberInfiniteTransition(label = "ComfortPulse")
-    val pulseScaleState = infiniteTransition.animateFloat(
-        initialValue = 0.96f,
-        targetValue = 1.04f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 2600, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "ComfortPulseScale"
-    )
+    val pulseScaleState = if (LocalBentoAnimationsActive.current) {
+        val infiniteTransition = rememberInfiniteTransition(label = "ComfortPulse")
+        infiniteTransition.animateFloat(
+            initialValue = 0.96f,
+            targetValue = 1.04f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2600, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "ComfortPulseScale"
+        )
+    } else {
+        remember { mutableStateOf(1f) }
+    }
 
     Surface(
         shape = circleShape,
@@ -2099,87 +2055,69 @@ private fun ComfortCard(
                 ) {}
             }
 
-            // 中央コンテンツ (縦並び)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = (16 * scale).dp)
-            ) {
-                // 上段: Fluent UI Temperature + "体感温度"
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_fluent_temperature_24),
-                        contentDescription = null,
-                        tint = tempIconColor,
-                        modifier = Modifier.size((20 * scale).dp)
-                    )
-                    Spacer(modifier = Modifier.width((6 * scale).dp))
-                    Text(
-                        text = strings.feelsLikeCard,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = (15 * scale).sp
-                    )
-                }
+            // 上部ヘッダー: Fluent UI Temperature + "体感温度"（他タイル・月の満ち欠けと位置・サイズ統一）
+            BentoTileHeader(
+                iconRes = R.drawable.ic_fluent_temperature_24,
+                title = strings.feelsLikeCard,
+                iconTint = tempIconColor,
+                scale = scale,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = (16 * scale).dp)
+            )
 
-                Spacer(modifier = Modifier.height((4 * scale).dp))
+            // 中央: 体感温度数値 (摂氏/華氏設定に連動)
+            val convertedFeelsLike = temperatureUnit.convert(weather.feelsLikeC)
+            Text(
+                text = "${convertedFeelsLike}°",
+                fontSize = (36 * scale).sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                lineHeight = (36 * scale).sp
+            )
 
-                // 中央: 体感温度数値 (摂氏/華氏設定に連動)
-                val convertedFeelsLike = temperatureUnit.convert(weather.feelsLikeC)
-                Text(
-                    text = "${convertedFeelsLike}°",
-                    fontSize = (36 * scale).sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    lineHeight = (36 * scale).sp
-                )
+            // 下部: ピルバッジ (気温比、例: 気温比 +1° / +1° vs temp)
+            val tempDiff = convertedFeelsLike - temperatureUnit.convert(weather.currentTempC)
+            val badgeText = when {
+                tempDiff != 0 -> strings.tempDiff(tempDiff)
+                else -> strings.tempSame
+            }
 
-                Spacer(modifier = Modifier.height((6 * scale).dp))
-
-                // 下段: ピルバッジ (気温比、例: 気温比 +1° / +1° vs temp)
-                val tempDiff = convertedFeelsLike - temperatureUnit.convert(weather.currentTempC)
-                val badgeText = when {
-                    tempDiff != 0 -> strings.tempDiff(tempDiff)
-                    else -> strings.tempSame
-                }
-
-                val themeColorScheme = MaterialTheme.colorScheme
-                val (comfortPillBg, comfortPillText) = remember(weather.feelsLikeC, isColorful, themeColorScheme, accentPalette) {
-                    if (isColorful) {
-                        val role = accentPalette.temperature(weather.feelsLikeC.toDouble())
-                        role.accent to role.onAccent
-                    } else {
-                        when {
-                            weather.feelsLikeC >= 35 -> themeColorScheme.error to themeColorScheme.onError
-                            weather.feelsLikeC >= 28 -> themeColorScheme.errorContainer to themeColorScheme.onErrorContainer
-                            weather.feelsLikeC >= 23 -> themeColorScheme.secondaryContainer to themeColorScheme.onSecondaryContainer
-                            weather.feelsLikeC in 16..22 -> themeColorScheme.tertiary to themeColorScheme.onTertiary // 快適: カードのクローバー(tertiary)と完全調和
-                            weather.feelsLikeC in 10..15 -> themeColorScheme.tertiaryContainer to themeColorScheme.onTertiaryContainer
-                            weather.feelsLikeC in 5..9 -> themeColorScheme.primaryContainer to themeColorScheme.onPrimaryContainer
-                            else -> themeColorScheme.surfaceContainerHighest to themeColorScheme.onSurface
-                        }
+            val themeColorScheme = MaterialTheme.colorScheme
+            val (comfortPillBg, comfortPillText) = remember(weather.feelsLikeC, isColorful, themeColorScheme, accentPalette) {
+                if (isColorful) {
+                    val role = accentPalette.temperature(weather.feelsLikeC.toDouble())
+                    role.accent to role.onAccent
+                } else {
+                    when {
+                        weather.feelsLikeC >= 35 -> themeColorScheme.error to themeColorScheme.onError
+                        weather.feelsLikeC >= 28 -> themeColorScheme.errorContainer to themeColorScheme.onErrorContainer
+                        weather.feelsLikeC >= 23 -> themeColorScheme.secondaryContainer to themeColorScheme.onSecondaryContainer
+                        weather.feelsLikeC in 16..22 -> themeColorScheme.tertiary to themeColorScheme.onTertiary // 快適: カードのクローバー(tertiary)と完全調和
+                        weather.feelsLikeC in 10..15 -> themeColorScheme.tertiaryContainer to themeColorScheme.onTertiaryContainer
+                        weather.feelsLikeC in 5..9 -> themeColorScheme.primaryContainer to themeColorScheme.onPrimaryContainer
+                        else -> themeColorScheme.surfaceContainerHighest to themeColorScheme.onSurface
                     }
                 }
+            }
 
-                Surface(
-                    shape = pillShape,
-                    color = comfortPillBg
-                ) {
-                    Text(
-                        text = badgeText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = comfortPillText,
-                        fontSize = (11 * scale).sp,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        modifier = Modifier.padding(horizontal = (12 * scale).dp, vertical = (4 * scale).dp)
-                    )
-                }
+            Surface(
+                shape = pillShape,
+                color = comfortPillBg,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = (14 * scale).dp)
+            ) {
+                Text(
+                    text = badgeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = comfortPillText,
+                    fontSize = (11.5 * scale).sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = (14 * scale).dp, vertical = (4 * scale).dp)
+                )
             }
         }
     }
@@ -2210,7 +2148,7 @@ private fun MoonPhaseCard(
     val pillShape = CircleShape
     val cardColor = getFrostedCardColor(isFrostedGlassEnabled, isDark, MaterialTheme.colorScheme)
     val cardBorder = getFrostedCardBorder(isFrostedGlassEnabled, isDark)
-    val scale = (tileSize.value / 180f).coerceIn(0.85f, 1.45f)
+    val scale = (tileSize.value / 180f).coerceIn(0.70f, 1.45f)
 
     LaunchedEffect(Unit) {
         MoonPhaseSimulator.ensureLoaded(context)
@@ -2229,8 +2167,8 @@ private fun MoonPhaseCard(
         overrideValue = simulatedSouthern
     )
 
-    val infiniteTransition = rememberInfiniteTransition(label = "MoonCloverPulse")
-    val cloverPulse by infiniteTransition.animateFloat(
+    val moonTransition = if (LocalBentoAnimationsActive.current) rememberInfiniteTransition(label = "MoonCloverPulse") else null
+    val cloverPulse by (moonTransition?.animateFloat(
         initialValue = 0.97f,
         targetValue = 1.03f,
         animationSpec = infiniteRepeatable(
@@ -2238,7 +2176,7 @@ private fun MoonPhaseCard(
             repeatMode = RepeatMode.Reverse
         ),
         label = "MoonCloverScale"
-    )
+    ) ?: remember { mutableFloatStateOf(1f) })
 
     val initialRange = remember(moonInfo.phaseFraction) {
         MoonPhaseCalculator.resolveEntranceAnimationRange(moonInfo.phaseFraction)
@@ -2363,6 +2301,7 @@ private fun MoonPhaseCard(
         AppLanguage.PORTUGUESE -> "${moonInfo.ageDays} d"
         AppLanguage.RUSSIAN -> "${moonInfo.ageDays} дн."
         AppLanguage.VIETNAMESE -> "${moonInfo.ageDays} ngày"
+        AppLanguage.ITALIAN -> "${moonInfo.ageDays} g"
     }
     val badgeText = when (moonInfo.stage) {
         MoonPhaseStage.FULL_MOON, MoonPhaseStage.NEW_MOON -> "${moonInfo.phaseName} · $ageShortText"
@@ -2409,72 +2348,55 @@ private fun MoonPhaseCard(
                 ) {}
             }
 
-            // 中央コンテンツ (縦並び: ヘッダー + 記号的月シンボル + ピルバッジ)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.padding(horizontal = (12 * scale).dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_fluent_weather_moon_24),
-                        contentDescription = strings.moonPhase,
-                        tint = headerIconTint,
-                        modifier = Modifier.size((16 * scale).dp)
-                    )
-                    Spacer(modifier = Modifier.width((4 * scale).dp))
-                    Text(
-                        text = strings.moonPhase,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontSize = (12.5f * scale).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            // 上部ヘッダー: Fluent UI Moon + "月の満ち欠け"（体感温度・他タイルと位置・サイズ統一）
+            BentoTileHeader(
+                iconRes = R.drawable.ic_fluent_weather_moon_24,
+                title = strings.moonPhase,
+                iconTint = headerIconTint,
+                scale = scale,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = (16 * scale).dp)
+            )
 
-                Spacer(modifier = Modifier.height((4 * scale).dp))
+            // 中央: 記号的月シンボル
+            MoonPhaseDisc(
+                phaseFraction = animPhase.value,
+                isSouthernHemisphere = isSouthernHemisphere,
+                isColorful = isColorful,
+                isDark = isDark,
+                modifier = Modifier
+                    .size(moonDiscSize)
+                    .graphicsLayer {
+                        scaleX = moonScale.value
+                        scaleY = moonScale.value
+                        rotationZ = moonTilt.value
+                    }
+            )
 
-                MoonPhaseDisc(
-                    phaseFraction = animPhase.value,
-                    isSouthernHemisphere = isSouthernHemisphere,
-                    isColorful = isColorful,
-                    isDark = isDark,
-                    modifier = Modifier
-                        .size(moonDiscSize)
-                        .graphicsLayer {
-                            scaleX = moonScale.value
-                            scaleY = moonScale.value
-                            rotationZ = moonTilt.value
-                        }
-                )
-
-                Spacer(modifier = Modifier.height((5 * scale).dp))
-
-                Surface(
-                    shape = pillShape,
-                    color = pillBgColor,
-                    modifier = Modifier.graphicsLayer {
+            // 下部: ピルバッジ（体感温度・湿度・視程と下端位置を統一）
+            Surface(
+                shape = pillShape,
+                color = pillBgColor,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = (14 * scale).dp, start = (10 * scale).dp, end = (10 * scale).dp)
+                    .graphicsLayer {
                         alpha = badgeAlpha.value
                         translationY = badgeOffsetY.value * density
                     }
-                ) {
-                    Text(
-                        text = badgeText,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = pillTextColor,
-                        fontSize = (10.5f * scale).sp,
-                        textAlign = TextAlign.Center,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = (11 * scale).dp, vertical = (4 * scale).dp)
-                    )
-                }
+            ) {
+                Text(
+                    text = badgeText,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = pillTextColor,
+                    fontSize = (11 * scale).sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(horizontal = (12 * scale).dp, vertical = (4 * scale).dp)
+                )
             }
         }
     }

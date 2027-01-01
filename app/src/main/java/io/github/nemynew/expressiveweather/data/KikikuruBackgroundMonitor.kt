@@ -55,7 +55,6 @@ class KikikuruBackgroundMonitor private constructor(private val context: Context
     }
 
     init {
-        JmaMunicipalityResolver.init(context)
         startPeriodicMonitoring()
     }
 
@@ -67,6 +66,9 @@ class KikikuruBackgroundMonitor private constructor(private val context: Context
         if (periodicJob?.isActive == true) return
 
         periodicJob = scope.launch {
+            JmaMunicipalityResolver.init(context)
+            // コールドスタート直後の初回描画・現在地天気取得と競合しないよう少し遅延して開始
+            delay(1500L)
             Log.d(TAG, "Started dynamic periodic alert & warning monitoring loop (Current location only).")
             while (isActive) {
                 if (!KikikuruLiveAlertService.isActivePolling) {
@@ -190,10 +192,11 @@ class KikikuruBackgroundMonitor private constructor(private val context: Context
         if (inJapan) {
             val muni = if (notificationTargetCity != null || fallbackCity != null) {
                 JmaMunicipalityResolver.resolveFromLocation(
-                    city.latitude,
-                    city.longitude,
-                    city.name,
-                    ""
+                    latitude = city.latitude,
+                    longitude = city.longitude,
+                    cityName = city.name,
+                    adminArea = city.country,
+                    englishName = city.nameEn
                 )
             } else {
                 JmaMunicipalityResolver.resolve("千代田区", "東京都", "130000")

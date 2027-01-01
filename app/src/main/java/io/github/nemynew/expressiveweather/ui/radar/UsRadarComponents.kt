@@ -67,6 +67,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +78,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -192,6 +195,7 @@ fun RadarTimelineController(
                             AppLanguage.PORTUGUESE -> "Carregando dados..."
                             AppLanguage.RUSSIAN -> "Загрузка данных..."
                             AppLanguage.VIETNAMESE -> "Đang tải dữ liệu..."
+                            AppLanguage.ITALIAN -> "Caricamento dati..."
                         }
                         Text(
                             text = currentFrame?.displayLabel ?: loadingText,
@@ -223,6 +227,7 @@ fun RadarTimelineController(
                                 AppLanguage.PORTUGUESE -> "Previsão HRRR"
                                 AppLanguage.RUSSIAN -> "Прогноз HRRR"
                                 AppLanguage.VIETNAMESE -> "Dự báo HRRR"
+                                AppLanguage.ITALIAN -> "Previsione HRRR"
                             }
                         } else {
                             when (language) {
@@ -236,6 +241,7 @@ fun RadarTimelineController(
                                 AppLanguage.PORTUGUESE -> "MRMS ao vivo"
                                 AppLanguage.RUSSIAN -> "MRMS сейчас"
                                 AppLanguage.VIETNAMESE -> "MRMS trực tiếp"
+                                AppLanguage.ITALIAN -> "MRMS in diretta"
                             }
                         }
 
@@ -290,6 +296,7 @@ fun RadarTimelineController(
                             AppLanguage.PORTUGUESE -> "Ajustar opacidade"
                             AppLanguage.RUSSIAN -> "Настроить прозрачность"
                             AppLanguage.VIETNAMESE -> "Chỉnh độ mờ"
+                            AppLanguage.ITALIAN -> "Regola opacità"
                         }
                         Icon(
                             imageVector = Icons.Rounded.Opacity,
@@ -334,6 +341,7 @@ fun RadarTimelineController(
                         AppLanguage.PORTUGUESE -> "Opacidade do radar"
                         AppLanguage.RUSSIAN -> "Прозрачность радара"
                         AppLanguage.VIETNAMESE -> "Độ mờ radar"
+                        AppLanguage.ITALIAN -> "Opacità radar"
                     }
                     Text(
                         text = opacityLabel,
@@ -398,6 +406,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "Ir para 2 horas atrás"
                     AppLanguage.RUSSIAN -> "Перейти на 2 ч назад"
                     AppLanguage.VIETNAMESE -> "Quay về 2 giờ trước"
+                    AppLanguage.ITALIAN -> "Vai a 2 ore fa"
                 }
                 IconButton(
                     onClick = onSeekToStart,
@@ -422,6 +431,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "Voltar um quadro"
                     AppLanguage.RUSSIAN -> "Кадр назад"
                     AppLanguage.VIETNAMESE -> "Khung trước"
+                    AppLanguage.ITALIAN -> "Fotogramma precedente"
                 }
                 IconButton(
                     onClick = onStepBackward,
@@ -452,6 +462,7 @@ fun RadarTimelineController(
                         AppLanguage.PORTUGUESE -> "Pausar"
                         AppLanguage.RUSSIAN -> "Пауза"
                         AppLanguage.VIETNAMESE -> "Tạm dừng"
+                        AppLanguage.ITALIAN -> "Pausa"
                     }
                 } else {
                     when (language) {
@@ -465,6 +476,7 @@ fun RadarTimelineController(
                         AppLanguage.PORTUGUESE -> "Reproduzir"
                         AppLanguage.RUSSIAN -> "Воспроизвести"
                         AppLanguage.VIETNAMESE -> "Phát"
+                        AppLanguage.ITALIAN -> "Riproduci"
                     }
                 }
 
@@ -496,6 +508,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "Avançar um quadro"
                     AppLanguage.RUSSIAN -> "Кадр вперёд"
                     AppLanguage.VIETNAMESE -> "Khung tiếp"
+                    AppLanguage.ITALIAN -> "Fotogramma successivo"
                 }
                 IconButton(
                     onClick = onStepForward,
@@ -520,6 +533,7 @@ fun RadarTimelineController(
                     AppLanguage.PORTUGUESE -> "AGORA"
                     AppLanguage.RUSSIAN -> "СЕЙЧАС"
                     AppLanguage.VIETNAMESE -> "HIỆN TẠI"
+                    AppLanguage.ITALIAN -> "ORA"
                 }
                 Surface(
                     shape = RoundedCornerShape(14.dp),
@@ -578,6 +592,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "◀ Últimas 2h (MRMS ao vivo)"
                 AppLanguage.RUSSIAN -> "◀ Прошлые 2 ч (MRMS)"
                 AppLanguage.VIETNAMESE -> "◀ 2 giờ qua (MRMS trực tiếp)"
+                AppLanguage.ITALIAN -> "◀ Ultime 2h (MRMS in diretta)"
             }
             Text(
                 text = pastZoneLabel,
@@ -599,6 +614,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "Próx. 18h (Previsão HRRR) ▶"
                 AppLanguage.RUSSIAN -> "След. 18 ч (Прогноз HRRR) ▶"
                 AppLanguage.VIETNAMESE -> "18 giờ tới (Dự báo HRRR) ▶"
+                AppLanguage.ITALIAN -> "Pross. 18h (Previsione HRRR) ▶"
             }
             Text(
                 text = futureZoneLabel,
@@ -748,6 +764,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "-2h"
                 AppLanguage.RUSSIAN -> "-2 ч"
                 AppLanguage.VIETNAMESE -> "-2 giờ"
+                AppLanguage.ITALIAN -> "-2h"
             }
             Text(
                 text = minus2h,
@@ -767,6 +784,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "Agora"
                 AppLanguage.RUSSIAN -> "Сейчас"
                 AppLanguage.VIETNAMESE -> "Hiện tại"
+                AppLanguage.ITALIAN -> "Ora"
             }
             Text(
                 text = currentLabel,
@@ -787,6 +805,7 @@ private fun TimelineZoneSlider(
                 AppLanguage.PORTUGUESE -> "+18h"
                 AppLanguage.RUSSIAN -> "+18 ч"
                 AppLanguage.VIETNAMESE -> "+18 giờ"
+                AppLanguage.ITALIAN -> "+18h"
             }
             Text(
                 text = plus18h,
@@ -851,6 +870,7 @@ fun RadarDbzLegendBar(
                     AppLanguage.PORTUGUESE -> "Refletividade (dBZ)"
                     AppLanguage.RUSSIAN -> "Отражаемость (дБZ)"
                     AppLanguage.VIETNAMESE -> "Độ phản hồi (dBZ)"
+                    AppLanguage.ITALIAN -> "Riflettività (dBZ)"
                 }
                 Text(
                     text = legendTitle,
@@ -870,6 +890,7 @@ fun RadarDbzLegendBar(
                     AppLanguage.PORTUGUESE -> "Detalhes da legenda"
                     AppLanguage.RUSSIAN -> "Подробности легенды"
                     AppLanguage.VIETNAMESE -> "Chi tiết chú giải"
+                    AppLanguage.ITALIAN -> "Dettagli legenda"
                 }
                 Icon(
                     imageVector = Icons.Rounded.Info,
@@ -986,6 +1007,17 @@ fun UsRadarMapView(
             onCreate(Bundle())
         }
     }
+    val wheelZoomState = remember(mapView) { MapWheelZoomState() }
+    val googleMapRefState = rememberUpdatedState(googleMapRef)
+    val mapContainer = remember(mapView) {
+        WheelInterceptMapContainer(
+            context = context,
+            mapView = mapView,
+            isInteractive = { true },
+            getGoogleMap = { googleMapRefState.value },
+            wheelZoomState = wheelZoomState
+        )
+    }
 
     DisposableEffect(lifecycleOwner, mapView) {
         var isDestroyed = false
@@ -1080,10 +1112,37 @@ fun UsRadarMapView(
         activeOverlay = map.addTileOverlay(options)
     }
 
-    AndroidView(
-        factory = { mapView },
-        modifier = modifier.fillMaxSize()
-    )
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .pointerInput(mapView) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.type == PointerEventType.Scroll) {
+                            val map = googleMapRefState.value ?: continue
+                            val scrollChange = event.changes.firstOrNull { it.scrollDelta.y != 0f } ?: continue
+                            val vScroll = -scrollChange.scrollDelta.y
+                            if (wheelZoomState.tryConsumeScroll(scrollChange.uptimeMillis)) {
+                                applyMapWheelZoom(
+                                    map = map,
+                                    vScroll = vScroll,
+                                    focusX = scrollChange.position.x,
+                                    focusY = scrollChange.position.y,
+                                    wheelZoomState = wheelZoomState
+                                )
+                            }
+                            event.changes.forEach { it.consume() }
+                        }
+                    }
+                }
+            }
+    ) {
+        AndroidView(
+            factory = { mapContainer },
+            modifier = Modifier.fillMaxSize()
+        )
+    }
 }
 
 // =========================================================================

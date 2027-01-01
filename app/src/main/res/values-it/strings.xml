@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Meteo</string>
+    <string name="widget_name_compact">Meteo (Compatto)</string>
+    <string name="widget_desc_compact">Meteo attuale, temperatura e min/max in un riquadro compatto.</string>
+    <string name="widget_name_medium">Meteo e orario (Medio)</string>
+    <string name="widget_desc_medium">Condizioni attuali e previsioni delle prossime 5 ore a colpo d\'occhio.</string>
+    <string name="widget_name_large">Dashboard Meteo (Grande)</string>
+    <string name="widget_desc_large">Dashboard espressiva con condizioni attuali, previsioni orarie e a 7 giorni.</string>
+    <string name="widget_name_weekly">Previsioni 7 giorni</string>
+    <string name="widget_desc_weekly">Widget dedicato a 7 giorni con icone meteo, escursioni termiche e allerte attive.</string>
+    <string name="widget_name_shape">Meteo (Material Shape)</string>
+    <string name="widget_desc_shape">Forma organica minimalista Material 3 Expressive con temperatura attuale e icona meteo.</string>
+    <string name="widget_name_radar">Radar pioggia (Material You 4×2)</string>
+    <string name="widget_desc_radar">Mappa radar precipitazioni in diretta stile Material You con temperatura attuale e andamento orario.</string>
+    <string name="widget_name_clock">Orologio e meteo (4×2)</string>
+    <string name="widget_desc_clock">Orologio digitale e data dal vivo con meteo attuale, temperatura e max/min.</string>
+    <string name="widget_preview_clock_date">mar 8 dic</string>
+    <string name="widget_config_title">Impostazioni widget</string>
+    <string name="widget_preview_city">Tokyo</string>
+    <string name="widget_preview_sunny">Sereno</string>
+    <string name="widget_preview_now">Ora</string>
+    <string name="widget_preview_radar_live">17:10 Live</string>
+    <string name="widget_preview_d0">Sab</string>
+    <string name="widget_preview_d1">Dom</string>
+    <string name="widget_preview_d2">Lun</string>
+    <string name="widget_preview_d3">Mar</string>
+    <string name="widget_preview_d4">Mer</string>
+    <string name="widget_preview_d5">Gio</string>
+    <string name="widget_preview_d6">Ven</string>
+    <string name="dream_name">Salvaschermo Meteo</string>
+</resources>

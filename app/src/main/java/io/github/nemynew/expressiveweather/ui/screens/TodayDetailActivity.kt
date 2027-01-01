@@ -80,7 +80,7 @@ class TodayDetailActivity : ComponentActivity() {
                 }
             }
             val isSystemDark = isSystemInDarkTheme()
-            val isDark = ThemeMode.resolveIsDark(themeMode, weatherData?.isDay ?: true, isSystemDark)
+            val isDark = ThemeMode.resolveIsDark(themeMode, ThemeMode.resolveEffectiveIsDay(weatherData), isSystemDark)
             ExpressiveWeatherTheme(
                 darkTheme = isDark,
                 weatherCondition = weatherData?.condition,

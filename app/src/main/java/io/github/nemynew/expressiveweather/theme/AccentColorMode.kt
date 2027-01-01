@@ -31,6 +31,7 @@ enum class AccentColorMode(val id: String) {
             AppLanguage.PORTUGUESE -> "Material You colorido"
             AppLanguage.RUSSIAN -> "Material You цветной"
             AppLanguage.VIETNAMESE -> "Material You Đa sắc"
+            AppLanguage.ITALIAN -> "Material You colorato"
         }
         MATERIAL_YOU_TONAL -> when (language) {
             AppLanguage.JAPANESE -> "Material You テーマ統一"
@@ -43,6 +44,7 @@ enum class AccentColorMode(val id: String) {
             AppLanguage.PORTUGUESE -> "Material You tonal"
             AppLanguage.RUSSIAN -> "Material You тональный"
             AppLanguage.VIETNAMESE -> "Material You Đồng sắc"
+            AppLanguage.ITALIAN -> "Material You tonale"
         }
         CLASSIC_VIVID -> when (language) {
             AppLanguage.JAPANESE -> "クラシック カラフル"
@@ -55,6 +57,7 @@ enum class AccentColorMode(val id: String) {
             AppLanguage.PORTUGUESE -> "Colorido clássico"
             AppLanguage.RUSSIAN -> "Классический яркий"
             AppLanguage.VIETNAMESE -> "Cổ điển rực rỡ"
+            AppLanguage.ITALIAN -> "Classico vivace"
         }
     }
 
@@ -70,6 +73,7 @@ enum class AccentColorMode(val id: String) {
             AppLanguage.PORTUGUESE -> "Destaques multicoloridos do Material You harmonizados com seu tema"
             AppLanguage.RUSSIAN -> "Многоцветные тональные акценты Material You в гармонии с вашей темой"
             AppLanguage.VIETNAMESE -> "Tông màu nhấn đa sắc Material You hài hòa với chủ đề hiện tại"
+            AppLanguage.ITALIAN -> "Accenti multicolore Material You armonizzati con il tema"
         }
         MATERIAL_YOU_TONAL -> when (language) {
             AppLanguage.JAPANESE -> "テーマのプライマリ系カラーのみで統一したミニマル配色"
@@ -82,6 +86,7 @@ enum class AccentColorMode(val id: String) {
             AppLanguage.PORTUGUESE -> "Visual minimalista unificado usando apenas o esquema do tema"
             AppLanguage.RUSSIAN -> "Минималистичный единый стиль только в цветах активной темы"
             AppLanguage.VIETNAMESE -> "Phong cách tối giản đồng nhất chỉ dùng bảng màu chủ đề đang bật"
+            AppLanguage.ITALIAN -> "Stile minimalista uniforme usando solo i colori del tema attivo"
         }
         CLASSIC_VIVID -> when (language) {
             AppLanguage.JAPANESE -> "従来の鮮やかなマルチカラーでタイルやグラフを彩る"
@@ -94,6 +99,7 @@ enum class AccentColorMode(val id: String) {
             AppLanguage.PORTUGUESE -> "Destaques multicoloridos clássicos e vibrantes para blocos e gráficos"
             AppLanguage.RUSSIAN -> "Классические яркие многоцветные акценты для плиток и графиков"
             AppLanguage.VIETNAMESE -> "Màu nhấn đa sắc sống động truyền thống cho các ô và biểu đồ"
+            AppLanguage.ITALIAN -> "Accenti multicolore classici e vivaci per riquadri e grafici"
         }
     }
 

@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
@@ -32,6 +31,7 @@ import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import io.github.nemynew.expressiveweather.data.City
+import io.github.nemynew.expressiveweather.data.CurrentLocationProvider
 import io.github.nemynew.expressiveweather.data.DreamDisplayStyle
 import io.github.nemynew.expressiveweather.data.DreamPreferences
 import io.github.nemynew.expressiveweather.data.LocalAppLanguage
@@ -39,12 +39,13 @@ import io.github.nemynew.expressiveweather.data.LocalAppStrings
 import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.WeatherRepository
 import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
+import io.github.nemynew.expressiveweather.data.resolveDreamActiveCity
 import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
 import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.util.LocaleUtils
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Android DayDream（スクリーンセーバー / 充電スタンド / Pixel Tablet ハブモード）サービス。
@@ -114,15 +115,23 @@ class WeatherDreamService :
             savedCityDao = db.savedCityDao(),
             context = applicationContext
         )
-        val initialCity = repo.getLastSelectedCity()
+        val locationProvider = CurrentLocationProvider(applicationContext)
+        val lastSelectedCity = repo.getLastSelectedCity()
+        val lastResolvedLocationCity = repo.getLastResolvedLocationCity()
+        val fallbackCurrentCity = repo.resolveFallbackCurrentCity()
+        val initialCity = if (initialConfig.alwaysShowCurrentLocation) {
+            lastResolvedLocationCity ?: fallbackCurrentCity
+        } else {
+            lastSelectedCity
+        }
         val initialWeather = repo.getMemoryCachedWeatherOrNull(initialCity)
         val language = repo.getLanguage()
         val tempUnit = repo.getTemperatureUnit()
         val windUnit = repo.getWindSpeedUnit()
 
         val composeView = ComposeView(this).apply {
+            isHapticFeedbackEnabled = false
             setContent {
-                val scope = rememberCoroutineScope()
                 val config by DreamPreferences.configFlow.collectAsState()
                 val settingsVersion by WeatherRepository.settingsVersion.collectAsState()
                 val isFrostedGlassEnabled = remember(settingsVersion) { repo.getFrostedGlassEnabled() }
@@ -132,11 +141,18 @@ class WeatherDreamService :
                 val accentColorMode = remember(settingsVersion) { repo.getAccentColorMode() }
                 val bentoCardOrder = remember(settingsVersion) { repo.getBentoCardOrder() }
                 val hiddenBentoCards = remember(settingsVersion) { repo.getHiddenBentoCards() }
+                val tabletDashboardOrder = remember(settingsVersion) { repo.getTabletDashboardOrder() }
+                val tabletTileSpanYOverrides = remember(settingsVersion) { repo.getTabletTileSpanYOverrides() }
+                val isHomeHourlyVisible = remember(settingsVersion) { repo.isHomeHourlyVisible() }
+                val isHomeWeeklyVisible = remember(settingsVersion) { repo.isHomeWeeklyVisible() }
+                val isHomeRadarVisible = remember(settingsVersion) { repo.isHomeRadarVisible() }
+                val showRadarSourceBadge = remember(settingsVersion) { repo.getRadarDebugSourceEnabled() }
+                val showRadarZoomBadge = remember(settingsVersion) { repo.getRadarDebugZoomEnabled() }
 
                 val savedCities by repo.getSavedCitiesStream().collectAsState(initial = emptyList())
-                val cityQueue: List<City> = remember(savedCities, initialCity) {
+                val cityQueue: List<City> = remember(savedCities, lastSelectedCity) {
                     val merged = buildList {
-                        add(initialCity)
+                        add(lastSelectedCity)
                         savedCities.forEach { c ->
                             if (none { it.id == c.id }) add(c)
                         }
@@ -144,19 +160,63 @@ class WeatherDreamService :
                     merged
                 }
 
+                var liveCurrentLocationCity by remember { mutableStateOf<City?>(null) }
                 var currentCityIndex by remember { mutableIntStateOf(0) }
-                val activeCity = cityQueue.getOrElse(currentCityIndex % cityQueue.size.coerceAtLeast(1)) { initialCity }
+                val activeCity = remember(
+                    config.alwaysShowCurrentLocation,
+                    liveCurrentLocationCity,
+                    cityQueue,
+                    currentCityIndex
+                ) {
+                    resolveDreamActiveCity(
+                        config = config,
+                        liveCurrentLocationCity = liveCurrentLocationCity,
+                        lastResolvedLocationCity = lastResolvedLocationCity,
+                        fallbackCurrentCity = fallbackCurrentCity,
+                        cityQueue = cityQueue,
+                        currentCityIndex = currentCityIndex,
+                        lastSelectedCity = lastSelectedCity
+                    )
+                }
                 var weatherData by remember { mutableStateOf<WeatherData?>(initialWeather) }
+
+                // 「常に現在地を表示」ON 時：起動時および30分ごとに最新GPS現在地を解決
+                LaunchedEffect(config.alwaysShowCurrentLocation) {
+                    if (!config.alwaysShowCurrentLocation) return@LaunchedEffect
+                    while (true) {
+                        if (locationProvider.hasLocationPermission()) {
+                            try {
+                                val loc = withTimeoutOrNull(4_000L) {
+                                    locationProvider.getCurrentLocation(forceFresh = false)
+                                }
+                                if (loc != null) {
+                                    val resolved = locationProvider.resolveCity(loc)
+                                    liveCurrentLocationCity = resolved
+                                    repo.setLastResolvedLocationCity(resolved)
+                                }
+                            } catch (_: Exception) {
+                            }
+                        }
+                        delay(30 * 60 * 1000L)
+                    }
+                }
+
+                // インタラクティブ操作モードの変更を DreamService にリアルタイム反映
+                LaunchedEffect(config.interactiveMode) {
+                    isInteractive = config.interactiveMode
+                }
 
                 // 夜間ディムモードの画面輝度制御
                 LaunchedEffect(config.style, weatherData?.isDay) {
-                    val isNight = weatherData?.isDay == false
+                    val isNight = weatherData?.resolveLiveIsDay() == false
                     isScreenBright = !(config.style == DreamDisplayStyle.NIGHT_DIM && isNight)
                 }
 
-                // 複数都市自動ローテーション（30秒ごと）
-                LaunchedEffect(config.rotateSavedCities, cityQueue.size) {
-                    if (!config.rotateSavedCities || cityQueue.size <= 1) return@LaunchedEffect
+                // 複数都市自動ローテーション（30秒ごと、「常に現在地を表示」OFF 時のみ有効）
+                LaunchedEffect(config.alwaysShowCurrentLocation, config.rotateSavedCities, cityQueue.size) {
+                    if (config.alwaysShowCurrentLocation || !config.rotateSavedCities || cityQueue.size <= 1) {
+                        return@LaunchedEffect
+                    }
                     while (true) {
                         delay(30_000L)
                         currentCityIndex = (currentCityIndex + 1) % cityQueue.size
@@ -185,9 +245,9 @@ class WeatherDreamService :
                 val isSystemDark = isSystemInDarkTheme()
                 val isDark = ThemeMode.resolveIsDark(
                     themeMode = themeMode,
-                    isDay = weatherData?.isDay ?: true,
+                    isDay = weatherData?.resolveLiveIsDay() ?: true,
                     isSystemDark = isSystemDark
-                )
+                ) || config.style == DreamDisplayStyle.OLED_BLACK
 
                 ExpressiveWeatherTheme(
                     darkTheme = isDark,
@@ -212,22 +272,21 @@ class WeatherDreamService :
                             themePreset = themePreset,
                             bentoCardOrder = bentoCardOrder,
                             hiddenBentoCards = hiddenBentoCards,
+                            tabletDashboardOrder = tabletDashboardOrder,
+                            tabletTileSpanYOverrides = tabletTileSpanYOverrides,
+                            isHomeHourlyVisible = isHomeHourlyVisible,
+                            isHomeWeeklyVisible = isHomeWeeklyVisible,
+                            isHomeRadarVisible = isHomeRadarVisible,
+                            showRadarSourceBadge = showRadarSourceBadge,
+                            showRadarZoomBadge = showRadarZoomBadge,
                             isColorfulShapesEnabled = accentColorMode.isColorful,
-                            canSwitchCity = cityQueue.size > 1,
-                            onNextCity = {
-                                if (cityQueue.size > 1) {
-                                    currentCityIndex = (currentCityIndex + 1) % cityQueue.size
+                            onExitDream = {
+                                try {
+                                    wakeUp()
+                                } catch (_: Exception) {
+                                    finish()
                                 }
                             },
-                            onRefresh = {
-                                scope.launch {
-                                    try {
-                                        weatherData = repo.getWeatherData(activeCity)
-                                    } catch (_: Exception) {
-                                    }
-                                }
-                            },
-                            onExitDream = { finish() },
                             modifier = Modifier.fillMaxSize()
                         )
                     }

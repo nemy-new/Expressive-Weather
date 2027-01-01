@@ -138,11 +138,11 @@ enum class WindSpatialModel(
         fullCols = 481,
         isGlobal = false,
         tailFetchBytes = 12_288,
-        labelJa = "気象庁 MSM (5km)",
-        labelKo = "일본 기상청 MSM (5km)",
-        labelZhCn = "日本气象厅 MSM (5km)",
-        labelZhTw = "日本氣象廳 MSM (5km)",
-        labelEn = "JMA MSM (5km)"
+        labelJa = "気象庁 MSM 数値予報 (via Open-Meteo)",
+        labelKo = "일본 기상청 MSM (Open-Meteo 제공)",
+        labelZhCn = "日本气象厅 MSM (via Open-Meteo)",
+        labelZhTw = "日本氣象廳 MSM (via Open-Meteo)",
+        labelEn = "JMA MSM (via Open-Meteo)"
     ),
     DWD_ICON_EU(
         id = "dwd_icon_eu",
@@ -152,11 +152,11 @@ enum class WindSpatialModel(
         fullCols = 1377,
         isGlobal = false,
         tailFetchBytes = 32_768,
-        labelJa = "DWD ICON-EU (7km)",
-        labelKo = "DWD ICON-EU (7km)",
-        labelZhCn = "DWD ICON-EU (7km)",
-        labelZhTw = "DWD ICON-EU (7km)",
-        labelEn = "DWD ICON-EU (7km)"
+        labelJa = "DWD ICON-EU 7km (via Open-Meteo)",
+        labelKo = "DWD ICON-EU 7km (via Open-Meteo)",
+        labelZhCn = "DWD ICON-EU 7km (via Open-Meteo)",
+        labelZhTw = "DWD ICON-EU 7km (via Open-Meteo)",
+        labelEn = "DWD ICON-EU 7km (via Open-Meteo)"
     ),
     NCEP_GFS_13KM(
         id = "ncep_gfs013",
@@ -166,11 +166,11 @@ enum class WindSpatialModel(
         fullCols = 3072,
         isGlobal = true,
         tailFetchBytes = 32_768,
-        labelJa = "NOAA GFS (13km)",
-        labelKo = "NOAA GFS (13km)",
-        labelZhCn = "NOAA GFS (13km)",
-        labelZhTw = "NOAA GFS (13km)",
-        labelEn = "NOAA GFS (13km)"
+        labelJa = "NOAA GFS 13km (via Open-Meteo)",
+        labelKo = "NOAA GFS 13km (via Open-Meteo)",
+        labelZhCn = "NOAA GFS 13km (via Open-Meteo)",
+        labelZhTw = "NOAA GFS 13km (via Open-Meteo)",
+        labelEn = "NOAA GFS 13km (via Open-Meteo)"
     ),
     ECMWF_IFS_25KM(
         id = "ecmwf_ifs025",
@@ -180,11 +180,11 @@ enum class WindSpatialModel(
         fullCols = 1440,
         isGlobal = true,
         tailFetchBytes = 24_576,
-        labelJa = "ECMWF IFS (25km)",
-        labelKo = "ECMWF IFS (25km)",
-        labelZhCn = "ECMWF IFS (25km)",
-        labelZhTw = "ECMWF IFS (25km)",
-        labelEn = "ECMWF IFS (25km)"
+        labelJa = "ECMWF IFS 25km (via Open-Meteo)",
+        labelKo = "ECMWF IFS 25km (via Open-Meteo)",
+        labelZhCn = "ECMWF IFS 25km (via Open-Meteo)",
+        labelZhTw = "ECMWF IFS 25km (via Open-Meteo)",
+        labelEn = "ECMWF IFS 25km (via Open-Meteo)"
     );
 
     val latestUrl: String get() = "$baseUrl/latest.json"
@@ -194,7 +194,13 @@ enum class WindSpatialModel(
         AppLanguage.KOREAN -> labelKo
         AppLanguage.SIMPLIFIED_CHINESE -> labelZhCn
         AppLanguage.TRADITIONAL_CHINESE -> labelZhTw
-        else -> labelEn
+        AppLanguage.ENGLISH,
+        AppLanguage.SPANISH,
+        AppLanguage.FRENCH,
+        AppLanguage.PORTUGUESE,
+        AppLanguage.RUSSIAN,
+        AppLanguage.VIETNAMESE,
+        AppLanguage.ITALIAN -> labelEn
     }
 }
 

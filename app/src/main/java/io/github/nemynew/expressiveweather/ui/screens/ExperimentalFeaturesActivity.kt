@@ -47,8 +47,6 @@ class ExperimentalFeaturesActivity : ComponentActivity() {
             val themeMode = remember(settingsVersion) { repo.getThemeMode() }
             val accentColorMode = remember(settingsVersion) { repo.getAccentColorMode() }
             val frostedGlassOpacity = remember(settingsVersion) { repo.getFrostedGlassOpacity() }
-            val isWindRadarEnabled = remember(settingsVersion) { repo.getWindRadarEnabled() }
-            val isAqiMapEnabled = remember(settingsVersion) { repo.getAqiMapEnabled() }
             val isAiWeatherSummaryEnabled = remember(settingsVersion) { repo.getAiWeatherSummaryEnabled() }
 
             val isSystemDark = isSystemInDarkTheme()
@@ -77,11 +75,7 @@ class ExperimentalFeaturesActivity : ComponentActivity() {
                     ExperimentalFeaturesScreen(
                         weather = initialWeather,
                         language = language,
-                        isWindRadarEnabled = isWindRadarEnabled,
-                        isAqiMapEnabled = isAqiMapEnabled,
                         isAiWeatherSummaryEnabled = isAiWeatherSummaryEnabled,
-                        onToggleWindRadar = { repo.setWindRadarEnabled(it) },
-                        onToggleAqiMap = { repo.setAqiMapEnabled(it) },
                         onToggleAiWeatherSummary = { repo.setAiWeatherSummaryEnabled(it) },
                         onBack = { finish() },
                         embeddedInPane = false,

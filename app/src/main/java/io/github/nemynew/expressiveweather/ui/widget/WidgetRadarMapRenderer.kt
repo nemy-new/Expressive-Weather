@@ -19,7 +19,9 @@ import io.github.nemynew.expressiveweather.data.City
 import io.github.nemynew.expressiveweather.data.RadarDataSource
 import io.github.nemynew.expressiveweather.data.RadarProviderRegistry
 import io.github.nemynew.expressiveweather.data.RadarRepository
+import io.github.nemynew.expressiveweather.data.RadarSourceMode
 import io.github.nemynew.expressiveweather.data.isLocationOrCountryInJapan
+import io.github.nemynew.expressiveweather.data.isLocationOrCountryInUnitedStates
 import io.github.nemynew.expressiveweather.data.local.LocationKeyNormalizer
 import io.github.nemynew.expressiveweather.ui.radar.RadarTileHttpClient
 import kotlinx.coroutines.CancellationException
@@ -74,6 +76,24 @@ object WidgetRadarMapRenderer {
         widthPx: Int = 300,
         heightPx: Int = 240
     ): Bitmap {
+        loadCachedCompositeOrNull(context, city, isSystemDark, widthPx, heightPx)?.let { return it }
+        return renderFallbackMapBitmap(
+            context = context,
+            myPalette = myPalette,
+            isSystemDark = isSystemDark,
+            language = language,
+            widthPx = widthPx,
+            heightPx = heightPx
+        )
+    }
+
+    fun loadCachedCompositeOrNull(
+        context: Context,
+        city: City,
+        isSystemDark: Boolean,
+        widthPx: Int = 300,
+        heightPx: Int = 240
+    ): Bitmap? {
         val file = getCompositeCacheFile(context, city, isSystemDark, widthPx, heightPx)
         if (file.exists()) {
             val decoded = runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()
@@ -86,14 +106,7 @@ object WidgetRadarMapRenderer {
             val decoded = runCatching { BitmapFactory.decodeFile(altSizeFile.absolutePath) }.getOrNull()
             if (decoded != null) return decoded
         }
-        return renderFallbackMapBitmap(
-            context = context,
-            myPalette = myPalette,
-            isSystemDark = isSystemDark,
-            language = language,
-            widthPx = widthPx,
-            heightPx = heightPx
-        )
+        return null
     }
 
     fun hasCachedComposite(
@@ -105,6 +118,63 @@ object WidgetRadarMapRenderer {
     ): Boolean {
         val file = getCompositeCacheFile(context, city, isSystemDark, widthPx, heightPx)
         return file.exists() && file.length() > 0L
+    }
+
+    /**
+     * ウィジェットのターゲット地点に対して有効なレーダーソースを決定する。
+     * アプリ本体の手動ソース設定が対象地域外（例：海外都市に JMA が設定されている等）の場合は
+     * 自動的に AUTO 解決へフォールバックして海外地点でも確実にレーダーを取得できるようにする。
+     */
+    internal fun resolveEffectiveWidgetRadarSource(
+        mode: RadarSourceMode,
+        latitude: Double,
+        longitude: Double,
+        country: String?
+    ): RadarDataSource {
+        return when (mode) {
+            RadarSourceMode.JMA -> {
+                if (isLocationOrCountryInJapan(country, latitude, longitude)) {
+                    RadarDataSource.JMA_NOWCAST
+                } else {
+                    RadarProviderRegistry.resolveProvider(RadarSourceMode.AUTO, latitude, longitude, country)
+                }
+            }
+            RadarSourceMode.US_NEXRAD_HRRR -> {
+                if (isLocationOrCountryInUnitedStates(country, latitude, longitude)) {
+                    RadarDataSource.US_NEXRAD_HRRR
+                } else {
+                    RadarProviderRegistry.resolveProvider(RadarSourceMode.AUTO, latitude, longitude, country)
+                }
+            }
+            RadarSourceMode.AUTO, RadarSourceMode.RAIN_VIEWER -> {
+                RadarProviderRegistry.resolveProvider(mode, latitude, longitude, country)
+            }
+        }
+    }
+
+    internal fun buildBaseTileCandidates(zoom: Int, tx: Int, ty: Int, inJapan: Boolean): List<String> {
+        return if (inJapan) {
+            listOf(
+                "https://cyberjapandata.gsi.go.jp/xyz/pale/$zoom/$tx/$ty.png",
+                "https://www.jma.go.jp/tile/gsi/pale/$zoom/$tx/$ty.png"
+            )
+        } else {
+            listOf(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/$zoom/$ty/$tx",
+                "https://a.basemaps.cartocdn.com/light_nolabels/$zoom/$tx/$ty.png"
+            )
+        }
+    }
+
+    internal fun buildOverlayTileCandidates(zoom: Int, tx: Int, ty: Int, inJapan: Boolean): List<String> {
+        return if (inJapan) {
+            listOf("https://cyberjapandata.gsi.go.jp/xyz/blank/$zoom/$tx/$ty.png")
+        } else {
+            listOf(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/$zoom/$ty/$tx",
+                "https://a.basemaps.cartocdn.com/light_only_labels/$zoom/$tx/$ty.png"
+            )
+        }
     }
 
     /**
@@ -126,32 +196,11 @@ object WidgetRadarMapRenderer {
 
         val radarRepo = RadarRepository.getInstance(appCtx)
         val mode = radarRepo.getSourceMode()
-        val resolvedSource = RadarProviderRegistry.resolveProvider(mode, lat, lon, city.country)
-        val zoom = when (resolvedSource) {
-            RadarDataSource.JMA_NOWCAST, RadarDataSource.US_NEXRAD_HRRR -> 8
-            RadarDataSource.RAIN_VIEWER -> 7
+        var actualSource = resolveEffectiveWidgetRadarSource(mode, lat, lon, city.country)
+        val zoom = when (actualSource) {
+            RadarDataSource.JMA_NOWCAST -> 8
+            RadarDataSource.US_NEXRAD_HRRR, RadarDataSource.RAIN_VIEWER -> 7
         }
-
-        val (radarResult, actualSource) = try {
-            radarRepo.getRadarData(lat, lon, city.country, forceRefresh = forceRefresh)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            Result.failure<io.github.nemynew.expressiveweather.data.RainViewerResponse>(e) to resolvedSource
-        }
-
-        val provider = RadarProviderRegistry.get(actualSource)
-        val frames = try {
-            provider?.getTimelineFrames(lat, lon, forceRefresh = false)?.getOrNull() ?: emptyList()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            emptyList()
-        }
-        val observedCandidates = frames
-            .filter { !it.isForecast }
-            .asReversed()
-            .ifEmpty { listOfNotNull(frames.lastOrNull()) }
 
         val worldTiles = 1 shl zoom
         val centerTileX = ((lon + 180.0) / 360.0) * worldTiles
@@ -194,16 +243,29 @@ object WidgetRadarMapRenderer {
             baseDeferred.awaitAll().toMap() to overlayDeferred.awaitAll().toMap()
         }
 
-        var selectedFrame = observedCandidates.firstOrNull()
-        var radarTiles: Map<Pair<Int, Int>, Bitmap?> = emptyMap()
-        var radarHttpSuccessCount = 0
-        if (provider != null && observedCandidates.isNotEmpty()) {
-            // 最新フレームが配信直後/通信瞬断で全滅した場合は1つ前の実況フレームへフォールバック
+        suspend fun fetchRadarTilesForSource(
+            source: RadarDataSource
+        ): Triple<io.github.nemynew.expressiveweather.data.RadarTimelineFrame?, Map<Pair<Int, Int>, Bitmap?>, Int> {
+            val prov = RadarProviderRegistry.get(source) ?: return Triple(null, emptyMap(), 0)
+            val frames = try {
+                prov.getTimelineFrames(lat, lon, forceRefresh = forceRefresh).getOrNull() ?: emptyList()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyList()
+            }
+            val observedCandidates = frames
+                .filter { !it.isForecast }
+                .asReversed()
+                .ifEmpty { listOfNotNull(frames.lastOrNull()) }
+            var bestFrame = observedCandidates.firstOrNull()
+            var bestTiles: Map<Pair<Int, Int>, Bitmap?> = emptyMap()
+            var bestOkCount = 0
             for (candidate in observedCandidates.take(2)) {
                 val results = coroutineScope {
                     tileCoords.map { (txRaw, tx, ty) ->
                         async {
-                            val url = provider.buildTileUrl(candidate, tx, ty, zoom)
+                            val url = prov.buildTileUrl(candidate, tx, ty, zoom)
                             val bytes = kotlinx.coroutines.withTimeoutOrNull(5_000L) {
                                 RadarTileHttpClient.getTileBytesCancellable(url)
                             }
@@ -216,11 +278,28 @@ object WidgetRadarMapRenderer {
                     }.awaitAll()
                 }
                 val okCount = results.count { it.third }
-                selectedFrame = candidate
-                radarTiles = results.associate { it.first to it.second }
-                radarHttpSuccessCount = okCount
+                bestFrame = candidate
+                bestTiles = results.associate { it.first to it.second }
+                bestOkCount = okCount
                 if (okCount > 0) break
                 results.forEach { it.second?.recycle() }
+            }
+            return Triple(bestFrame, bestTiles, bestOkCount)
+        }
+
+        var (selectedFrame, radarTiles, radarHttpSuccessCount) = fetchRadarTilesForSource(actualSource)
+        // 米国域で NEXRAD/IEM が未応答・カバレッジ外（アラスカ/ハワイ等）の場合は RainViewer へ自動フォールバック
+        if (radarHttpSuccessCount == 0 && actualSource == RadarDataSource.US_NEXRAD_HRRR) {
+            radarTiles.values.forEach { it?.recycle() }
+            val fallback = fetchRadarTilesForSource(RadarDataSource.RAIN_VIEWER)
+            if (fallback.third > 0) {
+                actualSource = RadarDataSource.RAIN_VIEWER
+                selectedFrame = fallback.first
+                radarTiles = fallback.second
+                radarHttpSuccessCount = fallback.third
+            } else {
+                fallback.second.values.forEach { it?.recycle() }
+                radarTiles = emptyMap()
             }
         }
 
@@ -266,10 +345,10 @@ object WidgetRadarMapRenderer {
         }
 
         // 1.5 日本域（GSI 白地図）/ 海外域（Esri Reference）の境界線・地名ラベルを Material You トーンで薄く重畳
+        var drewAnyLine = false
         if (overlayTiles.values.any { it != null }) {
             val lineLayer = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
             val lineCanvas = Canvas(lineLayer)
-            var drewAnyLine = false
             for ((txRaw, _, ty) in tileCoords) {
                 val oBmp = overlayTiles[txRaw to ty] ?: continue
                 val dx = (txRaw * TILE_SIZE - leftPx).toFloat()
@@ -302,14 +381,36 @@ object WidgetRadarMapRenderer {
             rBmp.recycle()
         }
 
-        // 3. 中心ピン描画＋時刻ラベル保存（バッジ自体は ImageView オーバーレイとして描画し centerCrop 切れを防止）
+        // 3. 中心ピン描画＋時刻・タイル出典メタデータ保存（バッジ・クレジットは RemoteViews ImageView オーバーレイとして描画し centerCrop 切れを防止）
         drawCenterLocationPin(canvas, widthPx / 2f, heightPx / 2f, myPalette)
+        val hasBaseTiles = anyBaseTileDrawn || drewAnyLine
+        val renderedRadarSource = if (selectedFrame != null && radarHttpSuccessCount > 0) actualSource else null
         if (selectedFrame != null && radarHttpSuccessCount > 0) {
             saveBadgeTimeLabel(appCtx, city, selectedFrame.timeLabel)
             // 4. 有効なレーダー取得時のみディスクキャッシュへ保存（通信失敗時の無雲キャッシュ上書きを防止）
             saveCompositeCache(appCtx, city, isSystemDark, widthPx, heightPx, rawMapBitmap)
-        } else if (!existingFile.exists() && anyBaseTileDrawn) {
+            saveAttributionMetadata(
+                context = appCtx,
+                city = city,
+                isSystemDark = isSystemDark,
+                widthPx = widthPx,
+                heightPx = heightPx,
+                hasBaseTiles = hasBaseTiles,
+                radarSource = renderedRadarSource
+            )
+        } else if (!existingFile.exists() && hasBaseTiles) {
             saveCompositeCache(appCtx, city, isSystemDark, widthPx, heightPx, rawMapBitmap)
+            saveAttributionMetadata(
+                context = appCtx,
+                city = city,
+                isSystemDark = isSystemDark,
+                widthPx = widthPx,
+                heightPx = heightPx,
+                hasBaseTiles = true,
+                radarSource = null
+            )
+        } else if (!hasBaseTiles && renderedRadarSource == null) {
+            clearAttributionMetadata(appCtx, city, isSystemDark, widthPx, heightPx)
         }
         rawMapBitmap
     }
@@ -337,26 +438,44 @@ object WidgetRadarMapRenderer {
         isSystemDark: Boolean
     ) {
         val mapBg = if (isSystemDark) {
-            WidgetCanvasRenderer.blendColors(myPalette.cardTopColor, myPalette.accentColor, 0.12f)
-        } else {
             WidgetCanvasRenderer.blendColors(myPalette.cardTopColor, myPalette.accentColor, 0.14f)
+        } else {
+            WidgetCanvasRenderer.blendColors(myPalette.cardTopColor, myPalette.accentColor, 0.12f)
         }
         canvas.drawColor(mapBg)
 
-        val ringColor = WidgetCanvasRenderer.withAlpha(myPalette.accentColor, if (isSystemDark) 42 else 36)
-        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = 1.6f
-            color = ringColor
-        }
         val cx = w / 2f
         val cy = h / 2f
-        val step = w.coerceAtMost(h) * 0.24f
+        val maxR = w.coerceAtLeast(h) * 0.65f
+        val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = android.graphics.RadialGradient(
+                cx,
+                cy,
+                maxR,
+                WidgetCanvasRenderer.withAlpha(myPalette.accentColor, if (isSystemDark) 34 else 28),
+                Color.TRANSPARENT,
+                android.graphics.Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, w, h, glowPaint)
+
+        val ringColor = WidgetCanvasRenderer.withAlpha(myPalette.accentColor, if (isSystemDark) 36 else 30)
+        val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.25f
+            color = ringColor
+        }
+        val step = w.coerceAtMost(h) * 0.22f
         for (i in 1..4) {
             canvas.drawCircle(cx, cy, step * i, ringPaint)
         }
-        canvas.drawLine(cx, 0f, cx, h, ringPaint)
-        canvas.drawLine(0f, cy, w, cy, ringPaint)
+        val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 1.0f
+            color = WidgetCanvasRenderer.withAlpha(myPalette.accentColor, if (isSystemDark) 26 else 22)
+        }
+        canvas.drawLine(cx, 0f, cx, h, axisPaint)
+        canvas.drawLine(0f, cy, w, cy, axisPaint)
     }
 
     private fun applyMaterialYouMapLut(
@@ -481,6 +600,142 @@ object WidgetRadarMapRenderer {
         return bmp
     }
 
+    internal fun resolveRadarAttributionText(
+        hasBaseTiles: Boolean,
+        radarSource: RadarDataSource?,
+        language: AppLanguage
+    ): String {
+        val parts = buildList {
+            if (radarSource != null) {
+                add(
+                    when (radarSource) {
+                        RadarDataSource.JMA_NOWCAST -> "JMA"
+                        RadarDataSource.US_NEXRAD_HRRR -> "NEXRAD"
+                        RadarDataSource.RAIN_VIEWER -> "RainViewer"
+                    }
+                )
+            }
+            if (hasBaseTiles) {
+                add(
+                    when (language) {
+                        AppLanguage.JAPANESE -> "国土地理院"
+                        else -> "GSI"
+                    }
+                )
+            }
+        }
+        return parts.joinToString(" · ")
+    }
+
+    fun getCachedAttributionText(
+        context: Context,
+        city: City,
+        isSystemDark: Boolean,
+        language: AppLanguage,
+        widthPx: Int = 300,
+        heightPx: Int = 240
+    ): String {
+        val primaryComp = getCompositeCacheFile(context, city, isSystemDark, widthPx, heightPx)
+        val (targetW, targetH) = if (primaryComp.exists()) {
+            widthPx to heightPx
+        } else {
+            val altW = if (widthPx == 420) 300 else 420
+            val altH = if (widthPx == 420) 240 else 220
+            altW to altH
+        }
+        val metaFile = getAttributionMetaFile(context, city, isSystemDark, targetW, targetH)
+        if (!metaFile.exists()) return ""
+        val raw = runCatching { metaFile.readText().trim() }.getOrNull().orEmpty()
+        if (raw.isEmpty()) return ""
+        val tokens = raw.split('|')
+        val hasBase = tokens.getOrNull(0) == "1"
+        val sourceName = tokens.getOrNull(1)?.takeIf { it.isNotBlank() }
+        val radarSource = sourceName?.let { name ->
+            RadarDataSource.entries.firstOrNull { it.name == name }
+        }
+        return resolveRadarAttributionText(hasBaseTiles = hasBase, radarSource = radarSource, language = language)
+    }
+
+    fun renderRadarAttributionPillBitmap(
+        context: Context,
+        text: String,
+        myPalette: WidgetMaterialYouPalette
+    ): Bitmap {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = WidgetCanvasRenderer.withAlpha(myPalette.secondaryTextColor, 235)
+            textSize = 15f
+            typeface = getBadgeTypeface(context)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                fontVariationSettings = "'wght' 600, 'ROND' 100"
+            }
+        }
+        val maxTextW = 148f
+        val rawW = paint.measureText(text)
+        if (rawW > maxTextW && rawW > 0f) {
+            paint.textSize = (paint.textSize * (maxTextW / rawW)).coerceAtLeast(11f)
+        }
+        val textW = paint.measureText(text)
+        val fm = paint.fontMetrics
+        val textH = fm.descent - fm.ascent
+        val padH = 10f
+        val padV = 4f
+        val w = ceil((textW + padH * 2f).toDouble()).toInt().coerceAtLeast(20)
+        val h = ceil((textH + padV * 2f).toDouble()).toInt().coerceAtLeast(16)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply {
+            density = android.util.DisplayMetrics.DENSITY_XHIGH
+        }
+        val canvas = Canvas(bmp)
+        val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
+        val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = WidgetCanvasRenderer.withAlpha(myPalette.cardTopColor, 208)
+        }
+        canvas.drawRoundRect(rect, rect.height() / 2f, rect.height() / 2f, bgPaint)
+        canvas.drawText(text, padH, padV - fm.ascent, paint)
+        return bmp
+    }
+
+    private fun getAttributionMetaFile(
+        context: Context,
+        city: City,
+        isSystemDark: Boolean,
+        widthPx: Int,
+        heightPx: Int
+    ): File {
+        val dir = File(context.applicationContext.cacheDir, CACHE_DIR_NAME).apply { mkdirs() }
+        val key = LocationKeyNormalizer.normalize(city.latitude, city.longitude)
+            .replace("[^a-zA-Z0-9._-]".toRegex(), "_")
+        return File(dir, "attr_v1_${key}_${isSystemDark}_${widthPx}x${heightPx}.txt")
+    }
+
+    private fun saveAttributionMetadata(
+        context: Context,
+        city: City,
+        isSystemDark: Boolean,
+        widthPx: Int,
+        heightPx: Int,
+        hasBaseTiles: Boolean,
+        radarSource: RadarDataSource?
+    ) {
+        val file = getAttributionMetaFile(context, city, isSystemDark, widthPx, heightPx)
+        if (!hasBaseTiles && radarSource == null) {
+            runCatching { if (file.exists()) file.delete() }
+            return
+        }
+        val encoded = "${if (hasBaseTiles) "1" else "0"}|${radarSource?.name.orEmpty()}"
+        runCatching { file.writeText(encoded) }
+    }
+
+    private fun clearAttributionMetadata(
+        context: Context,
+        city: City,
+        isSystemDark: Boolean,
+        widthPx: Int,
+        heightPx: Int
+    ) {
+        val file = getAttributionMetaFile(context, city, isSystemDark, widthPx, heightPx)
+        runCatching { if (file.exists()) file.delete() }
+    }
+
     private fun saveBadgeTimeLabel(context: Context, city: City, timeLabel: String?) {
         val t = timeLabel?.trim().orEmpty()
         val file = getBadgeLabelFile(context, city)
@@ -545,6 +800,7 @@ object WidgetRadarMapRenderer {
             AppLanguage.PORTUGUESE -> "Radar"
             AppLanguage.RUSSIAN -> "Радар"
             AppLanguage.VIETNAMESE -> "Radar"
+            AppLanguage.ITALIAN -> "Radar"
         }
         val t = timeLabel?.trim()?.takeIf { it.isNotBlank() } ?: return live
         return when (language) {
@@ -558,6 +814,7 @@ object WidgetRadarMapRenderer {
             AppLanguage.PORTUGUESE -> "$t Ao vivo"
             AppLanguage.RUSSIAN -> "$t Онлайн"
             AppLanguage.VIETNAMESE -> "$t Trực tiếp"
+            AppLanguage.ITALIAN -> "$t Live"
         }
     }
 
@@ -603,22 +860,18 @@ object WidgetRadarMapRenderer {
         ty: Int,
         inJapan: Boolean
     ): Bitmap? {
-        // 日本域は国土地理院タイル (出典: 国土地理院) を使用。
-        // 海外域は Esri / OSM 標準タイルの直接取得を避け、Material You レーダースコープ背景へフォールバックする。
-        if (!inJapan) return null
+        // 日本域は国土地理院タイル、海外域は Esri World Light Gray（フォールバック: CartoDB Positron）を使用
         val cacheDir = File(context.cacheDir, CACHE_DIR_NAME).apply { mkdirs() }
-        val file = File(cacheDir, "base_v3_jp_${zoom}_${tx}_${ty}.img")
+        val regionTag = if (inJapan) "jp" else "global"
+        val file = File(cacheDir, "base_v3_${regionTag}_${zoom}_${tx}_${ty}.img")
         val now = System.currentTimeMillis()
         if (file.exists() && (now - file.lastModified()) < BASE_TILE_TTL_MS) {
             runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()?.let { return it }
         }
 
-        val candidates = listOf(
-            "https://cyberjapandata.gsi.go.jp/xyz/pale/$zoom/$tx/$ty.png",
-            "https://www.jma.go.jp/tile/gsi/pale/$zoom/$tx/$ty.png"
-        )
+        val candidates = buildBaseTileCandidates(zoom, tx, ty, inJapan)
         for (url in candidates) {
-            val bytes = kotlinx.coroutines.withTimeoutOrNull(4_000L) {
+            val bytes = kotlinx.coroutines.withTimeoutOrNull(5_000L) {
                 RadarTileHttpClient.getTileBytesCancellable(url)
             } ?: continue
             val decoded = runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull() ?: continue
@@ -637,23 +890,25 @@ object WidgetRadarMapRenderer {
         ty: Int,
         inJapan: Boolean
     ): Bitmap? {
-        if (!inJapan) return null
         val cacheDir = File(context.cacheDir, CACHE_DIR_NAME).apply { mkdirs() }
-        val file = File(cacheDir, "jp_blank_v2_${zoom}_${tx}_${ty}.png")
+        val fileName = if (inJapan) {
+            "jp_blank_v2_${zoom}_${tx}_${ty}.png"
+        } else {
+            "global_ref_v2_${zoom}_${tx}_${ty}.png"
+        }
+        val file = File(cacheDir, fileName)
         val now = System.currentTimeMillis()
         if (file.exists() && (now - file.lastModified()) < BASE_TILE_TTL_MS) {
             runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()?.let { return it }
         }
-        val url = "https://cyberjapandata.gsi.go.jp/xyz/blank/$zoom/$tx/$ty.png"
-        val bytes = kotlinx.coroutines.withTimeoutOrNull(4_000L) {
-            RadarTileHttpClient.getTileBytesCancellable(url)
-        }
-        if (bytes != null) {
-            val decoded = runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
-            if (decoded != null) {
-                runCatching { file.writeBytes(bytes) }
-                return decoded
-            }
+        val candidates = buildOverlayTileCandidates(zoom, tx, ty, inJapan)
+        for (url in candidates) {
+            val bytes = kotlinx.coroutines.withTimeoutOrNull(5_000L) {
+                RadarTileHttpClient.getTileBytesCancellable(url)
+            } ?: continue
+            val decoded = runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull() ?: continue
+            runCatching { file.writeBytes(bytes) }
+            return decoded
         }
         return if (file.exists()) {
             runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()
@@ -670,7 +925,7 @@ object WidgetRadarMapRenderer {
         val dir = File(context.applicationContext.cacheDir, CACHE_DIR_NAME).apply { mkdirs() }
         val key = LocationKeyNormalizer.normalize(city.latitude, city.longitude)
             .replace("[^a-zA-Z0-9._-]".toRegex(), "_")
-        return File(dir, "comp_v4_${key}_${isSystemDark}_${widthPx}x${heightPx}.png")
+        return File(dir, "comp_v5_${key}_${isSystemDark}_${widthPx}x${heightPx}.png")
     }
 
     private fun saveCompositeCache(

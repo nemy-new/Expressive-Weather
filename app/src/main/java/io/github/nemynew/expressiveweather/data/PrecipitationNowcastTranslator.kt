@@ -23,6 +23,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Você vai precisar de guarda-chuva amanhã à noite"
                 AppLanguage.RUSSIAN -> "Завтра вечером понадобится зонт"
                 AppLanguage.VIETNAMESE -> "Chiều tối mai cần mang theo ô"
+                AppLanguage.ITALIAN -> "Ombrello necessario domani sera"
                 AppLanguage.JAPANESE -> text
             }
             "明日の夜は傘が必要です" -> when (language) {
@@ -35,6 +36,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Você vai precisar de guarda-chuva amanhã à noite"
                 AppLanguage.RUSSIAN -> "Завтра вечером понадобится зонт"
                 AppLanguage.VIETNAMESE -> "Tối mai cần mang theo ô"
+                AppLanguage.ITALIAN -> "Ombrello necessario domani notte"
                 AppLanguage.JAPANESE -> text
             }
             "明日の午後は傘が必要です" -> when (language) {
@@ -47,6 +49,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Você vai precisar de guarda-chuva amanhã à tarde"
                 AppLanguage.RUSSIAN -> "Завтра днём понадобится зонт"
                 AppLanguage.VIETNAMESE -> "Chiều mai cần mang theo ô"
+                AppLanguage.ITALIAN -> "Ombrello necessario domani pomeriggio"
                 AppLanguage.JAPANESE -> text
             }
             "明日の午前中は傘が必要です" -> when (language) {
@@ -59,6 +62,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Você vai precisar de guarda-chuva amanhã de manhã"
                 AppLanguage.RUSSIAN -> "Завтра утром понадобится зонт"
                 AppLanguage.VIETNAMESE -> "Sáng mai cần mang theo ô"
+                AppLanguage.ITALIAN -> "Ombrello necessario domani mattina"
                 AppLanguage.JAPANESE -> text
             }
             "明日未明は傘が必要です" -> when (language) {
@@ -71,6 +75,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Você vai precisar de guarda-chuva amanhã de madrugada"
                 AppLanguage.RUSSIAN -> "Завтра на рассвете понадобится зонт"
                 AppLanguage.VIETNAMESE -> "Rạng sáng mai cần mang theo ô"
+                AppLanguage.ITALIAN -> "Ombrello necessario domani prima dell'alba"
                 AppLanguage.JAPANESE -> text
             }
             "明日は傘が必要です" -> when (language) {
@@ -83,6 +88,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Você vai precisar de guarda-chuva amanhã"
                 AppLanguage.RUSSIAN -> "Завтра понадобится зонт"
                 AppLanguage.VIETNAMESE -> "Ngày mai cần mang theo ô"
+                AppLanguage.ITALIAN -> "Ombrello necessario domani"
                 AppLanguage.JAPANESE -> text
             }
             "今夜は雨が降るでしょう" -> when (language) {
@@ -95,6 +101,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Previsão de chuva hoje à noite"
                 AppLanguage.RUSSIAN -> "Сегодня вечером ожидается дождь"
                 AppLanguage.VIETNAMESE -> "Dự báo tối nay có mưa"
+                AppLanguage.ITALIAN -> "Pioggia prevista stasera"
                 AppLanguage.JAPANESE -> text
             }
             "まもなく雨が降り始めます" -> when (language) {
@@ -107,6 +114,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Vai começar a chover em breve"
                 AppLanguage.RUSSIAN -> "Скоро начнётся дождь"
                 AppLanguage.VIETNAMESE -> "Sắp bắt đầu mưa"
+                AppLanguage.ITALIAN -> "Pioggia in arrivo a breve"
                 AppLanguage.JAPANESE -> text
             }
             "まもなく激しい雨が降ります" -> when (language) {
@@ -119,6 +127,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Chuva forte começando em breve"
                 AppLanguage.RUSSIAN -> "Скоро начнётся сильный дождь"
                 AppLanguage.VIETNAMESE -> "Sắp có mưa lớn"
+                AppLanguage.ITALIAN -> "Pioggia intensa in arrivo a breve"
                 AppLanguage.JAPANESE -> text
             }
             "まもなく雨が止む見込みです" -> when (language) {
@@ -131,6 +140,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "A chuva deve parar em breve"
                 AppLanguage.RUSSIAN -> "Дождь скоро закончится"
                 AppLanguage.VIETNAMESE -> "Mưa sắp tạnh"
+                AppLanguage.ITALIAN -> "La pioggia smetterà a breve"
                 AppLanguage.JAPANESE -> text
             }
             "雨は当面の間降り続く見込みです" -> when (language) {
@@ -143,6 +153,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "A chuva deve continuar por enquanto"
                 AppLanguage.RUSSIAN -> "Дождь пока продолжится"
                 AppLanguage.VIETNAMESE -> "Mưa sẽ còn tiếp diễn trong thời gian tới"
+                AppLanguage.ITALIAN -> "La pioggia continuerà per il momento"
                 AppLanguage.JAPANESE -> text
             }
             "雨は当面の間（6時間以上）降り続く見込みです" -> when (language) {
@@ -155,6 +166,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "A chuva deve continuar pelas próximas 6+ horas"
                 AppLanguage.RUSSIAN -> "Дождь продолжится более 6 часов"
                 AppLanguage.VIETNAMESE -> "Mưa sẽ tiếp diễn hơn 6 giờ nữa"
+                AppLanguage.ITALIAN -> "La pioggia continuerà per oltre 6 ore"
                 AppLanguage.JAPANESE -> text
             }
             "明日の朝から雨が降る見込みです" -> when (language) {
@@ -167,6 +179,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Previsão de chuva amanhã de manhã"
                 AppLanguage.RUSSIAN -> "Завтра утром ожидается дождь"
                 AppLanguage.VIETNAMESE -> "Dự báo sáng mai có mưa"
+                AppLanguage.ITALIAN -> "Pioggia prevista domani mattina"
                 AppLanguage.JAPANESE -> text
             }
             "激しい雨が続いています" -> when (language) {
@@ -179,6 +192,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Chuva forte continua"
                 AppLanguage.RUSSIAN -> "Сильный дождь продолжается"
                 AppLanguage.VIETNAMESE -> "Mưa lớn vẫn đang tiếp diễn"
+                AppLanguage.ITALIAN -> "Continua la pioggia intensa"
                 AppLanguage.JAPANESE -> text
             }
             "雨が降り続いています" -> when (language) {
@@ -191,6 +205,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Continua chovendo"
                 AppLanguage.RUSSIAN -> "Дождь продолжается"
                 AppLanguage.VIETNAMESE -> "Trời vẫn đang tiếp tục mưa"
+                AppLanguage.ITALIAN -> "Continua a piovere"
                 AppLanguage.JAPANESE -> text
             }
             "雨雲が接近しています" -> when (language) {
@@ -203,6 +218,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Nuvens de chuva se aproximando"
                 AppLanguage.RUSSIAN -> "Приближаются дождевые облака"
                 AppLanguage.VIETNAMESE -> "Mây mưa đang tiến đến gần"
+                AppLanguage.ITALIAN -> "Nubi di pioggia in avvicinamento"
                 AppLanguage.JAPANESE -> text
             }
             "今日いっぱいは雨の心配はありません" -> when (language) {
@@ -215,6 +231,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Sem previsão de chuva hoje"
                 AppLanguage.RUSSIAN -> "Сегодня дождь не ожидается"
                 AppLanguage.VIETNAMESE -> "Hôm nay không có mưa"
+                AppLanguage.ITALIAN -> "Nessuna pioggia prevista oggi"
                 AppLanguage.JAPANESE -> text
             }
             "当面、雨の心配はありません" -> when (language) {
@@ -227,6 +244,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Sem previsão de chuva por enquanto"
                 AppLanguage.RUSSIAN -> "В ближайшее время дождь не ожидается"
                 AppLanguage.VIETNAMESE -> "Hiện chưa có dấu hiệu mưa"
+                AppLanguage.ITALIAN -> "Nessuna pioggia prevista per ora"
                 AppLanguage.JAPANESE -> text
             }
             else -> {
@@ -245,6 +263,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Chuva forte começando por volta das $time"
                         AppLanguage.RUSSIAN -> "Сильный дождь начнётся около $time"
                         AppLanguage.VIETNAMESE -> "Mưa lớn bắt đầu khoảng $time"
+                        AppLanguage.ITALIAN -> "Pioggia intensa prevista verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -263,6 +282,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Chuva começando por volta das $time"
                         AppLanguage.RUSSIAN -> "Дождь начнётся около $time"
                         AppLanguage.VIETNAMESE -> "Mưa bắt đầu khoảng $time"
+                        AppLanguage.ITALIAN -> "Inizio della pioggia verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -281,6 +301,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Previsão de chuva por volta das $time"
                         AppLanguage.RUSSIAN -> "Дождь ожидается около $time"
                         AppLanguage.VIETNAMESE -> "Dự báo có mưa khoảng $time"
+                        AppLanguage.ITALIAN -> "Pioggia prevista verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -299,6 +320,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Previsão de chuva por volta das $time"
                         AppLanguage.RUSSIAN -> "Дождь ожидается около $time"
                         AppLanguage.VIETNAMESE -> "Dự báo có mưa khoảng $time"
+                        AppLanguage.ITALIAN -> "Pioggia prevista verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -317,6 +339,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Chuva ficando mais forte por volta das $time"
                         AppLanguage.RUSSIAN -> "Дождь усилится около $time"
                         AppLanguage.VIETNAMESE -> "Mưa sẽ nặng hạt hơn khoảng $time"
+                        AppLanguage.ITALIAN -> "Pioggia in intensificazione verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -335,6 +358,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Pico de chuva previsto por volta das $time"
                         AppLanguage.RUSSIAN -> "Пик дождя ожидается около $time"
                         AppLanguage.VIETNAMESE -> "Mưa đạt đỉnh khoảng $time"
+                        AppLanguage.ITALIAN -> "Picco di pioggia previsto verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -353,6 +377,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "A chuva deve parar por volta das $time"
                         AppLanguage.RUSSIAN -> "Дождь закончится около $time"
                         AppLanguage.VIETNAMESE -> "Mưa sẽ tạnh khoảng $time"
+                        AppLanguage.ITALIAN -> "La pioggia smetterà verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -371,6 +396,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "A chuva deve parar por volta das $time"
                         AppLanguage.RUSSIAN -> "Дождь закончится около $time"
                         AppLanguage.VIETNAMESE -> "Mưa sẽ tạnh khoảng $time"
+                        AppLanguage.ITALIAN -> "La pioggia smetterà verso le $time"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -389,6 +415,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "A chuva continua até por volta das $time"
                         AppLanguage.RUSSIAN -> "Дождь продолжится примерно до $time"
                         AppLanguage.VIETNAMESE -> "Mưa sẽ kéo dài đến khoảng $time"
+                        AppLanguage.ITALIAN -> "Pioggia fino alle $time circa"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -406,6 +433,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "A chuva deve continuar pelas próximas $hours horas"
                         AppLanguage.RUSSIAN -> "Дождь продолжится в ближайшие $hours ч"
                         AppLanguage.VIETNAMESE -> "Mưa sẽ tiếp diễn trong $hours giờ tới"
+                        AppLanguage.ITALIAN -> "La pioggia continuerà per le prossime $hours ore"
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -416,8 +444,29 @@ object PrecipitationNowcastTranslator {
     }
 
     fun translateSubText(text: String, language: AppLanguage): String? {
-        if (language == AppLanguage.JAPANESE) return text
         if (text.isBlank()) return text
+
+        val heavyApproachingMatch = Regex(
+            """^(?:強い雨雲が迫っています（予想雨量 約([\d.]+)mm/h）。安全な屋内へ避難してください。|強い雨雲が接近する見込みです（参考雨量 約([\d.]+)mm/h）。安全を確保し、気象庁・自治体の最新情報をご確認ください。)$"""
+        ).find(text)
+        if (heavyApproachingMatch != null) {
+            val mm = heavyApproachingMatch.groupValues[1].ifEmpty { heavyApproachingMatch.groupValues[2] }
+            return when (language) {
+                AppLanguage.ENGLISH -> "Heavy rain clouds approaching (est. ~$mm mm/h). Take care outdoors and check official JMA/local advisories."
+                AppLanguage.KOREAN -> "강한 비구름이 접근할 전망입니다(참고 강수량 약 $mm mm/h). 안전에 유의하시고 기상청 및 지자체의 최신 정보를 확인해 주세요."
+                AppLanguage.SIMPLIFIED_CHINESE -> "预计强降雨云团将接近（参考雨量约 $mm mm/h）。请注意安全，并关注气象部门及当地政府的最新信息。"
+                AppLanguage.TRADITIONAL_CHINESE -> "預計強降雨雲團將接近（參考雨量約 $mm mm/h）。請注意安全，並關注氣象部門及當地政府的最新資訊。"
+                AppLanguage.SPANISH -> "Se acercan nubes de lluvia intensa (aprox. $mm mm/h). Extrema la precaución y consulta los avisos meteorológicos y locales oficiales."
+                AppLanguage.FRENCH -> "Des nuages de forte pluie approchent (env. $mm mm/h). Soyez prudent et consultez les bulletins météorologiques et locaux officiels."
+                AppLanguage.PORTUGUESE -> "Nuvens de chuva forte se aproximando (aprox. $mm mm/h). Tenha cuidado e confira os avisos meteorológicos e locais oficiais."
+                AppLanguage.RUSSIAN -> "Приближаются тучи сильного дождя (ориент. ~$mm мм/ч). Соблюдайте осторожность и следите за официальными сообщениями метеослужб и местных властей."
+                AppLanguage.VIETNAMESE -> "Mây mưa lớn sắp tiến đến (ước tính khoảng $mm mm/h). Hãy chú ý an toàn và theo dõi thông tin mới nhất từ cơ quan khí tượng và địa phương."
+                AppLanguage.ITALIAN -> "Nubi di pioggia intensa in avvicinamento (circa $mm mm/h). Presta attenzione e consulta gli avvisi meteorologici e locali ufficiali."
+                AppLanguage.JAPANESE -> "強い雨雲が接近する見込みです（参考雨量 約${mm}mm/h）。安全を確保し、気象庁・自治体の最新情報をご確認ください。"
+            }
+        }
+
+        if (language == AppLanguage.JAPANESE) return text
 
         return when {
             text == "気象庁予報：今夜遅くにかけて所により雨が降る見込みです。お帰りの際はご注意ください。" -> when (language) {
@@ -430,6 +479,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Previsão JMA: Chuva isolada prevista para o fim da noite. Leve guarda-chuva ao voltar para casa."
                 AppLanguage.RUSSIAN -> "Прогноз JMA: Поздно вечером местами ожидается дождь. Возьмите зонт на обратный путь."
                 AppLanguage.VIETNAMESE -> "Dự báo JMA: Đêm muộn nay có mưa rải rác ở một số nơi. Hãy mang theo ô khi ra ngoài."
+                AppLanguage.ITALIAN -> "Previsione JMA: Piogge sparse previste in tarda serata. Porta un ombrello per il rientro."
                 AppLanguage.JAPANESE -> text
             }
             text == "今後6時間以上、まとまった雨が降り続く予想です。お足元や視界の悪化にご注意ください。" -> when (language) {
@@ -442,6 +492,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Chuva constante prevista pelas próximas 6+ horas. Tenha cuidado em vias molhadas."
                 AppLanguage.RUSSIAN -> "Устойчивый дождь ожидается более 6 часов. Будьте осторожны на мокрых дорогах."
                 AppLanguage.VIETNAMESE -> "Dự báo mưa kéo dài hơn 6 giờ nữa. Hãy cẩn thận đường trơn trượt và tầm nhìn hạn chế."
+                AppLanguage.ITALIAN -> "Pioggia costante prevista per oltre 6 ore. Presta attenzione alle strade bagnate."
                 AppLanguage.JAPANESE -> text
             }
             text == "当面雨は降らない見込みです。お出かけやお洗濯にも安心です。" -> when (language) {
@@ -454,6 +505,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Sem chuva à vista. Ótimo tempo para sair ou estender roupas."
                 AppLanguage.RUSSIAN -> "Осадков не предвидится. Отличная погода для прогулок и сушки белья."
                 AppLanguage.VIETNAMESE -> "Thời gian tới không có mưa. Thời tiết thuận lợi để ra ngoài hoặc phơi đồ."
+                AppLanguage.ITALIAN -> "Tempo asciutto in arrivo. Ideale per uscire o stendere il bucato."
                 AppLanguage.JAPANESE -> text
             }
             else -> {
@@ -497,6 +549,13 @@ object PrecipitationNowcastTranslator {
                         "国際数値予報" -> "Dự báo toàn cầu"
                         else -> "Dự báo thời tiết"
                     }
+                    val sourceIt = when (source) {
+                        "気象庁予報" -> "Previsione JMA"
+                        "NOAA/NWS予報" -> "Previsione NOAA/NWS"
+                        "ECMWF予報" -> "Previsione ECMWF"
+                        "国際数値予報" -> "Previsione globale"
+                        else -> "Previsioni meteo"
+                    }
                     return when (language) {
                         AppLanguage.ENGLISH -> "$sourceEn: ${pop}% chance of rain expected. Prepare rain gear for tomorrow."
                         AppLanguage.KOREAN -> "$sourceKo: 강수확률 ${pop}%의 비가 예상됩니다. 내일 외출 시 우산을 준비하세요."
@@ -507,6 +566,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "$sourcePt: ${pop}% de chance de chuva. Prepare capa ou guarda-chuva para amanhã."
                         AppLanguage.RUSSIAN -> "$sourceRu: вероятность дождя ${pop}%. Подготовьте зонт на завтра."
                         AppLanguage.VIETNAMESE -> "$sourceVi: Xác suất mưa ${pop}%. Hãy chuẩn bị áo mưa hoặc ô cho ngày mai."
+                        AppLanguage.ITALIAN -> "$sourceIt: ${pop}% di probabilità di pioggia. Prepara l'ombrello per domani."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -525,27 +585,12 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Nuvens de chuva previstas para esta noite (${pop}% de chance). Não esqueça o guarda-chuva."
                         AppLanguage.RUSSIAN -> "Сегодня вечером ожидаются дождевые облака (вероятность ${pop}%). Не забудьте зонт."
                         AppLanguage.VIETNAMESE -> "Dự báo mây mưa xuất hiện tối nay (xác suất ${pop}%). Đừng quên mang theo ô."
+                        AppLanguage.ITALIAN -> "Nubi di pioggia previste stasera (${pop}% di prob.). Non dimenticare l'ombrello."
                         AppLanguage.JAPANESE -> text
                     }
                 }
 
-                // Heavy rain approaching
-                val heavyApproachingMatch = Regex("""^強い雨雲が迫っています（予想雨量 約([\d.]+)mm/h）。安全な屋内へ避難してください。$""").find(text)
-                if (heavyApproachingMatch != null) {
-                    val mm = heavyApproachingMatch.groupValues[1]
-                    return when (language) {
-                        AppLanguage.ENGLISH -> "Intense rain clouds approaching (est. ~$mm mm/h). Seek shelter indoors."
-                        AppLanguage.KOREAN -> "강한 비구름이 다가오고 있습니다(예상 강수량 약 $mm mm/h). 안전한 실내로 대피하세요."
-                        AppLanguage.SIMPLIFIED_CHINESE -> "强降雨云正在靠近（预计雨量约 $mm mm/h），请及时避雨。"
-                        AppLanguage.TRADITIONAL_CHINESE -> "強降雨雲正在靠近（預計雨量約 $mm mm/h），請及時避雨。"
-                        AppLanguage.SPANISH -> "Se acercan nubes de lluvia intensa (aprox. $mm mm/h). Busca refugio en interiores."
-                        AppLanguage.FRENCH -> "Nuages de forte pluie en approche (env. $mm mm/h). Mettez-vous à l'abri."
-                        AppLanguage.PORTUGUESE -> "Nuvens de chuva forte se aproximando (aprox. $mm mm/h). Abrigue-se em local seguro."
-                        AppLanguage.RUSSIAN -> "Приближаются тучи сильного дождя (около $mm мм/ч). Укройтесь в помещении."
-                        AppLanguage.VIETNAMESE -> "Mây mưa lớn đang tiến gần (ước tính khoảng $mm mm/h). Hãy tìm nơi trú ẩn an toàn trong nhà."
-                        AppLanguage.JAPANESE -> text
-                    }
-                }
+                // Heavy rain approaching (handled above before language == JAPANESE check)
 
                 // Rain starts in X min (short)
                 val rainStartSoonMatch = Regex("""^あと約(\d+)分で雨が降り始める見込みです。お出かけの際は傘をご用意ください。$""").find(text)
@@ -561,6 +606,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Previsão de chuva em cerca de $min min. Deixe o guarda-chuva pronto."
                         AppLanguage.RUSSIAN -> "Дождь ожидается примерно через $min мин. Держите зонт под рукой."
                         AppLanguage.VIETNAMESE -> "Dự báo mưa sẽ bắt đầu sau khoảng $min phút. Hãy chuẩn bị sẵn ô."
+                        AppLanguage.ITALIAN -> "Pioggia prevista tra circa $min min. Tieni l'ombrello a portata di mano."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -579,6 +625,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Previsão de chuva em cerca de $min min. Recomenda-se levar guarda-chuva."
                         AppLanguage.RUSSIAN -> "Дождь ожидается примерно через $min мин. Рекомендуется взять зонт."
                         AppLanguage.VIETNAMESE -> "Dự báo mưa sẽ bắt đầu sau khoảng $min phút. Nên mang theo ô khi ra ngoài."
+                        AppLanguage.ITALIAN -> "Pioggia prevista tra circa $min min. Si consiglia di portare un ombrello."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -599,6 +646,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Previsão de chuva por volta das $time (aprox. $mm mm/h). Leve guarda-chuva se for sair."
                         AppLanguage.RUSSIAN -> "Дождь ожидается около $time (около $mm мм/ч). Возьмите зонт, если выходите."
                         AppLanguage.VIETNAMESE -> "Dự báo mưa khoảng $time (ước tính khoảng $mm mm/h). Hãy mang theo ô nếu ra ngoài."
+                        AppLanguage.ITALIAN -> "Pioggia prevista verso le $time (circa $mm mm/h). Porta un ombrello se esci."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -617,6 +665,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Chuva intensa no momento (aprox. $mm mm/h). Evite sair sem necessidade."
                         AppLanguage.RUSSIAN -> "Сейчас идёт сильный дождь (около $mm мм/ч). Избегайте лишних выходов."
                         AppLanguage.VIETNAMESE -> "Hiện đang có mưa lớn (khoảng $mm mm/h). Hãy hạn chế ra ngoài nếu không cần thiết."
+                        AppLanguage.ITALIAN -> "Pioggia intensa in corso (circa $mm mm/h). Evita spostamenti non necessari."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -635,6 +684,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "A chuva vai ficar mais forte (aprox. $mm mm/h). Atenção à baixa visibilidade."
                         AppLanguage.RUSSIAN -> "Дождь усилится (около $mm мм/ч). Будьте осторожны из-за плохой видимости."
                         AppLanguage.VIETNAMESE -> "Mưa sẽ nặng hạt hơn (ước tính khoảng $mm mm/h). Chú ý tầm nhìn bị hạn chế."
+                        AppLanguage.ITALIAN -> "La pioggia si intensificherà (circa $mm mm/h). Attenzione alla scarsa visibilità."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -654,6 +704,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Pico de chuva previsto em cerca de $min min (aprox. $mm mm/h)."
                         AppLanguage.RUSSIAN -> "Пик дождя ожидается примерно через $min мин (около $mm мм/ч)."
                         AppLanguage.VIETNAMESE -> "Mưa dự kiến đạt đỉnh sau khoảng $min phút (khoảng $mm mm/h)."
+                        AppLanguage.ITALIAN -> "Picco di pioggia previsto tra circa $min min (circa $mm mm/h)."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -672,6 +723,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "Faltam cerca de $min min para a chuva parar. O tempo deve melhorar gradualmente."
                         AppLanguage.RUSSIAN -> "До окончания дождя около $min мин. Погода постепенно улучшится."
                         AppLanguage.VIETNAMESE -> "Còn khoảng $min phút nữa mưa sẽ tạnh. Thời tiết sẽ dần cải thiện."
+                        AppLanguage.ITALIAN -> "Circa $min min alla fine della pioggia. Il tempo migliorerà gradualmente."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -689,6 +741,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "A chuva deve parar em cerca de $min min. Não esqueça seu guarda-chuva."
                         AppLanguage.RUSSIAN -> "Дождь закончится примерно через $min мин. Не забудьте свой зонт."
                         AppLanguage.VIETNAMESE -> "Mưa dự kiến tạnh sau khoảng $min phút. Đừng quên mang theo ô của bạn."
+                        AppLanguage.ITALIAN -> "La pioggia dovrebbe smettere tra circa $min min. Non dimenticare l'ombrello."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -708,6 +761,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "A chuva deve parar por volta das $time. Lembre-se de não esquecer o guarda-chuva."
                         AppLanguage.RUSSIAN -> "Дождь закончится около $time. Не забудьте свой зонт."
                         AppLanguage.VIETNAMESE -> "Mưa dự kiến tạnh khoảng $time. Nhớ đừng bỏ quên ô của bạn."
+                        AppLanguage.ITALIAN -> "La pioggia dovrebbe smettere verso le $time. Ricorda di non dimenticare l'ombrello."
                         AppLanguage.JAPANESE -> text
                     }
                 }
@@ -730,6 +784,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Amanhã de madrugada"
                 AppLanguage.RUSSIAN -> "Завтра на рассвете"
                 AppLanguage.VIETNAMESE -> "Rạng sáng mai"
+                AppLanguage.ITALIAN -> "Domani prima dell'alba"
                 AppLanguage.JAPANESE -> label
             }
             "明日の午前中" -> when (language) {
@@ -742,6 +797,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Amanhã de manhã"
                 AppLanguage.RUSSIAN -> "Завтра утром"
                 AppLanguage.VIETNAMESE -> "Sáng mai"
+                AppLanguage.ITALIAN -> "Domani mattina"
                 AppLanguage.JAPANESE -> label
             }
             "明日の午後" -> when (language) {
@@ -754,6 +810,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Amanhã à tarde"
                 AppLanguage.RUSSIAN -> "Завтра днём"
                 AppLanguage.VIETNAMESE -> "Chiều mai"
+                AppLanguage.ITALIAN -> "Domani pomeriggio"
                 AppLanguage.JAPANESE -> label
             }
             "明日の夕方以降" -> when (language) {
@@ -766,6 +823,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Amanhã ao entardecer"
                 AppLanguage.RUSSIAN -> "Завтра вечером"
                 AppLanguage.VIETNAMESE -> "Chiều tối mai"
+                AppLanguage.ITALIAN -> "Domani sera"
                 AppLanguage.JAPANESE -> label
             }
             "明日の夜" -> when (language) {
@@ -778,6 +836,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Amanhã à noite"
                 AppLanguage.RUSSIAN -> "Завтра ночью"
                 AppLanguage.VIETNAMESE -> "Tối mai"
+                AppLanguage.ITALIAN -> "Domani notte"
                 AppLanguage.JAPANESE -> label
             }
             "当面の間" -> when (language) {
@@ -790,6 +849,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Por enquanto"
                 AppLanguage.RUSSIAN -> "В ближайшее время"
                 AppLanguage.VIETNAMESE -> "Thời gian tới"
+                AppLanguage.ITALIAN -> "Per il momento"
                 AppLanguage.JAPANESE -> label
             }
             "今夜遅く" -> when (language) {
@@ -802,6 +862,7 @@ object PrecipitationNowcastTranslator {
                 AppLanguage.PORTUGUESE -> "Fim da noite"
                 AppLanguage.RUSSIAN -> "Поздно вечером"
                 AppLanguage.VIETNAMESE -> "Đêm muộn nay"
+                AppLanguage.ITALIAN -> "Stasera tardi"
                 AppLanguage.JAPANESE -> label
             }
             else -> {
@@ -818,6 +879,7 @@ object PrecipitationNowcastTranslator {
                         AppLanguage.PORTUGUESE -> "$h:00"
                         AppLanguage.RUSSIAN -> "$h:00"
                         AppLanguage.VIETNAMESE -> "$h:00"
+                        AppLanguage.ITALIAN -> "$h:00"
                         AppLanguage.JAPANESE -> "${h}時"
                     }
                 }

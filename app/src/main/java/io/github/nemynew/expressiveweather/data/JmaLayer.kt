@@ -120,6 +120,17 @@ enum class JmaLayerCategory(
             BASE_MAP -> "Bản đồ nền"
             TYPHOON -> "Thông tin bão"
         }
+        AppLanguage.ITALIAN -> when (this) {
+            NOWCAST -> "Pioggia, fulmini e tornado"
+            RAINFALL -> "Pioggia prevista"
+            RISK -> "Kikikuru (Livelli di rischio)"
+            HIMAWARI -> "Satellite Himawari"
+            SNOW -> "Neve e nevicate"
+            WEATHER_DIST -> "Meteo e temperatura"
+            MARINE -> "Previsioni marine"
+            BASE_MAP -> "Mappe di base"
+            TYPHOON -> "Info tifoni"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -222,6 +233,17 @@ enum class JmaLayerCategory(
             MARINE -> "Dự báo độ cao sóng và gió trên vùng biển ven bờ"
             BASE_MAP -> "Bản đồ sáng GSI, bản đồ chuẩn JMA và lớp cảnh báo thiên tai"
             TYPHOON -> "Quỹ đạo bão chính thức JMA, vùng gió mạnh và vùng bão"
+        }
+        AppLanguage.ITALIAN -> when (this) {
+            NOWCAST -> "Osservazioni recenti e previsioni a brevissimo termine"
+            RAINFALL -> "Previsione delle precipitazioni accumulate da 1 a 24 ore"
+            RISK -> "Rischi di frane, piogge intense, allagamenti e alluvioni"
+            HIMAWARI -> "Immagini in tempo reale del satellite meteorologico geostazionario"
+            SNOW -> "Altezza neve attuale e accumuli nevosi previsti"
+            WEATHER_DIST -> "Distribuzione regionale del meteo e delle temperature previste"
+            MARINE -> "Previsioni di altezza delle onde e vento marino"
+            BASE_MAP -> "Mappa chiara GSI, mappa standard JMA e livelli di rischio"
+            TYPHOON -> "Traiettoria ufficiale JMA, aree di burrasca e tempesta"
         }
     }
 }
@@ -888,6 +910,35 @@ enum class JmaLayerType(
             FLOOD_HAZARD -> "Bản đồ vùng ngập lụt (MLIT)"
             TYPHOON -> "Thông tin bão (Quỹ đạo & Vùng cảnh báo)"
         }
+        AppLanguage.ITALIAN -> when (this) {
+            HRPNS -> "Nowcast precipitazioni (Moto delle piogge)"
+            THNS -> "Attività elettrica (Fulmini)"
+            TRNS -> "Probabilità di tornado"
+            RASRF_1H -> "Pioggia prevista (1 ora)"
+            RASRF_3H -> "Pioggia prevista (3 ore)"
+            RASRF_24H -> "Pioggia prevista (24 ore)"
+            LANDSLIDE -> "Kikikuru Frane (Rischio)"
+            HEAVY_RAIN -> "Kikikuru Pioggia intensa (Allagamenti e fiumi)"
+            INUNDATION -> "Kikikuru Allagamento urbano"
+            FLOOD -> "Kikikuru Piena fluviale"
+            HIMAWARI_TRUECOLOR -> "Himawari (Colori reali)"
+            HIMAWARI_INFRARED -> "Himawari (Infrarosso / Giorno e notte)"
+            HIMAWARI_STEAM -> "Himawari (Vapore acqueo)"
+            HIMAWARI_CLOUDTOP -> "Himawari (Sommità nuvolose)"
+            SNOW_DEPTH -> "Altezza neve (Attuale)"
+            SNOWFALL_3H -> "Nevicate in 3 ore"
+            SNOWFALL_24H -> "Nevicate in 24 ore"
+            WEATHER_DIST -> "Distribuzione meteo prevista"
+            TEMP_DIST -> "Distribuzione temperature"
+            MAX_TEMP -> "Temperatura massima diurna"
+            MIN_TEMP -> "Temperatura minima mattutina"
+            WAVE_HEIGHT -> "Previsione altezza onde"
+            WIND_SPEED -> "Previsione vento marino"
+            GSI_PALE -> "Mappa chiara GSI"
+            JMA_BASE -> "Mappa standard JMA"
+            FLOOD_HAZARD -> "Mappa rischio alluvioni (MLIT)"
+            TYPHOON -> "Info tifoni (Traiettoria e allerte)"
+        }
     }
 
     fun shortName(language: AppLanguage): String = when (language) {
@@ -1153,6 +1204,35 @@ enum class JmaLayerType(
             FLOOD_HAZARD -> "Vùng ngập"
             TYPHOON -> "Bão"
         }
+        AppLanguage.ITALIAN -> when (this) {
+            HRPNS -> "Radar pioggia"
+            THNS -> "Fulmini"
+            TRNS -> "Tornado"
+            RASRF_1H -> "Pioggia 1 h"
+            RASRF_3H -> "Pioggia 3 h"
+            RASRF_24H -> "Pioggia 24 h"
+            LANDSLIDE -> "Frana"
+            HEAVY_RAIN -> "Pioggia intensa"
+            INUNDATION -> "Allagamento"
+            FLOOD -> "Piena fiumi"
+            HIMAWARI_TRUECOLOR -> "Himawari Colori"
+            HIMAWARI_INFRARED -> "Himawari IR"
+            HIMAWARI_STEAM -> "Himawari Vapore"
+            HIMAWARI_CLOUDTOP -> "Sommità nubi"
+            SNOW_DEPTH -> "Altezza neve"
+            SNOWFALL_3H -> "Neve 3 h"
+            SNOWFALL_24H -> "Neve 24 h"
+            WEATHER_DIST -> "Meteo"
+            TEMP_DIST -> "Temperatura"
+            MAX_TEMP -> "Temp. max"
+            MIN_TEMP -> "Temp. min"
+            WAVE_HEIGHT -> "Onde"
+            WIND_SPEED -> "Vento mare"
+            GSI_PALE -> "GSI Chiara"
+            JMA_BASE -> "Base JMA"
+            FLOOD_HAZARD -> "Rischio piene"
+            TYPHOON -> "Tifone"
+        }
     }
 
     fun description(language: AppLanguage): String = when (language) {
@@ -1417,6 +1497,35 @@ enum class JmaLayerType(
             JMA_BASE -> "Bản đồ nền tiêu chuẩn tối ưu cho các lớp dữ liệu thời tiết"
             FLOOD_HAZARD -> "Lớp ước tính độ sâu ngập tối đa khi sông tràn bờ"
             TYPHOON -> "Vị trí tâm bão chính thức của JMA, hướng di chuyển, tốc độ, vùng gió mạnh/bão và vòng dự báo"
+        }
+        AppLanguage.ITALIAN -> when (this) {
+            HRPNS -> "Osservazione ultima ora + previsione ad alta risoluzione per 1 ora"
+            THNS -> "Segnali di forti temporali e probabilità di fulmini (Attività 1-4)"
+            TRNS -> "Rischio di tornado e forti raffiche di vento (Categorie 1 e 2)"
+            RASRF_1H -> "Distribuzione delle precipitazioni previste per la prossima ora"
+            RASRF_3H -> "Distribuzione delle precipitazioni previste per le prossime 3 ore"
+            RASRF_24H -> "Distribuzione delle precipitazioni accumulate previste in 24 ore"
+            LANDSLIDE -> "Rischio frane da pioggia intensa (Avviso / Allerta / Pericolo / Estremo)"
+            HEAVY_RAIN -> "Rischio combinato di allagamenti urbani e piene fluviali da piogge intense"
+            INUNDATION -> "Rischio allagamento urbano di strade ed edifici per rovesci intensi"
+            FLOOD -> "Distribuzione del pericolo di piena ed esondazione dei fiumi"
+            HIMAWARI_TRUECOLOR -> "Immagine satellitare ad alta definizione vicina alla visione naturale"
+            HIMAWARI_INFRARED -> "Visualizzazione di temperatura e quota delle nubi (24 ore su 24)"
+            HIMAWARI_STEAM -> "Visualizza l'umidità atmosferica medio-alta e le correnti a getto"
+            HIMAWARI_CLOUDTOP -> "Evidenzia a colori le sommità dei cumulonembi responsabili di nubifragi"
+            SNOW_DEPTH -> "Distribuzione nazionale in tempo reale dell'altezza della neve"
+            SNOWFALL_3H -> "Distribuzione delle nevicate accumulate nelle ultime 3 ore"
+            SNOWFALL_24H -> "Distribuzione delle nevicate accumulate nelle ultime 24 ore"
+            WEATHER_DIST -> "Previsione regionale: sereno, nuvoloso, pioggia e neve"
+            TEMP_DIST -> "Distribuzione oraria nazionale delle temperature previste"
+            MAX_TEMP -> "Previsione della temperatura massima diurna di oggi"
+            MIN_TEMP -> "Previsione della temperatura minima per domani mattina"
+            WAVE_HEIGHT -> "Distribuzione prevista dell'altezza delle onde lungo coste e largo"
+            WIND_SPEED -> "Distribuzione prevista della velocità del vento nelle aree marine"
+            GSI_PALE -> "Mappa chiara standard con strade e toponimi ben leggibili"
+            JMA_BASE -> "Mappa di base ufficiale ottimizzata per i livelli meteorologici"
+            FLOOD_HAZARD -> "Livello di profondità massima stimata di esondazione fluviale"
+            TYPHOON -> "Posizione ufficiale JMA del centro, velocità, direzione, aree di vento e cerchi di previsione"
         }
     }
 }

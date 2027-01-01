@@ -159,7 +159,7 @@ fun DetailScaffold(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val isSystemDark = isSystemInDarkTheme()
-    val isDay = weather?.isDay ?: true
+    val isDay = weather?.resolveLiveIsDay() ?: true
     val isDark = ThemeMode.resolveIsDark(themeMode, isDay, isSystemDark)
     val condition = weather?.condition
     val strings = language.strings

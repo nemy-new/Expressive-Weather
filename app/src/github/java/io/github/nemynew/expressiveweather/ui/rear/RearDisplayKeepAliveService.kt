@@ -320,6 +320,7 @@ class RearDisplayKeepAliveService : Service(), SensorEventListener {
         AppLanguage.PORTUGUESE -> "Tela traseira ativa (Shizuku)"
         AppLanguage.RUSSIAN -> "Удержание заднего экрана (Shizuku)"
         AppLanguage.VIETNAMESE -> "Giữ màn hình sau (Shizuku)"
+        AppLanguage.ITALIAN -> "Schermo posteriore attivo (Shizuku)"
     }
 
     private fun notifTitle(lang: AppLanguage): String = when (lang) {
@@ -333,6 +334,7 @@ class RearDisplayKeepAliveService : Service(), SensorEventListener {
         AppLanguage.PORTUGUESE -> "Tela traseira persistente ativa"
         AppLanguage.RUSSIAN -> "Удержание заднего экрана активно"
         AppLanguage.VIETNAMESE -> "Đang giữ màn hình phụ hoạt động"
+        AppLanguage.ITALIAN -> "Mantenimento schermo posteriore attivo"
     }
 
     private fun notifBody(lang: AppLanguage, displayId: Int): String = when (lang) {
@@ -346,6 +348,7 @@ class RearDisplayKeepAliveService : Service(), SensorEventListener {
         AppLanguage.PORTUGUESE -> "Mantendo tela #$displayId ativa contra o AOD do sistema"
         AppLanguage.RUSSIAN -> "Защита экрана #$displayId от перехода в системный AOD"
         AppLanguage.VIETNAMESE -> "Đang giữ màn hình #$displayId tránh chuyển về AOD hệ thống"
+        AppLanguage.ITALIAN -> "Mantiene attivo lo schermo #$displayId contro l'AOD di sistema"
     }
 
     private fun stopActionText(lang: AppLanguage): String = when (lang) {
@@ -359,5 +362,6 @@ class RearDisplayKeepAliveService : Service(), SensorEventListener {
         AppLanguage.PORTUGUESE -> "Parar"
         AppLanguage.RUSSIAN -> "Остановить"
         AppLanguage.VIETNAMESE -> "Dừng"
+        AppLanguage.ITALIAN -> "Arresta"
     }
 }

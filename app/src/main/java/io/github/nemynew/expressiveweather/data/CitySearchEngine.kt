@@ -17,6 +17,8 @@ import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.Locale
 import kotlin.coroutines.resume
+import kotlin.math.abs
+import kotlin.math.ln
 
 /**
  * 多言語・表記ゆれ・あいまい入力に対応した高精度ハイブリッド都市検索エンジン
@@ -45,6 +47,7 @@ object CitySearchEngine {
                 AppLanguage.PORTUGUESE -> localizeCountryToPortuguese(countryJa, countryEn)
                 AppLanguage.RUSSIAN -> localizeCountryToRussian(countryJa, countryEn)
                 AppLanguage.VIETNAMESE -> localizeCountryToVietnamese(countryJa, countryEn)
+                AppLanguage.ITALIAN -> localizeCountryToItalian(countryJa, countryEn)
                 else -> countryJa
             }
             return City(
@@ -218,6 +221,39 @@ object CitySearchEngine {
             "Singapore" -> "Singapore"
             "Thailand" -> "Thái Lan"
             "Australia" -> "Úc"
+            "Canada" -> "Canada"
+            else -> countryEn.ifBlank { countryJa }
+        }
+    }
+
+    private fun localizeCountryToItalian(countryJa: String, countryEn: String): String {
+        if (countryEn == "Japan") return "Giappone"
+        if (countryEn.startsWith("Japan ")) return "Giappone ${countryEn.removePrefix("Japan ")}"
+        if (countryEn == "South Korea") return "Corea del Sud"
+        if (countryEn.startsWith("South Korea ")) return "Corea del Sud ${countryEn.removePrefix("South Korea ")}"
+        return when (countryEn) {
+            "United States" -> "Stati Uniti"
+            "United States Hawaii" -> "Stati Uniti Hawaii"
+            "United Kingdom" -> "Regno Unito"
+            "France" -> "Francia"
+            "Italy" -> "Italia"
+            "Germany" -> "Germania"
+            "Spain" -> "Spagna"
+            "Mexico" -> "Messico"
+            "Argentina" -> "Argentina"
+            "Colombia" -> "Colombia"
+            "Peru" -> "Perù"
+            "Chile" -> "Cile"
+            "Brazil" -> "Brasile"
+            "Portugal" -> "Portogallo"
+            "Taiwan" -> "Taiwan"
+            "China" -> "Cina"
+            "Hong Kong" -> "Hong Kong"
+            "Singapore" -> "Singapore"
+            "Thailand" -> "Thailandia"
+            "Vietnam" -> "Vietnam"
+            "Russia" -> "Russia"
+            "Australia" -> "Australia"
             "Canada" -> "Canada"
             else -> countryEn.ifBlank { countryJa }
         }
@@ -407,31 +443,38 @@ object CitySearchEngine {
         MasterCity("ニューヨーク", "New York", "アメリカ合衆国", "United States", 40.7128, -74.0060, listOf("ニューヨーク", "ny", "nyc", "new york", "nueva york", "nova york", "nova iorque", "뉴욕")),
         MasterCity("ロサンゼルス", "Los Angeles", "アメリカ合衆国", "United States", 34.0522, -118.2437, listOf("ロサンゼルス", "ロス", "la", "los angeles", "los ángeles", "로스앤젤레스")),
         MasterCity("サンフランシスコ", "San Francisco", "アメリカ合衆国", "United States", 37.7749, -122.4194, listOf("サンフランシスコ", "san francisco", "são francisco", "샌프란시스코")),
-        MasterCity("ロンドン", "London", "イギリス", "United Kingdom", 51.5074, -0.1278, listOf("ロンドン", "london", "londres", "런던")),
-        MasterCity("パリ", "Paris", "フランス", "France", 48.8566, 2.3522, listOf("パリ", "paris", "parís", "파리")),
-        MasterCity("リヨン", "Lyon", "フランス", "France", 45.7640, 4.8357, listOf("リヨン", "lyon", "리옹")),
-        MasterCity("マルセイユ", "Marseille", "フランス", "France", 43.2965, 5.3698, listOf("マルセイユ", "marseille", "marsella", "marselha", "마르세유")),
-        MasterCity("トゥールーズ", "Toulouse", "フランス", "France", 43.6047, 1.4442, listOf("トゥールーズ", "toulouse", "툴루즈")),
-        MasterCity("ニース", "Nice", "フランス", "France", 43.7102, 7.2620, listOf("ニース", "nice", "niza", "니스")),
+        MasterCity("ロンドン", "London", "イギリス", "United Kingdom", 51.5074, -0.1278, listOf("ロンドン", "london", "londres", "londra", "런던")),
+        MasterCity("パリ", "Paris", "フランス", "France", 48.8566, 2.3522, listOf("パリ", "paris", "parís", "parigi", "파리")),
+        MasterCity("リヨン", "Lyon", "フランス", "France", 45.7640, 4.8357, listOf("リヨン", "lyon", "lione", "리옹")),
+        MasterCity("マルセイユ", "Marseille", "フランス", "France", 43.2965, 5.3698, listOf("マルセイユ", "marseille", "marsella", "marselha", "marsiglia", "마르세유")),
+        MasterCity("トゥールーズ", "Toulouse", "フランス", "France", 43.6047, 1.4442, listOf("トゥールーズ", "toulouse", "tolosa", "툴루즈")),
+        MasterCity("ニース", "Nice", "フランス", "France", 43.7102, 7.2620, listOf("ニース", "nice", "niza", "nizza", "니스")),
         MasterCity("ボルドー", "Bordeaux", "フランス", "France", 44.8378, -0.5792, listOf("ボルドー", "bordeaux", "burdeos", "bordéus", "보르도")),
         MasterCity("ローマ", "Rome", "イタリア", "Italy", 41.9028, 12.4964, listOf("ローマ", "rome", "roma", "로마")),
-        MasterCity("ベルリン", "Berlin", "ドイツ", "Germany", 52.5200, 13.4050, listOf("ベルリン", "berlin", "berlín", "berlim", "베를린")),
+        MasterCity("ミラノ", "Milan", "イタリア", "Italy", 45.4642, 9.1900, listOf("ミラノ", "milan", "milano", "milán", "밀라노")),
+        MasterCity("ナポリ", "Naples", "イタリア", "Italy", 40.8518, 14.2681, listOf("ナポリ", "naples", "napoli", "nápoles", "나폴리")),
+        MasterCity("フィレンツェ", "Florence", "イタリア", "Italy", 43.7696, 11.2558, listOf("フィレンツェ", "florence", "firenze", "florencia", "피렌체")),
+        MasterCity("ヴェネツィア", "Venice", "イタリア", "Italy", 45.4408, 12.3155, listOf("ヴェネツィア", "ベネチア", "venice", "venezia", "venecia", "venise", "베네치아")),
+        MasterCity("トリノ", "Turin", "イタリア", "Italy", 45.0703, 7.6869, listOf("トリノ", "turin", "torino", "turín", "토리노")),
+        MasterCity("ボローニャ", "Bologna", "イタリア", "Italy", 44.4949, 11.3426, listOf("ボローニャ", "bologna", "bolonia", "bologne", "볼로냐")),
+        MasterCity("パレルモ", "Palermo", "イタリア", "Italy", 38.1157, 13.3615, listOf("パレルモ", "palermo", "팔레르모")),
+        MasterCity("ベルリン", "Berlin", "ドイツ", "Germany", 52.5200, 13.4050, listOf("ベルリン", "berlin", "berlín", "berlim", "berlino", "베를린")),
         MasterCity("マドリード", "Madrid", "スペイン", "Spain", 40.4168, -3.7038, listOf("マドリード", "madrid", "madri", "마드리드")),
-        MasterCity("バルセロナ", "Barcelona", "スペイン", "Spain", 41.3874, 2.1686, listOf("バルセロナ", "barcelona", "barcelone", "바르셀로나")),
+        MasterCity("バルセロナ", "Barcelona", "スペイン", "Spain", 41.3874, 2.1686, listOf("バルセロナ", "barcelona", "barcelone", "barcellona", "바르셀로나")),
         MasterCity("バレンシア", "Valencia", "スペイン", "Spain", 39.4699, -0.3763, listOf("バレンシア", "valencia", "valència", "valence", "valência", "발렌시아")),
-        MasterCity("セビリア", "Seville", "スペイン", "Spain", 37.3891, -5.9845, listOf("セビリア", "セビージャ", "sevilla", "seville", "séville", "sevilha", "세비야")),
-        MasterCity("メキシコシティ", "Mexico City", "メキシコ", "Mexico", 19.4326, -99.1332, listOf("メキシコシティ", "ciudad de méxico", "ciudad de mexico", "cdmx", "mexico city", "mexico", "cidade do méxico", "cidade do mexico", "멕시코시티")),
+        MasterCity("セビリア", "Seville", "スペイン", "Spain", 37.3891, -5.9845, listOf("セビリア", "セビージャ", "sevilla", "seville", "séville", "sevilha", "siviglia", "세비야")),
+        MasterCity("メキシコシティ", "Mexico City", "メキシコ", "Mexico", 19.4326, -99.1332, listOf("メキシコシティ", "ciudad de méxico", "ciudad de mexico", "cdmx", "mexico city", "mexico", "cidade do méxico", "cidade do mexico", "città del messico", "citta del messico", "멕시코시티")),
         MasterCity("ブエノスアイレス", "Buenos Aires", "アルゼンチン", "Argentina", -34.6037, -58.3816, listOf("ブエノスアイレス", "buenos aires", "부에노스아이레스")),
         MasterCity("ボゴタ", "Bogota", "コロンビア", "Colombia", 4.7110, -74.0721, listOf("ボゴタ", "bogotá", "bogota", "보고타")),
         MasterCity("リマ", "Lima", "ペルー", "Peru", -12.0464, -77.0428, listOf("リマ", "lima", "리마")),
         MasterCity("サンティアゴ", "Santiago", "チリ", "Chile", -33.4489, -70.6693, listOf("サンティアゴ", "santiago", "santiago de chile", "산티아고")),
-        MasterCity("サンパウロ", "Sao Paulo", "ブラジル", "Brazil", -23.5505, -46.6333, listOf("サンパウロ", "são paulo", "sao paulo", "상파울루")),
+        MasterCity("サンパウロ", "Sao Paulo", "ブラジル", "Brazil", -23.5505, -46.6333, listOf("サンパウロ", "são paulo", "sao paulo", "san paolo", "상파울루")),
         MasterCity("リオデジャネイロ", "Rio de Janeiro", "ブラジル", "Brazil", -22.9068, -43.1729, listOf("リオデジャネイロ", "リオ", "rio de janeiro", "rio", "리우데자네이루")),
         MasterCity("ブラジリア", "Brasilia", "ブラジル", "Brazil", -15.7975, -47.8919, listOf("ブラジリア", "brasília", "brasilia", "브라질리아")),
-        MasterCity("リスボン", "Lisbon", "ポルトガル", "Portugal", 38.7223, -9.1393, listOf("リスボン", "lisboa", "lisbon", "lisbonne", "리스본")),
+        MasterCity("リスボン", "Lisbon", "ポルトガル", "Portugal", 38.7223, -9.1393, listOf("リスボン", "lisboa", "lisbon", "lisbonne", "lisbona", "리스본")),
         MasterCity("ポルト", "Porto", "ポルトガル", "Portugal", 41.1579, -8.6291, listOf("ポルト", "porto", "oporto", "포르투")),
         MasterCity("台北", "Taipei", "台湾", "Taiwan", 25.0330, 121.5654, listOf("台北", "タイペイ", "たいぺい", "taipei", "taipéi", "타이베이", "타이페이")),
-        MasterCity("北京", "Beijing", "中国", "China", 39.9042, 116.4074, listOf("北京", "ペキン", "beijing", "pekín", "pékin", "pequim", "베이징", "북경")),
+        MasterCity("北京", "Beijing", "中国", "China", 39.9042, 116.4074, listOf("北京", "ペキン", "beijing", "pekín", "pékin", "pequim", "pechino", "베이징", "북경")),
         MasterCity("上海", "Shanghai", "中国", "China", 31.2304, 121.4737, listOf("上海", "シャンハイ", "shanghai", "shanghái", "xangai", "상하이", "상해")),
         MasterCity("香港", "Hong Kong", "香港", "Hong Kong", 22.3193, 114.1694, listOf("香港", "ほんこん", "ホンコン", "hong kong", "홍콩")),
         MasterCity("シンガポール", "Singapore", "シンガポール", "Singapore", 1.3521, 103.8198, listOf("シンガポール", "singapore", "singapur", "singapour", "singapura", "싱가포르")),
@@ -442,8 +485,8 @@ object CitySearchEngine {
         MasterCity("モントリオール", "Montreal", "カナダ", "Canada", 45.5017, -73.5673, listOf("モントリオール", "montréal", "montreal", "몬트리올")),
         MasterCity("バンクーバー", "Vancouver", "カナダ", "Canada", 49.2827, -123.1207, listOf("バンクーバー", "vancouver", "밴쿠버", "ванкувер")),
         // --- ロシア 主要都市 ---
-        MasterCity("モスクワ", "Moscow", "ロシア", "Russia", 55.7558, 37.6173, listOf("モスクワ", "もすくわ", "moscow", "moskva", "москва", "모스크바")),
-        MasterCity("サンクトペテルブルク", "Saint Petersburg", "ロシア", "Russia", 59.9343, 30.3351, listOf("サンクトペテルブルク", "saint petersburg", "st petersburg", "санкт-петербург", "питер", "상트페테르부르크")),
+        MasterCity("モスクワ", "Moscow", "ロシア", "Russia", 55.7558, 37.6173, listOf("モスクワ", "もすくわ", "moscow", "moskva", "mosca", "москва", "모스크바")),
+        MasterCity("サンクトペテルブルク", "Saint Petersburg", "ロシア", "Russia", 59.9343, 30.3351, listOf("サンクトペテルブルク", "saint petersburg", "st petersburg", "san pietroburgo", "санкт-петербург", "питер", "상트페테르부르크")),
         MasterCity("ノヴォシビルスク", "Novosibirsk", "ロシア", "Russia", 55.0084, 82.9357, listOf("ノヴォシビルスク", "novosibirsk", "новосибирск")),
         MasterCity("エカテリンブルク", "Yekaterinburg", "ロシア", "Russia", 56.8389, 60.6057, listOf("エカテリンブルク", "yekaterinburg", "екатеринбург")),
         MasterCity("カザン", "Kazan", "ロシア", "Russia", 55.7961, 49.1064, listOf("カザン", "kazan", "казань")),
@@ -524,6 +567,13 @@ object CitySearchEngine {
         return candidates.toList()
     }
 
+    internal data class RankedCityCandidate(
+        val city: City,
+        val isMaster: Boolean = false,
+        val population: Long = 0L,
+        val featureCode: String = ""
+    )
+
     /**
      * メイン検索関数（3層ハイブリッド方式）
      */
@@ -537,13 +587,13 @@ object CitySearchEngine {
         if (trimmed.isBlank()) return@withContext emptyList()
 
         val expandedQueries = expandQueries(trimmed)
-        val collectedCities = mutableListOf<City>()
+        val collectedCandidates = mutableListOf<RankedCityCandidate>()
 
         // -------------------------------------------------------------
         // 層 1: オフライン主要都市辞書からの高速マッチ（即時）
         // -------------------------------------------------------------
         val localMatches = searchLocalMaster(trimmed, language)
-        collectedCities.addAll(localMatches)
+        collectedCandidates.addAll(localMatches.map { RankedCityCandidate(city = it, isMaster = true) })
 
         // -------------------------------------------------------------
         // 層 2: Android 標準 Geocoder（利用可能な場合）
@@ -551,7 +601,7 @@ object CitySearchEngine {
         if (context != null && Geocoder.isPresent()) {
             try {
                 val geocoderResults = searchAndroidGeocoder(trimmed, expandedQueries, context, language)
-                collectedCities.addAll(geocoderResults)
+                collectedCandidates.addAll(geocoderResults.map { RankedCityCandidate(city = it) })
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -565,7 +615,7 @@ object CitySearchEngine {
         if (allowNetwork) {
             try {
                 val openMeteoResults = searchOpenMeteo(trimmed, expandedQueries, language)
-                collectedCities.addAll(openMeteoResults)
+                collectedCandidates.addAll(openMeteoResults)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -576,7 +626,7 @@ object CitySearchEngine {
         // -------------------------------------------------------------
         // マージ・重複排除・スコアリング
         // -------------------------------------------------------------
-        rankAndDeduplicate(trimmed, collectedCities, language)
+        rankAndDeduplicateCandidates(trimmed, collectedCandidates, language)
     }
 
     /**
@@ -605,6 +655,96 @@ object CitySearchEngine {
     }
 
     /**
+     * ユーザーの自然文からオフライン主要都市辞書に一致する都市を抽出する（AI チャット他地点照会用）。
+     * ASCII 地名は単語境界チェックを行い、一般英単語（"nice" 等）の誤爆を防止する。
+     */
+    internal fun findMentionedMasterCities(
+        text: String,
+        language: AppLanguage,
+        maxResults: Int = 2
+    ): List<City> {
+        val raw = text.trim()
+        if (raw.length < 2) return emptyList()
+        val lower = raw.lowercase(Locale.ROOT)
+        val asciiAmbiguousStopWords = setOf("nice", "bath", "reading", "mobile", "york", "male", "split")
+        // 一般名詞・副詞と衝突しやすい2文字漢字地名は地名文脈でのみ採用する
+        val ambiguousJapanesePlaceTerms = setOf("日光", "大分")
+        val ambiguousPlaceContextRegex = mapOf(
+            "日光" to Regex("日光(?:市|駅|方面|周辺|エリア|観光|旅行|出張|の(?:天気|気温|雨|雪|風|予報|明日|今日|週末)|は(?:雨|晴|曇|寒|暑|雪|どう)|へ|に行)"),
+            "大分" to Regex("大分(?:市|県|駅|方面|周辺|エリア|観光|旅行|出張|の(?:天気|気温|雨|雪|風|予報|明日|今日|週末)|は(?:雨|晴|曇|寒|暑|雪|どう)|へ|に行)")
+        )
+
+        fun isHiraganaOnly(s: String): Boolean = s.isNotEmpty() && s.all { it in '\u3040'..'\u309F' || it == 'ー' }
+        fun isKatakanaOnly(s: String): Boolean = s.isNotEmpty() && s.all { it in '\u30A0'..'\u30FF' || it == 'ー' || it == '・' }
+        fun isKatakanaChar(c: Char): Boolean = c in '\u30A0'..'\u30FF' || c == 'ー'
+
+        fun containsStandaloneKatakana(haystack: String, needle: String): Boolean {
+            var idx = haystack.indexOf(needle)
+            while (idx >= 0) {
+                val beforeOk = idx == 0 || !isKatakanaChar(haystack[idx - 1])
+                val endIdx = idx + needle.length
+                val afterOk = endIdx >= haystack.length || !isKatakanaChar(haystack[endIdx])
+                if (beforeOk && afterOk) return true
+                idx = haystack.indexOf(needle, idx + 1)
+            }
+            return false
+        }
+
+        val matched = mutableListOf<Pair<Int, MasterCity>>()
+        for (m in MASTER_CITIES) {
+            val candidates = buildList {
+                add(m.nameJa)
+                add(m.nameEn)
+                addAll(m.aliases)
+            }.distinct()
+
+            var bestScore = 0
+            for (term in candidates) {
+                val cleanTerm = term.trim()
+                if (cleanTerm.isEmpty()) continue
+                val isAscii = cleanTerm.all { it.code <= 0x7F }
+                val hit = if (isAscii) {
+                    val termLower = cleanTerm.lowercase(Locale.ROOT)
+                    if (termLower.length < 3) {
+                        false
+                    } else if (termLower in asciiAmbiguousStopWords) {
+                        // 一般英単語と被る都市名は先頭大文字で明記された場合のみ採用
+                        Regex("\\b${Regex.escape(cleanTerm)}\\b").containsMatchIn(raw) &&
+                            cleanTerm.first().isUpperCase()
+                    } else {
+                        Regex("\\b${Regex.escape(termLower)}\\b").containsMatchIn(lower)
+                    }
+                } else {
+                    when {
+                        cleanTerm.length < 2 -> false
+                        // 短いひらがなエイリアス（「なら」「さが」「ふえ」「みと」等）は通常文（「雨なら」「下がる」「ふえる」）と誤一致するため除外
+                        isHiraganaOnly(cleanTerm) && cleanTerm.length <= 3 -> false
+                        // 短いカタカナ地名（「パリ」「リマ」「フエ」「ソチ」等）は長いカタカナ語（「パリッと」「リマインダー」）の部分一致を防止
+                        isKatakanaOnly(cleanTerm) && cleanTerm.length <= 3 -> containsStandaloneKatakana(raw, cleanTerm)
+                        cleanTerm in ambiguousJapanesePlaceTerms -> {
+                            ambiguousPlaceContextRegex[cleanTerm]?.containsMatchIn(raw) == true
+                        }
+                        else -> raw.contains(cleanTerm)
+                    }
+                }
+                if (hit) {
+                    val score = cleanTerm.length * 10 + if (cleanTerm == m.nameJa || cleanTerm.equals(m.nameEn, ignoreCase = true)) 5 else 0
+                    if (score > bestScore) bestScore = score
+                }
+            }
+            if (bestScore > 0) {
+                matched.add(bestScore to m)
+            }
+        }
+
+        return matched
+            .sortedByDescending { it.first }
+            .distinctBy { "${it.second.latitude}_${it.second.longitude}" }
+            .take(maxResults)
+            .map { it.second.toCity(language) }
+    }
+
+    /**
      * Android 標準 Geocoder による地名解決
      */
     private suspend fun searchAndroidGeocoder(
@@ -624,6 +764,7 @@ object CitySearchEngine {
             AppLanguage.PORTUGUESE -> Locale("pt", "BR")
             AppLanguage.RUSSIAN -> Locale.forLanguageTag("ru-RU")
             AppLanguage.VIETNAMESE -> Locale.forLanguageTag("vi-VN")
+            AppLanguage.ITALIAN -> Locale.ITALY
             AppLanguage.JAPANESE -> Locale.JAPAN
         }
         val primaryGeocoder = Geocoder(context, primaryLocale)
@@ -659,6 +800,7 @@ object CitySearchEngine {
                             AppLanguage.PORTUGUESE -> "Desconhecido"
                             AppLanguage.RUSSIAN -> "Неизвестно"
                             AppLanguage.VIETNAMESE -> "Không rõ"
+                            AppLanguage.ITALIAN -> "Sconosciuto"
                             AppLanguage.JAPANESE -> "日本"
                         }
                         val localCountry = addr.countryName ?: (addr.adminArea ?: defaultCountry)
@@ -748,6 +890,7 @@ object CitySearchEngine {
             AppLanguage.PORTUGUESE -> "Local desconhecido"
             AppLanguage.RUSSIAN -> "Неизвестное место"
             AppLanguage.VIETNAMESE -> "Vị trí không xác định"
+            AppLanguage.ITALIAN -> "Posizione sconosciuta"
             AppLanguage.JAPANESE -> "不明な地域"
         }
         return addr.locality
@@ -766,7 +909,7 @@ object CitySearchEngine {
         originalQuery: String,
         expandedQueries: List<String>,
         language: AppLanguage
-    ): List<City> = coroutineScope {
+    ): List<RankedCityCandidate> = coroutineScope {
         // クエリ候補（元クエリ、補完形、ローマ字など）から最大3件を並行リクエスト
         val queriesToTry = (listOf(originalQuery) + expandedQueries).distinct().take(3)
         val apiLang = when (language) {
@@ -778,6 +921,7 @@ object CitySearchEngine {
             AppLanguage.PORTUGUESE -> "pt"
             AppLanguage.RUSSIAN -> "ru"
             AppLanguage.VIETNAMESE -> "vi"
+            AppLanguage.ITALIAN -> "it"
             AppLanguage.JAPANESE -> "ja"
         }
 
@@ -790,14 +934,14 @@ object CitySearchEngine {
         jobs.awaitAll().flatten()
     }
 
-    private suspend fun fetchOpenMeteoSingle(query: String, apiLang: String, appLanguage: AppLanguage): List<City> {
+    private suspend fun fetchOpenMeteoSingle(query: String, apiLang: String, appLanguage: AppLanguage): List<RankedCityCandidate> {
         val encoded = URLEncoder.encode(query.trim(), "UTF-8")
         val urlStr = "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=10&language=$apiLang&format=json"
 
         val json = AppHttpClient.getJsonOrNull(urlStr, timeoutMs = 8_000L) ?: return emptyList()
         val results = json.optJSONArray("results") ?: return emptyList()
 
-        val list = mutableListOf<City>()
+        val list = mutableListOf<RankedCityCandidate>()
         for (i in 0 until results.length()) {
             try {
                 val obj = results.optJSONObject(i) ?: continue
@@ -808,6 +952,8 @@ object CitySearchEngine {
                 val admin2 = obj.optNonNullString("admin2")
                 val lat = obj.optFiniteDouble("latitude") ?: continue
                 val lon = obj.optFiniteDouble("longitude") ?: continue
+                val population = obj.optLong("population", 0L).coerceAtLeast(0L)
+                val featureCode = obj.optNonNullString("feature_code")
 
                 val regionParts = listOf(country, admin1, admin2).filter { it.isNotBlank() }.distinct()
                 val regionDesc = regionParts.joinToString(" ")
@@ -815,20 +961,25 @@ object CitySearchEngine {
                 val matchedMaster = MASTER_CITIES.firstOrNull {
                     LocationKeyNormalizer.normalize(it.latitude, it.longitude) == LocationKeyNormalizer.normalize(lat, lon)
                 }
-                val (nameJa, nameEn) = if (apiLang == "en" || apiLang == "es" || apiLang == "fr" || apiLang == "pt") {
+                val (nameJa, nameEn) = if (apiLang == "en" || apiLang == "es" || apiLang == "fr" || apiLang == "pt" || apiLang == "it") {
                     (matchedMaster?.nameJa ?: name) to name
                 } else {
                     name to (matchedMaster?.nameEn ?: name)
                 }
 
                 list.add(
-                    City(
-                        id = "geo_${id}_$i",
-                        name = nameJa,
-                        nameEn = nameEn,
-                        country = if (regionDesc.isNotEmpty()) regionDesc else country,
-                        latitude = lat,
-                        longitude = lon
+                    RankedCityCandidate(
+                        city = City(
+                            id = "geo_${id}_$i",
+                            name = nameJa,
+                            nameEn = nameEn,
+                            country = if (regionDesc.isNotEmpty()) regionDesc else country,
+                            latitude = lat,
+                            longitude = lon
+                        ),
+                        isMaster = matchedMaster != null,
+                        population = population,
+                        featureCode = featureCode
                     )
                 )
             } catch (_: Exception) {
@@ -838,67 +989,110 @@ object CitySearchEngine {
         return list
     }
 
+    private fun stripAdministrativeSuffix(name: String): String =
+        name.trim()
+            .removeSuffix("특별시").removeSuffix("광역시").removeSuffix("특별자치시")
+            .removeSuffix("특별자치도")
+            .removeSuffix("市").removeSuffix("都").removeSuffix("府").removeSuffix("区").removeSuffix("県")
+            .removeSuffix("시").removeSuffix("구")
+
     /**
      * 重複排除 & ランキング処理
+     * - 近接座標かつ同名（例: Android Geocoder「旭川市/日本」と主要都市辞書「旭川市/日本 北海道」）を統合
+     * - 主要都市辞書・人口（population）・行政区分（feature_code）を加味し、
+     *   「旭川」検索時に沖縄県名護市の字「旭川」が北海道「旭川市」を上回る逆転現象を防止 (#31)
      */
-    private fun rankAndDeduplicate(
+    internal fun rankAndDeduplicateCandidates(
         query: String,
-        cities: List<City>,
+        candidates: List<RankedCityCandidate>,
         language: AppLanguage
     ): List<City> {
-        val uniqueMap = linkedMapOf<String, City>()
+        val mergedList = mutableListOf<RankedCityCandidate>()
         val trimmed = query.trim()
+        val strippedQuery = stripAdministrativeSuffix(trimmed)
 
-        for (city in cities) {
+        for (candidate in candidates) {
+            val city = candidate.city
             val key = LocationKeyNormalizer.normalize(city.latitude, city.longitude)
-            if (!uniqueMap.containsKey(key)) {
-                uniqueMap[key] = city
+            val strippedJa = stripAdministrativeSuffix(city.name)
+            val existingIdx = mergedList.indexOfFirst { existing ->
+                val eCity = existing.city
+                val sameCoordKey = LocationKeyNormalizer.normalize(eCity.latitude, eCity.longitude) == key
+                val nearAndSameName = abs(eCity.latitude - city.latitude) <= 0.15 &&
+                    abs(eCity.longitude - city.longitude) <= 0.15 &&
+                    (
+                        stripAdministrativeSuffix(eCity.name).equals(strippedJa, ignoreCase = true) ||
+                            eCity.nameEn.equals(city.nameEn, ignoreCase = true)
+                        )
+                sameCoordKey || nearAndSameName
+            }
+
+            if (existingIdx < 0) {
+                mergedList.add(candidate)
             } else {
-                // 既存の都市情報より詳細な情報（name/nameEnの双方保持など）があればマージ
-                val existing = uniqueMap[key]!!
-                val betterName = if (existing.name.isBlank() || existing.name == existing.nameEn) city.name else existing.name
-                val betterNameEn = if (existing.nameEn.isBlank() || existing.nameEn == existing.name) city.nameEn else existing.nameEn
-                uniqueMap[key] = existing.copy(name = betterName, nameEn = betterNameEn)
+                val existing = mergedList[existingIdx]
+                val eCity = existing.city
+                val betterName = if (eCity.name.isBlank() || eCity.name == eCity.nameEn) city.name else eCity.name
+                val betterNameEn = if (eCity.nameEn.isBlank() || eCity.nameEn == eCity.name) city.nameEn else eCity.nameEn
+                val betterCountry = if (city.country.length > eCity.country.length) city.country else eCity.country
+                val preferredCity = if (existing.isMaster || !candidate.isMaster) {
+                    eCity.copy(name = betterName, nameEn = betterNameEn, country = betterCountry)
+                } else {
+                    city.copy(name = betterName, nameEn = betterNameEn, country = betterCountry)
+                }
+                mergedList[existingIdx] = RankedCityCandidate(
+                    city = preferredCity,
+                    isMaster = existing.isMaster || candidate.isMaster,
+                    population = maxOf(existing.population, candidate.population),
+                    featureCode = existing.featureCode.ifBlank { candidate.featureCode }
+                )
             }
         }
 
-        // スコアリング順でソート
-        return uniqueMap.values.sortedWith(
-            compareByDescending<City> { city ->
+        // スコアリング順でソート（文字列一致度 ＋ 主要都市・人口・都市格ボーナス）
+        return mergedList.sortedWith(
+            compareByDescending<RankedCityCandidate> { cand ->
+                val city = cand.city
                 val primaryName = city.localizedName(language)
                 val jaName = city.name
                 val enName = city.nameEn
+                val isMajorCity = cand.isMaster ||
+                    cand.population >= 20_000L ||
+                    cand.featureCode in setOf("PPLC", "PPLA", "PPLA2")
 
-                when {
-                    // 完全一致
-                    primaryName.equals(trimmed, ignoreCase = true) ||
-                            jaName.equals(trimmed, ignoreCase = true) ||
-                            enName.equals(trimmed, ignoreCase = true) -> 1000
+                val exactMatch = primaryName.equals(trimmed, ignoreCase = true) ||
+                    jaName.equals(trimmed, ignoreCase = true) ||
+                    enName.equals(trimmed, ignoreCase = true)
+                val suffixMatch = stripAdministrativeSuffix(jaName).equals(strippedQuery, ignoreCase = true) ||
+                    stripAdministrativeSuffix(primaryName).equals(strippedQuery, ignoreCase = true)
 
-                    // 「都/市/区」や韓国語の行政接尾辞を除いた完全一致（例: 「東京」↔「東京都」、「서울」↔「서울시」）
-                    jaName.removeSuffix("市").removeSuffix("都").removeSuffix("府").removeSuffix("区").removeSuffix("県")
-                        .equals(trimmed, ignoreCase = true) ||
-                            primaryName.removeSuffix("특별시").removeSuffix("광역시").removeSuffix("특별자치시")
-                                .removeSuffix("특별자치도").removeSuffix("시").removeSuffix("구")
-                                .equals(
-                                    trimmed.removeSuffix("특별시").removeSuffix("광역시").removeSuffix("특별자치시")
-                                        .removeSuffix("특별자치도").removeSuffix("시").removeSuffix("구"),
-                                    ignoreCase = true
-                                ) -> 900
-
-                    // 前方一致
+                val matchScore = when {
+                    exactMatch -> 1000
+                    suffixMatch -> if (isMajorCity) 1000 else 900
                     primaryName.startsWith(trimmed, ignoreCase = true) ||
-                            jaName.startsWith(trimmed, ignoreCase = true) ||
-                            enName.startsWith(trimmed, ignoreCase = true) -> 700
-
-                    // 部分一致
+                        jaName.startsWith(trimmed, ignoreCase = true) ||
+                        enName.startsWith(trimmed, ignoreCase = true) -> 700
                     primaryName.contains(trimmed, ignoreCase = true) ||
-                            jaName.contains(trimmed, ignoreCase = true) ||
-                            enName.contains(trimmed, ignoreCase = true) -> 500
-
+                        jaName.contains(trimmed, ignoreCase = true) ||
+                        enName.contains(trimmed, ignoreCase = true) -> 500
                     else -> 100
                 }
+
+                val masterBonus = if (cand.isMaster) 250 else 0
+                val featureBonus = when (cand.featureCode) {
+                    "PPLC" -> 120
+                    "PPLA" -> 100
+                    "PPLA2" -> 70
+                    "PPLA3" -> 30
+                    else -> 0
+                }
+                val popBonus = if (cand.population > 0L) {
+                    (ln(cand.population.toDouble()) * 12.0).toInt().coerceIn(0, 200)
+                } else {
+                    0
+                }
+                matchScore + masterBonus + featureBonus + popBonus
             }
-        ).take(15)
+        ).map { it.city }.take(15)
     }
 }

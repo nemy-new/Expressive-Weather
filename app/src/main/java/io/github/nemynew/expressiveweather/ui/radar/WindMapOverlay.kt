@@ -16,11 +16,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import io.github.nemynew.expressiveweather.data.WindFieldBounds
@@ -94,6 +98,9 @@ fun WindMapOverlay(
     // 3. ゼロアロケーションの流体パーティクル状態（500 粒子 + 20点の滑らかな流線軌跡）
     val particleCount = 500
     val particles = remember { WindParticlePool(particleCount) }
+    val reusablePath = remember { Path() }
+    val scratchX = remember { FloatArray(WindParticlePool.TRAIL_POINTS) }
+    val scratchY = remember { FloatArray(WindParticlePool.TRAIL_POINTS) }
     var frameTickNanos by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(windField, hourIndex, isMapMoving) {
@@ -190,7 +197,7 @@ fun WindMapOverlay(
             }
         }
 
-        // Layer 2: 流れる風の流線パーティクル（弱風エリアでも風向と流れがはっきり見え、強風との速度・長さ差も明確なテーパード流線）
+        // Layer 2: 流れる風の流線パーティクル（単一連続 Path + グラデーションでセグメント重複の粒々を完全排除）
         @Suppress("UNUSED_EXPRESSION")
         frameTickNanos // Re-read to trigger draw invalidation every frame
         if (particleGroupAlpha > 0.01f) {
@@ -220,61 +227,94 @@ fun WindMapOverlay(
                 val segCount = len - 1
                 val oldestIdx = (head - segCount + trailCap * 2) % trailCap
 
-                // Pass 1: 地形図（山脈・平野・海岸線）上で白流線を浮かせる連続ソフト縁取り（セグメント境界に点が重ならないよう先に全区間を描画）
+                // 画面端ラップ等の大ジャンプ以降にある連続区間（尾→頭）だけを抽出
+                var ptCount = 0
                 var prevIdx = oldestIdx
-                var px = particles.trailX[base + prevIdx] * w
-                var py = particles.trailY[base + prevIdx] * h
+                var prevX = particles.trailX[base + prevIdx] * w
+                var prevY = particles.trailY[base + prevIdx] * h
+                scratchX[0] = prevX
+                scratchY[0] = prevY
+                ptCount = 1
                 for (s in 1..segCount) {
                     val curIdx = (prevIdx + 1) % trailCap
                     val cx = particles.trailX[base + curIdx] * w
                     val cy = particles.trailY[base + curIdx] * h
-                    val dx = cx - px
-                    val dy = cy - py
-                    if (dx * dx + dy * dy <= maxJumpSq) {
-                        val t = s.toFloat() / segCount.toFloat()
-                        if (t > 0.20f) {
-                            val segAlpha = headAlpha * (0.18f + 0.82f * t)
-                            val segWidth = strokeW * (0.44f + 0.56f * t)
-                            drawLine(
-                                color = Color(0xFF071626).copy(alpha = segAlpha * 0.28f),
-                                start = Offset(px, py),
-                                end = Offset(cx, cy),
-                                strokeWidth = segWidth + haloExtraPx,
-                                cap = StrokeCap.Round
-                            )
-                        }
+                    val dx = cx - prevX
+                    val dy = cy - prevY
+                    if (dx * dx + dy * dy > maxJumpSq) {
+                        // ジャンプ発生時はここから新しい連続区間としてリセット
+                        scratchX[0] = cx
+                        scratchY[0] = cy
+                        ptCount = 1
+                    } else {
+                        scratchX[ptCount] = cx
+                        scratchY[ptCount] = cy
+                        ptCount++
                     }
                     prevIdx = curIdx
-                    px = cx
-                    py = cy
+                    prevX = cx
+                    prevY = cy
+                }
+                if (ptCount < 2) continue
+
+                val tailX = scratchX[0]
+                val tailY = scratchY[0]
+                val headX = scratchX[ptCount - 1]
+                val headY = scratchY[ptCount - 1]
+                val spanDx = headX - tailX
+                val spanDy = headY - tailY
+                if (spanDx * spanDx + spanDy * spanDy < 0.25f) continue
+
+                // 2次ベジェ補間で滑らかな単一パスを構築（1回の drawPath で描くため頂点重複の粒が出ない）
+                reusablePath.reset()
+                reusablePath.moveTo(tailX, tailY)
+                if (ptCount == 2) {
+                    reusablePath.lineTo(headX, headY)
+                } else {
+                    for (k in 1 until ptCount - 1) {
+                        val midX = (scratchX[k] + scratchX[k + 1]) * 0.5f
+                        val midY = (scratchY[k] + scratchY[k + 1]) * 0.5f
+                        reusablePath.quadraticTo(scratchX[k], scratchY[k], midX, midY)
+                    }
+                    reusablePath.lineTo(headX, headY)
                 }
 
-                // Pass 2: 尾（oldest）→ 頭（newest）へ途切れなく滑らかに立ち上がる白流線本体
-                prevIdx = oldestIdx
-                px = particles.trailX[base + prevIdx] * w
-                py = particles.trailY[base + prevIdx] * h
-                for (s in 1..segCount) {
-                    val curIdx = (prevIdx + 1) % trailCap
-                    val cx = particles.trailX[base + curIdx] * w
-                    val cy = particles.trailY[base + curIdx] * h
-                    val dx = cx - px
-                    val dy = cy - py
-                    if (dx * dx + dy * dy <= maxJumpSq) {
-                        val t = s.toFloat() / segCount.toFloat()
-                        val segAlpha = headAlpha * (0.18f + 0.82f * t)
-                        val segWidth = strokeW * (0.44f + 0.56f * t)
-                        drawLine(
-                            color = Color.White.copy(alpha = segAlpha),
-                            start = Offset(px, py),
-                            end = Offset(cx, cy),
-                            strokeWidth = segWidth,
-                            cap = StrokeCap.Round
-                        )
-                    }
-                    prevIdx = curIdx
-                    px = cx
-                    py = cy
-                }
+                val tailOffset = Offset(tailX, tailY)
+                val headOffset = Offset(headX, headY)
+
+                // Pass 1: 地形図上で白流線を浮かせる単一パスのソフト縁取り
+                drawPath(
+                    path = reusablePath,
+                    brush = Brush.linearGradient(
+                        0.0f to Color(0xFF071626).copy(alpha = 0f),
+                        0.35f to Color(0xFF071626).copy(alpha = headAlpha * 0.14f),
+                        1.0f to Color(0xFF071626).copy(alpha = headAlpha * 0.26f),
+                        start = tailOffset,
+                        end = headOffset
+                    ),
+                    style = Stroke(
+                        width = strokeW + haloExtraPx,
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round
+                    )
+                )
+
+                // Pass 2: 尾（透明）→ 頭（白）へ継ぎ目なく滑らかに立ち上がる単一パスの白流線本体
+                drawPath(
+                    path = reusablePath,
+                    brush = Brush.linearGradient(
+                        0.0f to Color.White.copy(alpha = 0f),
+                        0.45f to Color.White.copy(alpha = headAlpha * 0.48f),
+                        1.0f to Color.White.copy(alpha = headAlpha),
+                        start = tailOffset,
+                        end = headOffset
+                    ),
+                    style = Stroke(
+                        width = strokeW,
+                        cap = StrokeCap.Round,
+                        join = StrokeJoin.Round
+                    )
+                )
             }
         }
     }

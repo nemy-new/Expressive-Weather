@@ -50,12 +50,12 @@
 対応環境: **Android 7.0 (API 24) 以上**
 
 <p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nemynew.expressiveweather%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnemy-new%2FExpressive-Weather%22%2C%22author%22%3A%22nemy-new%22%2C%22name%22%3A%22Expressive%20Weather%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Atrue%7D%22%7D">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.nemynew.expressiveweather%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fnemy-new%2FExpressive-Weather%22%2C%22author%22%3A%22nemy-new%22%2C%22name%22%3A%22Expressive%20Weather%22%7D">
     <img src="docs/images/badge_obtainium.png" alt="Get it on Obtainium" height="48" />
   </a>
 </p>
 
-- **Obtainium（自動アップデート対応・推奨）**: 上の **GET IT ON Obtainium** バッジをタップすると、[Obtainium](https://github.com/ImranR98/Obtainium) に本アプリをワンタップで追加できます（プレリリース購読設定済み）。
+- **Obtainium（自動アップデート対応・推奨）**: 上の **GET IT ON Obtainium** バッジをタップすると、[Obtainium](https://github.com/ImranR98/Obtainium) に本アプリをワンタップで追加できます。
 - **APK を直接ダウンロード**: [**GitHub Releases**](https://github.com/nemy-new/Expressive-Weather/releases) から最新の `app-github-release.apk` をダウンロードしてインストールできます。
 
 > **Google Play ストアでの配布について**: 今後は Google Play ストアでの配布も検討しています。
@@ -68,7 +68,7 @@
 
 | セクション | 内容 |
 | :--- | :--- |
-| [**主な機能**](docs/ja/FEATURES.md) | Material 3 Expressive UI、オンデバイス AI 要約＆服装提案、風・AQI・各国レーダー、DayDream、背面画面、警報、6 種ウィジェット＆全 10 言語 |
+| [**主な機能**](docs/ja/FEATURES.md) | Material 3 Expressive UI、オンデバイス天気サマリー＆服装提案、風・AQI・各国レーダー、DayDream、背面画面、警報、6 種ウィジェット＆全 11 言語 |
 | [**ビルド & セットアップ**](docs/ja/BUILD.md) | 前提環境、`MAPS_API_KEY` 設定、デバッグ／リリースビルド、署名設定、テスト実行 |
 | [**データソース & 出典**](docs/ja/DATA_SOURCES.md) | 地域別データルーティング（日本／米国／欧州／世界）と全提供元の出典一覧 |
 | [**プライバシーポリシー**](PRIVACY_POLICY.md) | 独自サーバー・広告なし、位置情報の取り扱い詳細（日英併記） |
@@ -79,9 +79,9 @@
 
 ## 概要
 
-**Expressive Weather** は、Haze 実時間すりガラス表現・タイル／ボタンの透明度調整・3 モードの Material You アクセントカラー・傾き連動の雨粒／積雪エフェクトを備えた Material 3 Expressive UI に、**オンデバイス AI 天気サマリー＆おすすめの服装サジェスト**（Android AICore / Gemini Nano）、**風レーダー＆高精度空気質（AQI）レーダー**、気象庁の高解像度降水ナウキャスト・キキクル・台風進路、全米 NEXRAD / MRMS / HRRR、欧州 MeteoAlarm・WMO・GDACS 防災アラート、**Android 16 Live Updates**、**6 種類のホーム画面ウィジェット**（Samsung カバー画面対応）、**Android スクリーンセーバー（DayDream）**、**折りたたみ・背面ディスプレイモード**、および **全 10 言語対応** を統合したオープンソース Android 天気アプリです。
+**Expressive Weather** は、Haze 実時間すりガラス表現・タイル／ボタンの透明度調整・3 モードの Material You アクセントカラー・傾き連動の雨粒／積雪エフェクトを備えた Material 3 Expressive UI に、**オンデバイス天気サマリー＆おすすめの服装サジェスト**（Android AICore / Gemini Nano 対応端末向け・公開気象データの要約）、**風レーダー＆高精度空気質（AQI）レーダー**、気象庁の高解像度降水ナウキャスト・キキクル・台風進路、全米 NEXRAD / MRMS / HRRR、欧州 MeteoAlarm・WMO・GDACS 防災アラート、**Android 16 Live Updates**、**6 種類のホーム画面ウィジェット**（Samsung カバー画面対応）、**Android スクリーンセーバー（DayDream）**、**折りたたみ・背面ディスプレイモード**、および **全 11 言語対応（イタリア語を含む）** を統合したオープンソース Android 天気アプリです。
 
-> **免責事項**: 本アプリは独立して開発された**非公式のサードパーティ製オープンソースアプリ**であり、気象庁、国土地理院、NOAA/NWS、MeteoAlarm、WMO、GDACS その他いかなる公的機関とも関係ありません。災害・緊急時は必ず気象庁や自治体の公式発表をご確認ください。
+> **免責事項**: 本アプリは独立して開発された**非公式のサードパーティ製オープンソースアプリ**であり、気象庁、国土地理院、NOAA/NWS、MeteoAlarm、WMO、GDACS その他いかなる公的機関とも関係ありません。本アプリは公開気象データを表示・要約するものであり、気象業務法に基づく独自の予報業務および警報の発令を行うものではありません。災害・緊急時は必ず気象庁や自治体の公式発表をご確認ください。
 
 ---
 

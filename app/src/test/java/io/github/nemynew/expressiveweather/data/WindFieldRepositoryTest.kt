@@ -265,4 +265,28 @@ class WindFieldRepositoryTest {
         fmt("Sydney GFS_13KM", sydneyGfs, -33.87, 151.21)
         fmt("Sydney ECMWF_25KM", globalEcmwf, -33.87, 151.21)
     }
+
+    @Test
+    fun windSpatialModel_localizedLabels_explicitlyCreditOpenMeteoAcrossAllLanguages() {
+        for (language in AppLanguage.entries) {
+            val jmaLabel = WindSpatialModel.JMA_MSM.localizedLabel(language)
+            assertTrue("JMA_MSM label for $language should reference Open-Meteo: $jmaLabel", jmaLabel.contains("Open-Meteo"))
+            when (language) {
+                AppLanguage.JAPANESE -> assertEquals("気象庁 MSM 数値予報 (via Open-Meteo)", jmaLabel)
+                AppLanguage.KOREAN -> assertEquals("일본 기상청 MSM (Open-Meteo 제공)", jmaLabel)
+                AppLanguage.SIMPLIFIED_CHINESE -> assertEquals("日本气象厅 MSM (via Open-Meteo)", jmaLabel)
+                AppLanguage.TRADITIONAL_CHINESE -> assertEquals("日本氣象廳 MSM (via Open-Meteo)", jmaLabel)
+                else -> assertEquals("JMA MSM (via Open-Meteo)", jmaLabel)
+            }
+
+            for (model in listOf(
+                WindSpatialModel.DWD_ICON_EU,
+                WindSpatialModel.NCEP_GFS_13KM,
+                WindSpatialModel.ECMWF_IFS_25KM
+            )) {
+                val label = model.localizedLabel(language)
+                assertTrue("${model.name} label for $language should clarify (via Open-Meteo): $label", label.contains("(via Open-Meteo)"))
+            }
+        }
+    }
 }

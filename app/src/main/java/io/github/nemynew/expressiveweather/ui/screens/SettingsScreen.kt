@@ -93,11 +93,12 @@ fun SettingsScreen(
     themePreset: ThemePreset = ThemePreset.WEATHER,
     themeMode: ThemeMode = ThemeMode.WEATHER,
     isFrostedGlassEnabled: Boolean = true,
-    frostedGlassOpacity: Float = 0.72f,
+    frostedGlassOpacity: Float = WeatherRepository.DEFAULT_FROSTED_GLASS_OPACITY,
     hiddenBentoCards: Set<BentoCardType> = emptySet(),
     isHomeHourlyVisible: Boolean = true,
     isHomeWeeklyVisible: Boolean = true,
     isHomeRadarVisible: Boolean = true,
+    isHomeAiSummaryVisible: Boolean = true,
     accentColorMode: AccentColorMode = AccentColorMode.CLASSIC_VIVID,
     isColorfulShapesEnabled: Boolean = accentColorMode.isColorful,
     hapticIntensity: HapticIntensity = HapticIntensity.STANDARD,
@@ -130,6 +131,7 @@ fun SettingsScreen(
     onToggleHomeHourly: (Boolean) -> Unit = {},
     onToggleHomeWeekly: (Boolean) -> Unit = {},
     onToggleHomeRadar: (Boolean) -> Unit = {},
+    onToggleHomeAiSummary: (Boolean) -> Unit = {},
     onSelectAccentColorMode: (AccentColorMode) -> Unit = {},
     onToggleColorfulShapes: (Boolean) -> Unit = {},
     onSelectHapticIntensity: (HapticIntensity) -> Unit = {},
@@ -185,7 +187,7 @@ fun SettingsScreen(
     val isSystemDark = isSystemInDarkTheme()
     val isDark = ThemeMode.resolveIsDark(
         themeMode = currentThemeMode,
-        isDay = weather?.isDay ?: true,
+        isDay = ThemeMode.resolveEffectiveIsDay(weather),
         isSystemDark = isSystemDark
     )
     val condition = weather?.condition ?: WeatherCondition.CLEAR
@@ -197,6 +199,7 @@ fun SettingsScreen(
     var currentHomeHourlyVisible by remember(isHomeHourlyVisible) { mutableStateOf(isHomeHourlyVisible) }
     var currentHomeWeeklyVisible by remember(isHomeWeeklyVisible) { mutableStateOf(isHomeWeeklyVisible) }
     var currentHomeRadarVisible by remember(isHomeRadarVisible) { mutableStateOf(isHomeRadarVisible) }
+    var currentHomeAiSummaryVisible by remember(isHomeAiSummaryVisible) { mutableStateOf(isHomeAiSummaryVisible) }
     var currentAccentColorMode by remember(accentColorMode) { mutableStateOf(accentColorMode) }
     var currentColorfulShapes by remember(isColorfulShapesEnabled) { mutableStateOf(isColorfulShapesEnabled) }
     var currentUnit by remember(temperatureUnit) { mutableStateOf(temperatureUnit) }
@@ -246,12 +249,12 @@ fun SettingsScreen(
         context.getSharedPreferences("expressive_weather_prefs", android.content.Context.MODE_PRIVATE)
     }
     var isDebugUnlocked by remember {
-        mutableStateOf(prefs.getBoolean("debug_settings_unlocked", false))
+        mutableStateOf(DebugOptionsPolicy.isDebugUnlocked(prefs))
     }
     DisposableEffect(Unit) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == "debug_settings_unlocked") {
-                isDebugUnlocked = prefs.getBoolean("debug_settings_unlocked", false)
+                isDebugUnlocked = DebugOptionsPolicy.isDebugUnlocked(prefs)
             }
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
@@ -382,6 +385,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Cor do tema"
                                     AppLanguage.RUSSIAN -> "Цвет темы"
                                     AppLanguage.VIETNAMESE -> "Màu chủ đề"
+                                    AppLanguage.ITALIAN -> "Colore del tema"
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
@@ -403,6 +407,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Seguir cor do tema do dispositivo"
                                         AppLanguage.RUSSIAN -> "Цвет темы устройства"
                                         AppLanguage.VIETNAMESE -> "Theo màu chủ đề thiết bị"
+                                        AppLanguage.ITALIAN -> "Segui colore del dispositivo"
                                     },
                                     subtitle = if (currentPreset == ThemePreset.SYSTEM) {
                                         when (currentLang) {
@@ -416,6 +421,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Sincronizado com o papel de parede via Material You"
                                             AppLanguage.RUSSIAN -> "Подстраивается под обои через Material You"
                                             AppLanguage.VIETNAMESE -> "Đồng bộ với hình nền qua Material You"
+                                            AppLanguage.ITALIAN -> "Abbinato allo sfondo tramite Material You"
                                         }
                                     } else {
                                         when (currentLang) {
@@ -429,6 +435,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Desativado (usando cor personalizada ou do clima)"
                                             AppLanguage.RUSSIAN -> "Выкл. (используется свой или погодный цвет)"
                                             AppLanguage.VIETNAMESE -> "Tắt (đang dùng màu tùy chỉnh hoặc theo thời tiết)"
+                                            AppLanguage.ITALIAN -> "Disattivato (colore personalizzato o adattivo al meteo)"
                                         }
                                     },
                                     icon = Icons.Rounded.Palette,
@@ -480,6 +487,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Adaptável ao clima"
                                         AppLanguage.RUSSIAN -> "Адаптация к погоде"
                                         AppLanguage.VIETNAMESE -> "Thích ứng theo thời tiết"
+                                        AppLanguage.ITALIAN -> "Adattivo al meteo"
                                     },
                                     subtitle = if (currentPreset == ThemePreset.WEATHER) {
                                         when (currentLang) {
@@ -493,6 +501,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Cores dinâmicas se adaptam ao clima"
                                             AppLanguage.RUSSIAN -> "Динамические цвета меняются с погодой"
                                             AppLanguage.VIETNAMESE -> "Màu sắc tự động thay đổi theo thời tiết"
+                                            AppLanguage.ITALIAN -> "I colori dinamici si adattano al meteo"
                                         }
                                     } else if (currentPreset == ThemePreset.SYSTEM) {
                                         when (currentLang) {
@@ -506,6 +515,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Desativado (cor do dispositivo ativa)"
                                             AppLanguage.RUSSIAN -> "Выкл. (активен цвет устройства)"
                                             AppLanguage.VIETNAMESE -> "Tắt (đang dùng màu chủ đề thiết bị)"
+                                            AppLanguage.ITALIAN -> "Disattivato (colore del dispositivo attivo)"
                                         }
                                     } else {
                                         when (currentLang) {
@@ -519,6 +529,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Fixo: ${currentPreset.displayName(currentLang)}"
                                             AppLanguage.RUSSIAN -> "Фиксированный: ${currentPreset.displayName(currentLang)}"
                                             AppLanguage.VIETNAMESE -> "Cố định: ${currentPreset.displayName(currentLang)}"
+                                            AppLanguage.ITALIAN -> "Fisso: ${currentPreset.displayName(currentLang)}"
                                         }
                                     },
                                     icon = Icons.Rounded.WbSunny,
@@ -622,6 +633,8 @@ fun SettingsScreen(
                             isHomeHourlyVisible = currentHomeHourlyVisible,
                             isHomeWeeklyVisible = currentHomeWeeklyVisible,
                             isHomeRadarVisible = currentHomeRadarVisible,
+                            isAiWeatherSummaryEnabled = isAiWeatherSummaryEnabled,
+                            isHomeAiSummaryVisible = currentHomeAiSummaryVisible,
                             hiddenBentoCards = currentHiddenBentoCards,
                             onToggleHomeHourly = { visible ->
                                 currentHomeHourlyVisible = visible
@@ -634,6 +647,10 @@ fun SettingsScreen(
                             onToggleHomeRadar = { visible ->
                                 currentHomeRadarVisible = visible
                                 onToggleHomeRadar(visible)
+                            },
+                            onToggleHomeAiSummary = { visible ->
+                                currentHomeAiSummaryVisible = visible
+                                onToggleHomeAiSummary(visible)
                             },
                             onToggleBentoCard = { card ->
                                 currentHiddenBentoCards = if (card in currentHiddenBentoCards) {
@@ -655,11 +672,7 @@ fun SettingsScreen(
                 ExperimentalFeaturesScreen(
                     weather = weather,
                     language = currentLang,
-                    isWindRadarEnabled = isWindRadarEnabled,
-                    isAqiMapEnabled = isAqiMapEnabled,
                     isAiWeatherSummaryEnabled = isAiWeatherSummaryEnabled,
-                    onToggleWindRadar = onToggleWindRadar,
-                    onToggleAqiMap = onToggleAqiMap,
                     onToggleAiWeatherSummary = onToggleAiWeatherSummary,
                     onBack = onBackSubPage,
                     embeddedInPane = embeddedInPane
@@ -697,6 +710,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Idioma e unidades"
                             AppLanguage.RUSSIAN -> "Язык и единицы измерения"
                             AppLanguage.VIETNAMESE -> "Ngôn ngữ & Đơn vị"
+                            AppLanguage.ITALIAN -> "Lingua e unità"
                         }
                     ) {
                         // 1. 言語を変更
@@ -732,6 +746,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Celsius (°C)"
                                     AppLanguage.RUSSIAN -> "Цельсий (°C)"
                                     AppLanguage.VIETNAMESE -> "Độ C (°C)"
+                                    AppLanguage.ITALIAN -> "Celsius (°C)"
                                 }
                             } else {
                                 when (currentLang) {
@@ -745,6 +760,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Fahrenheit (°F)"
                                     AppLanguage.RUSSIAN -> "Фаренгейт (°F)"
                                     AppLanguage.VIETNAMESE -> "Độ F (°F)"
+                                    AppLanguage.ITALIAN -> "Fahrenheit (°F)"
                                 }
                             },
                             icon = Icons.Rounded.DeviceThermostat,
@@ -769,6 +785,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Automático (seguir idioma)"
                                     AppLanguage.RUSSIAN -> "Авто (по языку)"
                                     AppLanguage.VIETNAMESE -> "Tự động (theo ngôn ngữ)"
+                                    AppLanguage.ITALIAN -> "Automatico (segui lingua)"
                                 }
                                 WindSpeedUnit.MS -> "m/s"
                                 WindSpeedUnit.KMH -> "km/h"
@@ -795,6 +812,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Atualização e permissões"
                             AppLanguage.RUSSIAN -> "Автообновление и разрешения"
                             AppLanguage.VIETNAMESE -> "Tự động cập nhật & Quyền"
+                            AppLanguage.ITALIAN -> "Aggiornamento automatico e permessi"
                         }
                     ) {
                         // 4. 天気の自動更新頻度 (Weather Update Frequency)
@@ -815,6 +833,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> " • Última sinc.: $timeStr$cityPart"
                                 AppLanguage.RUSSIAN -> " • Посл. синхр.: $timeStr$cityPart"
                                 AppLanguage.VIETNAMESE -> " • Đồng bộ gần nhất: $timeStr$cityPart"
+                                AppLanguage.ITALIAN -> " • Ultima sincr.: $timeStr$cityPart"
                             }
                         } else ""
 
@@ -830,6 +849,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Frequência de atualização"
                                 AppLanguage.RUSSIAN -> "Частота обновления"
                                 AppLanguage.VIETNAMESE -> "Tần suất cập nhật thời tiết"
+                                AppLanguage.ITALIAN -> "Frequenza di aggiornamento meteo"
                             },
                             subtitle = "${currentWeatherUpdateInterval.getLabel(currentLang)}$lastSyncStr・" + when (currentLang) {
                                 AppLanguage.JAPANESE -> "現在地の天気とウィジェットをバックグラウンドで自動同期"
@@ -842,6 +862,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Sincroniza automaticamente o clima atual e os widgets em segundo plano"
                                 AppLanguage.RUSSIAN -> "Автоматически обновляет погоду и виджеты в фоне"
                                 AppLanguage.VIETNAMESE -> "Tự động đồng bộ thời tiết vị trí hiện tại và tiện ích trong nền"
+                                AppLanguage.ITALIAN -> "Sincronizza automaticamente meteo della posizione attuale e widget in background"
                             },
                             icon = Icons.Rounded.Update,
                             iconBackgroundColor = colorScheme.primaryContainer,
@@ -871,6 +892,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Localização em segundo plano (Sempre)"
                                 AppLanguage.RUSSIAN -> "Геолокация в фоне (Всегда)"
                                 AppLanguage.VIETNAMESE -> "Vị trí trong nền (Luôn cho phép)"
+                                AppLanguage.ITALIAN -> "Posizione in background (Consenti sempre)"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> if (hasBgLocation) "バックグラウンドで移動先の警報をリアルタイム監視中" else "バックグラウンド監視には「常に許可」が必要です。タップして設定"
@@ -883,6 +905,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> if (hasBgLocation) "Monitorando alertas da localização em segundo plano" else "Requer «Permitir sempre» para monitoramento em segundo plano. Toque para configurar"
                                 AppLanguage.RUSSIAN -> if (hasBgLocation) "Отслеживание оповещений для текущего места в фоне" else "Требуется «Разрешать всегда» для фонового мониторинга. Нажмите для настройки"
                                 AppLanguage.VIETNAMESE -> if (hasBgLocation) "Đang theo dõi cảnh báo theo vị trí hiện tại trong nền" else "Cần quyền «Luôn cho phép» để theo dõi trong nền. Chạm để cài đặt"
+                                AppLanguage.ITALIAN -> if (hasBgLocation) "Monitoraggio in background degli avvisi per la posizione attuale" else "Richiede «Consenti sempre» per il monitoraggio in background. Tocca per configurare"
                             },
                             icon = Icons.Rounded.LocationOn,
                             iconBackgroundColor = if (hasBgLocation) colorScheme.primaryContainer else colorScheme.tertiaryContainer,
@@ -910,6 +933,7 @@ fun SettingsScreen(
                                                 AppLanguage.PORTUGUESE -> "Sempre"
                                                 AppLanguage.RUSSIAN -> "Всегда"
                                                 AppLanguage.VIETNAMESE -> "Luôn bật"
+                                                AppLanguage.ITALIAN -> "Sempre"
                                             },
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
@@ -930,6 +954,7 @@ fun SettingsScreen(
                                                 AppLanguage.PORTUGUESE -> "Configurar"
                                                 AppLanguage.RUSSIAN -> "Настроить"
                                                 AppLanguage.VIETNAMESE -> "Cài đặt"
+                                                AppLanguage.ITALIAN -> "Configura"
                                             },
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
@@ -967,6 +992,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> if (allowDirectBatteryExemption) "Isenção de otimização de bateria" else "Configurações de bateria (Opcional)"
                                 AppLanguage.RUSSIAN -> if (allowDirectBatteryExemption) "Исключение оптимизации батареи" else "Настройки батареи (Необязательно)"
                                 AppLanguage.VIETNAMESE -> if (allowDirectBatteryExemption) "Tắt tối ưu hóa pin" else "Cài đặt pin (Tùy chọn)"
+                                AppLanguage.ITALIAN -> if (allowDirectBatteryExemption) "Esenzione ottimizzazione batteria" else "Impostazioni batteria (Facoltativo)"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> if (isBatteryIgnored) "制限なし（バックグラウンド監視が停止されません）" else "Androidのアプリ設定からバックグラウンド動作を確認できます"
@@ -979,6 +1005,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> if (isBatteryIgnored) "Sem restrições (o monitoramento em segundo plano não será interrompido)" else "Abra as configurações do Android para revisar a bateria em segundo plano"
                                 AppLanguage.RUSSIAN -> if (isBatteryIgnored) "Без ограничений (фоновый мониторинг не будет остановлен)" else "Откройте настройки Android для проверки работы батареи в фоне"
                                 AppLanguage.VIETNAMESE -> if (isBatteryIgnored) "Không hạn chế (theo dõi trong nền sẽ không bị ngắt)" else "Mở cài đặt ứng dụng Android để kiểm tra tùy chọn pin trong nền"
+                                AppLanguage.ITALIAN -> if (isBatteryIgnored) "Senza restrizioni (il monitoraggio in background non verrà interrotto)" else "Apri le impostazioni Android per controllare la batteria in background"
                             },
                             icon = Icons.Rounded.BatteryChargingFull,
                             iconBackgroundColor = when {
@@ -1014,6 +1041,7 @@ fun SettingsScreen(
                                                 AppLanguage.PORTUGUESE -> "Sem restrições"
                                                 AppLanguage.RUSSIAN -> "Без ограничений"
                                                 AppLanguage.VIETNAMESE -> "Không hạn chế"
+                                                AppLanguage.ITALIAN -> "Senza restrizioni"
                                             },
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
@@ -1036,6 +1064,7 @@ fun SettingsScreen(
                                                     AppLanguage.PORTUGUESE -> "Desativar"
                                                     AppLanguage.RUSSIAN -> "Отключить"
                                                     AppLanguage.VIETNAMESE -> "Tắt giới hạn"
+                                                    AppLanguage.ITALIAN -> "Disattiva"
                                                 }
                                             } else {
                                                 when (currentLang) {
@@ -1049,6 +1078,7 @@ fun SettingsScreen(
                                                     AppLanguage.PORTUGUESE -> "Abrir"
                                                     AppLanguage.RUSSIAN -> "Открыть"
                                                     AppLanguage.VIETNAMESE -> "Mở"
+                                                    AppLanguage.ITALIAN -> "Apri"
                                                 }
                                             },
                                             style = MaterialTheme.typography.labelSmall,
@@ -1083,6 +1113,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Alertas e notificações"
                             AppLanguage.RUSSIAN -> "Оповещения и уведомления"
                             AppLanguage.VIETNAMESE -> "Cảnh báo & Thông báo"
+                            AppLanguage.ITALIAN -> "Avvisi e notifiche"
                         }
                     ) {
                         // 7. 警戒レベル・キキクルLive Updates通知（自動監視周期の案内も統合）
@@ -1098,6 +1129,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Alertas de desastres ao vivo"
                                 AppLanguage.RUSSIAN -> "Оповещения о бедствиях в реальном времени"
                                 AppLanguage.VIETNAMESE -> "Cập nhật trực tiếp cảnh báo thiên tai"
+                                AppLanguage.ITALIAN -> "Aggiornamenti live allerte meteo"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> if (currentLiveAlertNotification) "発表時に常駐通知で表示・現在地を自動監視（平常時10分／警戒時3分）" else "通知は現在オフです"
@@ -1110,6 +1142,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> if (currentLiveAlertNotification) "Alertas ao vivo • Monitora local atual (10 min / 3 min em alerta)" else "Notificações desativadas no momento"
                                 AppLanguage.RUSSIAN -> if (currentLiveAlertNotification) "Активные оповещения • Мониторинг локации (10 мин / 3 мин при тревоге)" else "Уведомления сейчас отключены"
                                 AppLanguage.VIETNAMESE -> if (currentLiveAlertNotification) "Thông báo trực tiếp • Tự động theo dõi vị trí (10 phút / 3 phút khi có cảnh báo)" else "Thông báo hiện đang tắt"
+                                AppLanguage.ITALIAN -> if (currentLiveAlertNotification) "Notifiche live • Monitora la posizione attuale (10 min / 3 min in allerta)" else "Notifiche attualmente disattivate"
                             },
                             icon = Icons.Rounded.NotificationsActive,
                             iconBackgroundColor = if (currentLiveAlertNotification) colorScheme.errorContainer else colorScheme.surfaceContainerHighest,
@@ -1159,6 +1192,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Nível de notificação de alertas"
                                     AppLanguage.RUSSIAN -> "Уровень уведомлений об угрозах"
                                     AppLanguage.VIETNAMESE -> "Mức độ thông báo cảnh báo"
+                                    AppLanguage.ITALIAN -> "Livello di notifica allerte"
                                 },
                                 subtitle = when (currentThreshold) {
                                     AlertNotificationThreshold.ADVISORY_AND_ABOVE -> when (currentLang) {
@@ -1172,6 +1206,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Aviso e superior (Nível 2+)"
                                         AppLanguage.RUSSIAN -> "Оповещения и выше (Уровень 2+)"
                                         AppLanguage.VIETNAMESE -> "Lưu ý trở lên (Cấp 2+)"
+                                        AppLanguage.ITALIAN -> "Avvisi e superiori (Livello 2+)"
                                     }
                                     AlertNotificationThreshold.WARNING_AND_ABOVE -> when (currentLang) {
                                         AppLanguage.JAPANESE -> "警報以上（レベル3以上で通知）"
@@ -1184,6 +1219,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Alerta e superior (Nível 3+)"
                                         AppLanguage.RUSSIAN -> "Предупреждения и выше (Уровень 3+)"
                                         AppLanguage.VIETNAMESE -> "Cảnh báo trở lên (Cấp 3+)"
+                                        AppLanguage.ITALIAN -> "Allerte e superiori (Livello 3+)"
                                     }
                                     AlertNotificationThreshold.EMERGENCY_ONLY -> when (currentLang) {
                                         AppLanguage.JAPANESE -> "特別警報・危険のみ（レベル4以上で通知）"
@@ -1196,6 +1232,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Apenas emergências (Nível 4+)"
                                         AppLanguage.RUSSIAN -> "Только экстренные (Уровень 4+)"
                                         AppLanguage.VIETNAMESE -> "Chỉ khẩn cấp (Cấp 4+)"
+                                        AppLanguage.ITALIAN -> "Solo emergenze (Livello 4+)"
                                     }
                                     AlertNotificationThreshold.OFF -> when (currentLang) {
                                         AppLanguage.JAPANESE -> "通知オフ"
@@ -1208,6 +1245,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Desativado"
                                         AppLanguage.RUSSIAN -> "Выкл."
                                         AppLanguage.VIETNAMESE -> "Tắt"
+                                        AppLanguage.ITALIAN -> "Disattivato"
                                     }
                                 },
                                 icon = Icons.Rounded.NotificationImportant,
@@ -1240,6 +1278,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Resposta tátil"
                             AppLanguage.RUSSIAN -> "Тактильный отклик"
                             AppLanguage.VIETNAMESE -> "Phản hồi xúc giác (Rung)"
+                            AppLanguage.ITALIAN -> "Feedback aptico"
                         }
                     ) {
                         // 9. ハプティクス強度
@@ -1255,6 +1294,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Intensidade tátil"
                                 AppLanguage.RUSSIAN -> "Интенсивность вибрации"
                                 AppLanguage.VIETNAMESE -> "Cường độ rung"
+                                AppLanguage.ITALIAN -> "Intensità vibrazione"
                             },
                             subtitle = currentHapticIntensity.getLabel(currentLang),
                             icon = Icons.Rounded.Vibration,
@@ -1290,6 +1330,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Resposta tátil ao clima"
                                     AppLanguage.RUSSIAN -> "Погодная вибрация"
                                     AppLanguage.VIETNAMESE -> "Rung theo thời tiết"
+                                    AppLanguage.ITALIAN -> "Vibrazione reattiva al meteo"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "雨粒・雷鳴・降雪・突風など天候ごとの固有振動を再生"
@@ -1302,6 +1343,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Reproduz vibrações de chuva, trovão, neve e vento"
                                     AppLanguage.RUSSIAN -> "Воспроизводит тактильные эффекты дождя, грома, снега и ветра"
                                     AppLanguage.VIETNAMESE -> "Phát hiệu ứng rung đặc trưng cho mưa, sấm, tuyết và gió"
+                                    AppLanguage.ITALIAN -> "Riproduce vibrazioni dedicate per pioggia, tuoni, neve e vento"
                                 },
                                 icon = Icons.Rounded.Thunderstorm,
                                 iconBackgroundColor = if (currentWeatherHaptics) colorScheme.secondaryContainer else colorScheme.surfaceContainerHighest,
@@ -1381,6 +1423,7 @@ fun SettingsScreen(
                                                     AppLanguage.PORTUGUESE -> "Testar vibração"
                                                     AppLanguage.RUSSIAN -> "Проверить вибрацию"
                                                     AppLanguage.VIETNAMESE -> "Trải nghiệm rung"
+                                                    AppLanguage.ITALIAN -> "Prova vibrazione"
                                                 },
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.SemiBold,
@@ -1398,6 +1441,7 @@ fun SettingsScreen(
                                                     AppLanguage.PORTUGUESE -> "Toque em um padrão para sentir a intensidade"
                                                     AppLanguage.RUSSIAN -> "Нажмите на шаблон, чтобы оценить текущую силу"
                                                     AppLanguage.VIETNAMESE -> "Chạm vào một mẫu để cảm nhận cường độ rung hiện tại"
+                                                    AppLanguage.ITALIAN -> "Tocca un effetto per provare l'intensità attuale"
                                                 },
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = colorScheme.onSurfaceVariant
@@ -1417,6 +1461,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Toque"
                                             AppLanguage.RUSSIAN -> "Нажатие"
                                             AppLanguage.VIETNAMESE -> "Chạm"
+                                            AppLanguage.ITALIAN -> "Tocco"
                                         },
                                         ExpressiveHapticPattern.SCRUB_TICK to when (currentLang) {
                                             AppLanguage.JAPANESE -> "目盛り"
@@ -1429,6 +1474,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Pulso"
                                             AppLanguage.RUSSIAN -> "Щелчок"
                                             AppLanguage.VIETNAMESE -> "Nấc"
+                                            AppLanguage.ITALIAN -> "Scatto"
                                         },
                                         ExpressiveHapticPattern.WEATHER_RAINDROP_PATTER to when (currentLang) {
                                             AppLanguage.JAPANESE -> "雨粒"
@@ -1441,6 +1487,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Chuva"
                                             AppLanguage.RUSSIAN -> "Дождь"
                                             AppLanguage.VIETNAMESE -> "Mưa"
+                                            AppLanguage.ITALIAN -> "Pioggia"
                                         },
                                         ExpressiveHapticPattern.WEATHER_THUNDER_RUMBLE to when (currentLang) {
                                             AppLanguage.JAPANESE -> "雷鳴"
@@ -1453,8 +1500,48 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Trovão"
                                             AppLanguage.RUSSIAN -> "Гром"
                                             AppLanguage.VIETNAMESE -> "Sấm"
+                                            AppLanguage.ITALIAN -> "Tuono"
                                         }
                                     )
+
+                                    val hapticCaps = expressHaptics.controller?.capabilities
+                                    if (hapticCaps != null && !hapticCaps.hasVibrator) {
+                                        Text(
+                                            text = when (currentLang) {
+                                                AppLanguage.JAPANESE -> "この端末には振動モーターが搭載されていないか、システムにより無効化されているため振動を体感できません。"
+                                                AppLanguage.KOREAN -> "이 기기에는 진동 모터가 없거나 시스템에서 비활성화되어 진동을 체험할 수 없습니다."
+                                                AppLanguage.SIMPLIFIED_CHINESE -> "此设备未配备振动马达或已被系统禁用，因此无法体验振动。"
+                                                AppLanguage.TRADITIONAL_CHINESE -> "此裝置未配備震動馬達或已被系統停用，因此無法體驗震動。"
+                                                AppLanguage.ENGLISH -> "This device does not report a built-in vibration motor, so haptic previews cannot be felt."
+                                                AppLanguage.SPANISH -> "Este dispositivo no dispone de motor de vibración integrado, por lo que no se pueden sentir las pruebas."
+                                                AppLanguage.FRENCH -> "Cet appareil ne dispose pas de moteur de vibration intégré ; les aperçus haptiques ne peuvent pas être ressentis."
+                                                AppLanguage.PORTUGUESE -> "Este dispositivo não possui motor de vibração integrado; não é possível sentir as prévias."
+                                                AppLanguage.RUSSIAN -> "На этом устройстве отсутствует встроенный вибромотор, поэтому виброотклик недоступен."
+                                                AppLanguage.VIETNAMESE -> "Thiết bị này không có bộ rung tích hợp nên không thể cảm nhận bản xem trước rung."
+                                                AppLanguage.ITALIAN -> "Questo dispositivo non dispone di un motore di vibrazione integrato, quindi non è possibile percepire gli effetti."
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colorScheme.error
+                                        )
+                                    } else if (hapticCaps != null && !hapticCaps.systemTouchHapticsEnabled) {
+                                        Text(
+                                            text = when (currentLang) {
+                                                AppLanguage.JAPANESE -> "端末設定の「タッチ操作時のバイブレーション」がオフです。下の体験ボタンはテスト再生されますが、通常操作で振動させるには端末設定をオンにしてください。"
+                                                AppLanguage.KOREAN -> "기기 설정의 '터치 진동'이 꺼져 있습니다. 아래 체험 버튼은 테스트 재생되지만, 일반 조작 시 진동을 느끼려면 기기 설정을 켜세요."
+                                                AppLanguage.SIMPLIFIED_CHINESE -> "系统设置中的“触摸振动”已关闭。下方按钮仍可测试振动，但常规操作需在系统设置中开启。"
+                                                AppLanguage.TRADITIONAL_CHINESE -> "系統設定中的「觸控震動」已關閉。下方按鈕仍可測試震動，但一般操作需於系統設定中開啟。"
+                                                AppLanguage.ENGLISH -> "System touch vibration is off in Android settings. Preview buttons below still test the motor, but enable system touch haptics for regular UI feedback."
+                                                AppLanguage.SPANISH -> "La vibración táctil del sistema está desactivada. Los botones de prueba funcionarán, pero actívala en los ajustes de Android para el uso normal."
+                                                AppLanguage.FRENCH -> "La vibration tactile du système est désactivée. Les boutons d'aperçu testent quand même le moteur, mais activez-la dans Android pour l'interface."
+                                                AppLanguage.PORTUGUESE -> "A vibração tátil do sistema está desativada. Os botões abaixo ainda testam o motor, mas ative-a nos ajustes do Android para o uso normal."
+                                                AppLanguage.RUSSIAN -> "Системная виброотдача касаний отключена. Кнопки ниже всё равно проверят мотор, но включите её в настройках Android для обычного использования."
+                                                AppLanguage.VIETNAMESE -> "Rung khi chạm trong cài đặt hệ thống đang tắt. Các nút bên dưới vẫn chạy thử bộ rung, nhưng hãy bật trong cài đặt Android để dùng hàng ngày."
+                                                AppLanguage.ITALIAN -> "La vibrazione al tocco di sistema è disattivata. I pulsanti di prova funzionano comunque, ma attivala nelle impostazioni Android per l'uso quotidiano."
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = colorScheme.onSurfaceVariant
+                                        )
+                                    }
 
                                     Row(
                                         modifier = Modifier
@@ -1466,14 +1553,11 @@ fun SettingsScreen(
                                             FilledTonalButton(
                                                 onClick = {
                                                     expressHaptics.controller?.intensity = currentHapticIntensity
-                                                    if (pattern.isWeatherPattern) {
-                                                        val prev = expressHaptics.controller?.weatherHapticsEnabled ?: true
-                                                        expressHaptics.controller?.weatherHapticsEnabled = true
-                                                        expressHaptics.play(pattern)
-                                                        expressHaptics.controller?.weatherHapticsEnabled = prev
-                                                    } else {
-                                                        expressHaptics.play(pattern)
-                                                    }
+                                                    expressHaptics.play(
+                                                        pattern = pattern,
+                                                        bypassThrottle = true,
+                                                        isManualPreview = true
+                                                    )
                                                 },
                                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                                 shape = RoundedCornerShape(14.dp)
@@ -1492,6 +1576,73 @@ fun SettingsScreen(
                         }
                     }
 
+                    // --- 4b. スクリーンセーバー（正式機能として独立配置） ---
+                    SettingsSectionGroup(
+                        title = when (currentLang) {
+                            AppLanguage.JAPANESE -> "スクリーンセーバー"
+                            AppLanguage.KOREAN -> "화면 보호기"
+                            AppLanguage.SIMPLIFIED_CHINESE -> "屏保"
+                            AppLanguage.TRADITIONAL_CHINESE -> "螢幕保護程式"
+                            AppLanguage.ENGLISH -> "Screen Saver"
+                            AppLanguage.SPANISH -> "Protector de pantalla"
+                            AppLanguage.FRENCH -> "Économiseur d'écran"
+                            AppLanguage.PORTUGUESE -> "Protetor de tela"
+                            AppLanguage.RUSSIAN -> "Заставка"
+                            AppLanguage.VIETNAMESE -> "Trình bảo vệ màn hình"
+                            AppLanguage.ITALIAN -> "Salvaschermo"
+                        }
+                    ) {
+                        Android15SettingsCard(
+                            title = when (currentLang) {
+                                AppLanguage.JAPANESE -> "スクリーンセーバー設定"
+                                AppLanguage.KOREAN -> "화면 보호기 설정"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "屏保设置"
+                                AppLanguage.TRADITIONAL_CHINESE -> "螢幕保護程式設定"
+                                AppLanguage.ENGLISH -> "Screen Saver Settings"
+                                AppLanguage.SPANISH -> "Ajustes del protector de pantalla"
+                                AppLanguage.FRENCH -> "Paramètres de l'économiseur d'écran"
+                                AppLanguage.PORTUGUESE -> "Configurações do protetor de tela"
+                                AppLanguage.RUSSIAN -> "Настройки заставки"
+                                AppLanguage.VIETNAMESE -> "Cài đặt trình bảo vệ màn hình"
+                                AppLanguage.ITALIAN -> "Impostazioni salvaschermo"
+                            },
+                            subtitle = when (currentLang) {
+                                AppLanguage.JAPANESE -> "充電中・Pixel Tablet ハブモード用のメイン画面連動天気表示"
+                                AppLanguage.KOREAN -> "충전 중·태블릿 거치 시 메인 화면 연동 라이브 날씨"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "充电与底座模式下显示与主屏一致的动态天气时钟"
+                                AppLanguage.TRADITIONAL_CHINESE -> "充電與底座模式下顯示與主畫面一致的動態天氣時鐘"
+                                AppLanguage.ENGLISH -> "Main-screen synced ambient weather for charging & Pixel Tablet"
+                                AppLanguage.SPANISH -> "Clima ambiental sincronizado al cargar o en base"
+                                AppLanguage.FRENCH -> "Météo ambiante synchronisée en charge et sur dock"
+                                AppLanguage.PORTUGUESE -> "Clima ambiente sincronizado ao carregar ou no dock"
+                                AppLanguage.RUSSIAN -> "Живая погода во время зарядки и на док-станции"
+                                AppLanguage.VIETNAMESE -> "Thời tiết đồng bộ màn chính khi sạc và gắn đế"
+                                AppLanguage.ITALIAN -> "Meteo ambientale sincronizzato durante la ricarica e su dock"
+                            },
+                            icon = Icons.Rounded.Bedtime,
+                            iconBackgroundColor = colorScheme.secondaryContainer,
+                            iconTintColor = colorScheme.onSecondaryContainer,
+                            position = ConnectedCardPosition.Single,
+                            trailing = {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                            },
+                            onClick = {
+                                expressHaptics.play(ExpressiveHapticPattern.SOFT_TAP)
+                                SettingsDataHolder.weatherData = weather
+                                context.startActivity(
+                                    Intent(
+                                        context,
+                                        io.github.nemynew.expressiveweather.ui.dream.DreamSettingsActivity::class.java
+                                    )
+                                )
+                            }
+                        )
+                    }
+
                     // --- 5. 試験的機能への入口（アプリ情報の1つ上に配置：タップで試験的機能一覧へ遷移） ---
                     SettingsSectionGroup(
                         title = when (currentLang) {
@@ -1505,6 +1656,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Recursos experimentais"
                             AppLanguage.RUSSIAN -> "Экспериментальные функции"
                             AppLanguage.VIETNAMESE -> "Tính năng thử nghiệm"
+                            AppLanguage.ITALIAN -> "Funzioni sperimentali"
                         }
                     ) {
                         Android15SettingsCard(
@@ -1519,18 +1671,20 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Testar recursos experimentais"
                                 AppLanguage.RUSSIAN -> "Попробовать экспериментальные функции"
                                 AppLanguage.VIETNAMESE -> "Thử tính năng thử nghiệm"
+                                AppLanguage.ITALIAN -> "Prova le funzioni sperimentali"
                             },
                             subtitle = when (currentLang) {
-                                AppLanguage.JAPANESE -> "背面ディスプレイ・スクリーンセーバー・風レーダー・空気質マップ・AI 天気サマリー"
-                                AppLanguage.KOREAN -> "후면 디스플레이 · 화면 보호기 · 바람 레이더 · 대기질 지도 · AI 날씨 요약"
-                                AppLanguage.SIMPLIFIED_CHINESE -> "背面副屏・屏保・风场雷达・空气质量地图・AI 天气摘要"
-                                AppLanguage.TRADITIONAL_CHINESE -> "背面副螢幕・螢幕保護・風場雷達・空氣品質地圖・AI 天氣摘要"
-                                AppLanguage.ENGLISH -> "Rear Display, Screen Saver, Wind Radar, AQI Map & AI Summary"
-                                AppLanguage.SPANISH -> "Pantalla trasera, protector, viento, mapa ICA y resumen IA"
-                                AppLanguage.FRENCH -> "Écran arrière, économiseur, vents, carte IQA et résumé IA"
-                                AppLanguage.PORTUGUESE -> "Tela traseira, protetor, vento, mapa IQA e resumo IA"
-                                AppLanguage.RUSSIAN -> "Задний экран, заставка, ветер, карта AQI и ИИ-сводка"
-                                AppLanguage.VIETNAMESE -> "Màn hình sau, bảo vệ màn hình, gió, bản đồ AQI & tóm tắt AI"
+                                AppLanguage.JAPANESE -> "背面ディスプレイ・天気サマリー"
+                                AppLanguage.KOREAN -> "후면 디스플레이 · 날씨 요약"
+                                AppLanguage.SIMPLIFIED_CHINESE -> "背面副屏・天气摘要"
+                                AppLanguage.TRADITIONAL_CHINESE -> "背面副螢幕・天氣摘要"
+                                AppLanguage.ENGLISH -> "Rear Display & Weather Summary"
+                                AppLanguage.SPANISH -> "Pantalla trasera y resumen del clima"
+                                AppLanguage.FRENCH -> "Écran arrière et résumé météo"
+                                AppLanguage.PORTUGUESE -> "Tela traseira e resumo do tempo"
+                                AppLanguage.RUSSIAN -> "Задний экран и сводка погоды"
+                                AppLanguage.VIETNAMESE -> "Màn hình sau & tóm tắt thời tiết"
+                                AppLanguage.ITALIAN -> "Display posteriore e riepilogo meteo"
                             },
                             icon = Icons.Rounded.Science,
                             iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -1564,6 +1718,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Sobre"
                                 AppLanguage.RUSSIAN -> "О приложении"
                                 AppLanguage.VIETNAMESE -> "Giới thiệu"
+                                AppLanguage.ITALIAN -> "Informazioni"
                             }
                         ) {
                             Android15SettingsCard(
@@ -1640,6 +1795,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Dados meteorológicos e radar"
                             AppLanguage.RUSSIAN -> "Погодные данные и радар"
                             AppLanguage.VIETNAMESE -> "Dữ liệu thời tiết & Radar"
+                            AppLanguage.ITALIAN -> "Dati meteo e radar"
                         }
                     ) {
                         // 1. 雨雲レーダー提供元
@@ -1655,6 +1811,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Fonte do radar de precipitação"
                                 AppLanguage.RUSSIAN -> "Источник радара осадков"
                                 AppLanguage.VIETNAMESE -> "Nguồn radar mưa"
+                                AppLanguage.ITALIAN -> "Fonte radar precipitazioni"
                             },
                             subtitle = currentRadarSourceMode.title(currentLang),
                             icon = Icons.Rounded.Radar,
@@ -1685,6 +1842,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> strings.dataSourcesTitle
                                 AppLanguage.RUSSIAN -> strings.dataSourcesTitle
                                 AppLanguage.VIETNAMESE -> strings.dataSourcesTitle
+                                AppLanguage.ITALIAN -> strings.dataSourcesTitle
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "気象庁 (JMA) / Open-Meteo"
@@ -1697,6 +1855,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "JMA (Japão) e Open-Meteo (Global)"
                                 AppLanguage.RUSSIAN -> "JMA (Япония) и Open-Meteo (Мир)"
                                 AppLanguage.VIETNAMESE -> "JMA (Nhật Bản) & Open-Meteo (Toàn cầu)"
+                                AppLanguage.ITALIAN -> "JMA (Giappone) e Open-Meteo (Globale)"
                             },
                             icon = Icons.Rounded.CloudQueue,
                             iconBackgroundColor = colorScheme.surfaceContainerHighest,
@@ -1727,6 +1886,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Alertas globais de clima e desastres"
                             AppLanguage.RUSSIAN -> "Глобальные метеооповещения и бедствия"
                             AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết & thiên tai toàn cầu"
+                            AppLanguage.ITALIAN -> "Allerte meteo e calamità globali"
                         }
                     ) {
                         // 3. MeteoAlarm 欧州公式気象警報（欧州専用）
@@ -1742,6 +1902,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Alertas oficiais europeus MeteoAlarm"
                                 AppLanguage.RUSSIAN -> "Официальные оповещения Европы MeteoAlarm"
                                 AppLanguage.VIETNAMESE -> "Cảnh báo châu Âu chính thức MeteoAlarm"
+                                AppLanguage.ITALIAN -> "Allerte europee ufficiali MeteoAlarm"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "EUMETNET加盟の欧州39カ国の国立気象機関による公式警報（最優先取得）"
@@ -1754,6 +1915,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Alertas oficiais de 39 serviços meteorológicos europeus (EUMETNET - prioridade máxima)"
                                 AppLanguage.RUSSIAN -> "Официальные предупреждения 39 метеослужб Европы (EUMETNET — высший приоритет)"
                                 AppLanguage.VIETNAMESE -> "Cảnh báo chính thức từ 39 cơ quan khí tượng châu Âu (EUMETNET - ưu tiên cao nhất)"
+                                AppLanguage.ITALIAN -> "Allerte meteo ufficiali di 39 servizi meteorologici europei (EUMETNET - priorità massima)"
                             },
                             icon = Icons.Rounded.Warning,
                             iconBackgroundColor = if (currentMeteoAlarmAlerts) colorScheme.secondaryContainer else colorScheme.surfaceContainerHighest,
@@ -1790,6 +1952,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Alertas oficiais da OMM (Internacional)"
                                 AppLanguage.RUSSIAN -> "Официальные оповещения ВМО (Международные)"
                                 AppLanguage.VIETNAMESE -> "Cảnh báo chính thức WMO (Quốc tế)"
+                                AppLanguage.ITALIAN -> "Allerte ufficiali OMM (Internazionali)"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "世界190カ国以上の国家気象警報を取得（日本・米国・MeteoAlarm対象国除く）"
@@ -1802,6 +1965,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Alertas meteorológicos oficiais em mais de 190 países (exceto JP, EUA e MeteoAlarm)"
                                 AppLanguage.RUSSIAN -> "Официальные метеопредупреждения в 190+ странах (кроме JP, US и MeteoAlarm)"
                                 AppLanguage.VIETNAMESE -> "Cảnh báo thời tiết chính thức trên 190+ quốc gia (trừ Nhật Bản, Hoa Kỳ & MeteoAlarm)"
+                                AppLanguage.ITALIAN -> "Allerte meteo ufficiali in oltre 190 paesi (esclusi JP, USA e MeteoAlarm)"
                             },
                             icon = Icons.Rounded.Public,
                             iconBackgroundColor = if (currentWmoAlerts) colorScheme.primaryContainer else colorScheme.surfaceContainerHighest,
@@ -1843,6 +2007,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Sempre ativar OMM (incl. JP, EUA e MeteoAlarm)"
                                     AppLanguage.RUSSIAN -> "Всегда включать ВМО (включая JP, US и MeteoAlarm)"
                                     AppLanguage.VIETNAMESE -> "Luôn bật WMO (gồm Nhật Bản, Hoa Kỳ & MeteoAlarm)"
+                                    AppLanguage.ITALIAN -> "Attiva sempre OMM (inclusi JP, USA e MeteoAlarm)"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "直接取得（気象庁/NWS/MeteoAlarm）に加えWMO警報も並行取得"
@@ -1855,6 +2020,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Obtém alertas da OMM além dos dados diretos da JMA / NWS / MeteoAlarm"
                                     AppLanguage.RUSSIAN -> "Получает оповещения ВМО дополнительно к данным JMA / NWS / MeteoAlarm"
                                     AppLanguage.VIETNAMESE -> "Lấy thêm cảnh báo WMO song song với dữ liệu trực tiếp JMA / NWS / MeteoAlarm"
+                                    AppLanguage.ITALIAN -> "Recupera le allerte OMM in aggiunta ai dati diretti JMA / NWS / MeteoAlarm"
                                 },
                                 icon = Icons.Rounded.Sync,
                                 iconBackgroundColor = if (currentWmoAlways) colorScheme.secondaryContainer else colorScheme.surfaceContainerHighest,
@@ -1892,6 +2058,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Alertas globais de desastres GDACS"
                                 AppLanguage.RUSSIAN -> "Глобальные оповещения о бедствиях GDACS"
                                 AppLanguage.VIETNAMESE -> "Cảnh báo thiên tai toàn cầu GDACS"
+                                AppLanguage.ITALIAN -> "Allerte calamità globali GDACS"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "重大な全球災害警報を取得して表示"
@@ -1904,6 +2071,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Obtém e exibe grandes alertas globais de desastres"
                                 AppLanguage.RUSSIAN -> "Получает и отображает крупные глобальные оповещения о бедствиях"
                                 AppLanguage.VIETNAMESE -> "Lấy và hiển thị các cảnh báo thiên tai lớn trên toàn cầu"
+                                AppLanguage.ITALIAN -> "Recupera e mostra le principali allerte globali di calamità"
                             },
                             icon = Icons.Rounded.Public,
                             iconBackgroundColor = if (currentGdacsAlerts) colorScheme.tertiaryContainer else colorScheme.surfaceContainerHighest,
@@ -1941,6 +2109,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Gerenciamento de dados"
                             AppLanguage.RUSSIAN -> "Управление данными"
                             AppLanguage.VIETNAMESE -> "Quản lý dữ liệu"
+                            AppLanguage.ITALIAN -> "Gestione dati"
                         }
                     ) {
                         // 7. 天候データを今すぐ更新
@@ -1956,6 +2125,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Atualizar dados do clima"
                                 AppLanguage.RUSSIAN -> "Обновить данные о погоде"
                                 AppLanguage.VIETNAMESE -> "Cập nhật dữ liệu thời tiết ngay"
+                                AppLanguage.ITALIAN -> "Aggiorna dati meteo"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "最新の気象情報をネットワークから再取得"
@@ -1968,6 +2138,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Busca os dados meteorológicos mais recentes da rede"
                                 AppLanguage.RUSSIAN -> "Загрузить актуальные данные из сети"
                                 AppLanguage.VIETNAMESE -> "Tải dữ liệu thời tiết mới nhất từ mạng"
+                                AppLanguage.ITALIAN -> "Scarica i dati meteo più recenti dalla rete"
                             },
                             icon = Icons.Rounded.Refresh,
                             iconBackgroundColor = colorScheme.secondaryContainer,
@@ -1988,6 +2159,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Atualizando dados do clima..."
                                         AppLanguage.RUSSIAN -> "Обновление данных о погоде..."
                                         AppLanguage.VIETNAMESE -> "Đang cập nhật dữ liệu thời tiết..."
+                                        AppLanguage.ITALIAN -> "Aggiornamento dati meteo in corso..."
                                     },
                                     Toast.LENGTH_SHORT
                                 ).show()
@@ -2008,6 +2180,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Limpa os dados em cache de clima e localização"
                                 AppLanguage.RUSSIAN -> "Очистить кэшированные данные о погоде и локациях"
                                 AppLanguage.VIETNAMESE -> "Xóa dữ liệu thời tiết và vị trí đã lưu tạm"
+                                AppLanguage.ITALIAN -> "Cancella i dati meteo e di posizione nella cache"
                             },
                             icon = Icons.Rounded.DeleteSweep,
                             iconBackgroundColor = colorScheme.errorContainer.copy(alpha = 0.7f),
@@ -2038,6 +2211,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Modo de depuração"
                             AppLanguage.RUSSIAN -> "Режим отладки"
                             AppLanguage.VIETNAMESE -> "Chế độ gỡ lỗi"
+                            AppLanguage.ITALIAN -> "Modalità debug"
                         }
                     ) {
                         // 0. デバッグ設定の有効化状態（オフにすると非表示化）
@@ -2053,6 +2227,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Configurações de depuração ativadas"
                                 AppLanguage.RUSSIAN -> "Настройки отладки включены"
                                 AppLanguage.VIETNAMESE -> "Đã bật cài đặt gỡ lỗi"
+                                AppLanguage.ITALIAN -> "Impostazioni di debug attive"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "オフにすると非表示に戻り、再有効化にはバージョン名の連続7回タップが必要です"
@@ -2065,6 +2240,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Desative para ocultar até tocar 7 vezes rapidamente"
                                 AppLanguage.RUSSIAN -> "Отключите, чтобы скрыть до 7 быстрых нажатий"
                                 AppLanguage.VIETNAMESE -> "Tắt để ẩn cài đặt gỡ lỗi cho đến khi chạm nhanh 7 lần vào tên phiên bản"
+                                AppLanguage.ITALIAN -> "Disattiva per nascondere le impostazioni di debug fino a 7 tocchi rapidi"
                             },
                             icon = Icons.Rounded.BugReport,
                             iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -2093,6 +2269,7 @@ fun SettingsScreen(
                                                     AppLanguage.PORTUGUESE -> "Configurações de depuração ocultadas"
                                                     AppLanguage.RUSSIAN -> "Настройки отладки скрыты"
                                                     AppLanguage.VIETNAMESE -> "Đã ẩn cài đặt gỡ lỗi"
+                                                    AppLanguage.ITALIAN -> "Impostazioni di debug nascoste"
                                                 },
                                                 Toast.LENGTH_SHORT
                                             ).show()
@@ -2118,6 +2295,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "Configurações de depuração ocultadas"
                                         AppLanguage.RUSSIAN -> "Настройки отладки скрыты"
                                         AppLanguage.VIETNAMESE -> "Đã ẩn cài đặt gỡ lỗi"
+                                        AppLanguage.ITALIAN -> "Impostazioni di debug nascoste"
                                     },
                                     Toast.LENGTH_SHORT
                                 ).show()
@@ -2138,6 +2316,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Simuladores"
                             AppLanguage.RUSSIAN -> "Симуляторы"
                             AppLanguage.VIETNAMESE -> "Trình mô phỏng"
+                            AppLanguage.ITALIAN -> "Simulatori"
                         }
                     ) {
                         // 1. 天候シミュレーション
@@ -2154,6 +2333,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Pré-visualize manualmente efeitos de chuva, neve e tempestade"
                                 AppLanguage.RUSSIAN -> "Ручной предпросмотр эффектов дождя, снега и грозы"
                                 AppLanguage.VIETNAMESE -> "Xem trước thủ công hiệu ứng mưa, tuyết và dông bão"
+                                AppLanguage.ITALIAN -> "Anteprima manuale di pioggia, neve e temporali"
                             },
                             icon = Icons.Rounded.AutoFixHigh,
                             iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -2186,6 +2366,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Simulador de fases da lua"
                                 AppLanguage.RUSSIAN -> "Симулятор фаз Луны"
                                 AppLanguage.VIETNAMESE -> "Mô phỏng tuần trăng"
+                                AppLanguage.ITALIAN -> "Simulatore fasi lunari"
                             },
                             subtitle = if (simulatedMoonInfo != null) {
                                 when (currentLang) {
@@ -2199,6 +2380,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Simulando: ${simulatedMoonInfo.phaseName} (Idade ${simulatedMoonInfo.ageDays}d · ${simulatedMoonInfo.illumination}%)"
                                     AppLanguage.RUSSIAN -> "Симуляция: ${simulatedMoonInfo.phaseName} (Возраст ${simulatedMoonInfo.ageDays} дн. · ${simulatedMoonInfo.illumination}%)"
                                     AppLanguage.VIETNAMESE -> "Đang mô phỏng: ${simulatedMoonInfo.phaseName} (Tuổi trăng ${simulatedMoonInfo.ageDays} ngày · ${simulatedMoonInfo.illumination}%)"
+                                    AppLanguage.ITALIAN -> "Simulazione: ${simulatedMoonInfo.phaseName} (Età ${simulatedMoonInfo.ageDays}g · ${simulatedMoonInfo.illumination}%)"
                                 }
                             } else {
                                 when (currentLang) {
@@ -2212,6 +2394,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Pré-visualize lua nova, crescente, quarto e cheia em tempo real"
                                     AppLanguage.RUSSIAN -> "Предпросмотр новолуния, четвертей и полнолуния в реальном времени"
                                     AppLanguage.VIETNAMESE -> "Xem trực tiếp các pha trăng non, trăng lưỡi liềm, bán nguyệt và trăng tròn"
+                                    AppLanguage.ITALIAN -> "Anteprima dal vivo di luna nuova, crescente, quarto e piena"
                                 }
                             },
                             icon = Icons.Rounded.NightsStay,
@@ -2258,6 +2441,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Reabrir tela de configuração"
                                 AppLanguage.RUSSIAN -> "Открыть экран первоначальной настройки"
                                 AppLanguage.VIETNAMESE -> "Mở lại màn hình thiết lập ban đầu"
+                                AppLanguage.ITALIAN -> "Riapri configurazione iniziale"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "初回起動時の「ようこそ」画面と登録フローを体験"
@@ -2270,6 +2454,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Experimente a tela de boas-vindas e configuração de local"
                                 AppLanguage.RUSSIAN -> "Повторить экран приветствия и настройки местоположения"
                                 AppLanguage.VIETNAMESE -> "Trải nghiệm lại màn hình chào mừng và thiết lập vị trí"
+                                AppLanguage.ITALIAN -> "Prova la schermata di benvenuto e la configurazione della posizione"
                             },
                             icon = Icons.Rounded.Celebration,
                             iconBackgroundColor = colorScheme.secondaryContainer,
@@ -2303,6 +2488,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Opções de depuração do radar"
                             AppLanguage.RUSSIAN -> "Отладка радара"
                             AppLanguage.VIETNAMESE -> "Tùy chọn gỡ lỗi radar"
+                            AppLanguage.ITALIAN -> "Opzioni debug radar"
                         }
                     ) {
                         // 4. 雨雲レーダー ズーム倍率表示
@@ -2318,6 +2504,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Indicador de zoom do radar"
                                 AppLanguage.RUSSIAN -> "Индикатор масштаба радара"
                                 AppLanguage.VIETNAMESE -> "Hiển thị mức thu phóng radar"
+                                AppLanguage.ITALIAN -> "Indicatore livello zoom radar"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "雨雲レーダー上に現在のズーム倍率バッジを表示"
@@ -2330,6 +2517,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Exibe o selo de nível de zoom em tempo real no mapa do radar"
                                 AppLanguage.RUSSIAN -> "Показывает значок уровня масштаба на карте радара"
                                 AppLanguage.VIETNAMESE -> "Hiển thị huy hiệu mức thu phóng trực tiếp trên bản đồ radar"
+                                AppLanguage.ITALIAN -> "Mostra il badge del livello di zoom sulla mappa radar"
                             },
                             icon = Icons.Rounded.ZoomIn,
                             iconBackgroundColor = colorScheme.secondaryContainer,
@@ -2366,6 +2554,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Selo de fonte do radar"
                                 AppLanguage.RUSSIAN -> "Значок источника радара"
                                 AppLanguage.VIETNAMESE -> "Hiển thị nhãn nguồn radar"
+                                AppLanguage.ITALIAN -> "Badge fonte del radar"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "メイン画面の雨雲レーダー右下に出典名を表示"
@@ -2378,6 +2567,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Exibe o provedor (JMA / NEXRAD / RainViewer) no cartão principal"
                                 AppLanguage.RUSSIAN -> "Показывает провайдера (JMA / NEXRAD / RainViewer) на главной карточке"
                                 AppLanguage.VIETNAMESE -> "Hiển thị nhà cung cấp (JMA / NEXRAD / RainViewer) ở góc dưới phải thẻ radar"
+                                AppLanguage.ITALIAN -> "Mostra il fornitore (JMA / NEXRAD / RainViewer) sulla scheda principale"
                             },
                             icon = Icons.Rounded.Layers,
                             iconBackgroundColor = colorScheme.primaryContainer,
@@ -2414,6 +2604,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Exibir todas as camadas de radar do Japão"
                                 AppLanguage.RUSSIAN -> "Показать все слои радара Японии"
                                 AppLanguage.VIETNAMESE -> "Hiển thị mọi lớp bản đồ radar Nhật Bản"
+                                AppLanguage.ITALIAN -> "Mostra tutti i livelli radar Giappone"
                             },
                             subtitle = when (currentLang) {
                                 AppLanguage.JAPANESE -> "雨雲・雷・キキクル・雪以外の追加レイヤー（ひまわり・天気・今後の雨など）をレーダーに表示"
@@ -2426,6 +2617,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Exibe camadas adicionais (satélite Himawari, clima, chuva prevista, etc.) no radar"
                                 AppLanguage.RUSSIAN -> "Отображает дополнительные слои (спутник Himawari, погода, прогноз дождя и др.)"
                                 AppLanguage.VIETNAMESE -> "Hiển thị thêm các lớp (vệ tinh Himawari, phân bố thời tiết, dự báo mưa...) trên radar"
+                                AppLanguage.ITALIAN -> "Mostra livelli aggiuntivi (satellite Himawari, meteo, pioggia prevista, ecc.) sul radar"
                             },
                             icon = Icons.Rounded.Layers,
                             iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -2464,6 +2656,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Testes de alertas e notificações"
                                 AppLanguage.RUSSIAN -> "Тестирование оповещений и уведомлений"
                                 AppLanguage.VIETNAMESE -> "Kiểm tra cảnh báo & thông báo"
+                                AppLanguage.ITALIAN -> "Test allerte e notifiche"
                             }
                         ) {
                             Android15SettingsCard(
@@ -2478,6 +2671,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Testar Kikikuru"
                                     AppLanguage.RUSSIAN -> "Тест Kikikuru"
                                     AppLanguage.VIETNAMESE -> "Kiểm tra Kikikuru"
+                                    AppLanguage.ITALIAN -> "Test Kikikuru"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "メイン画面にキキクル警戒レベルカードをテスト表示"
@@ -2490,6 +2684,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Exibe um cartão de alerta Kikikuru de teste na tela principal"
                                     AppLanguage.RUSSIAN -> "Показывает тестовую карточку Kikikuru на главном экране"
                                     AppLanguage.VIETNAMESE -> "Hiển thị thử thẻ mức độ nguy hiểm Kikikuru trên màn hình chính"
+                                    AppLanguage.ITALIAN -> "Mostra una scheda di allerta Kikikuru di prova sulla schermata Home"
                                 },
                                 icon = Icons.Rounded.Warning,
                                 iconBackgroundColor = colorScheme.errorContainer,
@@ -2521,6 +2716,7 @@ fun SettingsScreen(
                                                 AppLanguage.PORTUGUESE -> "Teste Kikikuru ativado (exibindo cartão na tela inicial)"
                                                 AppLanguage.RUSSIAN -> "Тест Kikikuru включён (карточка показана на главном экране)"
                                                 AppLanguage.VIETNAMESE -> "Đã bật kiểm tra Kikikuru (đang hiển thị thẻ trên màn hình chính)"
+                                                AppLanguage.ITALIAN -> "Test Kikikuru attivato (scheda visibile in Home)"
                                             },
                                             Toast.LENGTH_SHORT
                                         ).show()
@@ -2539,6 +2735,7 @@ fun SettingsScreen(
                                                 AppLanguage.PORTUGUESE -> "Teste Kikikuru desativado"
                                                 AppLanguage.RUSSIAN -> "Тест Kikikuru отключён"
                                                 AppLanguage.VIETNAMESE -> "Đã tắt kiểm tra Kikikuru"
+                                                AppLanguage.ITALIAN -> "Test Kikikuru disattivato"
                                             },
                                             Toast.LENGTH_SHORT
                                         ).show()
@@ -2559,6 +2756,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Testar alerta meteorológico NWS (EUA)"
                                     AppLanguage.RUSSIAN -> "Тест метеооповещений NWS (США)"
                                     AppLanguage.VIETNAMESE -> "Kiểm tra cảnh báo thời tiết NWS (Hoa Kỳ)"
+                                    AppLanguage.ITALIAN -> "Test allerta meteo NWS (USA)"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "メイン画面に竜巻警報・鉄砲水注意報カードをテスト表示"
@@ -2571,6 +2769,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Exibe alerta de tornado e aviso de enchente na tela principal"
                                     AppLanguage.RUSSIAN -> "Показывает предупреждение о торнадо и паводке на главном экране"
                                     AppLanguage.VIETNAMESE -> "Hiển thị thử cảnh báo lốc xoáy và lũ quét trên màn hình chính"
+                                    AppLanguage.ITALIAN -> "Mostra allerta tornado e alluvione lampo sulla schermata Home"
                                 },
                                 icon = Icons.Rounded.CrisisAlert,
                                 iconBackgroundColor = colorScheme.errorContainer,
@@ -2600,6 +2799,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> if (next) "Alertas de teste NWS ativados" else "Alertas de teste NWS desativados"
                                             AppLanguage.RUSSIAN -> if (next) "Тестовые оповещения NWS включены" else "Тестовые оповещения NWS отключены"
                                             AppLanguage.VIETNAMESE -> if (next) "Đã bật cảnh báo thử nghiệm NWS" else "Đã tắt cảnh báo thử nghiệm NWS"
+                                            AppLanguage.ITALIAN -> if (next) "Allerte di prova NWS attivate" else "Allerte di prova NWS disattivate"
                                         },
                                         Toast.LENGTH_SHORT
                                     ).show()
@@ -2619,6 +2819,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Testar alerta global GDACS"
                                     AppLanguage.RUSSIAN -> "Тест глобальных оповещений GDACS"
                                     AppLanguage.VIETNAMESE -> "Kiểm tra cảnh báo thiên tai toàn cầu GDACS"
+                                    AppLanguage.ITALIAN -> "Test allerta globale GDACS"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "メイン画面にスーパータイフーン・大地震カードをテスト表示"
@@ -2631,6 +2832,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Exibe supertufão e grande terremoto na tela principal"
                                     AppLanguage.RUSSIAN -> "Показывает супертайфун и сильное землетрясение на главном экране"
                                     AppLanguage.VIETNAMESE -> "Hiển thị thử siêu bão và động đất lớn trên màn hình chính"
+                                    AppLanguage.ITALIAN -> "Mostra super tifone e forte terremoto sulla schermata Home"
                                 },
                                 icon = Icons.Rounded.Public,
                                 iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -2660,6 +2862,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> if (next) "Alertas de teste GDACS ativados" else "Alertas de teste GDACS desativados"
                                             AppLanguage.RUSSIAN -> if (next) "Тестовые оповещения GDACS включены" else "Тестовые оповещения GDACS отключены"
                                             AppLanguage.VIETNAMESE -> if (next) "Đã bật cảnh báo thử nghiệm GDACS" else "Đã tắt cảnh báo thử nghiệm GDACS"
+                                            AppLanguage.ITALIAN -> if (next) "Allerte di prova GDACS attivate" else "Allerte di prova GDACS disattivate"
                                         },
                                         Toast.LENGTH_SHORT
                                     ).show()
@@ -2679,6 +2882,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Testar alertas meteorológicos OMM"
                                     AppLanguage.RUSSIAN -> "Тест метеооповещений ВМО"
                                     AppLanguage.VIETNAMESE -> "Kiểm tra cảnh báo thời tiết WMO"
+                                    AppLanguage.ITALIAN -> "Test allerte meteo OMM"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "特別警戒(赤)・警戒(橙)・注意(黄)のWMO警報カードをテスト表示"
@@ -2691,6 +2895,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Exibe alertas de exemplo da OMM (vermelho, laranja, amarelo)"
                                     AppLanguage.RUSSIAN -> "Показывает примеры оповещений ВМО (красный, оранжевый, жёлтый)"
                                     AppLanguage.VIETNAMESE -> "Hiển thị mẫu cảnh báo WMO mức Đỏ, Cam và Vàng"
+                                    AppLanguage.ITALIAN -> "Mostra allerte OMM di esempio (Rosso, Arancione, Giallo)"
                                 },
                                 icon = Icons.Rounded.Public,
                                 iconBackgroundColor = colorScheme.primaryContainer,
@@ -2720,6 +2925,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> if (next) "Alertas de teste OMM ativados" else "Alertas de teste OMM desativados"
                                             AppLanguage.RUSSIAN -> if (next) "Тестовые оповещения ВМО включены" else "Тестовые оповещения ВМО отключены"
                                             AppLanguage.VIETNAMESE -> if (next) "Đã bật cảnh báo thử nghiệm WMO" else "Đã tắt cảnh báo thử nghiệm WMO"
+                                            AppLanguage.ITALIAN -> if (next) "Allerte di prova OMM attivate" else "Allerte di prova OMM disattivate"
                                         },
                                         Toast.LENGTH_SHORT
                                     ).show()
@@ -2739,6 +2945,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Testar alertas europeus MeteoAlarm"
                                     AppLanguage.RUSSIAN -> "Тест европейских оповещений MeteoAlarm"
                                     AppLanguage.VIETNAMESE -> "Kiểm tra cảnh báo châu Âu MeteoAlarm"
+                                    AppLanguage.ITALIAN -> "Test allerte europee MeteoAlarm"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "特別警戒(雪崩)・警戒(暴風)・注意(大雨)の欧州警報カードをテスト表示"
@@ -2751,6 +2958,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Exibe alertas europeus de exemplo (avalanche, vento, chuva)"
                                     AppLanguage.RUSSIAN -> "Показывает примеры европейских оповещений (лавина, ветер, дождь)"
                                     AppLanguage.VIETNAMESE -> "Hiển thị mẫu cảnh báo châu Âu (Tuyết lở, Gió mạnh, Mưa lớn)"
+                                    AppLanguage.ITALIAN -> "Mostra allerte europee di esempio (Valanga, Vento, Pioggia)"
                                 },
                                 icon = Icons.Rounded.Warning,
                                 iconBackgroundColor = colorScheme.secondaryContainer,
@@ -2780,6 +2988,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> if (next) "Alertas de teste MeteoAlarm ativados" else "Alertas de teste MeteoAlarm desativados"
                                             AppLanguage.RUSSIAN -> if (next) "Тестовые оповещения MeteoAlarm включены" else "Тестовые оповещения MeteoAlarm отключены"
                                             AppLanguage.VIETNAMESE -> if (next) "Đã bật cảnh báo thử nghiệm MeteoAlarm" else "Đã tắt cảnh báo thử nghiệm MeteoAlarm"
+                                            AppLanguage.ITALIAN -> if (next) "Allerte di prova MeteoAlarm attivate" else "Allerte di prova MeteoAlarm disattivate"
                                         },
                                         Toast.LENGTH_SHORT
                                     ).show()
@@ -2799,6 +3008,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "ON: Chuva hoje à noite (21:00, 80%)"
                                     AppLanguage.RUSSIAN -> "ВКЛ.: Дождь сегодня вечером (21:00, 80%)"
                                     AppLanguage.VIETNAMESE -> "BẬT: Mưa tối nay (21:00, 80%)"
+                                    AppLanguage.ITALIAN -> "ON: Pioggia stasera (21:00, 80%)"
                                 }
                                 RainStatus.RAIN_APPROACHING -> when (currentLang) {
                                     AppLanguage.JAPANESE -> "ON: 接近中 (あと20分)"
@@ -2811,6 +3021,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "ON: Aproximando-se (20 min)"
                                     AppLanguage.RUSSIAN -> "ВКЛ.: Приближается (20 мин)"
                                     AppLanguage.VIETNAMESE -> "BẬT: Mưa sắp đến (20 phút)"
+                                    AppLanguage.ITALIAN -> "ON: In arrivo (20 min)"
                                 }
                                 RainStatus.RAINING -> when (currentLang) {
                                     AppLanguage.JAPANESE -> "ON: 降雨中 (あと35分)"
@@ -2823,6 +3034,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "ON: Chovendo (35 min)"
                                     AppLanguage.RUSSIAN -> "ВКЛ.: Идёт дождь (35 мин)"
                                     AppLanguage.VIETNAMESE -> "BẬT: Đang mưa (còn 35 phút)"
+                                    AppLanguage.ITALIAN -> "ON: Piove (35 min)"
                                 }
                                 else -> when (currentLang) {
                                     AppLanguage.JAPANESE -> "OFF (実データ表示)"
@@ -2835,6 +3047,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "OFF (Dados reais)"
                                     AppLanguage.RUSSIAN -> "ВЫКЛ. (Реальные данные)"
                                     AppLanguage.VIETNAMESE -> "TẮT (Dữ liệu thực)"
+                                    AppLanguage.ITALIAN -> "OFF (Dati reali)"
                                 }
                             }
                             Android15SettingsCard(
@@ -2849,6 +3062,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Testar contagem regressiva de chuva ao vivo"
                                     AppLanguage.RUSSIAN -> "Тест таймера дождя в реальном времени"
                                     AppLanguage.VIETNAMESE -> "Kiểm tra đếm ngược mưa trực tiếp"
+                                    AppLanguage.ITALIAN -> "Test conto alla rovescia pioggia live"
                                 },
                                 subtitle = when (currentLang) {
                                     AppLanguage.JAPANESE -> "現在: $demoStateLabel / タップで切替 (今夜の雨 → 接近中 → 降雨中 → 実データ)"
@@ -2861,6 +3075,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Atual: $demoStateLabel / Toque para alternar"
                                     AppLanguage.RUSSIAN -> "Текущий: $demoStateLabel / Нажмите для смены"
                                     AppLanguage.VIETNAMESE -> "Hiện tại: $demoStateLabel / Chạm để chuyển chế độ"
+                                    AppLanguage.ITALIAN -> "Attuale: $demoStateLabel / Tocca per cambiare"
                                 },
                                 icon = Icons.Rounded.WaterDrop,
                                 iconBackgroundColor = colorScheme.primaryContainer,
@@ -2888,6 +3103,7 @@ fun SettingsScreen(
                                                         AppLanguage.PORTUGUESE -> "Teste de previsão de chuva desativado (dados reais)"
                                                         AppLanguage.RUSSIAN -> "Тест прогноза дождя выключен (реальные данные)"
                                                         AppLanguage.VIETNAMESE -> "Đã tắt kiểm tra dự báo mưa (hiển thị dữ liệu thực)"
+                                                        AppLanguage.ITALIAN -> "Test previsione pioggia disattivato (dati reali)"
                                                     },
                                                     Toast.LENGTH_SHORT
                                                 ).show()
@@ -2916,6 +3132,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Prévia de teste: Chuva hoje à noite (21:00, 80%)"
                                             AppLanguage.RUSSIAN -> "Тест: Дождь сегодня вечером (21:00, 80%)"
                                             AppLanguage.VIETNAMESE -> "Xem thử: Mưa tối nay (21:00, 80%)"
+                                            AppLanguage.ITALIAN -> "Anteprima test: Pioggia stasera (21:00, 80%)"
                                         }
                                         RainStatus.RAIN_APPROACHING -> when (currentLang) {
                                             AppLanguage.JAPANESE -> "テスト表示: 雨雲接近中 (あと20分)"
@@ -2928,6 +3145,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Prévia de teste: Chuva se aproximando (20 min)"
                                             AppLanguage.RUSSIAN -> "Тест: Приближается дождь (20 мин)"
                                             AppLanguage.VIETNAMESE -> "Xem thử: Mưa sắp đến (20 phút)"
+                                            AppLanguage.ITALIAN -> "Anteprima test: Pioggia in arrivo (20 min)"
                                         }
                                         RainStatus.RAINING -> when (currentLang) {
                                             AppLanguage.JAPANESE -> "テスト表示: 降雨中 (あと35分)"
@@ -2940,6 +3158,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Prévia de teste: Chovendo (35 min)"
                                             AppLanguage.RUSSIAN -> "Тест: Идёт дождь (35 мин)"
                                             AppLanguage.VIETNAMESE -> "Xem thử: Đang mưa (còn 35 phút)"
+                                            AppLanguage.ITALIAN -> "Anteprima test: Pioggia in corso (35 min)"
                                         }
                                         else -> when (currentLang) {
                                             AppLanguage.JAPANESE -> "雨雲予測テストをOFFにしました（実データ表示）"
@@ -2952,6 +3171,7 @@ fun SettingsScreen(
                                             AppLanguage.PORTUGUESE -> "Teste de previsão de chuva desativado (dados reais)"
                                             AppLanguage.RUSSIAN -> "Тест прогноза дождя выключен (реальные данные)"
                                             AppLanguage.VIETNAMESE -> "Đã tắt kiểm tra dự báo mưa (hiển thị dữ liệu thực)"
+                                            AppLanguage.ITALIAN -> "Test previsione pioggia disattivato (dati reali)"
                                         }
                                     }
                                     Toast.makeText(context, toastMsg, Toast.LENGTH_SHORT).show()
@@ -2973,6 +3193,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Prévias de UI"
                             AppLanguage.RUSSIAN -> "Предпросмотр интерфейса"
                             AppLanguage.VIETNAMESE -> "Xem trước giao diện"
+                            AppLanguage.ITALIAN -> "Anteprime interfaccia"
                         }
                     ) {
                         var showCardsPreview by rememberSaveable { mutableStateOf(false) }
@@ -2988,6 +3209,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Prévia dos cartões de alerta"
                                 AppLanguage.RUSSIAN -> "Предпросмотр карточек оповещений"
                                 AppLanguage.VIETNAMESE -> "Xem trước thẻ cảnh báo & mức độ nguy hiểm"
+                                AppLanguage.ITALIAN -> "Anteprima schede di allerta meteo"
                             },
                             subtitle = if (showCardsPreview) {
                                 when (currentLang) {
@@ -3001,6 +3223,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Toque para recolher"
                                     AppLanguage.RUSSIAN -> "Нажмите, чтобы свернуть"
                                     AppLanguage.VIETNAMESE -> "Chạm để thu gọn"
+                                    AppLanguage.ITALIAN -> "Tocca per comprimere"
                                 }
                             } else {
                                 when (currentLang) {
@@ -3014,6 +3237,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "Toque para visualizar todos os cartões"
                                     AppLanguage.RUSSIAN -> "Нажмите для просмотра всех карточек"
                                     AppLanguage.VIETNAMESE -> "Chạm để xem tất cả thẻ cảnh báo"
+                                    AppLanguage.ITALIAN -> "Tocca per visualizzare tutte le schede"
                                 }
                             },
                             icon = Icons.Rounded.NotificationsActive,
@@ -3053,6 +3277,7 @@ fun SettingsScreen(
                                     AppLanguage.PORTUGUESE -> "◆ Cartões de nível de alerta Kikikuru (12SidedShape)"
                                     AppLanguage.RUSSIAN -> "◆ Карточки уровней опасности Kikikuru (12SidedShape)"
                                     AppLanguage.VIETNAMESE -> "◆ Thẻ mức độ cảnh báo Kikikuru (12SidedShape)"
+                                    AppLanguage.ITALIAN -> "◆ Schede livello di allerta Kikikuru (12SidedShape)"
                                 }
                                 Text(
                                     text = previewTitle,
@@ -3090,6 +3315,7 @@ fun SettingsScreen(
                                         AppLanguage.PORTUGUESE -> "◆ Cartões de alertas e avisos"
                                         AppLanguage.RUSSIAN -> "◆ Карточки предупреждений и оповещений"
                                         AppLanguage.VIETNAMESE -> "◆ Thẻ cảnh báo & lưu ý thời tiết"
+                                        AppLanguage.ITALIAN -> "◆ Schede allerte e avvisi meteo"
                                     },
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
@@ -3122,14 +3348,14 @@ fun SettingsScreen(
                         SettingsDataHolder.SECTION_APPEARANCE -> SettingsPaneCategory.APPEARANCE.name
                         SettingsDataHolder.SECTION_SOURCES -> SettingsPaneCategory.SOURCES.name
                         "app_info" -> SettingsPaneCategory.APP_INFO.name
-                        SettingsDataHolder.SECTION_DEBUG -> SettingsPaneCategory.DEBUG.name
+                        SettingsDataHolder.SECTION_DEBUG -> if (DebugOptionsPolicy.isAvailable) SettingsPaneCategory.DEBUG.name else SettingsPaneCategory.GENERAL.name
                         else -> SettingsPaneCategory.GENERAL.name
                     }
                 )
             }
             val selectedCategory = SettingsPaneCategory.entries
                 .firstOrNull { it.name == selectedCategoryName }
-                ?.takeIf { it != SettingsPaneCategory.DEBUG || isDebugUnlocked }
+                ?.takeIf { it != SettingsPaneCategory.DEBUG || (DebugOptionsPolicy.isAvailable && isDebugUnlocked) }
                 ?: SettingsPaneCategory.GENERAL
 
             BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -3159,7 +3385,7 @@ fun SettingsScreen(
                             add(SettingsPaneCategory.APPEARANCE)
                             add(SettingsPaneCategory.SOURCES)
                             add(SettingsPaneCategory.APP_INFO)
-                            if (isDebugUnlocked) add(SettingsPaneCategory.DEBUG)
+                            if (DebugOptionsPolicy.isAvailable && isDebugUnlocked) add(SettingsPaneCategory.DEBUG)
                         }
                     }
                     val leftPaneWidth = (maxWidth * 0.34f).coerceIn(240.dp, 340.dp)
@@ -3192,6 +3418,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Tema, vidro e formas"
                                 AppLanguage.RUSSIAN -> "Тема, стекло и формы"
                                 AppLanguage.VIETNAMESE -> "Chủ đề, kính mờ & hình khối"
+                                AppLanguage.ITALIAN -> "Tema, vetro e forme"
                             }
                             SettingsPaneCategory.GENERAL -> "${currentLang.displayName} • ${if (currentUnit == TemperatureUnit.CELSIUS) "°C" else "°F"}"
                             SettingsPaneCategory.SOURCES -> when (currentLang) {
@@ -3205,6 +3432,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Radar, alertas globais e cache"
                                 AppLanguage.RUSSIAN -> "Радар, оповещения и кэш"
                                 AppLanguage.VIETNAMESE -> "Radar, cảnh báo & bộ nhớ đệm"
+                                AppLanguage.ITALIAN -> "Radar, allerte globali e cache"
                             }
                             SettingsPaneCategory.APP_INFO -> "Ver $versionName"
                             SettingsPaneCategory.DEBUG -> when (currentLang) {
@@ -3218,6 +3446,7 @@ fun SettingsScreen(
                                 AppLanguage.PORTUGUESE -> "Simulação e prévias"
                                 AppLanguage.RUSSIAN -> "Симуляция и предпросмотр"
                                 AppLanguage.VIETNAMESE -> "Mô phỏng & xem trước"
+                                AppLanguage.ITALIAN -> "Simulazione e anteprime"
                             }
                         }
                     }
@@ -3425,10 +3654,12 @@ fun SettingsScreen(
                                                 versionCode = versionCode,
                                                 appIconBitmap = appIconBitmap,
                                                 language = currentLang,
-                                                isDebugUnlocked = isDebugUnlocked,
+                                                isDebugUnlocked = DebugOptionsPolicy.isAvailable && isDebugUnlocked,
                                                 onUnlockDebug = {
-                                                    isDebugUnlocked = true
-                                                    prefs.edit().putBoolean("debug_settings_unlocked", true).apply()
+                                                    if (DebugOptionsPolicy.isAvailable) {
+                                                        isDebugUnlocked = true
+                                                        prefs.edit().putBoolean("debug_settings_unlocked", true).apply()
+                                                    }
                                                 },
                                                 onLockDebug = {
                                                     isDebugUnlocked = false
@@ -3477,7 +3708,7 @@ fun SettingsScreen(
                                                             false
                                                         )
                                                         SettingsPaneCategory.SOURCES -> renderSourcesSection()
-                                                        SettingsPaneCategory.DEBUG -> if (isDebugUnlocked) renderDebugSection()
+                                                        SettingsPaneCategory.DEBUG -> if (DebugOptionsPolicy.isAvailable && isDebugUnlocked) renderDebugSection()
                                                         SettingsPaneCategory.APP_INFO -> Unit
                                                     }
                                                 }
@@ -3496,10 +3727,12 @@ fun SettingsScreen(
                             versionCode = versionCode,
                             appIconBitmap = appIconBitmap,
                             language = currentLang,
-                            isDebugUnlocked = isDebugUnlocked,
+                            isDebugUnlocked = DebugOptionsPolicy.isAvailable && isDebugUnlocked,
                             onUnlockDebug = {
-                                isDebugUnlocked = true
-                                prefs.edit().putBoolean("debug_settings_unlocked", true).apply()
+                                if (DebugOptionsPolicy.isAvailable) {
+                                    isDebugUnlocked = true
+                                    prefs.edit().putBoolean("debug_settings_unlocked", true).apply()
+                                }
                             },
                             onLockDebug = {
                                 isDebugUnlocked = false
@@ -3525,7 +3758,7 @@ fun SettingsScreen(
                             initialSection == SettingsDataHolder.SECTION_APPEARANCE -> strings.appearanceTitle
                             initialSection == SettingsDataHolder.SECTION_GENERAL -> strings.generalSettingsTitle
                             initialSection == SettingsDataHolder.SECTION_SOURCES -> strings.dataSourcesTitle
-                            initialSection == SettingsDataHolder.SECTION_DEBUG && isDebugUnlocked -> strings.debugSettingsTitle
+                            initialSection == SettingsDataHolder.SECTION_DEBUG && DebugOptionsPolicy.isAvailable && isDebugUnlocked -> strings.debugSettingsTitle
                             else -> strings.settingsTitle
                         }
 
@@ -3596,7 +3829,7 @@ fun SettingsScreen(
                                 if (initialSection == SettingsDataHolder.SECTION_SOURCES || initialSection == SettingsDataHolder.SECTION_ALL) {
                                     renderSourcesSection()
                                 }
-                                if (isDebugUnlocked && (initialSection == SettingsDataHolder.SECTION_DEBUG || initialSection == SettingsDataHolder.SECTION_ALL)) {
+                                if (DebugOptionsPolicy.isAvailable && isDebugUnlocked && (initialSection == SettingsDataHolder.SECTION_DEBUG || initialSection == SettingsDataHolder.SECTION_ALL)) {
                                     renderDebugSection()
                                 }
                             }
@@ -3619,6 +3852,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Celsius (°C)"
                     AppLanguage.RUSSIAN -> "Цельсий (°C)"
                     AppLanguage.VIETNAMESE -> "Độ C (°C)"
+                    AppLanguage.ITALIAN -> "Celsius (°C)"
                 }
                 val fahrenheitText = when (currentLang) {
                     AppLanguage.JAPANESE -> "華氏 (°F)"
@@ -3631,6 +3865,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Fahrenheit (°F)"
                     AppLanguage.RUSSIAN -> "Фаренгейт (°F)"
                     AppLanguage.VIETNAMESE -> "Độ F (°F)"
+                    AppLanguage.ITALIAN -> "Fahrenheit (°F)"
                 }
                 SingleChoiceDialog(
                     title = strings.tempUnitTitle,
@@ -3664,6 +3899,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Seguir idioma (Recomendado)"
                     AppLanguage.RUSSIAN -> "По языку (Рекомендуется)"
                     AppLanguage.VIETNAMESE -> "Theo ngôn ngữ (Khuyên dùng)"
+                    AppLanguage.ITALIAN -> "Segui lingua (Consigliato)"
                 }
                 val msText = when (currentLang) {
                     AppLanguage.JAPANESE -> "メートル毎秒 (m/s)"
@@ -3676,6 +3912,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Metros por segundo (m/s)"
                     AppLanguage.RUSSIAN -> "Метры в секунду (m/s)"
                     AppLanguage.VIETNAMESE -> "Mét trên giây (m/s)"
+                    AppLanguage.ITALIAN -> "Metri al secondo (m/s)"
                 }
                 val kmhText = when (currentLang) {
                     AppLanguage.JAPANESE -> "キロメートル毎時 (km/h)"
@@ -3688,6 +3925,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Quilômetros por hora (km/h)"
                     AppLanguage.RUSSIAN -> "Километры в час (km/h)"
                     AppLanguage.VIETNAMESE -> "Kilômét trên giờ (km/h)"
+                    AppLanguage.ITALIAN -> "Chilometri all'ora (km/h)"
                 }
                 val mphText = when (currentLang) {
                     AppLanguage.JAPANESE -> "マイル毎時 (mph)"
@@ -3700,6 +3938,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Milhas por hora (mph)"
                     AppLanguage.RUSSIAN -> "Мили в час (mph)"
                     AppLanguage.VIETNAMESE -> "Dặm trên giờ (mph)"
+                    AppLanguage.ITALIAN -> "Miglia all'ora (mph)"
                 }
                 SingleChoiceDialog(
                     title = strings.windSpeedUnitTitle,
@@ -3733,6 +3972,7 @@ fun SettingsScreen(
                         AppLanguage.PORTUGUESE -> "Intensidade tátil"
                         AppLanguage.RUSSIAN -> "Интенсивность вибрации"
                         AppLanguage.VIETNAMESE -> "Cường độ rung"
+                        AppLanguage.ITALIAN -> "Intensità vibrazione"
                     },
                     options = HapticIntensity.entries.map { it to it.getLabel(currentLang) },
                     selectedOption = currentHapticIntensity,
@@ -3741,7 +3981,11 @@ fun SettingsScreen(
                         expressHaptics.controller?.intensity = selected
                         onSelectHapticIntensity(selected)
                         if (selected != HapticIntensity.OFF) {
-                            expressHaptics.play(ExpressiveHapticPattern.SWITCH_ON, bypassThrottle = true)
+                            expressHaptics.play(
+                                ExpressiveHapticPattern.SWITCH_ON,
+                                bypassThrottle = true,
+                                isManualPreview = true
+                            )
                         }
                     },
                     onDismiss = { showHapticIntensityDialog = false },
@@ -3763,6 +4007,7 @@ fun SettingsScreen(
                         AppLanguage.PORTUGUESE -> "Frequência de atualização"
                         AppLanguage.RUSSIAN -> "Частота обновления"
                         AppLanguage.VIETNAMESE -> "Tần suất cập nhật thời tiết"
+                        AppLanguage.ITALIAN -> "Frequenza di aggiornamento meteo"
                     },
                     options = WeatherUpdateInterval.entries.map { interval ->
                         interval to interval.getLabel(currentLang)
@@ -3782,6 +4027,7 @@ fun SettingsScreen(
                             AppLanguage.PORTUGUESE -> "Frequência de atualização definida para «${it.getLabel(currentLang)}»"
                             AppLanguage.RUSSIAN -> "Частота обновления: «${it.getLabel(currentLang)}»"
                             AppLanguage.VIETNAMESE -> "Đã đặt tần suất cập nhật thành «${it.getLabel(currentLang)}»"
+                            AppLanguage.ITALIAN -> "Frequenza di aggiornamento impostata su «${it.getLabel(currentLang)}»"
                         }
                         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                     },
@@ -3803,6 +4049,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Aviso e superior (Nível 2+)"
                     AppLanguage.RUSSIAN -> "Оповещения и выше (Уровень 2+)"
                     AppLanguage.VIETNAMESE -> "Lưu ý trở lên (Cấp 2+)"
+                    AppLanguage.ITALIAN -> "Avvisi e superiori (Livello 2+)"
                 }
                 val warningText = when (currentLang) {
                     AppLanguage.JAPANESE -> "警報以上（レベル3以上）"
@@ -3815,6 +4062,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Alerta e superior (Nível 3+)"
                     AppLanguage.RUSSIAN -> "Предупреждения и выше (Уровень 3+)"
                     AppLanguage.VIETNAMESE -> "Cảnh báo trở lên (Cấp 3+)"
+                    AppLanguage.ITALIAN -> "Allerte e superiori (Livello 3+)"
                 }
                 val emergencyText = when (currentLang) {
                     AppLanguage.JAPANESE -> "特別警報・危険のみ（レベル4以上）"
@@ -3827,6 +4075,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Apenas emergências (Nível 4+)"
                     AppLanguage.RUSSIAN -> "Только экстренные (Уровень 4+)"
                     AppLanguage.VIETNAMESE -> "Chỉ khẩn cấp (Cấp 4+)"
+                    AppLanguage.ITALIAN -> "Solo emergenze (Livello 4+)"
                 }
                 val offText = when (currentLang) {
                     AppLanguage.JAPANESE -> "通知オフ"
@@ -3839,6 +4088,7 @@ fun SettingsScreen(
                     AppLanguage.PORTUGUESE -> "Desativado"
                     AppLanguage.RUSSIAN -> "Выкл."
                     AppLanguage.VIETNAMESE -> "Tắt"
+                    AppLanguage.ITALIAN -> "Disattivato"
                 }
 
                 SingleChoiceDialog(
@@ -3853,6 +4103,7 @@ fun SettingsScreen(
                         AppLanguage.PORTUGUESE -> "Nível de notificação de alertas"
                         AppLanguage.RUSSIAN -> "Уровень уведомлений об угрозах"
                         AppLanguage.VIETNAMESE -> "Mức độ thông báo cảnh báo"
+                        AppLanguage.ITALIAN -> "Livello di notifica allerte"
                     },
                     options = listOf(
                         AlertNotificationThreshold.ADVISORY_AND_ABOVE to advisoryText,
@@ -3932,6 +4183,7 @@ fun SettingsScreen(
                         AppLanguage.PORTUGUESE -> "Fonte do radar de precipitação"
                         AppLanguage.RUSSIAN -> "Источник радара осадков"
                         AppLanguage.VIETNAMESE -> "Nguồn radar mưa"
+                        AppLanguage.ITALIAN -> "Fonte radar precipitazioni"
                     },
                     options = radarSourceOptions,
                     selectedOption = currentRadarSourceMode,
@@ -3961,6 +4213,7 @@ fun SettingsScreen(
                         AppLanguage.PORTUGUESE -> "Limpar"
                         AppLanguage.RUSSIAN -> "Очистить"
                         AppLanguage.VIETNAMESE -> "Xóa"
+                        AppLanguage.ITALIAN -> "Cancella"
                     },
                     cancelText = strings.cancel,
                     onConfirm = {
@@ -3973,7 +4226,7 @@ fun SettingsScreen(
             }
 
             // 6. 天候シミュレーションダイアログ
-            if (showSimulationDialog) {
+            if (DebugOptionsPolicy.isAvailable && showSimulationDialog) {
                 WeatherSimulationDialog(
                     language = currentLang,
                     onSelect = { cond, isD ->
@@ -3987,7 +4240,7 @@ fun SettingsScreen(
             }
 
             // 7. 月の満ち欠けシミュレーターダイアログ
-            if (showMoonSimulationDialog) {
+            if (DebugOptionsPolicy.isAvailable && showMoonSimulationDialog) {
                 MoonPhaseSimulationDialog(
                     language = currentLang,
                     onDismiss = { showMoonSimulationDialog = false },
@@ -4109,6 +4362,7 @@ private fun DarkModeToggleSection(
                 AppLanguage.PORTUGUESE -> "Tema escuro"
                 AppLanguage.RUSSIAN -> "Тёмная тема"
                 AppLanguage.VIETNAMESE -> "Chế độ tối"
+                AppLanguage.ITALIAN -> "Tema scuro"
             },
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Bold,
@@ -4130,6 +4384,7 @@ private fun DarkModeToggleSection(
                     AppLanguage.PORTUGUESE -> "Seguir o clima"
                     AppLanguage.RUSSIAN -> "По погоде"
                     AppLanguage.VIETNAMESE -> "Theo thời tiết"
+                    AppLanguage.ITALIAN -> "Segui il meteo"
                 },
                 subtitle = when (language) {
                     AppLanguage.JAPANESE -> "日の出・日の入りの時間帯に連動"
@@ -4142,6 +4397,7 @@ private fun DarkModeToggleSection(
                     AppLanguage.PORTUGUESE -> "Adapta-se ao nascer e pôr do sol"
                     AppLanguage.RUSSIAN -> "Подстраивается под восход и закат"
                     AppLanguage.VIETNAMESE -> "Tự động theo giờ bình minh và hoàng hôn"
+                    AppLanguage.ITALIAN -> "Si adatta ad alba e tramonto"
                 },
                 icon = Icons.Rounded.WbSunny,
                 iconBackgroundColor = colorScheme.primaryContainer,
@@ -4178,6 +4434,7 @@ private fun DarkModeToggleSection(
                     AppLanguage.PORTUGUESE -> "Seguir o sistema"
                     AppLanguage.RUSSIAN -> "Как в системе"
                     AppLanguage.VIETNAMESE -> "Theo hệ thống"
+                    AppLanguage.ITALIAN -> "Segui il sistema"
                 },
                 subtitle = when (language) {
                     AppLanguage.JAPANESE -> "端末のダークモード設定に連動"
@@ -4190,6 +4447,7 @@ private fun DarkModeToggleSection(
                     AppLanguage.PORTUGUESE -> "Combina com o tema do sistema do dispositivo"
                     AppLanguage.RUSSIAN -> "Соответствует системной теме устройства"
                     AppLanguage.VIETNAMESE -> "Đồng bộ với giao diện tối của thiết bị"
+                    AppLanguage.ITALIAN -> "Corrisponde al tema di sistema del dispositivo"
                 },
                 icon = Icons.Rounded.Smartphone,
                 iconBackgroundColor = colorScheme.secondaryContainer,
@@ -4226,6 +4484,7 @@ private fun DarkModeToggleSection(
                     AppLanguage.PORTUGUESE -> "Sempre modo escuro"
                     AppLanguage.RUSSIAN -> "Всегда тёмная тема"
                     AppLanguage.VIETNAMESE -> "Luôn dùng chế độ tối"
+                    AppLanguage.ITALIAN -> "Sempre tema scuro"
                 },
                 subtitle = when (language) {
                     AppLanguage.JAPANESE -> "オフで常にライトモード"
@@ -4238,6 +4497,7 @@ private fun DarkModeToggleSection(
                     AppLanguage.PORTUGUESE -> "Desativado para sempre modo claro"
                     AppLanguage.RUSSIAN -> "Выкл. — всегда светлая тема"
                     AppLanguage.VIETNAMESE -> "Tắt để luôn dùng chế độ sáng"
+                    AppLanguage.ITALIAN -> "Disattivato per usare sempre il tema chiaro"
                 },
                 icon = Icons.Rounded.DarkMode,
                 iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -4301,6 +4561,7 @@ private fun VisualEffectsSettingsSection(
                     AppLanguage.PORTUGUESE -> "Efeitos visuais"
                     AppLanguage.RUSSIAN -> "Визуальные эффекты"
                     AppLanguage.VIETNAMESE -> "Hiệu ứng hình ảnh"
+                    AppLanguage.ITALIAN -> "Effetti visivi"
                 },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
@@ -4321,6 +4582,7 @@ private fun VisualEffectsSettingsSection(
                         AppLanguage.PORTUGUESE -> "Efeito vidro fosco"
                         AppLanguage.RUSSIAN -> "Эффект матового стекла"
                         AppLanguage.VIETNAMESE -> "Hiệu ứng kính mờ"
+                        AppLanguage.ITALIAN -> "Effetto vetro satinato"
                     },
                     subtitle = when (language) {
                         AppLanguage.JAPANESE -> "カードやタイルの背景に半透明すりガラスぼかしを適用"
@@ -4333,6 +4595,7 @@ private fun VisualEffectsSettingsSection(
                         AppLanguage.PORTUGUESE -> "Desfoque óptico translúcido nos cartões"
                         AppLanguage.RUSSIAN -> "Полупрозрачное оптическое размытие карточек"
                         AppLanguage.VIETNAMESE -> "Làm mờ quang học bán trong suốt trên thẻ và ô"
+                        AppLanguage.ITALIAN -> "Sfocatura ottica traslucida su schede e riquadri"
                     },
                     icon = Icons.Rounded.BlurOn,
                     iconBackgroundColor = colorScheme.primaryContainer,
@@ -4390,6 +4653,7 @@ private fun VisualEffectsSettingsSection(
                                         AppLanguage.PORTUGUESE -> "Opacidade de blocos e botões"
                                         AppLanguage.RUSSIAN -> "Непрозрачность плиток и кнопок"
                                         AppLanguage.VIETNAMESE -> "Độ mờ đục của ô & nút"
+                                        AppLanguage.ITALIAN -> "Opacità di riquadri e pulsanti"
                                     },
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.SemiBold,
@@ -4431,6 +4695,7 @@ private fun VisualEffectsSettingsSection(
                                         AppLanguage.ENGLISH -> "More transparent (40%)"
                                         AppLanguage.RUSSIAN -> "Прозрачнее (40%)"
                                         AppLanguage.VIETNAMESE -> "Trong suốt hơn (40%)"
+                                        AppLanguage.ITALIAN -> "Più trasparente (40%)"
                                         else -> "40%"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
@@ -4443,6 +4708,7 @@ private fun VisualEffectsSettingsSection(
                                         AppLanguage.ENGLISH -> "More solid (95%)"
                                         AppLanguage.RUSSIAN -> "Плотнее (95%)"
                                         AppLanguage.VIETNAMESE -> "Rõ nét hơn (95%)"
+                                        AppLanguage.ITALIAN -> "Più opaco (95%)"
                                         else -> "95%"
                                     },
                                     style = MaterialTheme.typography.labelSmall,
@@ -4472,6 +4738,7 @@ private fun VisualEffectsSettingsSection(
                     AppLanguage.PORTUGUESE -> "Estilo de cores de destaque"
                     AppLanguage.RUSSIAN -> "Стиль акцентных цветов"
                     AppLanguage.VIETNAMESE -> "Kiểu màu nhấn"
+                    AppLanguage.ITALIAN -> "Stile colori di accento"
                 },
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
@@ -4613,10 +4880,13 @@ private fun HomeItemsVisibilitySection(
     isHomeHourlyVisible: Boolean,
     isHomeWeeklyVisible: Boolean,
     isHomeRadarVisible: Boolean,
+    isAiWeatherSummaryEnabled: Boolean,
+    isHomeAiSummaryVisible: Boolean,
     hiddenBentoCards: Set<BentoCardType>,
     onToggleHomeHourly: (Boolean) -> Unit,
     onToggleHomeWeekly: (Boolean) -> Unit,
     onToggleHomeRadar: (Boolean) -> Unit,
+    onToggleHomeAiSummary: (Boolean) -> Unit,
     onToggleBentoCard: (BentoCardType) -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -4634,6 +4904,7 @@ private fun HomeItemsVisibilitySection(
         AppLanguage.PORTUGUESE -> "Itens da tela inicial"
         AppLanguage.RUSSIAN -> "Элементы главного экрана"
         AppLanguage.VIETNAMESE -> "Mục hiển thị trên màn hình chính"
+        AppLanguage.ITALIAN -> "Elementi schermata Home"
     }
     val sectionSubtitle = when (language) {
         AppLanguage.JAPANESE -> "ホーム画面に表示するセクションと詳細タイルを選択できます"
@@ -4646,6 +4917,7 @@ private fun HomeItemsVisibilitySection(
         AppLanguage.PORTUGUESE -> "Escolha quais painéis e blocos de detalhes aparecem na tela inicial"
         AppLanguage.RUSSIAN -> "Выберите панели прогноза и плитки для главного экрана"
         AppLanguage.VIETNAMESE -> "Chọn các bảng dự báo và ô chi tiết hiển thị trên màn hình chính"
+        AppLanguage.ITALIAN -> "Scegli quali pannelli meteo e riquadri di dettaglio mostrare in Home"
     }
     val mainSectionsHeader = when (language) {
         AppLanguage.JAPANESE -> "予報・レーダーパネル"
@@ -4658,6 +4930,7 @@ private fun HomeItemsVisibilitySection(
         AppLanguage.PORTUGUESE -> "Painéis de previsão e radar"
         AppLanguage.RUSSIAN -> "Панели прогноза и радара"
         AppLanguage.VIETNAMESE -> "Bảng dự báo & Radar"
+        AppLanguage.ITALIAN -> "Pannelli previsioni e radar"
     }
     val detailTilesHeader = when (language) {
         AppLanguage.JAPANESE -> "詳細タイル"
@@ -4670,6 +4943,7 @@ private fun HomeItemsVisibilitySection(
         AppLanguage.PORTUGUESE -> "Blocos de detalhes"
         AppLanguage.RUSSIAN -> "Плитки подробностей"
         AppLanguage.VIETNAMESE -> "Ô chi tiết"
+        AppLanguage.ITALIAN -> "Riquadri di dettaglio"
     }
     val hourlyTitle = when (language) {
         AppLanguage.JAPANESE -> "時間別予報"
@@ -4682,6 +4956,7 @@ private fun HomeItemsVisibilitySection(
         AppLanguage.PORTUGUESE -> "Previsão por hora"
         AppLanguage.RUSSIAN -> "Почасовой прогноз"
         AppLanguage.VIETNAMESE -> "Dự báo theo giờ"
+        AppLanguage.ITALIAN -> "Previsioni orarie"
     }
     val weeklyTitle = when (language) {
         AppLanguage.JAPANESE -> "週間予報"
@@ -4694,6 +4969,7 @@ private fun HomeItemsVisibilitySection(
         AppLanguage.PORTUGUESE -> "Previsão de 7 dias"
         AppLanguage.RUSSIAN -> "Прогноз на 7 дней"
         AppLanguage.VIETNAMESE -> "Dự báo 7 ngày"
+        AppLanguage.ITALIAN -> "Previsioni a 7 giorni"
     }
     val radarTitle = when (language) {
         AppLanguage.JAPANESE -> "雨雲レーダー"
@@ -4706,6 +4982,7 @@ private fun HomeItemsVisibilitySection(
         AppLanguage.PORTUGUESE -> "Radar de chuva"
         AppLanguage.RUSSIAN -> "Радар осадков"
         AppLanguage.VIETNAMESE -> "Radar mưa"
+        AppLanguage.ITALIAN -> "Radar precipitazioni"
     }
 
     @Composable
@@ -4789,6 +5066,23 @@ private fun HomeItemsVisibilitySection(
                 color = colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 8.dp)
             )
+            val ctxForAiCheck = LocalContext.current
+            val showAiSummaryToggleRow = remember(ctxForAiCheck, isAiWeatherSummaryEnabled) {
+                isAiWeatherSummaryEnabled && AiCoreWeatherSummaryEngine.hasAiCorePackage(ctxForAiCheck)
+            }
+            val aiSummaryRowTitle = when (language) {
+                AppLanguage.JAPANESE -> "天気サマリー"
+                AppLanguage.KOREAN -> "날씨 요약"
+                AppLanguage.SIMPLIFIED_CHINESE -> "天气摘要"
+                AppLanguage.TRADITIONAL_CHINESE -> "天氣摘要"
+                AppLanguage.ENGLISH -> "Weather Summary"
+                AppLanguage.SPANISH -> "Resumen del clima"
+                AppLanguage.FRENCH -> "Résumé météo"
+                AppLanguage.PORTUGUESE -> "Resumo de clima"
+                AppLanguage.RUSSIAN -> "Сводка погоды"
+                AppLanguage.VIETNAMESE -> "Tóm tắt thời tiết"
+                AppLanguage.ITALIAN -> "Riepilogo meteo"
+            }
             Android15CardGroup {
                 VisibilityCheckboxRow(
                     title = hourlyTitle,
@@ -4805,9 +5099,17 @@ private fun HomeItemsVisibilitySection(
                 VisibilityCheckboxRow(
                     title = radarTitle,
                     checked = isHomeRadarVisible,
-                    position = ConnectedCardPosition.Bottom,
+                    position = if (showAiSummaryToggleRow) ConnectedCardPosition.Middle else ConnectedCardPosition.Bottom,
                     onToggle = onToggleHomeRadar
                 )
+                if (showAiSummaryToggleRow) {
+                    VisibilityCheckboxRow(
+                        title = aiSummaryRowTitle,
+                        checked = isHomeAiSummaryVisible,
+                        position = ConnectedCardPosition.Bottom,
+                        onToggle = onToggleHomeAiSummary
+                    )
+                }
             }
         }
 
@@ -4834,6 +5136,66 @@ private fun HomeItemsVisibilitySection(
                         onToggle = { onToggleBentoCard(card) }
                     )
                 }
+            }
+        }
+
+        // タブレット・折りたたみ端末 4 カラムグリッド配置リセット
+        val ctx = LocalContext.current
+        val resetLayoutTitle = when (language) {
+            AppLanguage.JAPANESE -> "タブレット・折りたたみレイアウトを初期化"
+            AppLanguage.KOREAN -> "태블릿·폴더블 레이아웃 초기화"
+            AppLanguage.SIMPLIFIED_CHINESE -> "重置平板与折叠屏布局"
+            AppLanguage.TRADITIONAL_CHINESE -> "重設平板與摺疊螢幕版面"
+            AppLanguage.ENGLISH -> "Reset Tablet & Foldable Layout"
+            AppLanguage.SPANISH -> "Restablecer diseño de tablet y plegable"
+            AppLanguage.FRENCH -> "Réinitialiser la grille tablette / pliable"
+            AppLanguage.PORTUGUESE -> "Redefinir layout de tablet e dobrável"
+            AppLanguage.RUSSIAN -> "Сбросить сетку планшета и складного экрана"
+            AppLanguage.VIETNAMESE -> "Đặt lại bố cục máy tính bảng & màn hình gập"
+            AppLanguage.ITALIAN -> "Ripristina layout tablet e pieghevoli"
+        }
+        val resetLayoutDoneToast = when (language) {
+            AppLanguage.JAPANESE -> "大画面レイアウトを初期配置に戻しました"
+            AppLanguage.KOREAN -> "대화면 레이아웃을 기본 배치로 복원했습니다"
+            AppLanguage.SIMPLIFIED_CHINESE -> "已恢复默认大屏布局"
+            AppLanguage.TRADITIONAL_CHINESE -> "已恢復預設大螢幕版面"
+            AppLanguage.ENGLISH -> "Reset large-screen grid layout to default"
+            AppLanguage.SPANISH -> "Diseño de pantalla grande restablecido"
+            AppLanguage.FRENCH -> "Disposition grand écran réinitialisée"
+            AppLanguage.PORTUGUESE -> "Layout de tela grande redefinido"
+            AppLanguage.RUSSIAN -> "Сетка большого экрана сброшена"
+            AppLanguage.VIETNAMESE -> "Đã đặt lại bố cục màn hình lớn về mặc định"
+            AppLanguage.ITALIAN -> "Layout a schermo grande ripristinato"
+        }
+        Surface(
+            onClick = {
+                expressHaptics.play(ExpressiveHapticPattern.SOFT_TAP)
+                WeatherRepository(context = ctx).resetTabletDashboardLayout()
+                Toast.makeText(ctx, resetLayoutDoneToast, Toast.LENGTH_SHORT).show()
+            },
+            shape = RoundedCornerShape(18.dp),
+            color = colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.RestartAlt,
+                    contentDescription = null,
+                    tint = colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = resetLayoutTitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = colorScheme.onSurface
+                )
             }
         }
     }
@@ -4887,6 +5249,7 @@ fun AppInfoScreen(
         AppLanguage.PORTUGUESE -> "Sobre o app"
         AppLanguage.RUSSIAN -> "О приложении"
         AppLanguage.VIETNAMESE -> "Thông tin ứng dụng"
+        AppLanguage.ITALIAN -> "Info app"
     }
 
     Scaffold(
@@ -5005,6 +5368,7 @@ fun AppInfoScreen(
                         AppLanguage.PORTUGUESE -> "Versão"
                         AppLanguage.RUSSIAN -> "Версия"
                         AppLanguage.VIETNAMESE -> "Phiên bản"
+                        AppLanguage.ITALIAN -> "Versione"
                     },
                     subtitle = versionName,
                     icon = Icons.Rounded.Sell,
@@ -5015,6 +5379,7 @@ fun AppInfoScreen(
                         ExpressiveValueBadge(versionName)
                     },
                     onClick = {
+                        if (!DebugOptionsPolicy.isAvailable) return@Android15SettingsCard
                         if (isDebugUnlocked) {
                             statusToast?.cancel()
                             statusToast = Toast.makeText(
@@ -5030,6 +5395,7 @@ fun AppInfoScreen(
                                     AppLanguage.PORTUGUESE -> "As configurações de depuração já estão ativadas"
                                     AppLanguage.RUSSIAN -> "Настройки отладки уже включены"
                                     AppLanguage.VIETNAMESE -> "Cài đặt gỡ lỗi đã được bật sẵn"
+                                    AppLanguage.ITALIAN -> "Le impostazioni di debug sono già attive"
                                 },
                                 Toast.LENGTH_SHORT
                             ).apply { show() }
@@ -5061,6 +5427,7 @@ fun AppInfoScreen(
                                         AppLanguage.PORTUGUESE -> "Configurações de depuração ativadas!"
                                         AppLanguage.RUSSIAN -> "Настройки отладки включены!"
                                         AppLanguage.VIETNAMESE -> "Đã bật cài đặt gỡ lỗi!"
+                                        AppLanguage.ITALIAN -> "Impostazioni di debug attivate!"
                                     },
                                     Toast.LENGTH_SHORT
                                 ).apply { show() }
@@ -5083,6 +5450,7 @@ fun AppInfoScreen(
                                         AppLanguage.PORTUGUESE -> "Toque mais $remaining vezes rapidamente"
                                         AppLanguage.RUSSIAN -> "Нажмите ещё $remaining раз(а) подряд"
                                         AppLanguage.VIETNAMESE -> "Chạm nhanh thêm $remaining lần nữa để bật cài đặt gỡ lỗi"
+                                        AppLanguage.ITALIAN -> "Tocca rapidamente altre $remaining volte per attivare il debug"
                                     },
                                     Toast.LENGTH_SHORT
                                 ).apply { show() }
@@ -5104,6 +5472,7 @@ fun AppInfoScreen(
                         AppLanguage.PORTUGUESE -> "Fontes de dados e créditos"
                         AppLanguage.RUSSIAN -> "Источники данных и авторы"
                         AppLanguage.VIETNAMESE -> "Nguồn dữ liệu & ghi nhận"
+                        AppLanguage.ITALIAN -> "Fonti dati e crediti"
                     },
                     subtitle = when (language) {
                         AppLanguage.JAPANESE -> "気象庁、Open-Meteo、NOAA、MeteoAlarm、国土地理院 ほか"
@@ -5116,6 +5485,7 @@ fun AppInfoScreen(
                         AppLanguage.PORTUGUESE -> "JMA, Open-Meteo, NOAA, MeteoAlarm, GSI, etc."
                         AppLanguage.RUSSIAN -> "JMA, Open-Meteo, NOAA, MeteoAlarm, GSI и др."
                         AppLanguage.VIETNAMESE -> "JMA, Open-Meteo, NOAA, MeteoAlarm, GSI, v.v."
+                        AppLanguage.ITALIAN -> "JMA, Open-Meteo, NOAA, MeteoAlarm, GSI, ecc."
                     },
                     icon = Icons.Rounded.Public,
                     iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -5136,6 +5506,7 @@ fun AppInfoScreen(
                         AppLanguage.PORTUGUESE -> "Política de privacidade"
                         AppLanguage.RUSSIAN -> "Политика конфиденциальности"
                         AppLanguage.VIETNAMESE -> "Chính sách quyền riêng tư"
+                        AppLanguage.ITALIAN -> "Informativa sulla privacy"
                     },
                     subtitle = when (language) {
                         AppLanguage.JAPANESE -> "位置情報・データ送信先・端末内保存の取り扱い"
@@ -5148,6 +5519,7 @@ fun AppInfoScreen(
                         AppLanguage.PORTUGUESE -> "Como localização, solicitações de API e dados locais são tratados"
                         AppLanguage.RUSSIAN -> "Как обрабатываются геолокация, запросы API и локальные данные"
                         AppLanguage.VIETNAMESE -> "Cách xử lý vị trí, yêu cầu API và dữ liệu trên thiết bị"
+                        AppLanguage.ITALIAN -> "Come vengono gestiti posizione, richieste API e dati sul dispositivo"
                     },
                     icon = Icons.Rounded.PrivacyTip,
                     iconBackgroundColor = colorScheme.secondaryContainer,
@@ -5168,6 +5540,7 @@ fun AppInfoScreen(
                         AppLanguage.PORTUGUESE -> "Licenças de código aberto"
                         AppLanguage.RUSSIAN -> "Лицензии открытого ПО"
                         AppLanguage.VIETNAMESE -> "Giấy phép mã nguồn mở"
+                        AppLanguage.ITALIAN -> "Licenze open source"
                     },
                     subtitle = "Apache License 2.0 & Third-Party Notices",
                     icon = Icons.Rounded.Policy,
@@ -5195,6 +5568,7 @@ fun AppInfoScreen(
                             AppLanguage.PORTUGUESE -> "Apoiar o desenvolvedor (Buy Me a Coffee)"
                             AppLanguage.RUSSIAN -> "Поддержать разработчика (Buy Me a Coffee)"
                             AppLanguage.VIETNAMESE -> "Ủng hộ nhà phát triển (Buy Me a Coffee)"
+                            AppLanguage.ITALIAN -> "Supporta lo sviluppatore (Buy Me a Coffee)"
                         },
                         subtitle = when (language) {
                             AppLanguage.JAPANESE -> "buymeacoffee.com/nemynew を開く"
@@ -5207,6 +5581,7 @@ fun AppInfoScreen(
                             AppLanguage.PORTUGUESE -> "Abrir buymeacoffee.com/nemynew"
                             AppLanguage.RUSSIAN -> "Открыть buymeacoffee.com/nemynew"
                             AppLanguage.VIETNAMESE -> "Mở buymeacoffee.com/nemynew"
+                            AppLanguage.ITALIAN -> "Apri buymeacoffee.com/nemynew"
                         },
                         icon = Icons.Rounded.LocalCafe,
                         iconBackgroundColor = colorScheme.secondaryContainer,
@@ -5242,6 +5617,7 @@ fun AppInfoScreen(
                                         AppLanguage.PORTUGUESE -> "Não foi possível abrir o navegador"
                                         AppLanguage.RUSSIAN -> "Не удалось открыть браузер"
                                         AppLanguage.VIETNAMESE -> "Không thể mở trình duyệt"
+                                        AppLanguage.ITALIAN -> "Impossibile aprire il browser"
                                     },
                                     Toast.LENGTH_SHORT
                                 ).apply { show() }
@@ -5272,16 +5648,17 @@ fun AppInfoScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = when (language) {
-                            AppLanguage.JAPANESE -> "※本アプリは気象庁公式のアプリではありません。気象庁やNOAA等の公的機関が提供するオープンデータを活用して開発された非公式サードパーティ製アプリです。災害・緊急時は気象庁や自治体の公式発表をご確認ください。"
-                            AppLanguage.SIMPLIFIED_CHINESE -> "※本应用非日本气象厅等官方机构的官方应用。系利用气象厅及NOAA等公共开放数据开发的第三方应用。灾害及紧急情况下请以官方权威发布为准。"
-                            AppLanguage.TRADITIONAL_CHINESE -> "※本應用程式非日本氣象廳等官方機構的官方應用程式。係利用氣象廳及NOAA等公共開放資料開發的第三方應用程式。災害及緊急情況下請以官方權威發布為準。"
-                            AppLanguage.KOREAN -> "※ 이 앱은 일본 기상청(JMA)이나 NOAA 등 공공 기관의 공식 앱이 아니며, 오픈 데이터를 활용해 개발된 비공식 서드파티 앱입니다. 재난 및 비상 상황에서는 기상청 및 지자체의 공식 발표를 확인해 주세요."
-                            AppLanguage.ENGLISH -> "Note: This is an unofficial third-party application and is not affiliated with the Japan Meteorological Agency (JMA), NOAA, or any government entity. In emergencies, please consult official announcements."
-                            AppLanguage.SPANISH -> "Nota: Esta es una aplicación no oficial de terceros y no está afiliada a la Agencia Meteorológica de Japón (JMA), NOAA ni a ninguna entidad gubernamental. En emergencias, consulte los avisos oficiales."
-                            AppLanguage.FRENCH -> "Remarque : Ceci est une application tierce non officielle, sans affiliation avec l'Agence météorologique du Japon (JMA), la NOAA ou tout organisme public. En cas d'urgence, consultez les annonces officielles."
-                            AppLanguage.PORTUGUESE -> "Nota: Este é um aplicativo não oficial de terceiros e não tem vínculo com a Agência Meteorológica do Japão (JMA), NOAA ou qualquer órgão governamental. Em emergências, consulte os comunicados oficiais."
-                            AppLanguage.RUSSIAN -> "Примечание: это неофициальное стороннее приложение, не связанное с JMA, NOAA или какими-либо государственными органами. В чрезвычайных ситуациях обращайтесь к официальным сообщениям."
-                            AppLanguage.VIETNAMESE -> "Lưu ý: Đây là ứng dụng bên thứ ba không chính thức và không liên kết với Cơ quan Khí tượng Nhật Bản (JMA), NOAA hay bất kỳ cơ quan chính phủ nào. Trong trường hợp khẩn cấp, vui lòng theo dõi thông báo chính thức."
+                            AppLanguage.JAPANESE -> "※本アプリは気象庁公式のアプリではありません。気象庁やNOAA等の公的機関が提供するオープンデータを活用して開発された非公式サードパーティ製アプリです。災害・緊急時は気象庁や自治体の公式発表をご確認ください。\n本アプリは公開気象データを表示・要約するものであり、気象業務法に基づく独自の予報業務および警報の発令を行うものではありません。"
+                            AppLanguage.SIMPLIFIED_CHINESE -> "※本应用非日本气象厅等官方机构的官方应用。系利用气象厅及NOAA等公共开放数据开发的第三方应用。灾害及紧急情况下请以官方权威发布为准。\n本应用仅展示和汇总公开气象数据，不从事基于气象业务法的独立气象预报业务，也不发布官方警报。"
+                            AppLanguage.TRADITIONAL_CHINESE -> "※本應用程式非日本氣象廳等官方機構的官方應用程式。係利用氣象廳及NOAA等公共開放資料開發的第三方應用程式。災害及緊急情況下請以官方權威發布為準。\n本應用程式僅顯示及彙整公開氣象資料，並不從事依氣象業務法之獨立預報業務，亦不發布官方警報。"
+                            AppLanguage.KOREAN -> "※ 이 앱은 일본 기상청(JMA)이나 NOAA 등 공공 기관의 공식 앱이 아니며, 오픈 데이터를 활용해 개발된 비공식 서드파티 앱입니다. 재난 및 비상 상황에서는 기상청 및 지자체의 공식 발표를 확인해 주세요.\n이 앱은 공개된 기상 데이터를 표시·요약할 뿐이며, 기상업무법에 따른 독자적인 예보 업무나 공식 경보 발령을 수행하지 않습니다."
+                            AppLanguage.ENGLISH -> "Note: This is an unofficial third-party application and is not affiliated with the Japan Meteorological Agency (JMA), NOAA, or any government entity. In emergencies, please consult official announcements.\nThis app only displays and summarizes public meteorological data; it does not conduct independent weather forecasting services or issue official warnings."
+                            AppLanguage.SPANISH -> "Nota: Esta es una aplicación no oficial de terceros y no está afiliada a la Agencia Meteorológica de Japón (JMA), NOAA ni a ninguna entidad gubernamental. En emergencias, consulte los avisos oficiales.\nEsta aplicación solo muestra y resume datos meteorológicos públicos; no presta servicios independientes de previsión meteorológica ni emite avisos oficiales."
+                            AppLanguage.FRENCH -> "Remarque : Ceci est une application tierce non officielle, sans affiliation avec l'Agence météorologique du Japon (JMA), la NOAA ou tout organisme public. En cas d'urgence, consultez les annonces officielles.\nCette application se limite à afficher et résumer des données météorologiques publiques ; elle ne fournit pas de service indépendant de prévision météorologique et n'émet pas d'alertes officielles."
+                            AppLanguage.PORTUGUESE -> "Nota: Este é um aplicativo não oficial de terceiros e não tem vínculo com a Agência Meteorológica do Japão (JMA), NOAA ou qualquer órgão governamental. Em emergências, consulte os comunicados oficiais.\nEste aplicativo apenas exibe e resume dados meteorológicos públicos; não realiza serviços independentes de previsão do tempo nem emite alertas oficiais."
+                            AppLanguage.RUSSIAN -> "Примечание: это неофициальное стороннее приложение, не связанное с JMA, NOAA или какими-либо государственными органами. В чрезвычайных ситуациях обращайтесь к официальным сообщениям.\nЭто приложение лишь отображает и обобщает общедоступные метеорологические данные; оно не оказывает самостоятельных услуг по прогнозированию погоды и не выпускает официальных предупреждений."
+                            AppLanguage.VIETNAMESE -> "Lưu ý: Đây là ứng dụng bên thứ ba không chính thức và không liên kết với Cơ quan Khí tượng Nhật Bản (JMA), NOAA hay bất kỳ cơ quan chính phủ nào. Trong trường hợp khẩn cấp, vui lòng theo dõi thông báo chính thức.\nỨng dụng này chỉ hiển thị và tóm tắt dữ liệu khí tượng công khai; không thực hiện dịch vụ dự báo thời tiết độc lập hay ban hành cảnh báo chính thức."
+                            AppLanguage.ITALIAN -> "Nota: questa è un'app di terze parti non ufficiale e non è affiliata alla Japan Meteorological Agency (JMA), alla NOAA o ad alcun ente governativo. In caso di emergenza, consultare gli avvisi ufficiali.\nQuesta app si limita a visualizzare e riassumere dati meteorologici pubblici; non svolge servizi indipendenti di previsione meteorologica né emette allerte ufficiali."
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = colorScheme.onSurfaceVariant,
@@ -5291,8 +5668,8 @@ fun AppInfoScreen(
                 }
             }
 
-            // デバッグ設定が有効な場合、無効化（非表示に戻す）カードを表示
-            if (isDebugUnlocked) {
+            // デバッグ設定が有効な場合、無効化（非表示に戻す）カードを表示（DEBUG ビルド限定）
+            if (DebugOptionsPolicy.isAvailable && isDebugUnlocked) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Android15CardGroup {
                     Android15SettingsCard(
@@ -5307,6 +5684,7 @@ fun AppInfoScreen(
                             AppLanguage.PORTUGUESE -> "Desativar configurações de depuração"
                             AppLanguage.RUSSIAN -> "Отключить настройки отладки"
                             AppLanguage.VIETNAMESE -> "Tắt cài đặt gỡ lỗi"
+                            AppLanguage.ITALIAN -> "Disattiva impostazioni di debug"
                         },
                         subtitle = when (language) {
                             AppLanguage.JAPANESE -> "タップするとデバッグ設定が非表示に戻ります"
@@ -5319,6 +5697,7 @@ fun AppInfoScreen(
                             AppLanguage.PORTUGUESE -> "Oculta as configurações de depuração até serem ativadas novamente"
                             AppLanguage.RUSSIAN -> "Скрывает настройки отладки до повторного включения"
                             AppLanguage.VIETNAMESE -> "Ẩn cài đặt gỡ lỗi cho đến khi được bật lại"
+                            AppLanguage.ITALIAN -> "Nasconde le impostazioni di debug finché non vengono riattivate"
                         },
                         icon = Icons.Rounded.BugReport,
                         iconBackgroundColor = colorScheme.errorContainer.copy(alpha = 0.5f),
@@ -5340,6 +5719,7 @@ fun AppInfoScreen(
                                     AppLanguage.PORTUGUESE -> "Configurações de depuração desativadas"
                                     AppLanguage.RUSSIAN -> "Настройки отладки отключены"
                                     AppLanguage.VIETNAMESE -> "Đã tắt cài đặt gỡ lỗi"
+                                    AppLanguage.ITALIAN -> "Impostazioni di debug disattivate"
                                 },
                                 Toast.LENGTH_SHORT
                             ).apply { show() }
@@ -5382,11 +5762,7 @@ fun AppInfoScreen(
 fun ExperimentalFeaturesScreen(
     weather: WeatherData?,
     language: AppLanguage,
-    isWindRadarEnabled: Boolean,
-    isAqiMapEnabled: Boolean,
     isAiWeatherSummaryEnabled: Boolean,
-    onToggleWindRadar: (Boolean) -> Unit,
-    onToggleAqiMap: (Boolean) -> Unit,
     onToggleAiWeatherSummary: (Boolean) -> Unit,
     onBack: () -> Unit,
     embeddedInPane: Boolean = false,
@@ -5408,6 +5784,7 @@ fun ExperimentalFeaturesScreen(
         AppLanguage.PORTUGUESE -> "Recursos experimentais"
         AppLanguage.RUSSIAN -> "Экспериментальные функции"
         AppLanguage.VIETNAMESE -> "Danh sách tính năng thử nghiệm"
+        AppLanguage.ITALIAN -> "Funzioni sperimentali"
     }
     val experimentalBannerText = when (language) {
         AppLanguage.JAPANESE -> "開発中の新しい機能を先行して試せます。試験的機能は正式版では実装されない可能性があります。また、端末や OS の環境によっては一部機能が利用できない場合があります。"
@@ -5420,6 +5797,7 @@ fun ExperimentalFeaturesScreen(
         AppLanguage.PORTUGUESE -> "Experimente novos recursos em desenvolvimento. Recursos experimentais podem não ser incluídos na versão final e alguns dependem do dispositivo ou do sistema."
         AppLanguage.RUSSIAN -> "Попробуйте новые функции в разработке. Экспериментальные функции могут не войти в финальную версию, а их доступность зависит от устройства и ОС."
         AppLanguage.VIETNAMESE -> "Trải nghiệm sớm các tính năng đang phát triển. Các tính năng thử nghiệm có thể không được đưa vào bản chính thức và tùy thuộc vào thiết bị hoặc hệ điều hành."
+        AppLanguage.ITALIAN -> "Prova in anteprima le funzioni in fase di sviluppo. Le funzioni sperimentali potrebbero non essere incluse nella versione finale e dipendono dal dispositivo o dal sistema operativo."
     }
 
     val experimentalBody: @Composable () -> Unit = {
@@ -5469,6 +5847,7 @@ fun ExperimentalFeaturesScreen(
                 AppLanguage.PORTUGUESE -> "Experimentos disponíveis"
                 AppLanguage.RUSSIAN -> "Доступные функции"
                 AppLanguage.VIETNAMESE -> "Tính năng thử nghiệm khả dụng"
+                AppLanguage.ITALIAN -> "Esperimenti disponibili"
             }
         ) {
             // 1. 背面ディスプレイ設定
@@ -5484,6 +5863,7 @@ fun ExperimentalFeaturesScreen(
                     AppLanguage.PORTUGUESE -> "Configurações da tela traseira"
                     AppLanguage.RUSSIAN -> "Настройки заднего экрана"
                     AppLanguage.VIETNAMESE -> "Cài đặt màn hình sau"
+                    AppLanguage.ITALIAN -> "Impostazioni display posteriore"
                 },
                 subtitle = when (language) {
                     AppLanguage.JAPANESE -> "Xiaomi 18 Pro Max / 17 Pro 妙享背屏・Flip・Fold 最適化"
@@ -5496,6 +5876,7 @@ fun ExperimentalFeaturesScreen(
                     AppLanguage.PORTUGUESE -> "Otimizado para Xiaomi 18 Pro Max, Flip e Fold"
                     AppLanguage.RUSSIAN -> "Оптимизация для Xiaomi 18 Pro Max, Flip и Fold"
                     AppLanguage.VIETNAMESE -> "Tối ưu cho Xiaomi 18 Pro Max / 17 Pro, Flip & Fold"
+                    AppLanguage.ITALIAN -> "Ottimizzato per Xiaomi 18 Pro Max / 17 Pro, Flip e Fold"
                 },
                 icon = Icons.Rounded.DevicesOther,
                 iconBackgroundColor = colorScheme.tertiaryContainer,
@@ -5519,147 +5900,7 @@ fun ExperimentalFeaturesScreen(
                 }
             )
 
-            // 2. スクリーンセーバー (DayDream)
-            Android15SettingsCard(
-                title = when (language) {
-                    AppLanguage.JAPANESE -> "スクリーンセーバー (DayDream)"
-                    AppLanguage.KOREAN -> "화면 보호기 (DayDream)"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "屏保模式 (DayDream)"
-                    AppLanguage.TRADITIONAL_CHINESE -> "螢幕保護程式 (DayDream)"
-                    AppLanguage.ENGLISH -> "Screen Saver (DayDream)"
-                    AppLanguage.SPANISH -> "Protector de pantalla (DayDream)"
-                    AppLanguage.FRENCH -> "Économiseur d'écran (DayDream)"
-                    AppLanguage.PORTUGUESE -> "Protetor de tela (DayDream)"
-                    AppLanguage.RUSSIAN -> "Заставка (DayDream)"
-                    AppLanguage.VIETNAMESE -> "Bảo vệ màn hình (DayDream)"
-                },
-                subtitle = when (language) {
-                    AppLanguage.JAPANESE -> "充電中・Pixel Tablet ハブモード用のメイン画面連動天気表示"
-                    AppLanguage.KOREAN -> "충전 중·태블릿 거치 시 메인 화면 연동 라이브 날씨"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "充电与底座模式下显示与主屏一致的动态天气时钟"
-                    AppLanguage.TRADITIONAL_CHINESE -> "充電與底座模式下顯示與主畫面一致的動態天氣時鐘"
-                    AppLanguage.ENGLISH -> "Main-screen synced ambient weather for charging & Pixel Tablet"
-                    AppLanguage.SPANISH -> "Clima ambiental sincronizado al cargar o en base"
-                    AppLanguage.FRENCH -> "Météo ambiante synchronisée en charge et sur dock"
-                    AppLanguage.PORTUGUESE -> "Clima ambiente sincronizado ao carregar ou no dock"
-                    AppLanguage.RUSSIAN -> "Живая погода во время зарядки и на док-станции"
-                    AppLanguage.VIETNAMESE -> "Thời tiết đồng bộ màn chính khi sạc và gắn đế"
-                },
-                icon = Icons.Rounded.Bedtime,
-                iconBackgroundColor = colorScheme.secondaryContainer,
-                iconTintColor = colorScheme.onSecondaryContainer,
-                position = ConnectedCardPosition.Middle,
-                trailing = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                        tint = colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
-                },
-                onClick = {
-                    SettingsDataHolder.weatherData = weather
-                    experimentalEntryContext.startActivity(
-                        Intent(
-                            experimentalEntryContext,
-                            io.github.nemynew.expressiveweather.ui.dream.DreamSettingsActivity::class.java
-                        )
-                    )
-                }
-            )
-
-            // 3. 風レーダー
-            Android15SettingsCard(
-                title = when (language) {
-                    AppLanguage.JAPANESE -> "風レーダー"
-                    AppLanguage.KOREAN -> "바람 레이더"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "风场雷达"
-                    AppLanguage.TRADITIONAL_CHINESE -> "風場雷達"
-                    AppLanguage.ENGLISH -> "Wind Radar"
-                    AppLanguage.SPANISH -> "Radar de viento"
-                    AppLanguage.FRENCH -> "Radar des vents"
-                    AppLanguage.PORTUGUESE -> "Radar de vento"
-                    AppLanguage.RUSSIAN -> "Радар ветра"
-                    AppLanguage.VIETNAMESE -> "Radar gió"
-                },
-                subtitle = when (language) {
-                    AppLanguage.JAPANESE -> "レーダー画面に風向・風速アニメーションの切替メニューを表示"
-                    AppLanguage.KOREAN -> "레이더 화면에 바람 흐름 애니메이션 레이어 표시"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "在雷达页面显示风向与风速流场动画图层"
-                    AppLanguage.TRADITIONAL_CHINESE -> "在雷達頁面顯示風向與風速流場動畫圖層"
-                    AppLanguage.ENGLISH -> "Show animated wind flow & speed layer in the radar screen"
-                    AppLanguage.SPANISH -> "Mostrar capa animada de viento en la pantalla de radar"
-                    AppLanguage.FRENCH -> "Afficher la couche animée des vents sur l'écran radar"
-                    AppLanguage.PORTUGUESE -> "Exibir camada animada de vento na tela de radar"
-                    AppLanguage.RUSSIAN -> "Показывать анимированный слой ветра на экране радара"
-                    AppLanguage.VIETNAMESE -> "Hiển thị lớp gió động trên màn hình radar"
-                },
-                icon = Icons.Rounded.Air,
-                iconBackgroundColor = colorScheme.primaryContainer,
-                iconTintColor = colorScheme.onPrimaryContainer,
-                position = ConnectedCardPosition.Middle,
-                trailing = {
-                    Switch(
-                        checked = isWindRadarEnabled,
-                        onCheckedChange = { enabled ->
-                            expressHaptics.toggle(enabled)
-                            onToggleWindRadar(enabled)
-                        }
-                    )
-                },
-                onClick = {
-                    val next = !isWindRadarEnabled
-                    expressHaptics.toggle(next)
-                    onToggleWindRadar(next)
-                }
-            )
-
-            // 4. 空気質マップ（デフォルト有効）
-            Android15SettingsCard(
-                title = when (language) {
-                    AppLanguage.JAPANESE -> "空気質マップ"
-                    AppLanguage.KOREAN -> "대기질 지도"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "空气质量地图"
-                    AppLanguage.TRADITIONAL_CHINESE -> "空氣品質地圖"
-                    AppLanguage.ENGLISH -> "Air Quality Map"
-                    AppLanguage.SPANISH -> "Mapa de calidad del aire"
-                    AppLanguage.FRENCH -> "Carte de qualité de l'air"
-                    AppLanguage.PORTUGUESE -> "Mapa de qualidade do ar"
-                    AppLanguage.RUSSIAN -> "Карта качества воздуха"
-                    AppLanguage.VIETNAMESE -> "Bản đồ chất lượng không khí"
-                },
-                subtitle = when (language) {
-                    AppLanguage.JAPANESE -> "レーダー画面・空気質詳細に US AQI (0〜500) ヒートマップを表示"
-                    AppLanguage.KOREAN -> "레이더·대기질 화면에 US AQI (0~500) 히트맵 표시"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "在雷达与空气质量页面显示 US AQI (0〜500) 热力图"
-                    AppLanguage.TRADITIONAL_CHINESE -> "在雷達與空氣品質頁面顯示 US AQI (0〜500) 熱力圖"
-                    AppLanguage.ENGLISH -> "Show US AQI (0–500) heatmap in radar & air quality screens"
-                    AppLanguage.SPANISH -> "Mostrar mapa de calor US AQI (0–500) en radar y calidad del aire"
-                    AppLanguage.FRENCH -> "Afficher la carte thermique US AQI (0–500) sur le radar"
-                    AppLanguage.PORTUGUESE -> "Exibir mapa de calor US AQI (0–500) no radar e qualidade do ar"
-                    AppLanguage.RUSSIAN -> "Показывать тепловую карту US AQI (0–500) на радаре"
-                    AppLanguage.VIETNAMESE -> "Hiển thị bản đồ nhiệt US AQI (0–500) trên màn hình radar"
-                },
-                icon = Icons.Rounded.Grain,
-                iconBackgroundColor = colorScheme.secondaryContainer,
-                iconTintColor = colorScheme.onSecondaryContainer,
-                position = ConnectedCardPosition.Middle,
-                trailing = {
-                    Switch(
-                        checked = isAqiMapEnabled,
-                        onCheckedChange = { enabled ->
-                            expressHaptics.toggle(enabled)
-                            onToggleAqiMap(enabled)
-                        }
-                    )
-                },
-                onClick = {
-                    val next = !isAqiMapEnabled
-                    expressHaptics.toggle(next)
-                    onToggleAqiMap(next)
-                }
-            )
-
-            // 5. AI 天気サマリー (AICore / Gemini Nano)
+            // 2. 天気サマリー (AICore / Gemini Nano)
             val aiCoreScope = rememberCoroutineScope()
             var aiCoreCompat by remember { mutableStateOf<AiCoreCompatibilityResult?>(null) }
             var isCheckingAiCore by remember { mutableStateOf(false) }
@@ -5697,68 +5938,13 @@ fun ExperimentalFeaturesScreen(
 
             val aiCoreSupport = aiCoreCompat?.support ?: AiCoreDeviceSupport.CHECKING
             val aiCoreModelName = aiCoreCompat?.deviceModel ?: (android.os.Build.MODEL ?: "Android")
-            val aiSummarySubtitle = when (aiCoreSupport) {
-                AiCoreDeviceSupport.CHECKING -> when (language) {
-                    AppLanguage.JAPANESE -> "対応機種を確認中..."
-                    AppLanguage.KOREAN -> "지원 기기 확인 중..."
-                    AppLanguage.SIMPLIFIED_CHINESE -> "正在检测设备兼容性..."
-                    AppLanguage.TRADITIONAL_CHINESE -> "正在檢測裝置相容性..."
-                    AppLanguage.ENGLISH -> "Checking AICore device compatibility..."
-                    AppLanguage.SPANISH -> "Comprobando compatibilidad con AICore..."
-                    AppLanguage.FRENCH -> "Vérification de la compatibilité AICore..."
-                    AppLanguage.PORTUGUESE -> "Verificando compatibilidade com AICore..."
-                    AppLanguage.RUSSIAN -> "Проверка совместимости с AICore..."
-                    AppLanguage.VIETNAMESE -> "Đang kiểm tra tương thích AICore..."
-                }
-                AiCoreDeviceSupport.AVAILABLE -> when (language) {
-                    AppLanguage.JAPANESE -> "対応機種・昨日〜明日の天気を端末内 AI で要約"
-                    AppLanguage.KOREAN -> "지원 기기 · 어제~내일 날씨 온디바이스 AI 요약"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "支持机型 · 端侧 AI 总结昨日至明日天气"
-                    AppLanguage.TRADITIONAL_CHINESE -> "支援機型 · 裝置端 AI 摘要昨日至明日天氣"
-                    AppLanguage.ENGLISH -> "Supported device · On-device AI summary (yesterday–tomorrow)"
-                    AppLanguage.SPANISH -> "Dispositivo compatible · Resumen IA local (ayer–mañana)"
-                    AppLanguage.FRENCH -> "Appareil compatible · Résumé IA local (hier–demain)"
-                    AppLanguage.PORTUGUESE -> "Dispositivo compatível · Resumo IA local (ontem–amanhã)"
-                    AppLanguage.RUSSIAN -> "Поддерживается · ИИ-сводка за вчера–завтра"
-                    AppLanguage.VIETNAMESE -> "Thiết bị tương thích · Tóm tắt AI hôm qua–ngày mai"
-                }
-                AiCoreDeviceSupport.DOWNLOADABLE -> when (language) {
-                    AppLanguage.JAPANESE -> "対応機種・オン後にオンデバイス AI モデルをダウンロード可能"
-                    AppLanguage.KOREAN -> "지원 기기 · 켠 후 온디바이스 AI 모델을 다운로드 가능"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "支持机型 · 开启后可下载端侧 AI 模型"
-                    AppLanguage.TRADITIONAL_CHINESE -> "支援機型 · 開啟後可下載裝置端 AI 模型"
-                    AppLanguage.ENGLISH -> "Supported device · Enable to download on-device AI model"
-                    AppLanguage.SPANISH -> "Dispositivo compatible · Activa para descargar el modelo IA"
-                    AppLanguage.FRENCH -> "Appareil compatible · Activez pour télécharger le modèle IA"
-                    AppLanguage.PORTUGUESE -> "Dispositivo compatível · Ative para baixar o modelo de IA"
-                    AppLanguage.RUSSIAN -> "Поддерживается · Включите для загрузки модели ИИ"
-                    AppLanguage.VIETNAMESE -> "Thiết bị tương thích · Bật để tải mô hình AI"
-                }
-                AiCoreDeviceSupport.DOWNLOADING -> when (language) {
-                    AppLanguage.JAPANESE -> "対応機種・オンデバイス AI モデルをダウンロード中..."
-                    AppLanguage.KOREAN -> "지원 기기 · 온디바이스 AI 모델 다운로드 중..."
-                    AppLanguage.SIMPLIFIED_CHINESE -> "支持机型 · 正在下载端侧 AI 模型..."
-                    AppLanguage.TRADITIONAL_CHINESE -> "支援機型 · 正在下載裝置端 AI 模型..."
-                    AppLanguage.ENGLISH -> "Supported device · Downloading on-device AI model..."
-                    AppLanguage.SPANISH -> "Dispositivo compatible · Descargando modelo IA..."
-                    AppLanguage.FRENCH -> "Appareil compatible · Téléchargement du modèle IA..."
-                    AppLanguage.PORTUGUESE -> "Dispositivo compatível · Baixando modelo de IA..."
-                    AppLanguage.RUSSIAN -> "Поддерживается · Загрузка модели ИИ..."
-                    AppLanguage.VIETNAMESE -> "Thiết bị tương thích · Đang tải mô hình AI..."
-                }
-                AiCoreDeviceSupport.UNAVAILABLE -> when (language) {
-                    AppLanguage.JAPANESE -> "非対応機種（$aiCoreModelName は Android AICore 非対応）"
-                    AppLanguage.KOREAN -> "미지원 기기 ($aiCoreModelName 은 Android AICore 미지원)"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "不支持此机型（$aiCoreModelName 不支持 Android AICore）"
-                    AppLanguage.TRADITIONAL_CHINESE -> "不支援此機型（$aiCoreModelName 不支援 Android AICore）"
-                    AppLanguage.ENGLISH -> "Unsupported device ($aiCoreModelName does not support AICore)"
-                    AppLanguage.SPANISH -> "No compatible ($aiCoreModelName no admite AICore)"
-                    AppLanguage.FRENCH -> "Non compatible ($aiCoreModelName ne prend pas en charge AICore)"
-                    AppLanguage.PORTUGUESE -> "Não compatível ($aiCoreModelName não suporta AICore)"
-                    AppLanguage.RUSSIAN -> "Не поддерживается ($aiCoreModelName не поддерживает AICore)"
-                    AppLanguage.VIETNAMESE -> "Không hỗ trợ ($aiCoreModelName không hỗ trợ AICore)"
-                }
-            }
+            val hasAiCorePackage = aiCoreCompat?.hasAiCorePackage == true
+            val aiSummarySubtitle = resolveAiCoreSettingsSubtitle(
+                support = aiCoreSupport,
+                hasAiCorePackage = hasAiCorePackage,
+                deviceModel = aiCoreModelName,
+                language = language
+            )
 
             Android15SettingsCard(
                 title = when (language) {
@@ -5772,6 +5958,7 @@ fun ExperimentalFeaturesScreen(
                     AppLanguage.PORTUGUESE -> "Resumo do tempo com IA (AICore)"
                     AppLanguage.RUSSIAN -> "ИИ-сводка погоды (AICore)"
                     AppLanguage.VIETNAMESE -> "Tóm tắt thời tiết AI (AICore)"
+                    AppLanguage.ITALIAN -> "Riepilogo meteo IA (AICore)"
                 },
                 subtitle = aiSummarySubtitle,
                 icon = Icons.Rounded.AutoAwesome,
@@ -5819,42 +6006,19 @@ fun ExperimentalFeaturesScreen(
                     },
                     title = {
                         Text(
-                            text = when (language) {
-                                AppLanguage.JAPANESE -> "AICore 非対応機種"
-                                AppLanguage.KOREAN -> "AICore 미지원 기기"
-                                AppLanguage.SIMPLIFIED_CHINESE -> "不支持 AICore 的机型"
-                                AppLanguage.TRADITIONAL_CHINESE -> "不支援 AICore 的機型"
-                                AppLanguage.ENGLISH -> "AICore Not Supported"
-                                AppLanguage.SPANISH -> "Dispositivo no compatible con AICore"
-                                AppLanguage.FRENCH -> "AICore non pris en charge"
-                                AppLanguage.PORTUGUESE -> "AICore não suportado"
-                                AppLanguage.RUSSIAN -> "AICore не поддерживается"
-                                AppLanguage.VIETNAMESE -> "Thiết bị không hỗ trợ AICore"
-                            }
+                            text = resolveAiCoreUnsupportedDialogTitle(
+                                hasAiCorePackage = hasPkg,
+                                language = language
+                            )
                         )
                     },
                     text = {
                         Text(
-                            text = when (language) {
-                                AppLanguage.JAPANESE -> if (hasPkg) {
-                                    "お使いの端末（$aiCoreModelName）では Android AICore によるオンデバイス AI が利用できないため、この機能を有効にできません。\n\nPixel 9 / Galaxy S25 などの対応機種、または Google Play ストアで Android AICore を最新に更新した環境でご利用いただけます。"
-                                } else {
-                                    "お使いの端末（$aiCoreModelName）には Android AICore が搭載されていないため、AI 天気サマリー機能を有効にできません。\n\nAndroid AICore 対応機種でご利用いただけます。"
-                                }
-                                AppLanguage.KOREAN -> "현재 기기($aiCoreModelName)는 Android AICore를 지원하지 않아 AI 날씨 요약 기능을 켤 수 없습니다."
-                                AppLanguage.SIMPLIFIED_CHINESE -> "当前设备（$aiCoreModelName）不支持 Android AICore，无法开启 AI 天气摘要功能。"
-                                AppLanguage.TRADITIONAL_CHINESE -> "目前裝置（$aiCoreModelName）不支援 Android AICore，無法開啟 AI 天氣摘要功能。"
-                                AppLanguage.ENGLISH -> if (hasPkg) {
-                                    "Your device ($aiCoreModelName) does not support on-device AI via Android AICore, or Android AICore needs an update from Google Play."
-                                } else {
-                                    "Your device ($aiCoreModelName) does not have Android AICore available, so AI Weather Summary cannot be enabled."
-                                }
-                                AppLanguage.SPANISH -> "Tu dispositivo ($aiCoreModelName) no es compatible con Android AICore, por lo que no se puede activar el resumen IA."
-                                AppLanguage.FRENCH -> "Votre appareil ($aiCoreModelName) ne prend pas en charge Android AICore ; le résumé météo IA ne peut pas être activé."
-                                AppLanguage.PORTUGUESE -> "Seu dispositivo ($aiCoreModelName) não suporta Android AICore, portanto o resumo com IA não pode ser ativado."
-                                AppLanguage.RUSSIAN -> "Устройство ($aiCoreModelName) не поддерживает Android AICore, поэтому ИИ-сводку нельзя включить."
-                                AppLanguage.VIETNAMESE -> "Thiết bị của bạn ($aiCoreModelName) không hỗ trợ Android AICore, nên không thể bật tính năng tóm tắt thời tiết AI."
-                            }
+                            text = resolveAiCoreUnsupportedDialogMessage(
+                                hasAiCorePackage = hasPkg,
+                                deviceModel = aiCoreModelName,
+                                language = language
+                            )
                         )
                     },
                     confirmButton = {
@@ -5871,6 +6035,7 @@ fun ExperimentalFeaturesScreen(
                                     AppLanguage.PORTUGUESE -> "Fechar"
                                     AppLanguage.RUSSIAN -> "Закрыть"
                                     AppLanguage.VIETNAMESE -> "Đóng"
+                                    AppLanguage.ITALIAN -> "Chiudi"
                                 }
                             )
                         }
@@ -5971,6 +6136,162 @@ fun ExperimentalFeaturesScreen(
                 experimentalBody()
             }
         }
+    }
+}
+
+internal fun resolveAiCoreSettingsSubtitle(
+    support: AiCoreDeviceSupport,
+    hasAiCorePackage: Boolean,
+    deviceModel: String,
+    language: AppLanguage
+): String = when (support) {
+    AiCoreDeviceSupport.CHECKING -> when (language) {
+        AppLanguage.JAPANESE -> "対応機種を確認中..."
+        AppLanguage.KOREAN -> "지원 기기 확인 중..."
+        AppLanguage.SIMPLIFIED_CHINESE -> "正在检测设备兼容性..."
+        AppLanguage.TRADITIONAL_CHINESE -> "正在檢測裝置相容性..."
+        AppLanguage.ENGLISH -> "Checking AICore device compatibility..."
+        AppLanguage.SPANISH -> "Comprobando compatibilidad con AICore..."
+        AppLanguage.FRENCH -> "Vérification de la compatibilité AICore..."
+        AppLanguage.PORTUGUESE -> "Verificando compatibilidade com AICore..."
+        AppLanguage.RUSSIAN -> "Проверка совместимости с AICore..."
+        AppLanguage.VIETNAMESE -> "Đang kiểm tra tương thích AICore..."
+        AppLanguage.ITALIAN -> "Verifica compatibilità AICore in corso..."
+    }
+    AiCoreDeviceSupport.AVAILABLE -> when (language) {
+        AppLanguage.JAPANESE -> "対応機種・昨日〜明日の天気を端末内 AI で要約"
+        AppLanguage.KOREAN -> "지원 기기 · 어제~내일 날씨 온디바이스 AI 요약"
+        AppLanguage.SIMPLIFIED_CHINESE -> "支持机型 · 端侧 AI 总结昨日至明日天气"
+        AppLanguage.TRADITIONAL_CHINESE -> "支援機型 · 裝置端 AI 摘要昨日至明日天氣"
+        AppLanguage.ENGLISH -> "Supported device · On-device AI summary (yesterday–tomorrow)"
+        AppLanguage.SPANISH -> "Dispositivo compatible · Resumen IA local (ayer–mañana)"
+        AppLanguage.FRENCH -> "Appareil compatible · Résumé IA local (hier–demain)"
+        AppLanguage.PORTUGUESE -> "Dispositivo compatível · Resumo IA local (ontem–amanhã)"
+        AppLanguage.RUSSIAN -> "Поддерживается · ИИ-сводка за вчера–завтра"
+        AppLanguage.VIETNAMESE -> "Thiết bị tương thích · Tóm tắt AI hôm qua–ngày mai"
+        AppLanguage.ITALIAN -> "Dispositivo supportato · Riepilogo IA locale (ieri–domani)"
+    }
+    AiCoreDeviceSupport.DOWNLOADABLE -> when (language) {
+        AppLanguage.JAPANESE -> "対応機種・オン後にオンデバイス AI モデルをダウンロード可能"
+        AppLanguage.KOREAN -> "지원 기기 · 켠 후 온디바이스 AI 모델을 다운로드 가능"
+        AppLanguage.SIMPLIFIED_CHINESE -> "支持机型 · 开启后可下载端侧 AI 模型"
+        AppLanguage.TRADITIONAL_CHINESE -> "支援機型 · 開啟後可下載裝置端 AI 模型"
+        AppLanguage.ENGLISH -> "Supported device · Enable to download on-device AI model"
+        AppLanguage.SPANISH -> "Dispositivo compatible · Activa para descargar el modelo IA"
+        AppLanguage.FRENCH -> "Appareil compatible · Activez pour télécharger le modèle IA"
+        AppLanguage.PORTUGUESE -> "Dispositivo compatível · Ative para baixar o modelo de IA"
+        AppLanguage.RUSSIAN -> "Поддерживается · Включите для загрузки модели ИИ"
+        AppLanguage.VIETNAMESE -> "Thiết bị tương thích · Bật để tải mô hình AI"
+        AppLanguage.ITALIAN -> "Dispositivo supportato · Attiva per scaricare il modello IA"
+    }
+    AiCoreDeviceSupport.DOWNLOADING -> when (language) {
+        AppLanguage.JAPANESE -> "対応機種・オンデバイス AI モデルをダウンロード中..."
+        AppLanguage.KOREAN -> "지원 기기 · 온디바이스 AI 모델 다운로드 중..."
+        AppLanguage.SIMPLIFIED_CHINESE -> "支持机型 · 正在下载端侧 AI 模型..."
+        AppLanguage.TRADITIONAL_CHINESE -> "支援機型 · 正在下載裝置端 AI 模型..."
+        AppLanguage.ENGLISH -> "Supported device · Downloading on-device AI model..."
+        AppLanguage.SPANISH -> "Dispositivo compatible · Descargando modelo IA..."
+        AppLanguage.FRENCH -> "Appareil compatible · Téléchargement du modèle IA..."
+        AppLanguage.PORTUGUESE -> "Dispositivo compatível · Baixando modelo de IA..."
+        AppLanguage.RUSSIAN -> "Поддерживается · Загрузка модели ИИ..."
+        AppLanguage.VIETNAMESE -> "Thiết bị tương thích · Đang tải mô hình AI..."
+        AppLanguage.ITALIAN -> "Dispositivo supportato · Download del modello IA in corso..."
+    }
+    AiCoreDeviceSupport.UNAVAILABLE -> if (hasAiCorePackage) {
+        when (language) {
+            AppLanguage.JAPANESE -> "AICore は導入済みですが、この端末（$deviceModel）ではサードパーティ向け GenAI (Gemini Nano) API が未開放です"
+            AppLanguage.KOREAN -> "AICore는 설치되어 있으나, 이 기기($deviceModel)에서는 서드파티용 GenAI (Gemini Nano) API가 개방되지 않았습니다"
+            AppLanguage.SIMPLIFIED_CHINESE -> "已安装 AICore，但此机型（$deviceModel）尚未向第三方开放 GenAI (Gemini Nano) API"
+            AppLanguage.TRADITIONAL_CHINESE -> "已安裝 AICore，但此機型（$deviceModel）尚未向第三方開放 GenAI (Gemini Nano) API"
+            AppLanguage.ENGLISH -> "AICore is installed, but the third-party GenAI (Gemini Nano) API is not enabled on $deviceModel"
+            AppLanguage.SPANISH -> "AICore está instalado, pero la API GenAI (Gemini Nano) para terceros no está habilitada en $deviceModel"
+            AppLanguage.FRENCH -> "AICore est installé, mais l’API GenAI (Gemini Nano) tierce n’est pas activée sur $deviceModel"
+            AppLanguage.PORTUGUESE -> "O AICore está instalado, mas a API GenAI (Gemini Nano) para terceiros não está liberada em $deviceModel"
+            AppLanguage.RUSSIAN -> "AICore установлен, но сторонний API GenAI (Gemini Nano) не открыт на $deviceModel"
+            AppLanguage.VIETNAMESE -> "Đã cài AICore, nhưng API GenAI (Gemini Nano) cho bên thứ ba chưa được mở trên $deviceModel"
+            AppLanguage.ITALIAN -> "AICore è installato, ma l'API GenAI (Gemini Nano) per app di terze parti non è abilitata su $deviceModel"
+        }
+    } else {
+        when (language) {
+            AppLanguage.JAPANESE -> "非対応機種（$deviceModel は Android AICore 非対応）"
+            AppLanguage.KOREAN -> "미지원 기기 ($deviceModel 은 Android AICore 미지원)"
+            AppLanguage.SIMPLIFIED_CHINESE -> "不支持此机型（$deviceModel 不支持 Android AICore）"
+            AppLanguage.TRADITIONAL_CHINESE -> "不支援此機型（$deviceModel 不支援 Android AICore）"
+            AppLanguage.ENGLISH -> "Unsupported device ($deviceModel does not support AICore)"
+            AppLanguage.SPANISH -> "No compatible ($deviceModel no admite AICore)"
+            AppLanguage.FRENCH -> "Non compatible ($deviceModel ne prend pas en charge AICore)"
+            AppLanguage.PORTUGUESE -> "Não compatível ($deviceModel não suporta AICore)"
+            AppLanguage.RUSSIAN -> "Не поддерживается ($deviceModel не поддерживает AICore)"
+            AppLanguage.VIETNAMESE -> "Không hỗ trợ ($deviceModel không hỗ trợ AICore)"
+            AppLanguage.ITALIAN -> "Non supportato ($deviceModel non supporta AICore)"
+        }
+    }
+}
+
+internal fun resolveAiCoreUnsupportedDialogTitle(
+    hasAiCorePackage: Boolean,
+    language: AppLanguage
+): String = if (hasAiCorePackage) {
+    when (language) {
+        AppLanguage.JAPANESE -> "GenAI (Gemini Nano) API 未開放"
+        AppLanguage.KOREAN -> "GenAI (Gemini Nano) API 미개방"
+        AppLanguage.SIMPLIFIED_CHINESE -> "GenAI (Gemini Nano) API 未开放"
+        AppLanguage.TRADITIONAL_CHINESE -> "GenAI (Gemini Nano) API 未開放"
+        AppLanguage.ENGLISH -> "GenAI (Gemini Nano) API Unavailable"
+        AppLanguage.SPANISH -> "API GenAI (Gemini Nano) no disponible"
+        AppLanguage.FRENCH -> "API GenAI (Gemini Nano) indisponible"
+        AppLanguage.PORTUGUESE -> "API GenAI (Gemini Nano) indisponível"
+        AppLanguage.RUSSIAN -> "API GenAI (Gemini Nano) недоступен"
+        AppLanguage.VIETNAMESE -> "API GenAI (Gemini Nano) chưa được mở"
+        AppLanguage.ITALIAN -> "API GenAI (Gemini Nano) non disponibile"
+    }
+} else {
+    when (language) {
+        AppLanguage.JAPANESE -> "AICore 非対応機種"
+        AppLanguage.KOREAN -> "AICore 미지원 기기"
+        AppLanguage.SIMPLIFIED_CHINESE -> "不支持 AICore 的机型"
+        AppLanguage.TRADITIONAL_CHINESE -> "不支援 AICore 的機型"
+        AppLanguage.ENGLISH -> "AICore Not Supported"
+        AppLanguage.SPANISH -> "Dispositivo no compatible con AICore"
+        AppLanguage.FRENCH -> "AICore non pris en charge"
+        AppLanguage.PORTUGUESE -> "AICore não suportado"
+        AppLanguage.RUSSIAN -> "AICore не поддерживается"
+        AppLanguage.VIETNAMESE -> "Thiết bị không hỗ trợ AICore"
+        AppLanguage.ITALIAN -> "AICore non supportato"
+    }
+}
+
+internal fun resolveAiCoreUnsupportedDialogMessage(
+    hasAiCorePackage: Boolean,
+    deviceModel: String,
+    language: AppLanguage
+): String = if (hasAiCorePackage) {
+    when (language) {
+        AppLanguage.JAPANESE -> "お使いの端末（$deviceModel）には Android AICore が導入済みですが、サードパーティアプリ向けの GenAI (Gemini Nano) API が未開放のため、この機能を有効にできません。\n\nPixel 9 / Galaxy S25 以降の対応機種、または Google Play ストアでの AICore 更新により API が開放された環境でご利用いただけます。"
+        AppLanguage.KOREAN -> "현재 기기($deviceModel)에는 Android AICore가 설치되어 있으나, 서드파티 앱용 GenAI (Gemini Nano) API가 아직 개방되지 않아 이 기능을 켤 수 없습니다.\n\nPixel 9 / Galaxy S25 이후 지원 기기에서 이용할 수 있습니다."
+        AppLanguage.SIMPLIFIED_CHINESE -> "当前设备（$deviceModel）已安装 Android AICore，但尚未向第三方应用开放 GenAI (Gemini Nano) API，因此无法开启此功能。\n\n支持 Pixel 9 / Galaxy S25 及更新的兼容机型。"
+        AppLanguage.TRADITIONAL_CHINESE -> "目前裝置（$deviceModel）已安裝 Android AICore，但尚未向第三方應用程式開放 GenAI (Gemini Nano) API，因此無法開啟此功能。\n\n支援 Pixel 9 / Galaxy S25 及更新的相容機型。"
+        AppLanguage.ENGLISH -> "Android AICore is installed on your device ($deviceModel), but the third-party GenAI (Gemini Nano) API is not enabled on this model, so AI Weather Summary cannot be enabled.\n\nThis feature is available on supported devices such as Pixel 9 / Galaxy S25 and newer."
+        AppLanguage.SPANISH -> "Android AICore está instalado en tu dispositivo ($deviceModel), pero la API GenAI (Gemini Nano) para apps de terceros no está habilitada en este modelo.\n\nEsta función está disponible en dispositivos compatibles como Pixel 9 / Galaxy S25 o posteriores."
+        AppLanguage.FRENCH -> "Android AICore est installé sur votre appareil ($deviceModel), mais l’API GenAI (Gemini Nano) pour les applications tierces n’est pas activée sur ce modèle.\n\nCette fonctionnalité est disponible sur les appareils compatibles tels que Pixel 9 / Galaxy S25 ou plus récents."
+        AppLanguage.PORTUGUESE -> "O Android AICore está instalado no seu dispositivo ($deviceModel), mas a API GenAI (Gemini Nano) para apps de terceiros não está liberada neste modelo.\n\nEste recurso está disponível em dispositivos compatíveis, como Pixel 9 / Galaxy S25 ou mais recentes."
+        AppLanguage.RUSSIAN -> "На устройстве ($deviceModel) установлен Android AICore, но API GenAI (Gemini Nano) для сторонних приложений на этой модели не открыт.\n\nФункция доступна на поддерживаемых устройствах, например Pixel 9 / Galaxy S25 и новее."
+        AppLanguage.VIETNAMESE -> "Thiết bị của bạn ($deviceModel) đã cài đặt Android AICore, nhưng API GenAI (Gemini Nano) cho ứng dụng bên thứ ba chưa được mở trên mẫu máy này.\n\nTính năng này khả dụng trên các thiết bị được hỗ trợ như Pixel 9 / Galaxy S25 trở lên."
+        AppLanguage.ITALIAN -> "Android AICore è installato sul tuo dispositivo ($deviceModel), ma l'API GenAI (Gemini Nano) per app di terze parti non è abilitata su questo modello.\n\nQuesta funzione è disponibile sui dispositivi supportati come Pixel 9 / Galaxy S25 o successivi."
+    }
+} else {
+    when (language) {
+        AppLanguage.JAPANESE -> "お使いの端末（$deviceModel）には Android AICore が搭載されていないため、AI 天気サマリー機能を有効にできません。\n\nAndroid AICore 対応機種でご利用いただけます。"
+        AppLanguage.KOREAN -> "현재 기기($deviceModel)에는 Android AICore가 탑재되어 있지 않아 AI 날씨 요약 기능을 켤 수 없습니다."
+        AppLanguage.SIMPLIFIED_CHINESE -> "当前设备（$deviceModel）未搭载 Android AICore，无法开启 AI 天气摘要功能。"
+        AppLanguage.TRADITIONAL_CHINESE -> "目前裝置（$deviceModel）未搭載 Android AICore，無法開啟 AI 天氣摘要功能。"
+        AppLanguage.ENGLISH -> "Your device ($deviceModel) does not have Android AICore available, so AI Weather Summary cannot be enabled."
+        AppLanguage.SPANISH -> "Tu dispositivo ($deviceModel) no cuenta con Android AICore, por lo que no se puede activar el resumen IA."
+        AppLanguage.FRENCH -> "Votre appareil ($deviceModel) ne dispose pas d’Android AICore ; le résumé météo IA ne peut pas être activé."
+        AppLanguage.PORTUGUESE -> "Seu dispositivo ($deviceModel) não possui Android AICore disponível, portanto o resumo com IA não pode ser ativado."
+        AppLanguage.RUSSIAN -> "На устройстве ($deviceModel) отсутствует Android AICore, поэтому ИИ-сводку нельзя включить."
+        AppLanguage.VIETNAMESE -> "Thiết bị của bạn ($deviceModel) không có Android AICore, nên không thể bật tính năng tóm tắt thời tiết AI."
+        AppLanguage.ITALIAN -> "Il tuo dispositivo ($deviceModel) non dispone di Android AICore, quindi non è possibile attivare il riepilogo meteo IA."
     }
 }
 

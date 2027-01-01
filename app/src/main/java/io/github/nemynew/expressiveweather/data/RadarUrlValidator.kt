@@ -19,11 +19,13 @@ object RadarUrlValidator {
         "disaportaldata.gsi.go.jp",
         "mesonet.agron.iastate.edu",
         "tilecache.rainviewer.com",
-        "api.rainviewer.com"
+        "api.rainviewer.com",
+        "server.arcgisonline.com"
     )
 
     private val ALLOWED_SUFFIX_DOMAINS = setOf(
-        "rainviewer.com"
+        "rainviewer.com",
+        "basemaps.cartocdn.com"
     )
 
     private val SAFE_HOST_REGEX = Regex("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")

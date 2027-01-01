@@ -36,6 +36,7 @@ object NwsAlertRepository {
             cUpper.contains("ESTADOS UNIDOS") ||
             cUpper.contains("ÉTATS-UNIS") ||
             cUpper.contains("ETATS-UNIS") ||
+            cUpper.contains("STATI UNITI") ||
             cUpper.contains("EE. UU.") ||
             cUpper.contains("EE.UU.") ||
             cUpper == "EUA" ||
@@ -48,6 +49,7 @@ object NwsAlertRepository {
             cUpper.contains("ÎLES VIERGES") ||
             cUpper.contains("ILES VIERGES") ||
             cUpper.contains("ILHAS VIRGENS") ||
+            cUpper.contains("ISOLE VERGINI") ||
             country.contains("アメリカ") ||
             country.contains("米国") ||
             country.contains("미국")
@@ -57,12 +59,12 @@ object NwsAlertRepository {
 
         // カナダやメキシコなど他国が明示されている場合は米国とみなさない
         if (cUpper.contains("CANADA") || cUpper.contains("CANADÁ") || cUpper == "CA" ||
-            cUpper.contains("MEXICO") || cUpper.contains("MÉXICO") || cUpper.contains("MEXIQUE") || cUpper == "MX" ||
+            cUpper.contains("MEXICO") || cUpper.contains("MÉXICO") || cUpper.contains("MEXIQUE") || cUpper.contains("MESSICO") || cUpper == "MX" ||
             cUpper.contains("CUBA") || cUpper.contains("BAHAMAS") ||
             country.contains("カナダ") || country.contains("メキシコ") ||
             country.contains("캐나다") || country.contains("멕시코") ||
             country.contains("日本") || country.contains("일본") || cUpper.contains("JAPAN") ||
-            cUpper.contains("JAPÓN") || cUpper.contains("JAPON") || cUpper.contains("JAPÃO") || cUpper.contains("JAPAO")
+            cUpper.contains("JAPÓN") || cUpper.contains("JAPON") || cUpper.contains("JAPÃO") || cUpper.contains("JAPAO") || cUpper.contains("GIAPPONE")
         ) {
             return false
         }

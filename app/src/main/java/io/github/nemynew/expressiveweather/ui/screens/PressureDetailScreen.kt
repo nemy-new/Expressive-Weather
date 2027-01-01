@@ -135,6 +135,7 @@ fun PressureDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "地面氣壓 (氣壓計)"
                             AppLanguage.JAPANESE -> "現地気圧 (バロメーター)"
                             AppLanguage.VIETNAMESE -> "Áp suất bề mặt (Khí áp kế)"
+                            AppLanguage.ITALIAN -> "Pressione al suolo (Barometro)"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -281,6 +282,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "參考海平面氣壓"
                         AppLanguage.JAPANESE -> "基準海面気圧の目安"
                         AppLanguage.VIETNAMESE -> "Áp suất mực nước biển tham chiếu"
+                        AppLanguage.ITALIAN -> "Pressione di riferimento al livello del mare"
                     },
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -301,6 +303,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "目前資料來源未提供逐小時氣壓預測序列，以下以最新實測海平面氣壓作為參考基準。"
                         AppLanguage.JAPANESE -> "現在のデータソースでは時間別気圧予測が提供されていないため、最新の実測海面気圧を基準値として表示しています。"
                         AppLanguage.VIETNAMESE -> "Nguồn dữ liệu hiện tại không cung cấp dự báo áp suất theo giờ; áp suất mực nước biển quan trắc gần nhất được hiển thị để tham khảo."
+                        AppLanguage.ITALIAN -> "La fonte dati attuale non fornisce previsioni orarie della pressione; come riferimento viene mostrata l'ultima pressione osservata al livello del mare."
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -382,6 +385,7 @@ fun PressureDetailScreen(
                             AppLanguage.TRADITIONAL_CHINESE -> "氣壓變化與健康關懷"
                             AppLanguage.JAPANESE -> "気圧変化と健康アドバイス"
                             AppLanguage.VIETNAMESE -> "Nhạy cảm khí áp & Sức khỏe"
+                            AppLanguage.ITALIAN -> "Sensibilità barometrica e benessere"
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -404,6 +408,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> if (isWarning) "低氣壓不適提醒" else "氣壓平穩正常"
                         AppLanguage.JAPANESE -> if (isWarning) "気圧低下に伴う体調への配慮" else "気圧は安定推移"
                         AppLanguage.VIETNAMESE -> if (isWarning) "Cảnh báo áp suất thấp" else "Xu hướng khí áp ổn định"
+                        AppLanguage.ITALIAN -> if (isWarning) "Avviso di bassa pressione" else "Andamento barometrico stabile"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH -> if (isWarning)
@@ -446,6 +451,10 @@ fun PressureDetailScreen(
                             "Áp suất khí quyển giảm có thể gây đau đầu, mệt mỏi hoặc đau nhức khớp. Hãy uống đủ nước và nghỉ ngơi khi cần."
                         else
                             "Áp suất khí quyển duy trì ở mức chuẩn; ít ảnh hưởng đến sức khỏe thể chất."
+                        AppLanguage.ITALIAN -> if (isWarning)
+                            "Una pressione barometrica bassa può causare mal di testa, stanchezza o dolori articolari. Mantieniti ben idratato e riposa se necessario."
+                        else
+                            "La pressione atmosferica rimane nella norma; l'impatto sul benessere fisico è minimo."
                     }
                 )
 
@@ -462,6 +471,7 @@ fun PressureDetailScreen(
                         AppLanguage.TRADITIONAL_CHINESE -> "標準大氣壓基準"
                         AppLanguage.JAPANESE -> "標準大気圧との関係"
                         AppLanguage.VIETNAMESE -> "Mốc áp suất khí quyển chuẩn"
+                        AppLanguage.ITALIAN -> "Riferimento atmosferico standard"
                     },
                     desc = when (language) {
                         AppLanguage.ENGLISH ->
@@ -484,6 +494,8 @@ fun PressureDetailScreen(
                             "標準大気圧（1気圧）は 1013.25 hPa です。これより高い場合は高気圧で晴れやすく、低い場合は低気圧や前線が接近しやすくなります。"
                         AppLanguage.VIETNAMESE ->
                             "Áp suất khí quyển trung bình ở mực nước biển là 1013,25 hPa. Mức cao hơn thường mang lại trời quang và ổn định, còn mức thấp hơn báo hiệu rãnh áp thấp hoặc frông đang đi qua."
+                        AppLanguage.ITALIAN ->
+                            "La pressione atmosferica media al livello del mare è di 1013,25 hPa. Valori superiori portano in genere cieli sereni e tempo stabile, mentre valori inferiori indicano il passaggio di perturbazioni o fronti."
                     }
                 )
             }
@@ -541,6 +553,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "受高氣壓控制"
                 AppLanguage.JAPANESE -> "高気圧に覆われています"
                 AppLanguage.VIETNAMESE -> "Vùng áp suất cao"
+                AppLanguage.ITALIAN -> "Alta pressione"
             },
             palette.severity(0).accent,
             when (language) {
@@ -554,6 +567,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓較高且穩定。晴朗天氣居多，氣壓對身體幾乎無不良影響。"
                 AppLanguage.JAPANESE -> "気圧が高く安定しています。晴天が続きやすく、気圧による体調への影響はほとんどありません。"
                 AppLanguage.VIETNAMESE -> "Áp suất khí quyển cao và ổn định. Trời thường nắng ráo, hầu như không gây khó chịu do khí áp."
+                AppLanguage.ITALIAN -> "La pressione atmosferica è alta e stabile. Tempo soleggiato e nessun disagio legato alla pressione."
             },
             false
         )
@@ -569,6 +583,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "處於標準氣壓附近"
                 AppLanguage.JAPANESE -> "標準気圧付近で安定"
                 AppLanguage.VIETNAMESE -> "Áp suất bình thường và ổn định"
+                AppLanguage.ITALIAN -> "Pressione normale e stabile"
             },
             palette.pressure.accent,
             when (language) {
@@ -582,6 +597,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓在標準大氣壓(1013hPa)附近波動，對身體無明顯額外負擔。"
                 AppLanguage.JAPANESE -> "標準大気圧(1013hPa)前後で推移しており、身体への急激な負荷は少ない環境です。"
                 AppLanguage.VIETNAMESE -> "Dao động quanh mức áp suất chuẩn (1013 hPa); ít gây áp lực lên cơ thể."
+                AppLanguage.ITALIAN -> "Oscilla intorno alla pressione normale (1013 hPa); impatto minimo sull'organismo."
             },
             false
         )
@@ -597,6 +613,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓略微偏低"
                 AppLanguage.JAPANESE -> "気圧やや低め"
                 AppLanguage.VIETNAMESE -> "Áp suất hơi thấp"
+                AppLanguage.ITALIAN -> "Pressione leggermente bassa"
             },
             palette.severity(2).accent,
             when (language) {
@@ -610,6 +627,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓略微偏低。敏感體質者可能會感到輕微頭痛或頸肩緊繃。"
                 AppLanguage.JAPANESE -> "気圧がやや低下しています。敏感な方は軽い頭痛や首肩のこりを感じる場合があります。"
                 AppLanguage.VIETNAMESE -> "Áp suất hơi giảm. Người nhạy cảm có thể bị đau đầu nhẹ hoặc mỏi mệt."
+                AppLanguage.ITALIAN -> "La pressione è leggermente bassa. Le persone sensibili possono avvertire lieve mal di testa o affaticamento."
             },
             true
         )
@@ -625,6 +643,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "低氣壓接近 (注意)"
                 AppLanguage.JAPANESE -> "低気圧接近中 (警戒)"
                 AppLanguage.VIETNAMESE -> "Áp suất thấp (Chú ý)"
+                AppLanguage.ITALIAN -> "Bassa pressione (Attenzione)"
             },
             palette.severity(3).accent,
             when (language) {
@@ -638,6 +657,7 @@ private fun getPressureAnalysis(
                 AppLanguage.TRADITIONAL_CHINESE -> "氣壓明顯偏低。容易引起偏頭痛、關節不適與倦怠感，請注意適度休息。"
                 AppLanguage.JAPANESE -> "気圧がかなり低くなっています。偏頭痛、関節痛、倦怠感が生じやすいため、十分な休息をお取りください。"
                 AppLanguage.VIETNAMESE -> "Áp suất giảm rõ rệt. Dễ gây đau đầu, cứng khớp và uể oải; nên ưu tiên nghỉ ngơi."
+                AppLanguage.ITALIAN -> "La pressione è sensibilmente bassa. Può provocare mal di testa, rigidità articolare e spossatezza; concediti riposo."
             },
             true
         )

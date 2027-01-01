@@ -2,8 +2,10 @@ package io.github.nemynew.expressiveweather.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -19,12 +21,16 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,8 +55,8 @@ import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Umbrella
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -64,6 +70,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -81,6 +89,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.nemynew.expressiveweather.R
@@ -94,7 +103,9 @@ import io.github.nemynew.expressiveweather.data.TemperatureUnit
 import io.github.nemynew.expressiveweather.data.WeatherCondition
 import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.WindSpeedUnit
+import io.github.nemynew.expressiveweather.data.dayComparison
 import io.github.nemynew.expressiveweather.data.getLocalizedDayLabel
+import io.github.nemynew.expressiveweather.data.getLocalizedWeekdayLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedTimeLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedLabel
 import io.github.nemynew.expressiveweather.data.localizedName
@@ -106,6 +117,7 @@ import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.theme.currentAccentPalette
 import androidx.compose.foundation.isSystemInDarkTheme
 import io.github.nemynew.expressiveweather.ui.components.DetailAtmosphereBackdrop
+import io.github.nemynew.expressiveweather.ui.components.PreviousDayComparisonStrip
 import io.github.nemynew.expressiveweather.ui.components.WeatherIconHelper
 import io.github.nemynew.expressiveweather.ui.components.getDetailCardColor
 import io.github.nemynew.expressiveweather.ui.components.m3eBouncyClick
@@ -158,6 +170,7 @@ fun TodayDetailScreen(
                         AppLanguage.PORTUGUESE -> "Os dados do tempo não estão disponíveis"
                         AppLanguage.RUSSIAN -> "Данные о погоде сейчас недоступны"
                         AppLanguage.VIETNAMESE -> "Hiện không có dữ liệu thời tiết"
+                        AppLanguage.ITALIAN -> "I dati meteo non sono al momento disponibili"
                     },
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -175,6 +188,7 @@ fun TodayDetailScreen(
                             AppLanguage.PORTUGUESE -> "Voltar"
                             AppLanguage.RUSSIAN -> "Назад"
                             AppLanguage.VIETNAMESE -> "Quay lại"
+                            AppLanguage.ITALIAN -> "Indietro"
                         }
                     )
                 }
@@ -293,6 +307,7 @@ fun TodayDetailScreen(
                                         AppLanguage.PORTUGUESE -> "Detalhes do tempo para 7 dias"
                                         AppLanguage.RUSSIAN -> "Прогноз на 7 дней"
                                         AppLanguage.VIETNAMESE -> "Chi tiết thời tiết 7 ngày"
+                                        AppLanguage.ITALIAN -> "Dettagli meteo a 7 giorni"
                                     },
                                     fontFamily = GoogleSansFlex,
                                     fontWeight = FontWeight.Bold,
@@ -381,6 +396,7 @@ fun TodayDetailScreen(
                         HeroDaySection(
                             weather = weather,
                             selectedDay = currentSelectedDay,
+                            selectedDayIndex = selectedDayIndex,
                             isToday = isToday,
                             temperatureUnit = temperatureUnit,
                             language = language
@@ -426,6 +442,7 @@ fun TodayDetailScreen(
 /**
  * 0. 7日間 日付セレクター行（カプセルタブ）
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DaySelectorCapsuleRow(
     dailyList: List<DailyForecast>,
@@ -434,74 +451,154 @@ private fun DaySelectorCapsuleRow(
     language: AppLanguage,
     onDaySelected: (Int) -> Unit
 ) {
+    if (dailyList.isEmpty()) return
     val colorScheme = MaterialTheme.colorScheme
+    val motionScheme = MaterialTheme.motionScheme
+    val expressHaptics = LocalExpressiveHaptics.current
     val scrollState = rememberScrollState()
+    val unselectedColor = getDetailCardColor(colorScheme = colorScheme)
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScrollFade(scrollState, fadeWidth = 20.dp)
-            .horizontalScroll(scrollState),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        dailyList.forEachIndexed { index, day ->
-            val isSelected = (index == selectedIndex)
-            val dayText = if (index == 0) {
-                language.strings.today
-            } else {
-                getLocalizedDayLabel(day.dayLabel, language)
-            }
+    val widthSpatialSpec = remember(motionScheme) {
+        motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.Dp>()
+    }
+    val shapeSpatialSpec = remember(motionScheme) {
+        motionScheme.fastSpatialSpec<androidx.compose.ui.unit.Dp>()
+    }
+    val colorEffectsSpec = remember(motionScheme) {
+        motionScheme.fastEffectsSpec<Color>()
+    }
 
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = if (isSelected) colorScheme.primaryContainer else getDetailCardColor(colorScheme = colorScheme),
-                modifier = Modifier
-                    .m3eBouncyClick(scaleDown = 0.94f) {
-                        onDaySelected(index)
-                    }
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+    val count = dailyList.size
+    val spacing = 8.dp
+    val baseCapsuleWidth = 62.dp
+    val expandDelta = 22.dp
+    val selectedCapsuleWidth = baseCapsuleWidth + expandDelta
+    val totalRowWidth = baseCapsuleWidth * count + expandDelta + spacing * (count - 1)
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        // スプリング中も Offscreen 合成の ON/OFF が切り替わってちらつかないよう余裕をもって判定
+        val fitsWithoutScroll = maxWidth >= totalRowWidth + 16.dp
+
+        val rowModifier = if (fitsWithoutScroll) {
+            Modifier.fillMaxWidth()
+        } else {
+            Modifier
+                .fillMaxWidth()
+                .horizontalScrollFade(scrollState, fadeWidth = 20.dp)
+                .horizontalScroll(scrollState)
+        }
+
+        Row(
+            modifier = rowModifier,
+            horizontalArrangement = Arrangement.spacedBy(spacing),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            dailyList.forEachIndexed { index, day ->
+                val isSelected = (index == selectedIndex)
+                val dayText = remember(day.dayLabel, day.dateLabel, language, index) {
+                    getLocalizedWeekdayLabel(
+                        dayLabel = day.dayLabel,
+                        language = language,
+                        dateLabel = day.dateLabel,
+                        nextDayLabel = dailyList.getOrNull(index + 1)?.dayLabel,
+                        dayOffsetFallback = index
+                    )
+                }
+
+                val animatedWidth by animateDpAsState(
+                    targetValue = if (isSelected) selectedCapsuleWidth else baseCapsuleWidth,
+                    animationSpec = widthSpatialSpec,
+                    label = "dayCapsuleWidth_$index"
+                )
+                val animatedCornerRadius = animateDpAsState(
+                    targetValue = if (isSelected) 18.dp else 24.dp,
+                    animationSpec = shapeSpatialSpec,
+                    label = "dayCapsuleCorner_$index"
+                )
+                val animatedContainerColor = animateColorAsState(
+                    targetValue = if (isSelected) colorScheme.primaryContainer else unselectedColor,
+                    animationSpec = colorEffectsSpec,
+                    label = "dayCapsuleColor_$index"
+                )
+                val animatedPrimaryTextColor = animateColorAsState(
+                    targetValue = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurface,
+                    animationSpec = colorEffectsSpec,
+                    label = "dayCapsuleText_$index"
+                )
+                val animatedSecondaryTextColor = animateColorAsState(
+                    targetValue = if (isSelected) {
+                        colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                    } else {
+                        colorScheme.onSurfaceVariant
+                    },
+                    animationSpec = colorEffectsSpec,
+                    label = "dayCapsuleSubText_$index"
+                )
+
+                Box(
+                    modifier = Modifier
+                        .width(animatedWidth)
+                        .graphicsLayer {
+                            shape = RoundedCornerShape(animatedCornerRadius.value)
+                            clip = true
+                        }
+                        .drawBehind { drawRect(animatedContainerColor.value) }
+                        .clickable {
+                            expressHaptics.play(ExpressiveHapticPattern.SOFT_TAP)
+                            onDaySelected(index)
+                        }
                 ) {
-                    Text(
-                        text = dayText,
-                        fontFamily = GoogleSansFlex,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = 12.sp,
-                        color = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurface
-                    )
-                    Text(
-                        text = day.dateLabel,
-                        fontFamily = GoogleSansFlex,
-                        fontSize = 10.sp,
-                        color = if (isSelected) colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Icon(
-                        painter = painterResource(
-                            WeatherIconHelper.getConditionDrawable(day.condition, isDay = true)
-                        ),
-                        contentDescription = null,
-                        tint = WeatherIconHelper.getConditionIconTint(day.condition),
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "${temperatureUnit.convert(day.maxTempC)}°",
-                        fontFamily = GoogleSansFlex,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        color = if (isSelected) colorScheme.onPrimaryContainer else colorScheme.onSurface
-                    )
-                    Text(
-                        text = "${temperatureUnit.convert(day.minTempC)}°",
-                        fontFamily = GoogleSansFlex,
-                        fontSize = 11.sp,
-                        color = if (isSelected) colorScheme.onPrimaryContainer.copy(alpha = 0.7f) else colorScheme.onSurfaceVariant
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = dayText,
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            color = animatedPrimaryTextColor.value
+                        )
+                        Text(
+                            text = day.dateLabel,
+                            fontFamily = GoogleSansFlex,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            color = animatedSecondaryTextColor.value
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Icon(
+                            painter = painterResource(
+                                WeatherIconHelper.getConditionDrawable(day.condition, isDay = true)
+                            ),
+                            contentDescription = null,
+                            tint = WeatherIconHelper.getConditionIconTint(day.condition),
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = "${temperatureUnit.convert(day.maxTempC)}°",
+                            fontFamily = GoogleSansFlex,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            maxLines = 1,
+                            color = animatedPrimaryTextColor.value
+                        )
+                        Text(
+                            text = "${temperatureUnit.convert(day.minTempC)}°",
+                            fontFamily = GoogleSansFlex,
+                            fontSize = 11.sp,
+                            maxLines = 1,
+                            color = animatedSecondaryTextColor.value
+                        )
+                    }
                 }
             }
         }
@@ -515,6 +612,7 @@ private fun DaySelectorCapsuleRow(
 private fun HeroDaySection(
     weather: WeatherData,
     selectedDay: DailyForecast?,
+    selectedDayIndex: Int,
     isToday: Boolean,
     temperatureUnit: TemperatureUnit,
     language: AppLanguage
@@ -611,6 +709,7 @@ private fun HeroDaySection(
                                 AppLanguage.PORTUGUESE -> "Chuva ${day.precipProb}%"
                                 AppLanguage.RUSSIAN -> "Осадки ${day.precipProb}%"
                                 AppLanguage.VIETNAMESE -> "Mưa ${day.precipProb}%"
+                                AppLanguage.ITALIAN -> "Pioggia ${day.precipProb}%"
                             }
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
@@ -658,6 +757,17 @@ private fun HeroDaySection(
                 }
             }
 
+            // 前日との気温差 (#39)
+            val dayTempComparison = remember(weather, selectedDayIndex, temperatureUnit) {
+                weather.dayComparison(selectedDayIndex, temperatureUnit)
+            }
+            if (dayTempComparison != null) {
+                PreviousDayComparisonStrip(
+                    comparison = dayTempComparison,
+                    language = language
+                )
+            }
+
             // 中段: 気象状況ダイジェスト解説
             val smartSummary = remember(day, isToday, language) {
                 generateDaySmartSummary(day, isToday, weather, language)
@@ -668,171 +778,16 @@ private fun HeroDaySection(
                 color = colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.LightMode,
-                        contentDescription = null,
-                        tint = colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = smartSummary,
-                        fontFamily = GoogleSansFlex,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Normal,
-                        lineHeight = 18.sp,
-                        color = colorScheme.onSurface
-                    )
-                }
-            }
-
-            // 下段: 日出没サン・トラッカー
-            val sunriseTime = if (isToday) weather.sunSchedule.sunrise else day.sunrise
-            val sunsetTime = if (isToday) weather.sunSchedule.sunset else day.sunset
-            val dayProgress = if (isToday) weather.sunSchedule.dayProgress else 0.5f
-            val daylightHours = if (isToday) weather.sunSchedule.daylightHours else day.daylightHours
-
-            SunProgressMiniTracker(
-                sunrise = sunriseTime,
-                sunset = sunsetTime,
-                dayProgress = dayProgress,
-                daylightHours = daylightHours,
-                language = language
-            )
-        }
-    }
-}
-
-/**
- * 日の出・日の入りのミニトラッカー
- */
-@Composable
-private fun SunProgressMiniTracker(
-    sunrise: String,
-    sunset: String,
-    dayProgress: Float,
-    daylightHours: String,
-    language: AppLanguage
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val strings = language.strings
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.WbTwilight,
-                    contentDescription = null,
-                    tint = colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
                 Text(
-                    text = strings.sunScheduleTitle,
+                    text = smartSummary,
                     fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    color = colorScheme.onSurfaceVariant
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Normal,
+                    lineHeight = 18.sp,
+                    color = colorScheme.onSurface,
+                    modifier = Modifier.padding(14.dp)
                 )
             }
-            Text(
-                text = "${strings.daylightLabel}: $daylightHours",
-                fontFamily = GoogleSansFlex,
-                fontWeight = FontWeight.Medium,
-                fontSize = 11.5.sp,
-                color = colorScheme.onSurfaceVariant
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // アーチ線 Canvas
-        val outlineColor = colorScheme.outlineVariant.copy(alpha = 0.4f)
-        val sunColor = currentAccentPalette().sun.accent
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(34.dp)
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                val startX = 14.dp.toPx()
-                val endX = w - 14.dp.toPx()
-                val baseLineY = h - 6.dp.toPx()
-                val archPeakY = 6.dp.toPx()
-
-                drawLine(
-                    color = outlineColor,
-                    start = Offset(startX, baseLineY),
-                    end = Offset(endX, baseLineY),
-                    strokeWidth = 1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 4f), 0f)
-                )
-
-                val arcPath = Path().apply {
-                    moveTo(startX, baseLineY)
-                    quadraticTo(
-                        (startX + endX) / 2f,
-                        archPeakY,
-                        endX,
-                        baseLineY
-                    )
-                }
-
-                drawPath(
-                    path = arcPath,
-                    color = outlineColor,
-                    style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round)
-                )
-
-                val progress = dayProgress.coerceIn(0f, 1f)
-                val t = progress
-                val sunX = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * ((startX + endX) / 2f) + t * t * endX
-                val sunY = (1 - t) * (1 - t) * baseLineY + 2 * (1 - t) * t * archPeakY + t * t * baseLineY
-
-                drawCircle(
-                    color = sunColor.copy(alpha = 0.35f),
-                    radius = 8.dp.toPx(),
-                    center = Offset(sunX, sunY)
-                )
-                drawCircle(
-                    color = sunColor,
-                    radius = 4.5.dp.toPx(),
-                    center = Offset(sunX, sunY)
-                )
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "${strings.sunrise} $sunrise",
-                fontFamily = GoogleSansFlex,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = colorScheme.onSurfaceVariant
-            )
-            Text(
-                text = "${strings.sunset} $sunset",
-                fontFamily = GoogleSansFlex,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = colorScheme.onSurfaceVariant
-            )
         }
     }
 }
@@ -1232,7 +1187,11 @@ private fun LifestyleAdvisorSection(
     val strings = language.strings
 
     val day = selectedDay ?: weather.dailyForecast.firstOrNull() ?: return
-    val tempForClothing = if (isToday) weather.currentTempC else day.maxTempC
+    val tempForClothing = if (isToday) {
+        if (weather.currentTempC < 20) minOf(weather.currentTempC, weather.feelsLikeC) else weather.currentTempC
+    } else {
+        if (day.maxTempC < 18) ((day.maxTempC * 2 + day.minTempC) / 3) else day.maxTempC
+    }
     val precipProb = if (isToday) weather.precipitationProbabilityMax else day.precipProb
     val precipMm = if (isToday) weather.precipitationSumMm else day.precipitationSumMm
     val humidity = if (isToday) weather.humidity else (day.humidityAvg?.takeIf { day.humidityAvgSource == "Open-Meteo" } ?: weather.humidity)
@@ -1387,6 +1346,7 @@ private fun DetailedWeatherMetricsSection(
             AppLanguage.PORTUGUESE -> "Sem dados"
             AppLanguage.RUSSIAN -> "Нет данных"
             AppLanguage.VIETNAMESE -> "Không có dữ liệu"
+            AppLanguage.ITALIAN -> "Nessun dato"
         }
     }
 
@@ -1402,18 +1362,24 @@ private fun DetailedWeatherMetricsSection(
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 MetricItemCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = strings.humidity,
                     value = "$humidity%",
                     sub = "${strings.dewPointLabel}: ${dewPointFormatted}${temperatureUnit.symbol}",
                     icon = Icons.Rounded.WaterDrop
                 )
                 MetricItemCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = strings.pressure,
                     value = "$pressure hPa",
                     sub = if (pressure >= 1013) strings.pressureNormal else strings.pressureLow,
@@ -1422,18 +1388,24 @@ private fun DetailedWeatherMetricsSection(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 MetricItemCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = strings.visibility,
                     value = String.format(Locale.US, "%.1f km", weather.visibilityKm),
                     sub = if (weather.visibilityKm >= 10.0) strings.visibilityClear else strings.visibilityGood,
                     icon = Icons.Rounded.Visibility
                 )
                 MetricItemCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = strings.airQuality,
                     value = aqiValue,
                     sub = aqiSub,
@@ -1442,7 +1414,9 @@ private fun DetailedWeatherMetricsSection(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 val windSub = if (isToday) {
@@ -1451,14 +1425,18 @@ private fun DetailedWeatherMetricsSection(
                     "${strings.maxGusts} ${windSpeedUnit.formatFromMs(gustsMs, language)}"
                 }
                 MetricItemCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = strings.wind,
                     value = windSpeedUnit.formatFromMs(windMs, language),
                     sub = windSub,
                     icon = Icons.Rounded.NearMe
                 )
                 MetricItemCard(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                     title = strings.dailyPrecipitationSum,
                     value = String.format(Locale.US, "%.1f mm", precipSum),
                     sub = "${strings.todayTotalPrecip} • ${strings.maxPrecipChance(precipProb)}",
@@ -1482,10 +1460,12 @@ private fun MetricItemCard(
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = getDetailCardColor(colorScheme = colorScheme),
-        modifier = modifier
+        modifier = modifier.heightIn(min = 116.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
@@ -1502,22 +1482,31 @@ private fun MetricItemCard(
                     text = title,
                     fontFamily = GoogleSansFlex,
                     fontSize = 12.sp,
+                    lineHeight = 16.sp,
                     fontWeight = FontWeight.Medium,
-                    color = colorScheme.onSurfaceVariant
+                    color = colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             Text(
                 text = value,
                 fontFamily = GoogleSansFlex,
                 fontSize = 18.sp,
+                lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface
+                color = colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = sub,
                 fontFamily = GoogleSansFlex,
                 fontSize = 11.5.sp,
-                color = colorScheme.onSurfaceVariant
+                lineHeight = 15.5.sp,
+                color = colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
@@ -1660,6 +1649,18 @@ private fun generateDaySmartSummary(
                 "Trời se lạnh cả ngày. Hãy mặc nhiều lớp với áo khoác ấm."
             else ->
                 "Thời tiết ôn hòa và dễ chịu. Rất thích hợp cho các kế hoạch và hoạt động ngoài trời."
+        }
+        AppLanguage.ITALIAN -> when {
+            maxProb >= 60 || sumMm >= 5.0 ->
+                "Sono previste piogge frequenti. Ricorda di portare un ombrello o un impermeabile."
+            maxProb in 25..59 ->
+                "Possibili rovesci sparsi. È consigliabile portare un ombrello pieghevole."
+            maxTemp >= 28 ->
+                "Giornata calda con temperature elevate. Resta ben idratato e proteggiti dal sole."
+            maxTemp <= 12 ->
+                "Clima freddo per tutta la giornata. Copriti bene con un cappotto o una giacca calda."
+            else ->
+                "Previsto tempo mite e piacevole. Un'ottima giornata per attività e programmi all'aperto."
         }
     }
 }

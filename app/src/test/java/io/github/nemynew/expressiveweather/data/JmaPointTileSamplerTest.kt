@@ -70,4 +70,47 @@ class JmaPointTileSamplerTest {
         pixels[1 * 5 + 3] = 0xFFAA00AA.toInt()
         assertEquals(4, JmaPointTileSampler.sampleWindowRiskLevel(pixels, 5, 5, 2, 2, radiusPx = 2, requireTwoPixels = true))
     }
+
+    @Test
+    fun testFloodSamplingPolicyRequiresTwoPixelsAndRejectsSinglePixelNoise() {
+        val landPolicy = JmaPointTileSampler.riskSamplingPolicyFor(JmaLayerType.LANDSLIDE)
+        val inundPolicy = JmaPointTileSampler.riskSamplingPolicyFor(JmaLayerType.INUNDATION)
+        val floodPolicy = JmaPointTileSampler.riskSamplingPolicyFor(JmaLayerType.FLOOD)
+
+        assertEquals(2, floodPolicy.radiusPx)
+        assertTrue(floodPolicy.requireTwoPixels)
+        assertEquals(landPolicy, floodPolicy)
+        assertEquals(inundPolicy, floodPolicy)
+
+        // 9x9 ウィンドウで1ピクセルだけの Lv5 ノイズは 0 として除外されること
+        val pixels = IntArray(81) { 0x00000000 }
+        pixels[3 * 9 + 4] = 0xFF0C000C.toInt()
+        assertEquals(
+            0,
+            JmaPointTileSampler.sampleWindowRiskLevel(
+                pixels = pixels,
+                width = 9,
+                height = 9,
+                centerX = 4,
+                centerY = 4,
+                radiusPx = floodPolicy.radiusPx,
+                requireTwoPixels = floodPolicy.requireTwoPixels
+            )
+        )
+
+        // 半径2以内に2ピクセル揃った場合のみ Lv5 を採用
+        pixels[3 * 9 + 5] = 0xFF0C000C.toInt()
+        assertEquals(
+            5,
+            JmaPointTileSampler.sampleWindowRiskLevel(
+                pixels = pixels,
+                width = 9,
+                height = 9,
+                centerX = 4,
+                centerY = 4,
+                radiusPx = floodPolicy.radiusPx,
+                requireTwoPixels = floodPolicy.requireTwoPixels
+            )
+        )
+    }
 }

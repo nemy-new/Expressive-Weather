@@ -908,6 +908,322 @@ class PrecipitationAnalyzerTest {
         assertTrue(nowcast.headline.contains("雨は当面の間"))
         assertTrue(nowcast.headline.contains("降り続く見込みです"))
     }
+
+    // =========================================================================
+    // 19. HIGH-1: createFallbackRainNowcast フォールバック属性・出典検証
+    // =========================================================================
+
+    @Test
+    fun testCreateFallbackRainNowcastShortAndLongBranchesSetComplianceFlags() {
+        val nowMillis = isoFormat.parse("2026-09-24T15:00")!!.time
+        val tokyo = City(
+            id = "tokyo",
+            name = "東京",
+            nameEn = "Tokyo",
+            country = "Japan",
+            latitude = 35.6895,
+            longitude = 139.6917
+        )
+        val baseAirQuality = AirQuality(20, "Good", 5.0, 10.0, "")
+        val baseSun = SunSchedule("05:30", "17:30", 0.5f, "12h 00m")
+
+        // 1. 一定時間内に止む (< 6h / 1..15h) ブランチ + dataSourceName 空 -> 非JMA参考推定表記
+        val shortRainWeather = WeatherData(
+            city = tokyo,
+            currentTempC = 20,
+            feelsLikeC = 20,
+            minTempC = 17,
+            maxTempC = 22,
+            condition = WeatherCondition.RAIN,
+            conditionSummary = "Rain",
+            humidity = 85,
+            uvIndex = 1,
+            uvLabel = "Low",
+            windSpeedKmH = 10.0,
+            windDirection = "N",
+            windDegree = 0f,
+            pressureHpa = 1008,
+            visibilityKm = 8.0,
+            airQuality = baseAirQuality,
+            sunSchedule = baseSun,
+            hourlyForecast = listOf(
+                HourlyForecast("15:00", 15, 20, WeatherCondition.RAIN, 80, 85, 10.0, precipitationMm = 2.0),
+                HourlyForecast("16:00", 16, 20, WeatherCondition.RAIN, 70, 80, 8.0, precipitationMm = 1.5),
+                HourlyForecast("17:00", 17, 19, WeatherCondition.CLOUDY, 20, 70, 6.0, precipitationMm = 0.0)
+            ),
+            dailyForecast = emptyList(),
+            lastUpdatedTime = "15:00",
+            precipitationMm = 2.0,
+            dataSourceName = ""
+        )
+
+        val shortFallback = PrecipitationAnalyzer.createFallbackRainNowcast(shortRainWeather, nowMillis)
+        assertTrue(shortFallback.isEstimatedFallback)
+        assertTrue(shortFallback.hasEstimatedPrecipValues)
+        assertFalse(shortFallback.isLiveActive)
+        assertFalse(shortFallback.isJapan)
+        assertFalse(shortFallback.isUS)
+        assertFalse(shortFallback.isEurope)
+        assertEquals("天気予報データ (参考推定)", shortFallback.dataSourceName)
+        assertFalse(shortFallback.dataSourceName!!.contains("気象庁"))
+
+        // 2. 6時間以上降り続く (>= 6h / else) ブランチ + 既存 dataSourceName を保持
+        val continuousRainWeather = shortRainWeather.copy(
+            hourlyForecast = (0..16).map { offset ->
+                val h = (15 + offset) % 24
+                HourlyForecast("$h:00", h, 19, WeatherCondition.RAIN, 85, 90, 12.0, precipitationMm = 2.5)
+            },
+            dataSourceName = "Open-Meteo"
+        )
+
+        val longFallback = PrecipitationAnalyzer.createFallbackRainNowcast(continuousRainWeather, nowMillis)
+        assertTrue(longFallback.isEstimatedFallback)
+        assertTrue(longFallback.hasEstimatedPrecipValues)
+        assertFalse(longFallback.isLiveActive)
+        assertFalse(longFallback.isJapan)
+        assertFalse(longFallback.isUS)
+        assertFalse(longFallback.isEurope)
+        assertEquals("Open-Meteo", longFallback.dataSourceName)
+    }
+
+    // =========================================================================
+    // 20. MEDIUM-2: hasEstimatedPrecipValues トラッキング検証
+    // =========================================================================
+
+    @Test
+    fun testHasEstimatedPrecipValuesReflectsHeuristicVsRealApiData() {
+        val nowMillis = isoFormat.parse("2026-09-24T14:00")!!.time
+
+        // 1. 実測/API値 (minutely mm/h + hourly precipProb & precipitationMm) が揃っている場合 -> false
+        val fullDayHourly = (0..23).map { h ->
+            HourlyForecast(
+                timeLabel = "$h:00",
+                hour = h,
+                tempC = 20,
+                condition = if (h in 14..16) WeatherCondition.RAIN else WeatherCondition.CLOUDY,
+                precipProb = if (h in 14..16) 80 else 20,
+                humidity = 75,
+                windSpeedKmH = 8.0,
+                precipitationMm = if (h in 14..16) 2.5 else 0.0
+            )
+        }
+        val realNowcast = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = 0.0,
+            currentCondition = WeatherCondition.CLOUDY,
+            minutelyTimes = listOf(
+                "2026-09-24T14:00",
+                "2026-09-24T14:15",
+                "2026-09-24T14:25",
+                "2026-09-24T14:30"
+            ),
+            minutelyPrecips = listOf(0.0, 0.0, 2.0, 2.5),
+            minutelyCodes = listOf(3, 3, 61, 61),
+            hourlyForecast = fullDayHourly,
+            nowMillis = nowMillis,
+            country = "United States",
+            latitude = 40.7128,
+            longitude = -74.0060
+        )
+        assertFalse(realNowcast.isEstimatedFallback)
+        assertFalse(realNowcast.hasEstimatedPrecipValues)
+
+        // 2. precipitationMm が欠損 (0.0) で天気状態+PoPから雨量を推定する場合 -> true
+        val heuristicHourly = listOf(
+            HourlyForecast("現在", 14, 20, WeatherCondition.CLOUDY, 20, 65, 5.0, precipitationMm = 0.0),
+            HourlyForecast("15:00", 15, 19, WeatherCondition.RAIN, 75, 80, 7.0, precipitationMm = 0.0),
+            HourlyForecast("16:00", 16, 18, WeatherCondition.RAIN, 80, 85, 8.0, precipitationMm = 0.0)
+        )
+        val estimatedIntensityNowcast = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = 0.0,
+            currentCondition = WeatherCondition.CLOUDY,
+            minutelyTimes = null,
+            minutelyPrecips = null,
+            minutelyCodes = null,
+            hourlyForecast = heuristicHourly,
+            nowMillis = nowMillis,
+            country = "日本"
+        )
+        assertEquals(RainStatus.RAIN_APPROACHING, estimatedIntensityNowcast.status)
+        assertTrue(estimatedIntensityNowcast.hasEstimatedPrecipValues)
+
+        // 3. 分単位・時間単位の数値PoPが欠落し samplePop ヒューリスティックが使われる場合 -> true
+        val missingPopNowcast = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = 0.0,
+            currentCondition = WeatherCondition.CLOUDY,
+            minutelyTimes = listOf(
+                "2026-09-24T14:00",
+                "2026-09-24T14:15",
+                "2026-09-24T14:25",
+                "2026-09-24T14:30"
+            ),
+            minutelyPrecips = listOf(0.0, 0.0, 1.8, 2.2),
+            minutelyCodes = listOf(3, 3, 61, 61),
+            hourlyForecast = emptyList(),
+            popSlots = null,
+            nowMillis = nowMillis,
+            country = "United States",
+            latitude = 40.7128,
+            longitude = -74.0060
+        )
+        assertEquals(RainStatus.RAIN_APPROACHING, missingPopNowcast.status)
+        assertTrue(missingPopNowcast.hasEstimatedPrecipValues)
+    }
+
+    // =========================================================================
+    // 21. MEDIUM-1: 強雨時の非避難指示文言・全11言語翻訳整合検証
+    // =========================================================================
+
+    @Test
+    fun testHeavyRainApproachingWordingAndTranslatorAcrossAll11Languages() {
+        val nowMillis = isoFormat.parse("2026-09-24T14:00")!!.time
+        val times = listOf(
+            "2026-09-24T14:00",
+            "2026-09-24T14:10",
+            "2026-09-24T14:15"
+        )
+        val precips = listOf(0.0, 12.0, 15.0)
+
+        val nowcast = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = 0.0,
+            currentCondition = WeatherCondition.CLOUDY,
+            minutelyTimes = times,
+            minutelyPrecips = precips,
+            minutelyCodes = listOf(3, 65, 65),
+            hourlyForecast = emptyList(),
+            nowMillis = nowMillis
+        )
+
+        val forbiddenFragments = listOf(
+            "避難してください",
+            "Evacuation Order",
+            "Seek shelter",
+            "대피하세요",
+            "Busca refugio",
+            "Mettez-vous à l'abri",
+            "Abrigue-se",
+            "Укройтесь",
+            "tìm nơi trú ẩn",
+            "Mettiti al riparo",
+            "Riparati"
+        )
+
+        val legacyJa = "強い雨雲が迫っています（予想雨量 約15.0mm/h）。安全な屋内へ避難してください。"
+        val newJa = "強い雨雲が接近する見込みです（参考雨量 約15.0mm/h）。安全を確保し、気象庁・自治体の最新情報をご確認ください。"
+
+        AppLanguage.entries.forEach { lang ->
+            val subText = nowcast.localizedSubText(lang)
+            assertTrue("SubText should not be blank for $lang", subText.isNotBlank())
+            assertTrue("SubText should mention 15.0 for $lang: $subText", subText.contains("15.0"))
+            forbiddenFragments.forEach { forbidden ->
+                assertFalse(
+                    "SubText for $lang must not contain evacuation command '$forbidden': $subText",
+                    subText.contains(forbidden, ignoreCase = true)
+                )
+            }
+
+            val translatedNew = PrecipitationNowcastTranslator.translateSubText(newJa, lang)
+            val translatedLegacy = PrecipitationNowcastTranslator.translateSubText(legacyJa, lang)
+            assertNotNull("translateSubText(new) must not be null for $lang", translatedNew)
+            assertNotNull("translateSubText(legacy) must not be null for $lang", translatedLegacy)
+            assertEquals("Analyzer and Translator must match for $lang", subText, translatedNew)
+            assertEquals("Legacy and new heavy-rain strings must map identically for $lang", translatedNew, translatedLegacy)
+        }
+    }
+
+    // =========================================================================
+    // 22. HIGH-1 (BUG-2): 日本域で jmaMinutelySeries 欠損時に時間予報補間が JMA ナウキャスト扱いされない検証
+    // =========================================================================
+
+    @Test
+    fun testJapanAnalyzeWithoutJmaMinutelySeriesMarksEstimatedFallback() {
+        val nowMillis = isoFormat.parse("2026-09-24T14:00")!!.time
+        val approachingHourly = listOf(
+            HourlyForecast("14:00", 14, 21, WeatherCondition.CLOUDY, 20, 65, 5.0, precipitationMm = 0.0),
+            HourlyForecast("15:00", 15, 19, WeatherCondition.RAIN, 80, 85, 8.0, precipitationMm = 3.0),
+            HourlyForecast("16:00", 16, 18, WeatherCondition.RAIN, 85, 88, 9.0, precipitationMm = 4.0)
+        )
+
+        val approaching = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = 0.0,
+            currentCondition = WeatherCondition.CLOUDY,
+            minutelyTimes = null,
+            minutelyPrecips = null,
+            minutelyCodes = null,
+            hourlyForecast = approachingHourly,
+            nowMillis = nowMillis,
+            country = "Japan",
+            latitude = 35.6895,
+            longitude = 139.6917,
+            jmaMinutelySeries = null
+        )
+
+        assertEquals(RainStatus.RAIN_APPROACHING, approaching.status)
+        assertTrue(approaching.isEstimatedFallback)
+        assertTrue(approaching.hasEstimatedPrecipValues)
+        assertFalse(approaching.isLiveActive)
+        assertFalse(approaching.isJapan)
+        assertFalse(approaching.isUS)
+        assertFalse(approaching.isEurope)
+        assertEquals("天気予報データ (参考推定)", approaching.dataSourceName)
+        assertFalse(approaching.dataSourceName!!.contains("気象庁"))
+
+        val rainingHourly = listOf(
+            HourlyForecast("14:00", 14, 19, WeatherCondition.RAIN, 90, 90, 10.0, precipitationMm = 2.5),
+            HourlyForecast("15:00", 15, 19, WeatherCondition.RAIN, 85, 88, 9.0, precipitationMm = 2.0),
+            HourlyForecast("16:00", 16, 20, WeatherCondition.CLOUDY, 20, 70, 5.0, precipitationMm = 0.0)
+        )
+
+        val raining = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = 2.5,
+            currentCondition = WeatherCondition.RAIN,
+            minutelyTimes = null,
+            minutelyPrecips = null,
+            minutelyCodes = null,
+            hourlyForecast = rainingHourly,
+            nowMillis = nowMillis,
+            country = "Japan",
+            latitude = 35.6895,
+            longitude = 139.6917,
+            jmaMinutelySeries = null
+        )
+
+        assertEquals(RainStatus.RAINING, raining.status)
+        assertTrue(raining.isEstimatedFallback)
+        assertTrue(raining.hasEstimatedPrecipValues)
+        assertFalse(raining.isLiveActive)
+        assertFalse(raining.isJapan)
+        assertFalse(raining.isUS)
+        assertFalse(raining.isEurope)
+        assertEquals("天気予報データ (参考推定)", raining.dataSourceName)
+        assertFalse(raining.dataSourceName!!.contains("気象庁"))
+
+        // 実測 JMA ナウキャスト時系列がある場合は従来どおり JMA ナウキャストとして扱うこと
+        val realJmaSeries = listOf(
+            nowMillis to 0.0,
+            (nowMillis + 5 * 60_000L) to 0.0,
+            (nowMillis + 10 * 60_000L) to 2.0,
+            (nowMillis + 15 * 60_000L) to 2.5
+        )
+        val liveJma = PrecipitationAnalyzer.analyze(
+            currentPrecipMm = 0.0,
+            currentCondition = WeatherCondition.CLOUDY,
+            minutelyTimes = null,
+            minutelyPrecips = null,
+            minutelyCodes = null,
+            hourlyForecast = approachingHourly,
+            nowMillis = nowMillis,
+            country = "Japan",
+            latitude = 35.6895,
+            longitude = 139.6917,
+            jmaMinutelySeries = realJmaSeries
+        )
+
+        assertEquals(RainStatus.RAIN_APPROACHING, liveJma.status)
+        assertFalse(liveJma.isEstimatedFallback)
+        assertTrue(liveJma.isLiveActive)
+        assertTrue(liveJma.isJapan)
+        assertEquals("気象庁 (JMA)", liveJma.dataSourceName)
+    }
 }
 
 

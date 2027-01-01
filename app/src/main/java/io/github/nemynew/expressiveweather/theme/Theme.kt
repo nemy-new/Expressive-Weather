@@ -125,8 +125,8 @@ fun ExpressiveWeatherTheme(
                 is Number -> raw.toFloat()
                 is String -> raw.toFloatOrNull()
                 else -> null
-            } ?: 0.72f
-        }.getOrDefault(0.72f).coerceIn(0.40f, 0.95f)
+            } ?: io.github.nemynew.expressiveweather.data.WeatherRepository.DEFAULT_FROSTED_GLASS_OPACITY
+        }.getOrDefault(io.github.nemynew.expressiveweather.data.WeatherRepository.DEFAULT_FROSTED_GLASS_OPACITY).coerceIn(0.40f, 0.95f)
     }
     val colorScheme = when (themePreset) {
         ThemePreset.WEATHER -> {

@@ -57,6 +57,7 @@ import io.github.nemynew.expressiveweather.data.MoonPhaseCalculator
 import io.github.nemynew.expressiveweather.data.MoonPhaseSimulator
 import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.getLocalizedDayLabel
+import io.github.nemynew.expressiveweather.data.getLocalizedWeekdayLabel
 import io.github.nemynew.expressiveweather.theme.GoogleSansFlex
 import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
@@ -168,6 +169,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Fase da lua"
         AppLanguage.RUSSIAN -> "Фаза Луны"
         AppLanguage.VIETNAMESE -> "Pha Mặt trăng"
+        AppLanguage.ITALIAN -> "Fase lunare"
     }
 
     val lunarTrackTitle = when (language) {
@@ -181,6 +183,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer e pôr da lua"
         AppLanguage.RUSSIAN -> "Восход и заход Луны"
         AppLanguage.VIETNAMESE -> "Trăng mọc & Trăng lặn"
+        AppLanguage.ITALIAN -> "Sorgere e tramonto della Luna"
     }
 
     val southernBadgeLabel = when (language) {
@@ -194,6 +197,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Hemisfério sul"
         AppLanguage.RUSSIAN -> "Южное полушарие"
         AppLanguage.VIETNAMESE -> "Nam bán cầu"
+        AppLanguage.ITALIAN -> "Emisfero australe"
     }
 
     val moonriseLabel = when (language) {
@@ -207,6 +211,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Nascer da lua"
         AppLanguage.RUSSIAN -> "Восход Луны"
         AppLanguage.VIETNAMESE -> "Trăng mọc"
+        AppLanguage.ITALIAN -> "Sorgere della Luna"
     }
 
     val moonsetLabel = when (language) {
@@ -220,6 +225,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Pôr da lua"
         AppLanguage.RUSSIAN -> "Заход Луны"
         AppLanguage.VIETNAMESE -> "Trăng lặn"
+        AppLanguage.ITALIAN -> "Tramonto della Luna"
     }
 
     val horizonStatusText = if (moonSchedule.isAboveHorizon) {
@@ -235,6 +241,7 @@ fun MoonDetailScreen(
             AppLanguage.PORTUGUESE -> "Acima do horizonte · ${altRounded}°"
             AppLanguage.RUSSIAN -> "Над горизонтом · ${altRounded}°"
             AppLanguage.VIETNAMESE -> "Trên đường chân trời · ${altRounded}°"
+            AppLanguage.ITALIAN -> "Sopra l'orizzonte · ${altRounded}°"
         }
     } else {
         when (language) {
@@ -248,6 +255,7 @@ fun MoonDetailScreen(
             AppLanguage.PORTUGUESE -> "Abaixo do horizonte"
             AppLanguage.RUSSIAN -> "Под горизонтом"
             AppLanguage.VIETNAMESE -> "Dưới đường chân trời"
+            AppLanguage.ITALIAN -> "Sotto l'orizzonte"
         }
     }
 
@@ -262,6 +270,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Calendário lunar (7 dias)"
         AppLanguage.RUSSIAN -> "Лунный календарь (7 дней)"
         AppLanguage.VIETNAMESE -> "Lịch Mặt trăng 7 ngày"
+        AppLanguage.ITALIAN -> "Calendario lunare (7 giorni)"
     }
 
     val noEventNote = when (language) {
@@ -275,6 +284,7 @@ fun MoonDetailScreen(
         AppLanguage.PORTUGUESE -> "Como o dia lunar dura ~24h 50m, alguns dias não têm nascer ou pôr da lua (--:--)."
         AppLanguage.RUSSIAN -> "Лунные сутки длятся ~24 ч 50 мин, поэтому в некоторые дни восхода или захода Луны нет (--:--)."
         AppLanguage.VIETNAMESE -> "Vì một ngày Mặt trăng dài khoảng 24 giờ 50 phút, một số ngày có thể không có trăng mọc hoặc trăng lặn (--:--)."
+        AppLanguage.ITALIAN -> "Poiché il giorno lunare dura circa 24h 50m, in alcuni giorni non si verifica il sorgere o il tramonto della Luna (--:--)."
     }
 
     DetailScaffold(
@@ -375,6 +385,7 @@ fun MoonDetailScreen(
                         AppLanguage.PORTUGUESE -> "Idade lunar: ~${moonInfo.ageDays} d (${moonInfo.illumination}%)"
                         AppLanguage.RUSSIAN -> "Возраст Луны: ~${moonInfo.ageDays} дн. (освещ. ${moonInfo.illumination}%)"
                         AppLanguage.VIETNAMESE -> "Tuổi Trăng: ~${moonInfo.ageDays} ngày (${moonInfo.illumination}% sáng)"
+                        AppLanguage.ITALIAN -> "Età lunare: ~${moonInfo.ageDays} g (${moonInfo.illumination}% illum.)"
                     }
 
                     val nextFullMoonLabel = when (language) {
@@ -388,6 +399,7 @@ fun MoonDetailScreen(
                         AppLanguage.PORTUGUESE -> "Próxima lua cheia: em ~${moonInfo.daysToFullMoon} d"
                         AppLanguage.RUSSIAN -> "Полнолуние: через ~${moonInfo.daysToFullMoon} дн."
                         AppLanguage.VIETNAMESE -> "Trăng tròn tiếp theo: sau ~${moonInfo.daysToFullMoon} ngày"
+                        AppLanguage.ITALIAN -> "Prossima luna piena: tra ~${moonInfo.daysToFullMoon} g"
                     }
 
                     val nextNewMoonLabel = when (language) {
@@ -401,6 +413,7 @@ fun MoonDetailScreen(
                         AppLanguage.PORTUGUESE -> "Próxima lua nova: em ~${moonInfo.daysToNewMoon} d"
                         AppLanguage.RUSSIAN -> "Новолуние: через ~${moonInfo.daysToNewMoon} дн."
                         AppLanguage.VIETNAMESE -> "Trăng non tiếp theo: sau ~${moonInfo.daysToNewMoon} ngày"
+                        AppLanguage.ITALIAN -> "Prossima luna nuova: tra ~${moonInfo.daysToNewMoon} g"
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
@@ -699,8 +712,15 @@ fun MoonDetailScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 weeklyMoonSchedule.forEachIndexed { index, item ->
-                    val dayText = dailyForecast.getOrNull(index)?.dayLabel?.takeIf { it.isNotBlank() }?.let {
-                        getLocalizedDayLabel(it, language)
+                    val forecastDay = dailyForecast.getOrNull(index)
+                    val dayText = forecastDay?.dayLabel?.takeIf { it.isNotBlank() }?.let {
+                        getLocalizedWeekdayLabel(
+                            dayLabel = it,
+                            language = language,
+                            dateLabel = forecastDay.dateLabel,
+                            dayOffsetFallback = index,
+                            nowMillis = nowMillis
+                        )
                     } ?: fallbackDayLabel(index, language, nowMillis, weather?.utcOffsetSeconds)
 
                     Row(
@@ -824,8 +844,6 @@ private fun fallbackDayLabel(
     nowMillis: Long,
     utcOffsetSeconds: Int?
 ): String {
-    if (dayOffset == 0) return getLocalizedDayLabel("今日", language)
-    if (dayOffset == 1) return getLocalizedDayLabel("明日", language)
     val offsetMs = (utcOffsetSeconds ?: (TimeZone.getDefault().getOffset(nowMillis) / 1000)) * 1000L
     val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
         timeInMillis = nowMillis + offsetMs + dayOffset * 86_400_000L

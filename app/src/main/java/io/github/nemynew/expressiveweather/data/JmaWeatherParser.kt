@@ -41,7 +41,8 @@ object JmaWeatherParser {
         supplementaryAqiJson: JSONObject? = null,
         supplementaryHighResJson: JSONObject? = null,
         jmaMinutelySeries: List<Pair<Long, Double>>? = null,
-        kikikuruRisk: JmaPointKikikuruRisk? = null
+        kikikuruRisk: JmaPointKikikuruRisk? = null,
+        resolvedMunicipality: JmaMunicipality? = null
     ): WeatherData {
         // =========================================================
         // 1. アメダス観測データの抽出 (リアルタイム実測値)
@@ -308,7 +309,9 @@ object JmaWeatherParser {
         val supplementaryHumidities = supplementaryHourly?.optJSONArray("relative_humidity_2m")
         val supplementaryDewPoints = supplementaryHourly?.optJSONArray("dew_point_2m")
         val supplementaryWindSpeeds = supplementaryHourly?.optJSONArray("wind_speed_10m")
+        val supplementaryWindGusts = supplementaryHourly?.optJSONArray("wind_gusts_10m")
         val supplementaryUvIndices = supplementaryHourly?.optJSONArray("uv_index")
+        val supplementaryVisibilities = supplementaryHourly?.optJSONArray("visibility")
         val supplementaryWindDirections = supplementaryHourly?.optJSONArray("wind_direction_10m")
         val supplementaryIsDays = supplementaryHourly?.optJSONArray("is_day")
         val supplementaryDailyTimes = supplementaryDaily?.optJSONArray("time")
@@ -317,14 +320,26 @@ object JmaWeatherParser {
         val supplementaryDailyCodes = supplementaryDaily?.optJSONArray("weather_code")
         val supplementaryDailyPrecipSums = supplementaryDaily?.optJSONArray("precipitation_sum")
         val supplementaryDailyWindMax = supplementaryDaily?.optJSONArray("wind_speed_10m_max")
+        val supplementaryDailyWindGustsMax = supplementaryDaily?.optJSONArray("wind_gusts_10m_max")
         val supplementaryDailyUvMax = supplementaryDaily?.optJSONArray("uv_index_max")
         val supplementaryDailyWindDirDominant = supplementaryDaily?.optJSONArray("wind_direction_10m_dominant")
 
         val humidityHourFormatter = SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).apply { timeZone = japanTimeZone }
         val humidityDateFormatter = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = japanTimeZone }
 
+        val supplementaryTempByHour = buildMap<String, Int> {
+            if (supplementaryTimes != null && supplementaryTemps != null) {
+                for (index in 0 until minOf(supplementaryTimes.length(), supplementaryTemps.length())) {
+                    val value = supplementaryTemps.optDouble(index, Double.NaN)
+                    if (value.isFinite()) put(supplementaryTimes.optString(index).take(13), value.roundToInt())
+                }
+            }
+        }
+
         val calYesterday = (calNow.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -1) }
         val yesterdayJstStr = humidityDateFormatter.format(calYesterday.time)
+        val yesterdaySameHourKey = humidityHourFormatter.format(calYesterday.time)
+        val yesterdaySameHourTempC = supplementaryTempByHour[yesterdaySameHourKey]
         val yesterdayWeather: YesterdayWeatherSummary? = if (supplementaryDailyTimes != null &&
             supplementaryDailyMaxTemps != null &&
             supplementaryDailyMinTemps != null
@@ -342,20 +357,12 @@ object JmaWeatherParser {
                         maxTempC = yMax,
                         minTempC = yMin,
                         precipitationSumMm = supplementaryDailyPrecipSums?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0,
-                        windSpeedMaxKmH = supplementaryDailyWindMax?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0
+                        windSpeedMaxKmH = supplementaryDailyWindMax?.optDouble(yIdx, 0.0)?.takeIf { it.isFinite() } ?: 0.0,
+                        sameHourTempC = yesterdaySameHourTempC
                     )
                 } else null
             } else null
         } else null
-
-        val supplementaryTempByHour = buildMap<String, Int> {
-            if (supplementaryTimes != null && supplementaryTemps != null) {
-                for (index in 0 until minOf(supplementaryTimes.length(), supplementaryTemps.length())) {
-                    val value = supplementaryTemps.optDouble(index, Double.NaN)
-                    if (value.isFinite()) put(supplementaryTimes.optString(index).take(13), value.roundToInt())
-                }
-            }
-        }
         val supplementaryDailyMaxByDate = buildMap<String, Int> {
             if (supplementaryDailyTimes != null && supplementaryDailyMaxTemps != null) {
                 for (index in 0 until minOf(supplementaryDailyTimes.length(), supplementaryDailyMaxTemps.length())) {
@@ -431,6 +438,14 @@ object JmaWeatherParser {
                 }
             }
         }
+        val supplementaryVisibilityByHour = buildMap<String, Double> {
+            if (supplementaryTimes != null && supplementaryVisibilities != null) {
+                for (index in 0 until minOf(supplementaryTimes.length(), supplementaryVisibilities.length())) {
+                    val value = supplementaryVisibilities.optDouble(index, Double.NaN)
+                    if (value.isFinite() && value > 0.0) put(supplementaryTimes.optString(index).take(13), value)
+                }
+            }
+        }
         val supplementaryUvMaxByDate = buildMap<String, Double> {
             if (supplementaryDailyTimes != null && supplementaryDailyUvMax != null) {
                 for (index in 0 until minOf(supplementaryDailyTimes.length(), supplementaryDailyUvMax.length())) {
@@ -439,6 +454,61 @@ object JmaWeatherParser {
                 }
             }
             supplementaryUvByHour.entries
+                .groupBy { it.key.substringBefore('T') }
+                .forEach { (dateKey, entries) ->
+                    if (!containsKey(dateKey)) {
+                        entries.maxOfOrNull { it.value }?.let { put(dateKey, it) }
+                    }
+                }
+        }
+
+        val supplementaryWindSpeedByHour = buildMap<String, Double> {
+            if (supplementaryTimes != null && supplementaryWindSpeeds != null) {
+                for (index in 0 until minOf(supplementaryTimes.length(), supplementaryWindSpeeds.length())) {
+                    val value = supplementaryWindSpeeds.optDouble(index, Double.NaN)
+                    if (value.isFinite() && value >= 0.0) {
+                        put(supplementaryTimes.optString(index).take(13), value)
+                    }
+                }
+            }
+        }
+        val supplementaryWindGustByHour = buildMap<String, Double> {
+            if (supplementaryTimes != null && supplementaryWindGusts != null) {
+                for (index in 0 until minOf(supplementaryTimes.length(), supplementaryWindGusts.length())) {
+                    val value = supplementaryWindGusts.optDouble(index, Double.NaN)
+                    if (value.isFinite() && value >= 0.0) {
+                        put(supplementaryTimes.optString(index).take(13), value)
+                    }
+                }
+            }
+        }
+        val supplementaryDailyWindMaxByDate = buildMap<String, Double> {
+            if (supplementaryDailyTimes != null && supplementaryDailyWindMax != null) {
+                for (index in 0 until minOf(supplementaryDailyTimes.length(), supplementaryDailyWindMax.length())) {
+                    val value = supplementaryDailyWindMax.optDouble(index, Double.NaN)
+                    if (value.isFinite() && value >= 0.0) {
+                        put(supplementaryDailyTimes.optString(index).take(10), value)
+                    }
+                }
+            }
+            supplementaryWindSpeedByHour.entries
+                .groupBy { it.key.substringBefore('T') }
+                .forEach { (dateKey, entries) ->
+                    if (!containsKey(dateKey)) {
+                        entries.maxOfOrNull { it.value }?.let { put(dateKey, it) }
+                    }
+                }
+        }
+        val supplementaryDailyWindGustMaxByDate = buildMap<String, Double> {
+            if (supplementaryDailyTimes != null && supplementaryDailyWindGustsMax != null) {
+                for (index in 0 until minOf(supplementaryDailyTimes.length(), supplementaryDailyWindGustsMax.length())) {
+                    val value = supplementaryDailyWindGustsMax.optDouble(index, Double.NaN)
+                    if (value.isFinite() && value >= 0.0) {
+                        put(supplementaryDailyTimes.optString(index).take(10), value)
+                    }
+                }
+            }
+            supplementaryWindGustByHour.entries
                 .groupBy { it.key.substringBefore('T') }
                 .forEach { (dateKey, entries) ->
                     if (!containsKey(dateKey)) {
@@ -672,9 +742,16 @@ object JmaWeatherParser {
 
             // 湿度 (気温と逆相関)
             val hHum = hourlyHumidityAt(hCal.time) ?: (100 - (tempFraction * 40)).roundToInt().coerceIn(30, 95)
-            // 風速
-            val hWind = (windSpeedKmH * (0.8 + tempFraction * 0.4)).coerceAtLeast(1.0)
-            val hGust = hWind * 1.35
+            // 風速・突風（step=0 はアメダス実測、1時間先以降は Open-Meteo 補完値を優先）
+            val (hWind, hGust) = resolveHourlyWindSpeeds(
+                step = step,
+                hourKey = humidityHourFormatter.format(hCal.time),
+                hourlyWindSpeedByKey = supplementaryWindSpeedByHour,
+                hourlyWindGustByKey = supplementaryWindGustByHour,
+                currentWindSpeedKmH = windSpeedKmH,
+                currentWindGustsKmH = windGustsKmH,
+                diurnalFraction = tempFraction
+            )
 
             // 降水量 (mm) - THRESHOLD_RAIN_START (1.0 mm/h) と整合する階層マッピング
             // step=1 は hrpns (5分刻み)、step>=2 は rasrf (1時間毎) に対応するため許容時間差を調整
@@ -752,13 +829,24 @@ object JmaWeatherParser {
         val dayOfWeekFormat = SimpleDateFormat("E", Locale.JAPANESE).apply { timeZone = japanTimeZone }
         val monthDayFormat = SimpleDateFormat("M/d", Locale.JAPANESE).apply { timeZone = japanTimeZone }
 
-        // Day 0: 今日
+        // Day 0: 今日（曜日表示）
         val d0Date = calNow.time
+        val d0Label = dayOfWeekFormat.format(d0Date)
         val d0HasRain = hasRainInCode(todayWeatherCodeStr, todayWeatherText) && todayMaxPop >= 50
         val d0Condition = if (d0HasRain) WeatherCondition.RAIN else condition
+        val (d0WindSpeedMax, d0WindGustMax) = resolveDailyWindMax(
+            dateKey = todayJstStr,
+            dailyWindMaxByDate = supplementaryDailyWindMaxByDate,
+            dailyWindGustMaxByDate = supplementaryDailyWindGustMaxByDate,
+            fallbackWindSpeedKmH = hourlyWindList.maxOfOrNull { it.windSpeedKmH } ?: windSpeedKmH,
+            fallbackWindGustsKmH = hourlyWindList.maxOfOrNull { it.windGustsKmH } ?: windGustsKmH,
+            isToday = true,
+            currentObservedWindKmH = windSpeedKmH,
+            currentObservedGustKmH = windGustsKmH
+        )
         dailyForecast.add(
             DailyForecast(
-                dayLabel = "今日",
+                dayLabel = d0Label,
                 dateLabel = monthDayFormat.format(d0Date),
                 condition = d0Condition,
                 minTempC = minTempC,
@@ -766,7 +854,7 @@ object JmaWeatherParser {
                 precipProb = todayMaxPop,
                 uvMax = dailyUvMaxAt(d0Date, d0Condition),
                 precipitationSumMm = precip24h,
-                windSpeedMaxKmH = windGustsKmH,
+                windSpeedMaxKmH = d0WindSpeedMax,
                 hourlyForecast = hourlyForecast.take(24),
                 sunrise = sunriseTime,
                 sunset = sunsetTime,
@@ -778,10 +866,10 @@ object JmaWeatherParser {
         )
         dailyWindList.add(
             DailyWindItem(
-                dayLabel = "今日",
+                dayLabel = d0Label,
                 dateLabel = monthDayFormat.format(d0Date),
-                windSpeedMaxKmH = windSpeedKmH,
-                windGustsMaxKmH = windGustsKmH,
+                windSpeedMaxKmH = d0WindSpeedMax,
+                windGustsMaxKmH = d0WindGustMax,
                 dominantWindDegree = dailyWindDegreeAt(d0Date)
             )
         )
@@ -820,7 +908,7 @@ object JmaWeatherParser {
                         val dDateStrKey = humidityDateFormatter.format(dCal.time)
                         if (dDateStrKey == todayJstStr) continue
                         val isTomorrow = dDateStrKey == tomorrowJstStr
-                        val dLabel = if (isTomorrow) "明日" else dayOfWeekFormat.format(dCal.time)
+                        val dLabel = dayOfWeekFormat.format(dCal.time)
                         val dDateStr = monthDayFormat.format(dCal.time)
 
                         val dCode = wCodes?.optString(i, if (isTomorrow) tomorrowWeatherCodeStr else "101") ?: "101"
@@ -848,7 +936,14 @@ object JmaWeatherParser {
                             daySunset = dSunset
                         )
                         val dPrecipSum = dHourly.sumOf { it.precipitationMm }
-                        val dWindMax = dHourly.maxOfOrNull { it.windSpeedKmH } ?: windSpeedKmH
+                        val dHourlyWindMax = dHourly.maxOfOrNull { it.windSpeedKmH } ?: windSpeedKmH
+                        val (dWindMax, dWindGustMax) = resolveDailyWindMax(
+                            dateKey = dDateStrKey,
+                            dailyWindMaxByDate = supplementaryDailyWindMaxByDate,
+                            dailyWindGustMaxByDate = supplementaryDailyWindGustMaxByDate,
+                            fallbackWindSpeedKmH = dHourlyWindMax,
+                            fallbackWindGustsKmH = dHourlyWindMax * 1.35
+                        )
 
                         dailyForecast.add(
                             DailyForecast(
@@ -875,8 +970,8 @@ object JmaWeatherParser {
                             DailyWindItem(
                                 dayLabel = dLabel,
                                 dateLabel = dDateStr,
-                                windSpeedMaxKmH = windSpeedKmH,
-                                windGustsMaxKmH = windGustsKmH,
+                                windSpeedMaxKmH = dWindMax,
+                                windGustsMaxKmH = dWindGustMax,
                                 dominantWindDegree = dailyWindDegreeAt(dCal.time)
                             )
                         )
@@ -892,7 +987,7 @@ object JmaWeatherParser {
             val offset = dailyForecast.size
             val dCal = (calNow.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
             val dDateStrKey = humidityDateFormatter.format(dCal.time)
-            val dLabel = if (offset == 1) "明日" else dayOfWeekFormat.format(dCal.time)
+            val dLabel = dayOfWeekFormat.format(dCal.time)
             val dDateStr = monthDayFormat.format(dCal.time)
             val dMin = supplementaryDailyMinByDate[dDateStrKey] ?: minTempC
             val dMax = supplementaryDailyMaxByDate[dDateStrKey] ?: maxTempC
@@ -907,6 +1002,14 @@ object JmaWeatherParser {
                 daySunrise = dSunrise,
                 daySunset = dSunset
             )
+            val dHourlyWindMax = dHourly.maxOfOrNull { it.windSpeedKmH } ?: windSpeedKmH
+            val (dWindMax, dWindGustMax) = resolveDailyWindMax(
+                dateKey = dDateStrKey,
+                dailyWindMaxByDate = supplementaryDailyWindMaxByDate,
+                dailyWindGustMaxByDate = supplementaryDailyWindGustMaxByDate,
+                fallbackWindSpeedKmH = dHourlyWindMax,
+                fallbackWindGustsKmH = dHourlyWindMax * 1.35
+            )
             dailyForecast.add(
                 DailyForecast(
                     dayLabel = dLabel,
@@ -917,7 +1020,7 @@ object JmaWeatherParser {
                     precipProb = 20,
                     uvMax = dailyUvMaxAt(dCal.time, condition),
                     precipitationSumMm = dHourly.sumOf { it.precipitationMm },
-                    windSpeedMaxKmH = dHourly.maxOfOrNull { it.windSpeedKmH } ?: windSpeedKmH,
+                    windSpeedMaxKmH = dWindMax,
                     hourlyForecast = dHourly,
                     sunrise = dSunrise,
                     sunset = dSunset,
@@ -932,8 +1035,8 @@ object JmaWeatherParser {
                     DailyWindItem(
                         dayLabel = dLabel,
                         dateLabel = dDateStr,
-                        windSpeedMaxKmH = windSpeedKmH,
-                        windGustsMaxKmH = windGustsKmH,
+                        windSpeedMaxKmH = dWindMax,
+                        windGustsMaxKmH = dWindGustMax,
                         dominantWindDegree = dailyWindDegreeAt(dCal.time)
                     )
                 )
@@ -946,11 +1049,12 @@ object JmaWeatherParser {
         val overviewText = overviewJson?.optNullableString("text")
         val warningHeadline = warningJson?.optNullableString("headlineText")
 
-        val municipality = JmaMunicipalityResolver.resolveFromLocation(
-            city.latitude,
-            city.longitude,
-            city.name,
-            ""
+        val municipality = resolvedMunicipality ?: JmaMunicipalityResolver.resolveFromLocation(
+            latitude = city.latitude,
+            longitude = city.longitude,
+            cityName = city.name,
+            adminArea = city.country,
+            englishName = city.nameEn
         )
         val baseAlertInfo = if (warningJson != null) {
             JmaAlertRepository.evaluateAlert(warningJson, municipality)
@@ -992,6 +1096,7 @@ object JmaWeatherParser {
         val feelsLike = calculateApparentTemperature(currentTemp, humidity, windSpeedMs)
         val currentTimeFmt = SimpleDateFormat("HH:mm", Locale.JAPANESE).apply { timeZone = japanTimeZone }.format(Date())
 
+        val (peakWindTime, peakWindSpeedKmH) = resolvePeakWind(hourlyWindList, windGustsKmH)
         val windDetails = WindDetails(
             windSpeedKmH = windSpeedKmH,
             windGustsKmH = windGustsKmH,
@@ -1000,8 +1105,8 @@ object JmaWeatherParser {
             beaufortScale = BeaufortScale.fromSpeedMs(windSpeedMs),
             hourlyWind = hourlyWindList,
             dailyWind = dailyWindList,
-            peakWindTime = "現在",
-            peakWindSpeedKmH = windGustsKmH
+            peakWindTime = peakWindTime,
+            peakWindSpeedKmH = peakWindSpeedKmH
         )
 
         // 日本国内のナウキャスト解析: Open-Meteo等の外部降水情報は遮断し、
@@ -1039,6 +1144,20 @@ object JmaWeatherParser {
             else -> "極端に強い"
         }
 
+        val currentVisibilityKm = resolveCurrentVisibilityKm(
+            hourlyVisibilityMetersByKey = supplementaryVisibilityByHour,
+            currentVisibilityMeters = supplementaryCurrent?.optDouble("visibility", Double.NaN),
+            currentCal = calNow,
+            timeZone = japanTimeZone
+        )
+
+        val hasOpenMeteoSupplement = supplementaryAqiJson != null || supplementaryHighResJson != null
+        val resolvedDataSourceName = if (hasOpenMeteoSupplement) {
+            "気象データ提供元: 気象庁 (JMA) ＆ Open-Meteo"
+        } else {
+            "気象データ提供元: 気象庁 (JMA)"
+        }
+
         return WeatherData(
             city = city,
             currentTempC = currentTemp,
@@ -1055,7 +1174,7 @@ object JmaWeatherParser {
             windDirection = windDirectionText,
             windDegree = windDegree,
             pressureHpa = pressure,
-            visibilityKm = 20.0,
+            visibilityKm = currentVisibilityKm,
             airQuality = airQuality,
             sunSchedule = SunSchedule(
                 sunrise = sunriseTime,
@@ -1073,7 +1192,7 @@ object JmaWeatherParser {
             precipitationSumMm = precip24h,
             precipitationProbabilityMax = todayMaxPop,
             windDetails = windDetails,
-            dataSourceName = "気象データ提供元: 気象庁 (JMA)",
+            dataSourceName = resolvedDataSourceName,
             jmaOverviewText = overviewText,
             jmaWarnings = warningsList,
             alertInfo = alertInfo,
@@ -1583,6 +1702,59 @@ object JmaWeatherParser {
         return dailyWindDirByDate[dateKey] ?: normalizeWindDegree(fallbackCurrentDegree.toDouble())
     }
 
+    internal fun resolveHourlyWindSpeeds(
+        step: Int,
+        hourKey: String,
+        hourlyWindSpeedByKey: Map<String, Double>,
+        hourlyWindGustByKey: Map<String, Double>,
+        currentWindSpeedKmH: Double,
+        currentWindGustsKmH: Double,
+        diurnalFraction: Double
+    ): Pair<Double, Double> {
+        if (step == 0) {
+            val speed = currentWindSpeedKmH.coerceAtLeast(0.0)
+            val gust = maxOf(currentWindGustsKmH.coerceAtLeast(0.0), speed)
+            return speed to gust
+        }
+        val speed = hourlyWindSpeedByKey[hourKey]?.takeIf { it.isFinite() && it >= 0.0 }
+            ?: (currentWindSpeedKmH * (0.8 + diurnalFraction * 0.4)).coerceAtLeast(1.0)
+        val gust = hourlyWindGustByKey[hourKey]?.takeIf { it.isFinite() && it >= 0.0 }
+            ?.coerceAtLeast(speed)
+            ?: (speed * 1.35)
+        return speed to gust
+    }
+
+    internal fun resolveDailyWindMax(
+        dateKey: String,
+        dailyWindMaxByDate: Map<String, Double>,
+        dailyWindGustMaxByDate: Map<String, Double>,
+        fallbackWindSpeedKmH: Double,
+        fallbackWindGustsKmH: Double,
+        isToday: Boolean = false,
+        currentObservedWindKmH: Double = 0.0,
+        currentObservedGustKmH: Double = 0.0
+    ): Pair<Double, Double> {
+        val baseSpeed = dailyWindMaxByDate[dateKey]?.takeIf { it.isFinite() && it >= 0.0 }
+            ?: fallbackWindSpeedKmH.coerceAtLeast(0.0)
+        val speed = if (isToday) maxOf(baseSpeed, currentObservedWindKmH.coerceAtLeast(0.0)) else baseSpeed
+        val baseGust = dailyWindGustMaxByDate[dateKey]?.takeIf { it.isFinite() && it >= 0.0 }
+            ?: maxOf(fallbackWindGustsKmH.coerceAtLeast(0.0), speed * 1.35)
+        val gust = maxOf(
+            if (isToday) maxOf(baseGust, currentObservedGustKmH.coerceAtLeast(0.0)) else baseGust,
+            speed
+        )
+        return speed to gust
+    }
+
+    internal fun resolvePeakWind(
+        hourlyWind: List<HourlyWindItem>,
+        fallbackGustKmH: Double
+    ): Pair<String, Double> {
+        val peak = hourlyWind.maxByOrNull { maxOf(it.windGustsKmH, it.windSpeedKmH) }
+            ?: return "現在" to fallbackGustKmH
+        return peak.timeLabel to maxOf(peak.windGustsKmH, peak.windSpeedKmH)
+    }
+
     internal fun resolveCurrentUvIndex(
         hourlyUvByKey: Map<String, Double>,
         hourKey: String,
@@ -1595,6 +1767,26 @@ object JmaWeatherParser {
         val fromApi = hourlyUvByKey[hourKey]?.takeIf { it.isFinite() && it >= 0.0 }
         val resolved = fromApi ?: if (isDay) estimateSolarUv(latitude, date, timeZone, condition) else 0.0
         return resolved.roundToInt().coerceAtLeast(0)
+    }
+
+    internal fun resolveCurrentVisibilityKm(
+        hourlyVisibilityMetersByKey: Map<String, Double>,
+        currentVisibilityMeters: Double?,
+        currentCal: Calendar,
+        timeZone: TimeZone,
+        fallbackKm: Double = 20.0
+    ): Double {
+        val directMeters = currentVisibilityMeters?.takeIf { it.isFinite() && it > 0.0 }
+        val hourFmt = SimpleDateFormat("yyyy-MM-dd'T'HH", Locale.US).apply { this.timeZone = timeZone }
+        val resolvedMeters = directMeters
+            ?: hourlyVisibilityMetersByKey[hourFmt.format(currentCal.time)]?.takeIf { it.isFinite() && it > 0.0 }
+            ?: listOf(-1, 1).firstNotNullOfOrNull { offsetHours ->
+                val adjacent = (currentCal.clone() as Calendar).apply { add(Calendar.HOUR_OF_DAY, offsetHours) }
+                hourlyVisibilityMetersByKey[hourFmt.format(adjacent.time)]?.takeIf { it.isFinite() && it > 0.0 }
+            }
+            ?: return fallbackKm
+        val km = (resolvedMeters / 1000.0).coerceAtLeast(0.1)
+        return (km * 10.0).roundToInt() / 10.0
     }
 
     internal fun estimateSolarUv(

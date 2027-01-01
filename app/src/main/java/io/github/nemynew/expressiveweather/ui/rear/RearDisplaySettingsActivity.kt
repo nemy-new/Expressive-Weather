@@ -530,6 +530,7 @@ private fun rescanBannerText(lang: AppLanguage, count: Int): String = when (lang
     AppLanguage.PORTUGUESE -> if (count > 0) "$count tela(s) secundária(s) detectada(s)" else "Nenhuma tela secundária detectada"
     AppLanguage.RUSSIAN -> if (count > 0) "Обнаружено доп. экранов: $count" else "Дополнительные экраны не найдены"
     AppLanguage.VIETNAMESE -> if (count > 0) "Đã phát hiện $count màn hình phụ" else "Không tìm thấy màn hình phụ"
+    AppLanguage.ITALIAN -> if (count > 0) "Rilevati $count schermi secondari" else "Nessuno schermo secondario rilevato"
 }
 
 private fun launchSuccessText(lang: AppLanguage, displayId: Int): String = when (lang) {
@@ -543,6 +544,7 @@ private fun launchSuccessText(lang: AppLanguage, displayId: Int): String = when 
     AppLanguage.PORTUGUESE -> "Painel traseiro iniciado na tela #$displayId"
     AppLanguage.RUSSIAN -> "Панель погоды запущена на экране #$displayId"
     AppLanguage.VIETNAMESE -> "Đã mở bảng thời tiết trên màn hình #$displayId"
+    AppLanguage.ITALIAN -> "Dashboard meteo avviata sullo schermo #$displayId"
 }
 
 private fun presentationStartedText(lang: AppLanguage, displayId: Int): String = when (lang) {
@@ -556,6 +558,7 @@ private fun presentationStartedText(lang: AppLanguage, displayId: Int): String =
     AppLanguage.PORTUGUESE -> "Projeção dupla iniciada na tela #$displayId"
     AppLanguage.RUSSIAN -> "Двойной вывод запущен на экране #$displayId"
     AppLanguage.VIETNAMESE -> "Đã bắt đầu chiếu song song lên màn hình #$displayId"
+    AppLanguage.ITALIAN -> "Proiezione doppio schermo avviata su #$displayId"
 }
 
 private fun presentationStoppedText(lang: AppLanguage): String = when (lang) {
@@ -569,6 +572,7 @@ private fun presentationStoppedText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Projeção dupla parada"
     AppLanguage.RUSSIAN -> "Двойной вывод остановлен"
     AppLanguage.VIETNAMESE -> "Đã dừng chiếu song song"
+    AppLanguage.ITALIAN -> "Proiezione doppio schermo interrotta"
 }
 
 private fun launchFallbackText(lang: AppLanguage): String = when (lang) {
@@ -582,6 +586,7 @@ private fun launchFallbackText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Bloqueado pelo sistema. Tente o bloco nas Configurações Rápidas."
     AppLanguage.RUSSIAN -> "Ограничено системой. Попробуйте плитку быстрых настроек."
     AppLanguage.VIETNAMESE -> "Bị hệ thống giới hạn. Hãy thử ô Cài đặt nhanh."
+    AppLanguage.ITALIAN -> "Bloccato dalle norme di sistema. Prova il riquadro Impostazioni rapide."
 }
 
 private fun shizukuNotReadyText(lang: AppLanguage): String = when (lang) {
@@ -595,6 +600,7 @@ private fun shizukuNotReadyText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Shizuku não está em execução ou sem permissão."
     AppLanguage.RUSSIAN -> "Shizuku не запущен или нет разрешения."
     AppLanguage.VIETNAMESE -> "Shizuku chưa chạy hoặc chưa được cấp quyền."
+    AppLanguage.ITALIAN -> "Shizuku non è attivo o manca l'autorizzazione. Avvia prima Shizuku."
 }
 
 private fun shizukuStartedText(lang: AppLanguage, displayId: Int): String = when (lang) {
@@ -608,6 +614,7 @@ private fun shizukuStartedText(lang: AppLanguage, displayId: Int): String = when
     AppLanguage.PORTUGUESE -> "Persistência Shizuku iniciada na tela #$displayId"
     AppLanguage.RUSSIAN -> "Удержание Shizuku запущено для экрана #$displayId"
     AppLanguage.VIETNAMESE -> "Đã bật duy trì Shizuku cho màn hình #$displayId"
+    AppLanguage.ITALIAN -> "Mantenimento Shizuku avviato per lo schermo #$displayId"
 }
 
 private fun shizukuStoppedText(lang: AppLanguage): String = when (lang) {
@@ -621,6 +628,7 @@ private fun shizukuStoppedText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Persistência Shizuku parada"
     AppLanguage.RUSSIAN -> "Удержание Shizuku остановлено"
     AppLanguage.VIETNAMESE -> "Đã dừng duy trì Shizuku"
+    AppLanguage.ITALIAN -> "Mantenimento Shizuku interrotto"
 }
 
 private fun shizukuAlreadyGrantedText(lang: AppLanguage): String = when (lang) {
@@ -634,6 +642,7 @@ private fun shizukuAlreadyGrantedText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Shizuku conectado e autorizado"
     AppLanguage.RUSSIAN -> "Shizuku подключён, доступ разрешён"
     AppLanguage.VIETNAMESE -> "Shizuku đã kết nối và được cấp quyền"
+    AppLanguage.ITALIAN -> "Shizuku connesso e autorizzato"
 }
 
 private fun shizukuDialogRequestedText(lang: AppLanguage): String = when (lang) {
@@ -647,6 +656,7 @@ private fun shizukuDialogRequestedText(lang: AppLanguage): String = when (lang) 
     AppLanguage.PORTUGUESE -> "Solicitando permissão do Shizuku..."
     AppLanguage.RUSSIAN -> "Запрос разрешения Shizuku..."
     AppLanguage.VIETNAMESE -> "Đang yêu cầu quyền Shizuku..."
+    AppLanguage.ITALIAN -> "Richiesta autorizzazione Shizuku…"
 }
 
 private fun shizukuOpeningAppText(lang: AppLanguage): String = when (lang) {
@@ -660,6 +670,7 @@ private fun shizukuOpeningAppText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Serviço Shizuku parado. Abrindo o app Shizuku."
     AppLanguage.RUSSIAN -> "Служба Shizuku остановлена. Открываем Shizuku."
     AppLanguage.VIETNAMESE -> "Dịch vụ Shizuku đang tắt. Đang mở ứng dụng Shizuku."
+    AppLanguage.ITALIAN -> "Servizio Shizuku fermo. Apertura di Shizuku per avviarlo."
 }
 
 private fun shizukuStoppedInAppText(lang: AppLanguage): String = when (lang) {
@@ -673,6 +684,7 @@ private fun shizukuStoppedInAppText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Shizuku instalado, mas parado."
     AppLanguage.RUSSIAN -> "Shizuku установлен, но служба не запущена."
     AppLanguage.VIETNAMESE -> "Shizuku đã cài nhưng chưa chạy."
+    AppLanguage.ITALIAN -> "Shizuku è installato ma non in esecuzione."
 }
 
 private fun shizukuRunningNeedPermText(lang: AppLanguage): String = when (lang) {
@@ -686,6 +698,7 @@ private fun shizukuRunningNeedPermText(lang: AppLanguage): String = when (lang) 
     AppLanguage.PORTUGUESE -> "Shizuku ativo. Toque em 'Conceder permissão Shizuku'."
     AppLanguage.RUSSIAN -> "Shizuku запущен. Нажмите «Разрешить доступ Shizuku»."
     AppLanguage.VIETNAMESE -> "Shizuku đang chạy. Hãy nhấn 'Cấp quyền Shizuku'."
+    AppLanguage.ITALIAN -> "Shizuku attivo. Tocca 'Autorizza Shizuku'."
 }
 
 private fun shizukuNotInstalledText(lang: AppLanguage): String = when (lang) {
@@ -699,6 +712,7 @@ private fun shizukuNotInstalledText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Shizuku não está instalado. Abrindo página de download."
     AppLanguage.RUSSIAN -> "Приложение Shizuku не установлено."
     AppLanguage.VIETNAMESE -> "Chưa cài đặt ứng dụng Shizuku."
+    AppLanguage.ITALIAN -> "Shizuku non è installato. Apertura pagina di download."
 }
 
 private fun shizukuPreV11Text(lang: AppLanguage): String = when (lang) {
@@ -712,6 +726,7 @@ private fun shizukuPreV11Text(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Versão do Shizuku muito antiga (v11+ necessária)."
     AppLanguage.RUSSIAN -> "Версия Shizuku устарела (требуется v11+)."
     AppLanguage.VIETNAMESE -> "Phiên bản Shizuku quá cũ (cần v11+)."
+    AppLanguage.ITALIAN -> "Versione di Shizuku troppo vecchia (richiesta v11+)."
 }
 
 private fun hyperOsKeyguardBlockedText(lang: AppLanguage): String = when (lang) {
@@ -725,12 +740,14 @@ private fun hyperOsKeyguardBlockedText(lang: AppLanguage): String = when (lang) 
     AppLanguage.PORTUGUESE -> "Política de bloqueio do HyperOS impediu o início. Recuperação automática ao desbloquear."
     AppLanguage.RUSSIAN -> "Политика экрана блокировки HyperOS заблокировала запуск. Автовозврат после разблокировки."
     AppLanguage.VIETNAMESE -> "Chính sách màn hình khóa HyperOS đã chặn khởi chạy. Sẽ tự khôi phục khi mở khóa."
+    AppLanguage.ITALIAN -> "Le norme della schermata di blocco HyperOS hanno bloccato l'avvio. Ripristino automatico allo sblocco."
 }
 
 private fun shizukuDpiAppliedText(lang: AppLanguage, displayId: Int, dpi: Int): String = when (lang) {
     AppLanguage.JAPANESE -> "ディスプレイ #$displayId の DPI を $dpi に設定しました"
     AppLanguage.ENGLISH -> "Display #$displayId DPI set to $dpi"
     AppLanguage.SIMPLIFIED_CHINESE -> "已将副屏 #$displayId DPI 设为 $dpi"
+    AppLanguage.ITALIAN -> "DPI schermo #$displayId impostati a $dpi"
     else -> "Display #$displayId DPI: $dpi"
 }
 
@@ -738,6 +755,7 @@ private fun shizukuDpiResetText(lang: AppLanguage, displayId: Int): String = whe
     AppLanguage.JAPANESE -> "ディスプレイ #$displayId の DPI を OS 標準に戻しました"
     AppLanguage.ENGLISH -> "Display #$displayId DPI reset to OS default"
     AppLanguage.SIMPLIFIED_CHINESE -> "已恢复副屏 #$displayId 默认 DPI"
+    AppLanguage.ITALIAN -> "DPI schermo #$displayId ripristinati ai valori predefiniti"
     else -> "Display #$displayId DPI reset"
 }
 
@@ -745,6 +763,7 @@ private fun shizukuRotLockedText(lang: AppLanguage, displayId: Int, deg: Int): S
     AppLanguage.JAPANESE -> "ディスプレイ #$displayId の回転を ${deg}° に固定しました"
     AppLanguage.ENGLISH -> "Display #$displayId rotation locked to ${deg}°"
     AppLanguage.SIMPLIFIED_CHINESE -> "已将副屏 #$displayId 旋转锁定为 ${deg}°"
+    AppLanguage.ITALIAN -> "Rotazione schermo #$displayId bloccata a ${deg}°"
     else -> "Display #$displayId rotation: ${deg}°"
 }
 
@@ -752,6 +771,7 @@ private fun shizukuRotAutoText(lang: AppLanguage, displayId: Int): String = when
     AppLanguage.JAPANESE -> "ディスプレイ #$displayId の回転固定を解除しました（自動）"
     AppLanguage.ENGLISH -> "Display #$displayId rotation set to Auto"
     AppLanguage.SIMPLIFIED_CHINESE -> "已恢复副屏 #$displayId 自动旋转"
+    AppLanguage.ITALIAN -> "Rotazione schermo #$displayId impostata su Automatica"
     else -> "Display #$displayId rotation: Auto"
 }
 
@@ -759,5 +779,6 @@ private fun shizukuReturnedHomeText(lang: AppLanguage, displayId: Int): String =
     AppLanguage.JAPANESE -> "ディスプレイ #$displayId を HyperOS 妙享背屏ホームへ戻しました"
     AppLanguage.ENGLISH -> "Returned Display #$displayId to HyperOS Rear Home"
     AppLanguage.SIMPLIFIED_CHINESE -> "已将副屏 #$displayId 切回 HyperOS 妙享背屏主页"
+    AppLanguage.ITALIAN -> "Schermo #$displayId riportato alla Home posteriore HyperOS"
     else -> "Returned Display #$displayId to Rear Home"
 }

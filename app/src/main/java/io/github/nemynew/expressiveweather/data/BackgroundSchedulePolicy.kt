@@ -17,7 +17,7 @@ import android.os.Build
 internal object BackgroundSchedulePolicy {
     const val PLAY_MIN_ALARM_INTERVAL_MINUTES = 15L
     const val PLAY_WIDGET_ALARM_INTERVAL_MINUTES = 15L
-    const val GITHUB_WIDGET_ALARM_INTERVAL_MINUTES = 10L
+    const val GITHUB_WIDGET_ALARM_INTERVAL_MINUTES = 15L
 
     const val WORKER_BACKOFF_INITIAL_SECONDS = 30L
     const val WEATHER_WORKER_MAX_ATTEMPTS = 4
@@ -39,14 +39,10 @@ internal object BackgroundSchedulePolicy {
     }
 
     /**
-     * Play 版では `RTC_WAKEUP` の間隔を最短 15 分 (<= 4回/時) に保ち、Android Vitals 超過を防止する。
+     * Play 版・GitHub 版ともに `RTC_WAKEUP` の間隔を最短 15 分 (<= 4回/時) に保ち、Android Vitals 超過や過剰な気象APIリクエストを防止する。
      */
     fun computeAlarmDelayMillis(requestedDelayMillis: Long, isPlayDistribution: Boolean): Long {
-        val minMillis = if (isPlayDistribution) {
-            PLAY_MIN_ALARM_INTERVAL_MINUTES * 60_000L
-        } else {
-            60_000L
-        }
+        val minMillis = PLAY_MIN_ALARM_INTERVAL_MINUTES * 60_000L
         return requestedDelayMillis.coerceAtLeast(minMillis)
     }
 
@@ -77,11 +73,7 @@ internal object BackgroundSchedulePolicy {
     }
 
     fun resolveWidgetAlarmIntervalMinutes(isPlayDistribution: Boolean): Long {
-        return if (isPlayDistribution) {
-            PLAY_WIDGET_ALARM_INTERVAL_MINUTES
-        } else {
-            GITHUB_WIDGET_ALARM_INTERVAL_MINUTES
-        }
+        return PLAY_WIDGET_ALARM_INTERVAL_MINUTES
     }
 
     /**

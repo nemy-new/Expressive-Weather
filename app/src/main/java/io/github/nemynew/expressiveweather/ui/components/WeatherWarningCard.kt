@@ -53,7 +53,7 @@ fun WeatherWarningCard(
     val cardModifier = if (onClick != null) {
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(28.dp))
             .clickable(onClick = onClick)
     } else {
         modifier.fillMaxWidth()
@@ -61,7 +61,7 @@ fun WeatherWarningCard(
 
     Card(
         modifier = cardModifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
             containerColor = colors.cardBg,
             contentColor = colors.contentColor

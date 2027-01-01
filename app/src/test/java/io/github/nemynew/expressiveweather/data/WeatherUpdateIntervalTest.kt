@@ -67,10 +67,22 @@ class WeatherUpdateIntervalTest {
             30 * 60_000L,
             BackgroundSchedulePolicy.computeAlarmDelayMillis(30 * 60_000L, isPlayDistribution = true)
         )
-        // GitHub 版では 10 分間隔を許容
+        // GitHub 版でも最短 15 分間隔のフロアを強制
         assertEquals(
-            10 * 60_000L,
+            15 * 60_000L,
             BackgroundSchedulePolicy.computeAlarmDelayMillis(10 * 60_000L, isPlayDistribution = false)
+        )
+        assertEquals(
+            15 * 60_000L,
+            BackgroundSchedulePolicy.computeAlarmDelayMillis(60_000L, isPlayDistribution = false)
+        )
+        assertEquals(
+            15 * 60_000L,
+            BackgroundSchedulePolicy.computeAlarmDelayMillis(0L, isPlayDistribution = false)
+        )
+        assertEquals(
+            30 * 60_000L,
+            BackgroundSchedulePolicy.computeAlarmDelayMillis(30 * 60_000L, isPlayDistribution = false)
         )
     }
 
@@ -100,7 +112,24 @@ class WeatherUpdateIntervalTest {
             )
         )
         assertEquals(15L, BackgroundSchedulePolicy.resolveWidgetAlarmIntervalMinutes(isPlayDistribution = true))
-        assertEquals(10L, BackgroundSchedulePolicy.resolveWidgetAlarmIntervalMinutes(isPlayDistribution = false))
+        assertEquals(15L, BackgroundSchedulePolicy.resolveWidgetAlarmIntervalMinutes(isPlayDistribution = false))
+        assertEquals(15L, BackgroundSchedulePolicy.GITHUB_WIDGET_ALARM_INTERVAL_MINUTES)
+
+        // GitHub 版でもウィジェット有効時は専用アラーム判定が一貫することを確認
+        assertTrue(
+            BackgroundSchedulePolicy.shouldScheduleDedicatedWidgetAlarm(
+                isPlayDistribution = false,
+                weatherInterval = WeatherUpdateInterval.MINUTES_15,
+                hasActiveWidgets = true
+            )
+        )
+        assertFalse(
+            BackgroundSchedulePolicy.shouldScheduleDedicatedWidgetAlarm(
+                isPlayDistribution = false,
+                weatherInterval = WeatherUpdateInterval.MINUTES_15,
+                hasActiveWidgets = false
+            )
+        )
 
         // ウィジェット未配置ならどちらの版でも無効
         assertFalse(

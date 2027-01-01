@@ -23,6 +23,7 @@ enum class JmaTyphoonIntensity(
     val ptName: String,
     val ruName: String,
     val viName: String,
+    val itName: String,
     val badgeColor: Color,
     val badgeContentColor: Color
 ) {
@@ -38,6 +39,7 @@ enum class JmaTyphoonIntensity(
         ptName = "Violento",
         ruName = "Сверхсильный",
         viName = "Siêu mạnh",
+        itName = "Violento",
         badgeColor = Color(0xFF9C27B0), // Purple 500
         badgeContentColor = Color.White
     ),
@@ -53,6 +55,7 @@ enum class JmaTyphoonIntensity(
         ptName = "Muito forte",
         ruName = "Очень сильный",
         viName = "Rất mạnh",
+        itName = "Molto forte",
         badgeColor = Color(0xFFD32F2F), // Red 700
         badgeContentColor = Color.White
     ),
@@ -68,6 +71,7 @@ enum class JmaTyphoonIntensity(
         ptName = "Forte",
         ruName = "Сильный",
         viName = "Mạnh",
+        itName = "Forte",
         badgeColor = Color(0xFFFF9800), // Orange 500
         badgeContentColor = Color(0xFF2E1500)
     ),
@@ -83,6 +87,7 @@ enum class JmaTyphoonIntensity(
         ptName = "",
         ruName = "",
         viName = "",
+        itName = "",
         badgeColor = Color(0xFF0288D1), // Light Blue 700
         badgeContentColor = Color.White
     );
@@ -98,6 +103,7 @@ enum class JmaTyphoonIntensity(
         AppLanguage.PORTUGUESE -> ptName
         AppLanguage.RUSSIAN -> ruName
         AppLanguage.VIETNAMESE -> viName
+        AppLanguage.ITALIAN -> itName
     }
 
     companion object {
@@ -131,7 +137,8 @@ enum class JmaTyphoonScale(
     val frName: String,
     val ptName: String,
     val ruName: String,
-    val viName: String
+    val viName: String,
+    val itName: String
 ) {
     VERY_LARGE(
         id = "very_large",
@@ -144,7 +151,8 @@ enum class JmaTyphoonScale(
         frName = "Très vaste",
         ptName = "Muito grande",
         ruName = "Очень крупный",
-        viName = "Rất lớn"
+        viName = "Rất lớn",
+        itName = "Molto grande"
     ),
     LARGE(
         id = "large",
@@ -157,7 +165,8 @@ enum class JmaTyphoonScale(
         frName = "Vaste",
         ptName = "Grande",
         ruName = "Крупный",
-        viName = "Lớn"
+        viName = "Lớn",
+        itName = "Grande"
     ),
     NONE(
         id = "none",
@@ -170,7 +179,8 @@ enum class JmaTyphoonScale(
         frName = "",
         ptName = "",
         ruName = "",
-        viName = ""
+        viName = "",
+        itName = ""
     );
 
     fun displayName(language: AppLanguage): String = when (language) {
@@ -184,6 +194,7 @@ enum class JmaTyphoonScale(
         AppLanguage.PORTUGUESE -> ptName
         AppLanguage.RUSSIAN -> ruName
         AppLanguage.VIETNAMESE -> viName
+        AppLanguage.ITALIAN -> itName
     }
 
     companion object {
@@ -425,6 +436,31 @@ data class JmaTyphoonPoint(
                     else -> base
                 }
             }
+            AppLanguage.ITALIAN -> {
+                val isFeminine = categoryName.contains("熱帯低気圧")
+                val base = when {
+                    categoryName.contains("温帯") -> "Ciclone extratropicale"
+                    isFeminine -> "Depressione tropicale"
+                    else -> "Tifone"
+                }
+                val scaleAdj = when (scale) {
+                    JmaTyphoonScale.VERY_LARGE -> "molto grande"
+                    JmaTyphoonScale.LARGE -> "grande"
+                    JmaTyphoonScale.NONE -> ""
+                }
+                val intensityAdj = when (intensity) {
+                    JmaTyphoonIntensity.VIOLENT -> if (isFeminine) "violenta" else "violento"
+                    JmaTyphoonIntensity.VERY_STRONG -> "molto forte"
+                    JmaTyphoonIntensity.STRONG -> "forte"
+                    JmaTyphoonIntensity.NONE -> ""
+                }
+                when {
+                    hasScale && hasIntensity -> "$base $scaleAdj e $intensityAdj"
+                    hasScale -> "$base $scaleAdj"
+                    hasIntensity -> "$base $intensityAdj"
+                    else -> base
+                }
+            }
         }
     }
 }
@@ -483,6 +519,7 @@ data class JmaTyphoonItem(
             AppLanguage.PORTUGUESE -> if (num != null) "Tufão nº $num ($nameEn)" else "Tufão $formattedNumber ($nameEn)"
             AppLanguage.RUSSIAN -> if (num != null) "Тайфун № $num ($nameEn)" else "Тайфун $formattedNumber ($nameEn)"
             AppLanguage.VIETNAMESE -> if (num != null) "Bão số $num ($nameEn)" else "Bão $formattedNumber ($nameEn)"
+            AppLanguage.ITALIAN -> if (num != null) "Tifone n. $num ($nameEn)" else "Tifone $formattedNumber ($nameEn)"
         }
     }
 
@@ -499,6 +536,7 @@ data class JmaTyphoonItem(
             AppLanguage.PORTUGUESE -> if (num != null) "Nº $num $nameEn" else "$formattedNumber $nameEn"
             AppLanguage.RUSSIAN -> if (num != null) "№ $num $nameEn" else "$formattedNumber $nameEn"
             AppLanguage.VIETNAMESE -> if (num != null) "Số $num $nameEn" else "$formattedNumber $nameEn"
+            AppLanguage.ITALIAN -> if (num != null) "N. $num $nameEn" else "$formattedNumber $nameEn"
         }
     }
 }

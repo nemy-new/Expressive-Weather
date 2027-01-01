@@ -16,6 +16,8 @@ enum class WidgetStyle(val id: String) {
     MATERIAL_YOU("material_you"),
     /** Material You ベースの半透明デザイン（透明度調整可） */
     FROSTED_GLASS("frosted_glass"),
+    /** 背景完全透明（壁紙へそのまま溶け込むクリアデザイン） */
+    TRANSPARENT("transparent"),
     /** 天候・昼夜連動の Expressive グラデーション */
     WEATHER_EXPRESSIVE("weather_expressive");
 
@@ -31,18 +33,21 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Adaptado ao clima"
             AppLanguage.RUSSIAN -> "Адаптивный по погоде"
             AppLanguage.VIETNAMESE -> "Thích ứng theo thời tiết"
+            AppLanguage.ITALIAN -> "Adattivo al meteo"
         }
-        MATERIAL_YOU -> when (language) {
-            AppLanguage.JAPANESE -> "Material You (壁紙連動)"
-            AppLanguage.KOREAN -> "Material You (배경화면 연동)"
-            AppLanguage.ENGLISH -> "Material You (Dynamic)"
-            AppLanguage.SIMPLIFIED_CHINESE -> "Material You（壁纸取色）"
-            AppLanguage.TRADITIONAL_CHINESE -> "Material You（桌布取色）"
-            AppLanguage.SPANISH -> "Material You (Dinámico)"
-            AppLanguage.FRENCH -> "Material You (Dynamique)"
-            AppLanguage.PORTUGUESE -> "Material You (Dinâmico)"
-            AppLanguage.RUSSIAN -> "Material You (Динамический)"
-            AppLanguage.VIETNAMESE -> "Material You (Động)"
+        MATERIAL_YOU -> "Material You"
+        TRANSPARENT -> when (language) {
+            AppLanguage.JAPANESE -> "背景透過"
+            AppLanguage.KOREAN -> "투명 배경"
+            AppLanguage.ENGLISH -> "Transparent"
+            AppLanguage.SIMPLIFIED_CHINESE -> "透明背景"
+            AppLanguage.TRADITIONAL_CHINESE -> "透明背景"
+            AppLanguage.SPANISH -> "Transparente"
+            AppLanguage.FRENCH -> "Transparent"
+            AppLanguage.PORTUGUESE -> "Transparente"
+            AppLanguage.RUSSIAN -> "Прозрачный фон"
+            AppLanguage.VIETNAMESE -> "Nền trong suốt"
+            AppLanguage.ITALIAN -> "Sfondo trasparente"
         }
         FROSTED_GLASS -> when (language) {
             AppLanguage.JAPANESE -> "Material You 半透明"
@@ -55,6 +60,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Material You translúcido"
             AppLanguage.RUSSIAN -> "Полупрозрачный Material You"
             AppLanguage.VIETNAMESE -> "Material You bán trong suốt"
+            AppLanguage.ITALIAN -> "Material You traslucido"
         }
     }
 
@@ -70,6 +76,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Gradientes de céu expressivos conforme o clima e a luz em tempo real"
             AppLanguage.RUSSIAN -> "Выразительные градиенты неба по текущей погоде и времени суток"
             AppLanguage.VIETNAMESE -> "Nền chuyển sắc bầu trời sống động theo thời tiết và ngày đêm thực tế"
+            AppLanguage.ITALIAN -> "Sfumature di cielo espressive in base al meteo e alla luce in tempo reale"
         }
         MATERIAL_YOU -> when (language) {
             AppLanguage.JAPANESE -> "ホーム画面の壁紙カラーとダーク/ライト設定に自動調和"
@@ -82,6 +89,20 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Adapta-se automaticamente às cores do papel de parede e ao tema do sistema"
             AppLanguage.RUSSIAN -> "Автоматически подстраивается под цвета обоев и тему системы"
             AppLanguage.VIETNAMESE -> "Tự động đồng bộ với màu hình nền và giao diện sáng/tối của hệ thống"
+            AppLanguage.ITALIAN -> "Si adatta automaticamente ai colori dello sfondo e al tema di sistema"
+        }
+        TRANSPARENT -> when (language) {
+            AppLanguage.JAPANESE -> "背景を透過し、壁紙にそのまま溶け込むクリアなデザイン"
+            AppLanguage.KOREAN -> "배경 없이 홈 화면 배경화면에 자연스럽게 어우러지는 투명 디자인"
+            AppLanguage.ENGLISH -> "Clean background-free design blending directly over your wallpaper"
+            AppLanguage.SIMPLIFIED_CHINESE -> "无背景透明设计，直接融入主屏幕壁纸"
+            AppLanguage.TRADITIONAL_CHINESE -> "無背景透明設計，直接融入主畫面桌布"
+            AppLanguage.SPANISH -> "Diseño limpio sin fondo que se integra directamente con tu fondo de pantalla"
+            AppLanguage.FRENCH -> "Design épuré sans fond qui se fond directement sur votre fond d'écran"
+            AppLanguage.PORTUGUESE -> "Design limpo sem fundo que se integra diretamente ao seu papel de parede"
+            AppLanguage.RUSSIAN -> "Чистый дизайн без фона, естественно сливающийся с обоями"
+            AppLanguage.VIETNAMESE -> "Thiết kế trong suốt không nền, hòa quyện trực tiếp vào hình nền"
+            AppLanguage.ITALIAN -> "Design pulito senza sfondo che si fonde direttamente con lo sfondo"
         }
         FROSTED_GLASS -> when (language) {
             AppLanguage.JAPANESE -> "端末の Material You カラーをベースにした半透明デザイン（透明度調整可）"
@@ -94,6 +115,7 @@ enum class WidgetStyle(val id: String) {
             AppLanguage.PORTUGUESE -> "Cartão translúcido com tons da sua paleta Material You (opacidade ajustável)"
             AppLanguage.RUSSIAN -> "Полупрозрачная карточка в тонах Material You (настраиваемая прозрачность)"
             AppLanguage.VIETNAMESE -> "Thẻ bán trong suốt mang sắc màu Material You (có thể chỉnh độ mờ)"
+            AppLanguage.ITALIAN -> "Scheda traslucida con i toni della tua palette Material You (opacità regolabile)"
         }
     }
 
@@ -111,7 +133,8 @@ enum class WidgetSizeTier {
     COMPACT_WIDE, // 2x1 等のコンパクト横長
     WIDE_HOURLY,  // 4x1 等の横長＋時間別予報ボックス
     COMPACT,      // 2x2 コンパクトタイル
-    MEDIUM,       // 4x2 時間別予報＋ナウキャスト
+    MEDIUM,       // 4x2 時間別予報（1段・5時間）
+    MEDIUM_TALL,  // 4x3〜4x4 縦長時間別予報（上半分：左上・右下対角ラージ表示、下半分：2段・10時間）
     LARGE,        // 4x3〜4x5 時間別＋週間予報
     WEEKLY;       // 4x3 週間予報専用（7日間）
 
@@ -120,7 +143,8 @@ enum class WidgetSizeTier {
          * ウィジェット種別（小 / 中 / 大 / 週間）ごとにレイアウト系を厳密に分離したうえで、
          * OSから通知される幅・高さ (dp) に応じて最適レイアウトを決定する。
          * - 小 (COMPACT): 時間別・日別予報へ昇格させない
-         * - 中 (MEDIUM / WIDE_HOURLY): 大ウィジェット用の日別予報へ昇格させない
+         * - 中 (MEDIUM / WIDE_HOURLY / MEDIUM_TALL): 大ウィジェット用の日別予報へ昇格させない。
+         *   縦に大きくなった場合は下半分を2段（10時間）に拡張し、上半分を左上・右下の対角ラージ表示に切り替える
          * - 大 (LARGE): 常に日別予報付きダッシュボードとして描画する
          * - 週間 (WEEKLY): 常に7日間の週間予報専用レイアウトとして描画する
          */
@@ -130,9 +154,10 @@ enum class WidgetSizeTier {
                 COMPACT, COMPACT_WIDE -> {
                     if (heightDp < 100f) COMPACT_WIDE else COMPACT
                 }
-                MEDIUM, WIDE_HOURLY -> when {
+                MEDIUM, WIDE_HOURLY, MEDIUM_TALL -> when {
                     widthDp < 210f -> if (heightDp < 100f) COMPACT_WIDE else COMPACT
                     heightDp < 124f || widthDp >= heightDp * 2.85f -> WIDE_HOURLY
+                    heightDp >= 210f -> MEDIUM_TALL
                     else -> MEDIUM
                 }
                 LARGE -> LARGE
@@ -148,16 +173,12 @@ enum class WidgetSizeTier {
 enum class MaterialWidgetShape(val id: String) {
     /** MaterialShapes.Pill（既定） */
     PILL("pill"),
-    /** MaterialShapes.Oval */
-    OVAL("oval"),
     /** 12花弁スカロップ・クッキー (MaterialShapes.Cookie12Sided) */
     COOKIE_12("cookie_12"),
     /** 四つ葉クローバー (MaterialShapes.Clover4Leaf) */
     CLOVER_4("clover_4"),
     /** 波型サニー (MaterialShapes.Sunny) */
-    SUNNY("sunny"),
-    /** ふわふわクラウド (MaterialShapes.Puffy) */
-    PUFFY("puffy");
+    SUNNY("sunny");
 
     fun getDisplayName(language: AppLanguage): String = when (this) {
         PILL -> when (language) {
@@ -171,18 +192,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.PORTUGUESE -> "Pill (Padrão)"
             AppLanguage.RUSSIAN -> "Pill (По умолчанию)"
             AppLanguage.VIETNAMESE -> "Pill (Mặc định)"
-        }
-        OVAL -> when (language) {
-            AppLanguage.JAPANESE -> "Oval"
-            AppLanguage.KOREAN -> "Oval"
-            AppLanguage.ENGLISH -> "Oval"
-            AppLanguage.SIMPLIFIED_CHINESE -> "Oval"
-            AppLanguage.TRADITIONAL_CHINESE -> "Oval"
-            AppLanguage.SPANISH -> "Oval"
-            AppLanguage.FRENCH -> "Oval"
-            AppLanguage.PORTUGUESE -> "Oval"
-            AppLanguage.RUSSIAN -> "Oval"
-            AppLanguage.VIETNAMESE -> "Oval"
+            AppLanguage.ITALIAN -> "Pill (Predefinito)"
         }
         COOKIE_12 -> when (language) {
             AppLanguage.JAPANESE -> "Cookie"
@@ -195,6 +205,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.PORTUGUESE -> "Cookie"
             AppLanguage.RUSSIAN -> "Cookie"
             AppLanguage.VIETNAMESE -> "Cookie"
+            AppLanguage.ITALIAN -> "Cookie"
         }
         CLOVER_4 -> when (language) {
             AppLanguage.JAPANESE -> "Clover"
@@ -207,6 +218,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.PORTUGUESE -> "Clover"
             AppLanguage.RUSSIAN -> "Clover"
             AppLanguage.VIETNAMESE -> "Clover"
+            AppLanguage.ITALIAN -> "Clover"
         }
         SUNNY -> when (language) {
             AppLanguage.JAPANESE -> "Sunny"
@@ -219,18 +231,7 @@ enum class MaterialWidgetShape(val id: String) {
             AppLanguage.PORTUGUESE -> "Sunny"
             AppLanguage.RUSSIAN -> "Sunny"
             AppLanguage.VIETNAMESE -> "Sunny"
-        }
-        PUFFY -> when (language) {
-            AppLanguage.JAPANESE -> "Puffy"
-            AppLanguage.KOREAN -> "Puffy"
-            AppLanguage.ENGLISH -> "Puffy"
-            AppLanguage.SIMPLIFIED_CHINESE -> "Puffy"
-            AppLanguage.TRADITIONAL_CHINESE -> "Puffy"
-            AppLanguage.SPANISH -> "Puffy"
-            AppLanguage.FRENCH -> "Puffy"
-            AppLanguage.PORTUGUESE -> "Puffy"
-            AppLanguage.RUSSIAN -> "Puffy"
-            AppLanguage.VIETNAMESE -> "Puffy"
+            AppLanguage.ITALIAN -> "Sunny"
         }
     }
 }
@@ -248,6 +249,8 @@ data class WidgetConfig(
     val showRefreshButton: Boolean = false,
     val shapeType: MaterialWidgetShape = MaterialWidgetShape.PILL,
     val showCityOnShape: Boolean = false,
+    val showCityOnClock: Boolean = true,
+    val useGoogleSansClockFont: Boolean = false,
     val glassOpacity: Float = 0.72f,
     val showLocationIcon: Boolean = true
 )
@@ -258,9 +261,18 @@ data class WidgetConfig(
 object WidgetPreferences {
     private const val PREFS_NAME = "expressive_weather_widgets"
     private const val KEY_PREFIX = "widget_config_"
+    private const val KEY_GENERATED_PREVIEW_FINGERPRINT = "generated_preview_fingerprint"
 
     private fun getPrefs(context: Context): SharedPreferences {
         return context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    }
+
+    fun getGeneratedPreviewFingerprint(context: Context): String? {
+        return getPrefs(context).getString(KEY_GENERATED_PREVIEW_FINGERPRINT, null)
+    }
+
+    fun saveGeneratedPreviewFingerprint(context: Context, fingerprint: String) {
+        getPrefs(context).edit().putString(KEY_GENERATED_PREVIEW_FINGERPRINT, fingerprint).apply()
     }
 
     fun getConfig(

@@ -109,7 +109,8 @@ class JmaNowcastRepository {
                 isForecast = false,
                 tileUrlTemplate = tileUrl,
                 sourceName = "高解像度降水ナウキャスト",
-                resolutionInfo = if (isLive) "実況" else "過去観測"
+                resolutionInfo = if (isLive) "実況" else "過去観測",
+                isSyntheticFallback = true
             )
         }
 
@@ -125,7 +126,8 @@ class JmaNowcastRepository {
                 isForecast = true,
                 tileUrlTemplate = tileUrl,
                 sourceName = "高解像度降水ナウキャスト",
-                resolutionInfo = resInfo
+                resolutionInfo = resInfo,
+                isSyntheticFallback = true
             )
         }
 
@@ -143,7 +145,8 @@ class JmaNowcastRepository {
                 isForecast = true,
                 tileUrlTemplate = tileUrl,
                 sourceName = "降水短時間予報",
-                resolutionInfo = resInfo
+                resolutionInfo = resInfo,
+                isSyntheticFallback = true
             )
         }
 
@@ -154,7 +157,8 @@ class JmaNowcastRepository {
             radar = RadarData(
                 past = pastFrames,
                 nowcast = nowcastFrames + rasrfFrames
-            )
+            ),
+            isSyntheticFallback = true
         )
     }
 
@@ -180,7 +184,8 @@ class JmaNowcastRepository {
                 time = frameTimeMs / 1000L,
                 path = tileUrl,
                 isForecast = false,
-                tileUrlTemplate = tileUrl
+                tileUrlTemplate = tileUrl,
+                isSyntheticFallback = true
             )
         }
 
@@ -193,7 +198,8 @@ class JmaNowcastRepository {
                 time = frameTimeMs / 1000L,
                 path = tileUrl,
                 isForecast = true,
-                tileUrlTemplate = tileUrl
+                tileUrlTemplate = tileUrl,
+                isSyntheticFallback = true
             )
         }
 
@@ -204,7 +210,8 @@ class JmaNowcastRepository {
             radar = RadarData(
                 past = pastFrames,
                 nowcast = forecastFrames
-            )
+            ),
+            isSyntheticFallback = true
         )
     }
 

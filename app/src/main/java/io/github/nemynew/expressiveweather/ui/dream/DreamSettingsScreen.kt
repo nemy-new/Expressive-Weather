@@ -7,10 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +16,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -28,19 +24,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.StayCurrentLandscape
-import androidx.compose.material.icons.rounded.StayCurrentPortrait
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -65,9 +57,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -78,7 +67,6 @@ import io.github.nemynew.expressiveweather.data.AppLanguage
 import io.github.nemynew.expressiveweather.data.DreamConfig
 import io.github.nemynew.expressiveweather.data.DreamDisplayStyle
 import io.github.nemynew.expressiveweather.data.TemperatureUnit
-import io.github.nemynew.expressiveweather.data.WeatherCondition
 import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.WindSpeedUnit
 import io.github.nemynew.expressiveweather.theme.AccentColorMode
@@ -87,26 +75,11 @@ import io.github.nemynew.expressiveweather.theme.GoogleSansFlex
 import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.ui.components.BentoCardType
-
-private data class DreamSimWeatherPreset(
-    val id: String,
-    val condition: WeatherCondition?,
-    val isDayOverride: Boolean?
-)
-
-private val DREAM_SIM_PRESETS = listOf(
-    DreamSimWeatherPreset("live", null, null),
-    DreamSimWeatherPreset("clear", WeatherCondition.CLEAR, true),
-    DreamSimWeatherPreset("cloudy", WeatherCondition.CLOUDY, true),
-    DreamSimWeatherPreset("rain", WeatherCondition.RAIN, true),
-    DreamSimWeatherPreset("thunder", WeatherCondition.THUNDERSTORM, true),
-    DreamSimWeatherPreset("snow", WeatherCondition.SNOW, true),
-    DreamSimWeatherPreset("night", WeatherCondition.CLEAR, false)
-)
+import io.github.nemynew.expressiveweather.ui.components.DashboardTileType
 
 /**
- * Android DayDream（スクリーンセーバー / 充電スタンド / Pixel Tablet ハブモード）設定画面。
- * OS のスクリーンセーバー選択画面の ⚙️ ボタン・アプリ内「外観設定」の双方から開ける。
+ * Android スクリーンセーバー（充電スタンド / Pixel Tablet ハブモード）設定画面。
+ * OS のスクリーンセーバー選択画面の ⚙️ ボタン・アプリ内設定の双方から開ける。
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -123,6 +96,13 @@ fun DreamSettingsScreen(
     frostedGlassOpacity: Float,
     bentoCardOrder: List<BentoCardType> = BentoCardType.DEFAULT_ORDER,
     hiddenBentoCards: Set<BentoCardType> = emptySet(),
+    tabletDashboardOrder: List<DashboardTileType> = DashboardTileType.DEFAULT_ORDER,
+    tabletTileSpanYOverrides: Map<DashboardTileType, Int> = emptyMap(),
+    isHomeHourlyVisible: Boolean = true,
+    isHomeWeeklyVisible: Boolean = true,
+    isHomeRadarVisible: Boolean = true,
+    showRadarSourceBadge: Boolean = false,
+    showRadarZoomBadge: Boolean = false,
     onBack: () -> Unit,
     onOpenOsDreamSettings: () -> Unit,
     onUpdateConfig: ((DreamConfig) -> DreamConfig) -> Unit,
@@ -130,29 +110,13 @@ fun DreamSettingsScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val colorScheme = MaterialTheme.colorScheme
-    var previewLandscape by remember { mutableStateOf(true) }
-    var selectedPresetId by remember { mutableStateOf("live") }
     var showFullScreenPreview by remember { mutableStateOf(false) }
 
-    val selectedPreset = remember(selectedPresetId) {
-        DREAM_SIM_PRESETS.firstOrNull { it.id == selectedPresetId } ?: DREAM_SIM_PRESETS.first()
-    }
-    val simulatedWeather = remember(weather, selectedPreset) {
-        val base = weather ?: return@remember null
-        if (selectedPreset.condition == null) {
-            base
-        } else {
-            base.copy(
-                condition = selectedPreset.condition,
-                isDay = selectedPreset.isDayOverride ?: base.isDay
-            )
-        }
-    }
     val simDark = ThemeMode.resolveIsDark(
         themeMode = themeMode,
-        isDay = simulatedWeather?.isDay ?: true,
+        isDay = weather?.resolveLiveIsDay() ?: true,
         isSystemDark = isSystemInDarkTheme()
-    )
+    ) || config.style == DreamDisplayStyle.OLED_BLACK
 
     val hostView = LocalView.current
     DisposableEffect(showFullScreenPreview, hostView) {
@@ -175,33 +139,34 @@ fun DreamSettingsScreen(
         BackHandler { showFullScreenPreview = false }
         ExpressiveWeatherTheme(
             darkTheme = simDark,
-            weatherCondition = simulatedWeather?.condition,
+            weatherCondition = weather?.condition,
             weatherAdaptiveColor = themePreset == ThemePreset.WEATHER,
             themePreset = themePreset,
             accentColorMode = accentColorMode,
             frostedGlassOpacity = frostedGlassOpacity,
             language = language
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable { showFullScreenPreview = false }
-            ) {
-                WeatherDreamScreen(
-                    weather = simulatedWeather,
-                    language = language,
-                    temperatureUnit = temperatureUnit,
-                    windSpeedUnit = windSpeedUnit,
-                    config = config,
-                    isFrostedGlassEnabled = isFrostedGlassEnabled,
-                    themePreset = themePreset,
-                    bentoCardOrder = bentoCardOrder,
-                    hiddenBentoCards = hiddenBentoCards,
-                    isColorfulShapesEnabled = accentColorMode.isColorful,
-                    onExitDream = { showFullScreenPreview = false },
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
+            WeatherDreamScreen(
+                weather = weather,
+                language = language,
+                temperatureUnit = temperatureUnit,
+                windSpeedUnit = windSpeedUnit,
+                config = config,
+                isFrostedGlassEnabled = isFrostedGlassEnabled,
+                themePreset = themePreset,
+                bentoCardOrder = bentoCardOrder,
+                hiddenBentoCards = hiddenBentoCards,
+                tabletDashboardOrder = tabletDashboardOrder,
+                tabletTileSpanYOverrides = tabletTileSpanYOverrides,
+                isHomeHourlyVisible = isHomeHourlyVisible,
+                isHomeWeeklyVisible = isHomeWeeklyVisible,
+                isHomeRadarVisible = isHomeRadarVisible,
+                showRadarSourceBadge = showRadarSourceBadge,
+                showRadarZoomBadge = showRadarZoomBadge,
+                isColorfulShapesEnabled = accentColorMode.isColorful,
+                onExitDream = { showFullScreenPreview = false },
+                modifier = Modifier.fillMaxSize()
+            )
         }
         return
     }
@@ -247,190 +212,46 @@ fun DreamSettingsScreen(
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // ================= 1. ライブプレビューカード =================
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.surfaceContainerLow,
-                modifier = Modifier.fillMaxWidth()
+            // ================= 1. 有効化・全画面確認アクション =================
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                Button(
+                    onClick = onOpenOsDreamSettings,
+                    modifier = Modifier.weight(1.25f),
+                    shape = RoundedCornerShape(16.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AutoAwesome,
-                                contentDescription = null,
-                                tint = colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Text(
-                                text = dreamPreviewTitleText(language),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontFamily = GoogleSansFlex,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        Surface(
-                            shape = CircleShape,
-                            color = colorScheme.primaryContainer,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .clickable { previewLandscape = !previewLandscape }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (previewLandscape) Icons.Rounded.StayCurrentLandscape else Icons.Rounded.StayCurrentPortrait,
-                                    contentDescription = null,
-                                    tint = colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = if (previewLandscape) dreamLandscapeChip(language) else dreamPortraitChip(language),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = colorScheme.onPrimaryContainer
-                                )
-                            }
-                        }
-                    }
-
-                    // 端末フレーム内のライブスクリーンセーバープレビュー
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(Color(0xFF282B33), Color(0xFF14161C), Color(0xFF20242C))
-                                )
-                            )
-                            .border(1.5.dp, Color(0xFF4B505E), RoundedCornerShape(24.dp))
-                            .padding(8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .then(
-                                    if (previewLandscape) {
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .aspectRatio(16f / 10f)
-                                    } else {
-                                        Modifier
-                                            .fillMaxWidth(0.56f)
-                                            .aspectRatio(9f / 16f)
-                                    }
-                                )
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(Color.Black)
-                        ) {
-                            ExpressiveWeatherTheme(
-                                darkTheme = simDark,
-                                weatherCondition = simulatedWeather?.condition,
-                                weatherAdaptiveColor = themePreset == ThemePreset.WEATHER,
-                                themePreset = themePreset,
-                                accentColorMode = accentColorMode,
-                                frostedGlassOpacity = frostedGlassOpacity,
-                                language = language
-                            ) {
-                                WeatherDreamScreen(
-                                    weather = simulatedWeather,
-                                    language = language,
-                                    temperatureUnit = temperatureUnit,
-                                    windSpeedUnit = windSpeedUnit,
-                                    config = config,
-                                    isFrostedGlassEnabled = isFrostedGlassEnabled,
-                                    themePreset = themePreset,
-                                    bentoCardOrder = bentoCardOrder,
-                                    hiddenBentoCards = hiddenBentoCards,
-                                    isColorfulShapesEnabled = accentColorMode.isColorful,
-                                    isPreviewMode = true,
-                                    modifier = Modifier.fillMaxSize()
-                                )
-                            }
-                        }
-                    }
-
-                    // 天候プレビューチップ
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        DREAM_SIM_PRESETS.forEach { preset ->
-                            FilterChip(
-                                selected = selectedPresetId == preset.id,
-                                onClick = { selectedPresetId = preset.id },
-                                label = {
-                                    Text(
-                                        text = dreamSimPresetLabel(preset.id, language),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                }
-                            )
-                        }
-                    }
-
-                    // アクションボタン（OS スクリーンセーバー設定 + フルスクリーン実機確認）
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Button(
-                            onClick = onOpenOsDreamSettings,
-                            modifier = Modifier.weight(1.25f),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = dreamOpenOsSettingsBtnText(language),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        OutlinedButton(
-                            onClick = { showFullScreenPreview = true },
-                            modifier = Modifier.weight(0.95f),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Fullscreen,
-                                contentDescription = null,
-                                modifier = Modifier.size(17.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = dreamFullPreviewBtnText(language),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(17.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = dreamOpenOsSettingsBtnText(language),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                OutlinedButton(
+                    onClick = { showFullScreenPreview = true },
+                    modifier = Modifier.weight(0.95f),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Fullscreen,
+                        contentDescription = null,
+                        modifier = Modifier.size(17.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = dreamFullPreviewBtnText(language),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
 
@@ -551,10 +372,32 @@ fun DreamSettingsScreen(
                     HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
 
                     DreamToggleRow(
+                        title = dreamAlwaysCurrentLocationTitle(language),
+                        subtitle = dreamAlwaysCurrentLocationSub(language),
+                        checked = config.alwaysShowCurrentLocation,
+                        onCheckedChange = { checked ->
+                            onUpdateConfig {
+                                it.copy(
+                                    alwaysShowCurrentLocation = checked,
+                                    rotateSavedCities = if (checked) false else it.rotateSavedCities
+                                )
+                            }
+                        }
+                    )
+                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+                    DreamToggleRow(
                         title = dreamRotateCitiesTitle(language),
                         subtitle = dreamRotateCitiesSub(language),
                         checked = config.rotateSavedCities,
-                        onCheckedChange = { checked -> onUpdateConfig { it.copy(rotateSavedCities = checked) } }
+                        onCheckedChange = { checked ->
+                            onUpdateConfig {
+                                it.copy(
+                                    rotateSavedCities = checked,
+                                    alwaysShowCurrentLocation = if (checked) false else it.alwaysShowCurrentLocation
+                                )
+                            }
+                        }
                     )
                     HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.4f))
 
@@ -651,61 +494,23 @@ private fun DreamToggleRow(
 // ============================= 10 言語ローカライズ =============================
 
 private fun dreamTitleText(lang: AppLanguage): String = when (lang) {
-    AppLanguage.JAPANESE -> "スクリーンセーバー (DayDream)"
-    AppLanguage.KOREAN -> "화면 보호기 (DayDream)"
-    AppLanguage.ENGLISH -> "Screen Saver (DayDream)"
-    AppLanguage.SIMPLIFIED_CHINESE -> "屏保 (DayDream)"
-    AppLanguage.TRADITIONAL_CHINESE -> "螢幕保護程式 (DayDream)"
-    AppLanguage.SPANISH -> "Protector de pantalla (DayDream)"
-    AppLanguage.FRENCH -> "Économiseur d'écran (DayDream)"
-    AppLanguage.PORTUGUESE -> "Protetor de tela (DayDream)"
-    AppLanguage.RUSSIAN -> "Заставка (DayDream)"
-    AppLanguage.VIETNAMESE -> "Trình bảo vệ màn hình (DayDream)"
+    AppLanguage.JAPANESE -> "スクリーンセーバー"
+    AppLanguage.KOREAN -> "화면 보호기"
+    AppLanguage.ENGLISH -> "Screen Saver"
+    AppLanguage.SIMPLIFIED_CHINESE -> "屏保"
+    AppLanguage.TRADITIONAL_CHINESE -> "螢幕保護程式"
+    AppLanguage.SPANISH -> "Protector de pantalla"
+    AppLanguage.FRENCH -> "Économiseur d'écran"
+    AppLanguage.PORTUGUESE -> "Protetor de tela"
+    AppLanguage.RUSSIAN -> "Заставка"
+    AppLanguage.VIETNAMESE -> "Trình bảo vệ màn hình"
+    AppLanguage.ITALIAN -> "Salvaschermo"
 }
 
 private tailrec fun Context.findDreamHostActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findDreamHostActivity()
     else -> null
-}
-
-private fun dreamPreviewTitleText(lang: AppLanguage): String = when (lang) {
-    AppLanguage.JAPANESE -> "ライブプレビュー（メイン画面連動）"
-    AppLanguage.KOREAN -> "라이브 미리보기 (메인 화면 연동)"
-    AppLanguage.ENGLISH -> "Live Preview (Synced with Main Screen)"
-    AppLanguage.SIMPLIFIED_CHINESE -> "实时预览（与主屏外观同步）"
-    AppLanguage.TRADITIONAL_CHINESE -> "即時預覽（與主畫面同步）"
-    AppLanguage.SPANISH -> "Vista previa en vivo"
-    AppLanguage.FRENCH -> "Aperçu en direct"
-    AppLanguage.PORTUGUESE -> "Prévia ao vivo"
-    AppLanguage.RUSSIAN -> "Живой предпросмотр"
-    AppLanguage.VIETNAMESE -> "Xem trước trực tiếp"
-}
-
-private fun dreamLandscapeChip(lang: AppLanguage): String = when (lang) {
-    AppLanguage.JAPANESE -> "横向き / タブレット"
-    AppLanguage.KOREAN -> "가로 / 태블릿"
-    AppLanguage.ENGLISH -> "Landscape / Tablet"
-    AppLanguage.SIMPLIFIED_CHINESE -> "横屏 / 平板"
-    AppLanguage.TRADITIONAL_CHINESE -> "橫向 / 平板"
-    AppLanguage.SPANISH -> "Horizontal"
-    AppLanguage.FRENCH -> "Paysage"
-    AppLanguage.PORTUGUESE -> "Paisagem"
-    AppLanguage.RUSSIAN -> "Альбомная"
-    AppLanguage.VIETNAMESE -> "Ngang / Tablet"
-}
-
-private fun dreamPortraitChip(lang: AppLanguage): String = when (lang) {
-    AppLanguage.JAPANESE -> "縦向きスマホ"
-    AppLanguage.KOREAN -> "세로 휴대폰"
-    AppLanguage.ENGLISH -> "Portrait Phone"
-    AppLanguage.SIMPLIFIED_CHINESE -> "竖屏手机"
-    AppLanguage.TRADITIONAL_CHINESE -> "直向手機"
-    AppLanguage.SPANISH -> "Vertical"
-    AppLanguage.FRENCH -> "Portrait"
-    AppLanguage.PORTUGUESE -> "Retrato"
-    AppLanguage.RUSSIAN -> "Портретная"
-    AppLanguage.VIETNAMESE -> "Dọc"
 }
 
 private fun dreamOpenOsSettingsBtnText(lang: AppLanguage): String = when (lang) {
@@ -719,6 +524,7 @@ private fun dreamOpenOsSettingsBtnText(lang: AppLanguage): String = when (lang) 
     AppLanguage.PORTUGUESE -> "Ativar nos ajustes"
     AppLanguage.RUSSIAN -> "Включить в настройках"
     AppLanguage.VIETNAMESE -> "Bật trong cài đặt OS"
+    AppLanguage.ITALIAN -> "Attiva nelle impostazioni"
 }
 
 private fun dreamFullPreviewBtnText(lang: AppLanguage): String = when (lang) {
@@ -732,6 +538,7 @@ private fun dreamFullPreviewBtnText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Tela cheia"
     AppLanguage.RUSSIAN -> "На весь экран"
     AppLanguage.VIETNAMESE -> "Toàn màn hình"
+    AppLanguage.ITALIAN -> "Schermo intero"
 }
 
 private fun dreamStyleHeaderText(lang: AppLanguage): String = when (lang) {
@@ -745,6 +552,7 @@ private fun dreamStyleHeaderText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Estilo de exibição"
     AppLanguage.RUSSIAN -> "Стиль отображения"
     AppLanguage.VIETNAMESE -> "Kiểu hiển thị"
+    AppLanguage.ITALIAN -> "Stile di visualizzazione"
 }
 
 private fun dreamContentHeaderText(lang: AppLanguage): String = when (lang) {
@@ -758,6 +566,7 @@ private fun dreamContentHeaderText(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Conteúdo e comportamento"
     AppLanguage.RUSSIAN -> "Содержимое и поведение"
     AppLanguage.VIETNAMESE -> "Nội dung & Hành vi"
+    AppLanguage.ITALIAN -> "Contenuti e comportamento"
 }
 
 private fun dreamShowHourlyTitle(lang: AppLanguage): String = when (lang) {
@@ -771,6 +580,7 @@ private fun dreamShowHourlyTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Cartão por hora"
     AppLanguage.RUSSIAN -> "Карточка почасового прогноза"
     AppLanguage.VIETNAMESE -> "Thẻ dự báo theo giờ"
+    AppLanguage.ITALIAN -> "Scheda previsioni orarie"
 }
 
 private fun dreamShowHourlySub(lang: AppLanguage): String = when (lang) {
@@ -784,6 +594,7 @@ private fun dreamShowHourlySub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe as próximas 5–6 horas em um cartão de vidro fosco"
     AppLanguage.RUSSIAN -> "Показывает прогноз на 5–6 часов в карточке из матового стекла"
     AppLanguage.VIETNAMESE -> "Hiển thị nhiệt độ và xác suất mưa 5–6 giờ tới dạng thẻ kính mờ"
+    AppLanguage.ITALIAN -> "Mostra le prossime 5–6 ore in una scheda in vetro satinato"
 }
 
 private fun dreamShowMetricsTitle(lang: AppLanguage): String = when (lang) {
@@ -797,6 +608,7 @@ private fun dreamShowMetricsTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Blocos Bento (Vento, umidade, UV, lua, etc.)"
     AppLanguage.RUSSIAN -> "Плитки Bento (Ветер, влажность, УФ, луна и др.)"
     AppLanguage.VIETNAMESE -> "Các ô Bento (Gió, độ ẩm, UV, tuần trăng...)"
+    AppLanguage.ITALIAN -> "Riquadri Bento (Vento, umidità, UV, luna, ecc.)"
 }
 
 private fun dreamShowMetricsSub(lang: AppLanguage): String = when (lang) {
@@ -810,6 +622,7 @@ private fun dreamShowMetricsSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe exatamente os mesmos blocos Bento da tela principal"
     AppLanguage.RUSSIAN -> "Показывает те же плитки Bento Material 3 Expressive, что и на главном экране"
     AppLanguage.VIETNAMESE -> "Hiển thị đầy đủ các ô Bento Material 3 Expressive giống hệt màn hình chính"
+    AppLanguage.ITALIAN -> "Mostra gli stessi riquadri Bento Material 3 Expressive della schermata principale"
 }
 
 private fun dreamShowWeeklyTitle(lang: AppLanguage): String = when (lang) {
@@ -823,6 +636,7 @@ private fun dreamShowWeeklyTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Cartão de previsão 7 dias"
     AppLanguage.RUSSIAN -> "Карточка прогноза на 7 дней"
     AppLanguage.VIETNAMESE -> "Thẻ dự báo 7 ngày"
+    AppLanguage.ITALIAN -> "Scheda previsioni 7 giorni"
 }
 
 private fun dreamShowWeeklySub(lang: AppLanguage): String = when (lang) {
@@ -836,6 +650,7 @@ private fun dreamShowWeeklySub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe o mesmo cartão de 7 dias com gráfico de temperatura da tela principal"
     AppLanguage.RUSSIAN -> "Показывает ту же карточку на 7 дней с графиком температур, что и на главном экране"
     AppLanguage.VIETNAMESE -> "Hiển thị thẻ dự báo 7 ngày có biểu đồ nhiệt độ giống hệt màn hình chính"
+    AppLanguage.ITALIAN -> "Mostra la stessa scheda a 7 giorni con grafico delle temperature della schermata principale"
 }
 
 private fun dreamShowSecondsTitle(lang: AppLanguage): String = when (lang) {
@@ -849,6 +664,7 @@ private fun dreamShowSecondsTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Mostrar segundos no relógio"
     AppLanguage.RUSSIAN -> "Показывать секунды"
     AppLanguage.VIETNAMESE -> "Hiển thị giây trên đồng hồ"
+    AppLanguage.ITALIAN -> "Mostra i secondi sull'orologio"
 }
 
 private fun dreamShowSecondsSub(lang: AppLanguage): String = when (lang) {
@@ -862,6 +678,35 @@ private fun dreamShowSecondsSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Exibe a hora no formato HH:mm:ss"
     AppLanguage.RUSSIAN -> "Отображает время в формате ЧЧ:ММ:СС"
     AppLanguage.VIETNAMESE -> "Hiển thị đồng hồ định dạng HH:mm:ss"
+    AppLanguage.ITALIAN -> "Mostra l'ora in formato HH:mm:ss"
+}
+
+private fun dreamAlwaysCurrentLocationTitle(lang: AppLanguage): String = when (lang) {
+    AppLanguage.JAPANESE -> "常に現在地を表示"
+    AppLanguage.KOREAN -> "항상 현재 위치 표시"
+    AppLanguage.ENGLISH -> "Always Show Current Location"
+    AppLanguage.SIMPLIFIED_CHINESE -> "始终显示当前位置"
+    AppLanguage.TRADITIONAL_CHINESE -> "始終顯示目前位置"
+    AppLanguage.SPANISH -> "Mostrar siempre la ubicación actual"
+    AppLanguage.FRENCH -> "Toujours afficher la position actuelle"
+    AppLanguage.PORTUGUESE -> "Sempre mostrar localização atual"
+    AppLanguage.RUSSIAN -> "Всегда показывать текущее место"
+    AppLanguage.VIETNAMESE -> "Luôn hiển thị vị trí hiện tại"
+    AppLanguage.ITALIAN -> "Mostra sempre la posizione attuale"
+}
+
+private fun dreamAlwaysCurrentLocationSub(lang: AppLanguage): String = when (lang) {
+    AppLanguage.JAPANESE -> "メイン画面で別の都市を見ていても、スクリーンセーバーでは常に現在地の天気を表示します"
+    AppLanguage.KOREAN -> "메인 화면에서 다른 도시를 보고 있어도 화면 보호기에서는 항상 현재 위치 날씨를 표시합니다"
+    AppLanguage.ENGLISH -> "Always displays your current location's weather on the screen saver, even if you viewed another city in the app"
+    AppLanguage.SIMPLIFIED_CHINESE -> "即使在主屏幕查看其他城市，屏保也始终显示当前位置的天气"
+    AppLanguage.TRADITIONAL_CHINESE -> "即使在主畫面查看其他城市，螢幕保護程式也始終顯示目前位置的天氣"
+    AppLanguage.SPANISH -> "Muestra siempre el tiempo de tu ubicación actual aunque hayas visto otra ciudad en la app"
+    AppLanguage.FRENCH -> "Affiche toujours la météo de votre position actuelle même si vous avez consulté une autre ville"
+    AppLanguage.PORTUGUESE -> "Exibe sempre o clima da sua localização atual mesmo ao ver outra cidade no app"
+    AppLanguage.RUSSIAN -> "Всегда показывает погоду текущего местоположения, даже если в приложении открыт другой город"
+    AppLanguage.VIETNAMESE -> "Luôn hiển thị thời tiết tại vị trí hiện tại ngay cả khi bạn đang xem thành phố khác trong ứng dụng"
+    AppLanguage.ITALIAN -> "Mostra sempre il meteo della posizione attuale anche se nell'app stavi guardando un'altra città"
 }
 
 private fun dreamRotateCitiesTitle(lang: AppLanguage): String = when (lang) {
@@ -875,6 +720,7 @@ private fun dreamRotateCitiesTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Alternar cidades salvas"
     AppLanguage.RUSSIAN -> "Автосмена сохранённых городов"
     AppLanguage.VIETNAMESE -> "Tự động xoay vòng thành phố đã lưu"
+    AppLanguage.ITALIAN -> "Alterna città salvate"
 }
 
 private fun dreamRotateCitiesSub(lang: AppLanguage): String = when (lang) {
@@ -888,6 +734,7 @@ private fun dreamRotateCitiesSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Alterna suavemente entre as cidades salvas a cada 30 segundos"
     AppLanguage.RUSSIAN -> "Плавно переключает сохранённые города каждые 30 секунд"
     AppLanguage.VIETNAMESE -> "Chuyển mượt giữa các thành phố đã lưu mỗi 30 giây"
+    AppLanguage.ITALIAN -> "Passa gradualmente da una città salvata all'altra ogni 30 secondi"
 }
 
 private fun dreamBurnInTitle(lang: AppLanguage): String = when (lang) {
@@ -901,6 +748,7 @@ private fun dreamBurnInTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Deslocamento anti-burn-in OLED"
     AppLanguage.RUSSIAN -> "Сдвиг пикселей (защита OLED)"
     AppLanguage.VIETNAMESE -> "Dịch điểm ảnh chống lưu ảnh OLED"
+    AppLanguage.ITALIAN -> "Spostamento anti-burn-in OLED"
 }
 
 private fun dreamBurnInSub(lang: AppLanguage): String = when (lang) {
@@ -914,6 +762,7 @@ private fun dreamBurnInSub(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Desloca suavemente ±6dp a cada 60 s para proteger a tela OLED"
     AppLanguage.RUSSIAN -> "Плавно сдвигает контент на ±6dp каждые 60 с для защиты OLED"
     AppLanguage.VIETNAMESE -> "Nhẹ nhàng dịch ±6dp mỗi 60 giây để bảo vệ màn hình OLED khi sạc đêm"
+    AppLanguage.ITALIAN -> "Sposta delicatamente i contenuti di ±6dp ogni 60 s per proteggere lo schermo OLED"
 }
 
 private fun dreamInteractiveTitle(lang: AppLanguage): String = when (lang) {
@@ -927,19 +776,21 @@ private fun dreamInteractiveTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Modo interativo"
     AppLanguage.RUSSIAN -> "Интерактивный режим"
     AppLanguage.VIETNAMESE -> "Chế độ tương tác"
+    AppLanguage.ITALIAN -> "Modalità interattiva"
 }
 
 private fun dreamInteractiveSub(lang: AppLanguage): String = when (lang) {
-    AppLanguage.JAPANESE -> "OFF: 画面タップで即終了（OS標準）／ ON: 右上ボタンで都市切替・更新・終了が可能"
-    AppLanguage.KOREAN -> "OFF: 탭하여 즉시 종료(OS 표준) / ON: 우측 상단 버튼으로 도시 전환·새로고침·종료"
-    AppLanguage.ENGLISH -> "OFF: Any tap exits immediately (OS default) • ON: Shows top-right city switch, refresh & close controls"
-    AppLanguage.SIMPLIFIED_CHINESE -> "关闭：轻触任意位置即退出（系统默认）／ 开启：右上角显示切换城市、刷新与退出按钮"
-    AppLanguage.TRADITIONAL_CHINESE -> "關閉：輕觸任意位置即退出（系統預設）／ 開啟：右上角顯示切換城市、重新整理與退出按鈕"
-    AppLanguage.SPANISH -> "OFF: Tocar cierra al instante • ON: Muestra botones para cambiar ciudad, actualizar y cerrar"
-    AppLanguage.FRENCH -> "OFF : Un toucher quitte aussitôt • ON : Affiche les boutons ville, actualiser et fermer"
-    AppLanguage.PORTUGUESE -> "OFF: Tocar encerra na hora • ON: Mostra botões de cidade, atualizar e fechar"
-    AppLanguage.RUSSIAN -> "ВЫКЛ: касание сразу закрывает • ВКЛ: кнопки смены города, обновления и выхода"
-    AppLanguage.VIETNAMESE -> "TẮT: Chạm để thoát ngay • BẬT: Hiện nút đổi thành phố, làm mới & đóng"
+    AppLanguage.JAPANESE -> "OFF: 画面タップで即終了（OS標準）／ ON: スクロール操作ができ、右上の閉じるボタンで終了します"
+    AppLanguage.KOREAN -> "OFF: 탭하여 즉시 종료(OS 표준) / ON: 스크롤 조작 가능, 우측 상단 닫기 버튼으로 종료"
+    AppLanguage.ENGLISH -> "OFF: Any tap exits immediately (OS default) • ON: Scroll to browse weather and exit via the top-right close button"
+    AppLanguage.SIMPLIFIED_CHINESE -> "关闭：轻触任意位置即退出（系统默认）／ 开启：可滑动浏览天气，并通过右上角关闭按钮退出"
+    AppLanguage.TRADITIONAL_CHINESE -> "關閉：輕觸任意位置即退出（系統預設）／ 開啟：可捲動瀏覽天氣，並透過右上角關閉按鈕退出"
+    AppLanguage.SPANISH -> "OFF: Tocar cierra al instante • ON: Permite desplazarse y salir con el botón cerrar superior derecho"
+    AppLanguage.FRENCH -> "OFF : Un toucher quitte aussitôt • ON : Permet de faire défiler et de quitter via le bouton fermer en haut à droite"
+    AppLanguage.PORTUGUESE -> "OFF: Tocar encerra na hora • ON: Permite rolar a tela e sair pelo botão fechar no canto superior direito"
+    AppLanguage.RUSSIAN -> "ВЫКЛ: касание сразу закрывает • ВКЛ: прокрутка экрана и выход по кнопке закрытия справа сверху"
+    AppLanguage.VIETNAMESE -> "TẮT: Chạm để thoát ngay • BẬT: Có thể cuộn xem thời tiết và đóng bằng nút góc trên bên phải"
+    AppLanguage.ITALIAN -> "OFF: Un tocco chiude subito • ON: Consente di scorrere e uscire dal pulsante chiudi in alto a destra"
 }
 
 private fun dreamGuideTitle(lang: AppLanguage): String = when (lang) {
@@ -953,6 +804,7 @@ private fun dreamGuideTitle(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Como ativar o protetor de tela"
     AppLanguage.RUSSIAN -> "Как включить заставку"
     AppLanguage.VIETNAMESE -> "Cách bật trình bảo vệ màn hình"
+    AppLanguage.ITALIAN -> "Come attivare il salvaschermo"
 }
 
 private fun dreamGuideBody(lang: AppLanguage): String = when (lang) {
@@ -966,91 +818,5 @@ private fun dreamGuideBody(lang: AppLanguage): String = when (lang) {
     AppLanguage.PORTUGUESE -> "Toque em 'Ativar nos ajustes' e selecione Weather na lista de protetores de tela do Android para usar ao carregar ou no dock."
     AppLanguage.RUSSIAN -> "Нажмите «Включить в настройках» и выберите Weather в списке заставок Android для запуска во время зарядки или на док-станции."
     AppLanguage.VIETNAMESE -> "Nhấn 'Bật trong cài đặt OS' và chọn Weather trong danh sách trình bảo vệ màn hình Android khi sạc hoặc gắn đế."
-}
-
-private fun dreamSimPresetLabel(id: String, lang: AppLanguage): String = when (id) {
-    "live" -> when (lang) {
-        AppLanguage.JAPANESE -> "現在の天気"
-        AppLanguage.KOREAN -> "현재 날씨"
-        AppLanguage.SIMPLIFIED_CHINESE -> "当前天气"
-        AppLanguage.TRADITIONAL_CHINESE -> "目前天氣"
-        AppLanguage.ENGLISH -> "Live"
-        AppLanguage.SPANISH -> "Actual"
-        AppLanguage.FRENCH -> "Actuel"
-        AppLanguage.PORTUGUESE -> "Atual"
-        AppLanguage.RUSSIAN -> "Сейчас"
-        AppLanguage.VIETNAMESE -> "Hiện tại"
-    }
-    "clear" -> when (lang) {
-        AppLanguage.JAPANESE -> "快晴"
-        AppLanguage.KOREAN -> "맑음"
-        AppLanguage.SIMPLIFIED_CHINESE -> "晴天"
-        AppLanguage.TRADITIONAL_CHINESE -> "晴天"
-        AppLanguage.ENGLISH -> "Clear"
-        AppLanguage.SPANISH -> "Despejado"
-        AppLanguage.FRENCH -> "Clair"
-        AppLanguage.PORTUGUESE -> "Limpo"
-        AppLanguage.RUSSIAN -> "Ясно"
-        AppLanguage.VIETNAMESE -> "Quang"
-    }
-    "cloudy" -> when (lang) {
-        AppLanguage.JAPANESE -> "曇り"
-        AppLanguage.KOREAN -> "흐림"
-        AppLanguage.SIMPLIFIED_CHINESE -> "多云"
-        AppLanguage.TRADITIONAL_CHINESE -> "陰天"
-        AppLanguage.ENGLISH -> "Cloudy"
-        AppLanguage.SPANISH -> "Nublado"
-        AppLanguage.FRENCH -> "Nuageux"
-        AppLanguage.PORTUGUESE -> "Nublado"
-        AppLanguage.RUSSIAN -> "Облачно"
-        AppLanguage.VIETNAMESE -> "Nhiều mây"
-    }
-    "rain" -> when (lang) {
-        AppLanguage.JAPANESE -> "雨"
-        AppLanguage.KOREAN -> "비"
-        AppLanguage.SIMPLIFIED_CHINESE -> "下雨"
-        AppLanguage.TRADITIONAL_CHINESE -> "下雨"
-        AppLanguage.ENGLISH -> "Rain"
-        AppLanguage.SPANISH -> "Lluvia"
-        AppLanguage.FRENCH -> "Pluie"
-        AppLanguage.PORTUGUESE -> "Chuva"
-        AppLanguage.RUSSIAN -> "Дождь"
-        AppLanguage.VIETNAMESE -> "Mưa"
-    }
-    "thunder" -> when (lang) {
-        AppLanguage.JAPANESE -> "雷雨"
-        AppLanguage.KOREAN -> "뇌우"
-        AppLanguage.SIMPLIFIED_CHINESE -> "雷暴"
-        AppLanguage.TRADITIONAL_CHINESE -> "雷雨"
-        AppLanguage.ENGLISH -> "Storm"
-        AppLanguage.SPANISH -> "Tormenta"
-        AppLanguage.FRENCH -> "Orage"
-        AppLanguage.PORTUGUESE -> "Tempestade"
-        AppLanguage.RUSSIAN -> "Гроза"
-        AppLanguage.VIETNAMESE -> "Giông"
-    }
-    "snow" -> when (lang) {
-        AppLanguage.JAPANESE -> "雪"
-        AppLanguage.KOREAN -> "눈"
-        AppLanguage.SIMPLIFIED_CHINESE -> "下雪"
-        AppLanguage.TRADITIONAL_CHINESE -> "下雪"
-        AppLanguage.ENGLISH -> "Snow"
-        AppLanguage.SPANISH -> "Nieve"
-        AppLanguage.FRENCH -> "Neige"
-        AppLanguage.PORTUGUESE -> "Neve"
-        AppLanguage.RUSSIAN -> "Снег"
-        AppLanguage.VIETNAMESE -> "Tuyết"
-    }
-    else -> when (lang) {
-        AppLanguage.JAPANESE -> "夜空"
-        AppLanguage.KOREAN -> "밤하늘"
-        AppLanguage.SIMPLIFIED_CHINESE -> "夜晚"
-        AppLanguage.TRADITIONAL_CHINESE -> "夜晚"
-        AppLanguage.ENGLISH -> "Night"
-        AppLanguage.SPANISH -> "Noche"
-        AppLanguage.FRENCH -> "Nuit"
-        AppLanguage.PORTUGUESE -> "Noite"
-        AppLanguage.RUSSIAN -> "Ночь"
-        AppLanguage.VIETNAMESE -> "Đêm"
-    }
+    AppLanguage.ITALIAN -> "Tocca 'Attiva nelle impostazioni' qui sopra e seleziona Weather nell'elenco dei salvaschermo di Android per usarlo in carica o sul dock."
 }

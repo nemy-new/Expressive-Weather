@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,9 +75,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -146,6 +149,8 @@ class WidgetConfigActivity : ComponentActivity() {
             (io.github.nemynew.expressiveweather.BuildConfig.DEBUG && intent?.getBooleanExtra("preview_shape", false) == true)
         val isRadarWidget = (providerInfo?.provider?.className == WeatherWidgetRadarProvider::class.java.name) ||
             (io.github.nemynew.expressiveweather.BuildConfig.DEBUG && intent?.getBooleanExtra("preview_radar", false) == true)
+        val isClockWidget = (providerInfo?.provider?.className == WeatherWidgetClockProvider::class.java.name) ||
+            (io.github.nemynew.expressiveweather.BuildConfig.DEBUG && intent?.getBooleanExtra("preview_clock", false) == true)
         val defaultStyle = WidgetStyle.MATERIAL_YOU
         val initialConfig = WidgetPreferences.getConfig(applicationContext, appWidgetId, defaultStyle)
         val language = repo.getLanguage()
@@ -165,6 +170,7 @@ class WidgetConfigActivity : ComponentActivity() {
                     isWeeklyWidget = isWeeklyWidget,
                     isShapeWidget = isShapeWidget,
                     isRadarWidget = isRadarWidget,
+                    isClockWidget = isClockWidget,
                     language = language,
                     tempUnit = tempUnit,
                     windUnit = windUnit,
@@ -173,6 +179,13 @@ class WidgetConfigActivity : ComponentActivity() {
                     onCancel = { finish() },
                     onSave = { finalConfig ->
                         WidgetPreferences.saveConfig(applicationContext, finalConfig)
+                        if (!WeatherRepository.isSetupCompleted(applicationContext)) {
+                            finalConfig.pinnedCity?.let { pinned ->
+                                repo.setLastSelectedCity(pinned)
+                            }
+                            WeatherRepository.setSetupCompleted(applicationContext, true)
+                        }
+                        WidgetClockTicker.syncWithActiveWidgets(applicationContext)
                         WidgetRefreshWorker.ensurePeriodicSchedule(applicationContext)
                         WidgetRefreshWorker.enqueueRefresh(applicationContext, appWidgetId)
                         WeatherWidgetUpdater.updateWidgetAsync(
@@ -200,6 +213,7 @@ private fun WidgetConfigScreen(
     isWeeklyWidget: Boolean,
     isShapeWidget: Boolean,
     isRadarWidget: Boolean,
+    isClockWidget: Boolean,
     language: AppLanguage,
     tempUnit: TemperatureUnit,
     windUnit: WindSpeedUnit,
@@ -214,6 +228,8 @@ private fun WidgetConfigScreen(
     var selectedStyle by remember { mutableStateOf(initialConfig.style) }
     var glassOpacity by remember { mutableFloatStateOf(initialConfig.glassOpacity.coerceIn(0.15f, 0.95f)) }
     var selectedShape by remember { mutableStateOf(initialConfig.shapeType) }
+    var showCityOnClock by remember { mutableStateOf(initialConfig.showCityOnClock) }
+    var useGoogleSansClockFont by remember { mutableStateOf(initialConfig.useGoogleSansClockFont) }
     var showLocationIcon by remember { mutableStateOf(initialConfig.showLocationIcon) }
 
     var savedCities by remember { mutableStateOf<List<City>>(emptyList()) }
@@ -253,6 +269,8 @@ private fun WidgetConfigScreen(
         showRefreshButton = false,
         shapeType = selectedShape,
         showCityOnShape = false,
+        showCityOnClock = showCityOnClock,
+        useGoogleSansClockFont = useGoogleSansClockFont,
         glassOpacity = glassOpacity,
         showLocationIcon = showLocationIcon
     )
@@ -268,6 +286,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Configurações do widget"
         AppLanguage.RUSSIAN -> "Настройки виджета"
         AppLanguage.VIETNAMESE -> "Cài đặt tiện ích"
+        AppLanguage.ITALIAN -> "Impostazioni widget"
     }
     val locationSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "表示する地域"
@@ -280,6 +299,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Localização"
         AppLanguage.RUSSIAN -> "Местоположение"
         AppLanguage.VIETNAMESE -> "Vị trí"
+        AppLanguage.ITALIAN -> "Posizione"
     }
     val currentLocLabel = when (language) {
         AppLanguage.JAPANESE -> "現在地 (GPS自動追従)"
@@ -292,6 +312,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Localização atual (GPS automático)"
         AppLanguage.RUSSIAN -> "Текущее место (Авто GPS)"
         AppLanguage.VIETNAMESE -> "Vị trí hiện tại (Tự động GPS)"
+        AppLanguage.ITALIAN -> "Posizione attuale (GPS auto)"
     }
     val styleSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "外観スタイル"
@@ -304,6 +325,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Estilo de aparência"
         AppLanguage.RUSSIAN -> "Стиль оформления"
         AppLanguage.VIETNAMESE -> "Kiểu giao diện"
+        AppLanguage.ITALIAN -> "Stile aspetto"
     }
     val optionsSectionTitle = when (language) {
         AppLanguage.JAPANESE -> "表示オプション"
@@ -316,6 +338,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Opções de exibição"
         AppLanguage.RUSSIAN -> "Параметры отображения"
         AppLanguage.VIETNAMESE -> "Tùy chọn hiển thị"
+        AppLanguage.ITALIAN -> "Opzioni di visualizzazione"
     }
     val alertToggleLabel = when (language) {
         AppLanguage.JAPANESE -> "雨雲接近・キキクル警報を表示"
@@ -328,6 +351,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Mostrar alertas e previsão de chuva"
         AppLanguage.RUSSIAN -> "Показывать осадки и оповещения"
         AppLanguage.VIETNAMESE -> "Hiển thị dự báo mưa & cảnh báo"
+        AppLanguage.ITALIAN -> "Mostra allerte e previsioni pioggia"
     }
     val refreshToggleLabel = when (language) {
         AppLanguage.JAPANESE -> "クイック更新ボタンを表示"
@@ -340,6 +364,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Mostrar botão de atualização rápida"
         AppLanguage.RUSSIAN -> "Кнопка быстрого обновления"
         AppLanguage.VIETNAMESE -> "Hiển thị nút làm mới nhanh"
+        AppLanguage.ITALIAN -> "Mostra pulsante aggiornamento rapido"
     }
     val searchPlaceholder = when (language) {
         AppLanguage.JAPANESE -> "都市名を検索して固定…"
@@ -352,6 +377,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Pesquisar uma cidade para fixar…"
         AppLanguage.RUSSIAN -> "Поиск города для закрепления…"
         AppLanguage.VIETNAMESE -> "Tìm thành phố để ghim…"
+        AppLanguage.ITALIAN -> "Cerca una città da fissare…"
     }
     val applyText = when (language) {
         AppLanguage.JAPANESE -> "ウィジェットを適用"
@@ -364,6 +390,7 @@ private fun WidgetConfigScreen(
         AppLanguage.PORTUGUESE -> "Aplicar widget"
         AppLanguage.RUSSIAN -> "Применить виджет"
         AppLanguage.VIETNAMESE -> "Áp dụng tiện ích"
+        AppLanguage.ITALIAN -> "Applica widget"
     }
 
     Scaffold(
@@ -389,6 +416,7 @@ private fun WidgetConfigScreen(
                             AppLanguage.PORTUGUESE -> "Fechar"
                             AppLanguage.RUSSIAN -> "Закрыть"
                             AppLanguage.VIETNAMESE -> "Đóng"
+                            AppLanguage.ITALIAN -> "Chiudi"
                         }
                         Icon(Icons.Rounded.Close, contentDescription = closeDesc)
                     }
@@ -460,6 +488,16 @@ private fun WidgetConfigScreen(
                             windUnit = windUnit
                         )
                     }
+                    isClockWidget -> {
+                        WidgetClockLivePreviewCard(
+                            config = draftConfig,
+                            weather = previewWeather,
+                            fallbackCity = activeTargetCity,
+                            language = language,
+                            tempUnit = tempUnit,
+                            windUnit = windUnit
+                        )
+                    }
                     isCompactWidget -> {
                         WidgetCompactLivePreviewCard(
                             config = draftConfig,
@@ -507,6 +545,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Forma Material"
                         AppLanguage.RUSSIAN -> "Форма Material"
                         AppLanguage.VIETNAMESE -> "Hình khối Material"
+                        AppLanguage.ITALIAN -> "Forma Material"
                     }
                     SectionHeader(icon = Icons.Rounded.AutoAwesome, title = shapeSectionTitle)
                     Spacer(Modifier.height(8.dp))
@@ -590,6 +629,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Opacidade translúcida"
                         AppLanguage.RUSSIAN -> "Непрозрачность"
                         AppLanguage.VIETNAMESE -> "Độ mờ đục"
+                        AppLanguage.ITALIAN -> "Opacità traslucida"
                     }
                     val opacityHint = when (language) {
                         AppLanguage.JAPANESE -> "Material You カラーの濃さと透明度を調整します（左：透明寄り / 右：濃いめ）"
@@ -602,6 +642,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Ajuste a intensidade e a transparência da cor Material You"
                         AppLanguage.RUSSIAN -> "Настройте насыщенность и прозрачность оттенка Material You"
                         AppLanguage.VIETNAMESE -> "Điều chỉnh độ đậm màu và độ trong suốt của Material You"
+                        AppLanguage.ITALIAN -> "Regola intensità e trasparenza del colore Material You"
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
@@ -645,6 +686,75 @@ private fun WidgetConfigScreen(
                         }
                     }
                 }
+
+                // 時計フォント切替トグル（時計＋天気ウィジェット専用）
+                if (isClockWidget) {
+                    val clockFontTitle = when (language) {
+                        AppLanguage.JAPANESE -> "時計に Google Sans Flex を使用"
+                        AppLanguage.KOREAN -> "시계에 Google Sans Flex 사용"
+                        AppLanguage.ENGLISH -> "Use Google Sans Flex for clock"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "时钟使用 Google Sans Flex"
+                        AppLanguage.TRADITIONAL_CHINESE -> "時鐘使用 Google Sans Flex"
+                        AppLanguage.SPANISH -> "Usar Google Sans Flex para el reloj"
+                        AppLanguage.FRENCH -> "Utiliser Google Sans Flex pour l'horloge"
+                        AppLanguage.PORTUGUESE -> "Usar Google Sans Flex no relógio"
+                        AppLanguage.RUSSIAN -> "Использовать Google Sans Flex для часов"
+                        AppLanguage.VIETNAMESE -> "Dùng Google Sans Flex cho đồng hồ"
+                        AppLanguage.ITALIAN -> "Usa Google Sans Flex per l'orologio"
+                    }
+                    val clockFontDesc = when (language) {
+                        AppLanguage.JAPANESE -> "オフ（推奨）：OSネイティブ時計で遅延ゼロ（PixelではGoogle Sans）／オン：丸みのあるGoogle Sans Flexで表示（省電力時に数分遅れる場合があります）"
+                        AppLanguage.KOREAN -> "끄기(권장): OS 기본 시계로 지연 없음(Pixel에서는 Google Sans) / 켜기: 둥근 Google Sans Flex 표시(절전 모드에서 몇 분 지연될 수 있음)"
+                        AppLanguage.ENGLISH -> "Off (Recommended): Zero-lag OS native clock (Google Sans on Pixel) / On: Rounded Google Sans Flex (may lag slightly during power saving)"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "关闭（推荐）：系统原生时钟零延迟（Pixel 使用 Google Sans）／开启：圆润 Google Sans Flex 显示（省电模式下可能延迟几分钟）"
+                        AppLanguage.TRADITIONAL_CHINESE -> "關閉（建議）：系統原生時鐘零延遲（Pixel 使用 Google Sans）／開啟：圓潤 Google Sans Flex 顯示（省電模式下可能延遲幾分鐘）"
+                        AppLanguage.SPANISH -> "Desactivado (recomendado): reloj nativo sin retraso (Google Sans en Pixel) / Activado: Google Sans Flex redondeado (puede retrasarse en ahorro de energía)"
+                        AppLanguage.FRENCH -> "Désactivé (recommandé) : horloge native sans retard (Google Sans sur Pixel) / Activé : Google Sans Flex arrondi (peut prendre du retard en économie d'énergie)"
+                        AppLanguage.PORTUGUESE -> "Desativado (recomendado): relógio nativo sem atraso (Google Sans no Pixel) / Ativado: Google Sans Flex arredondado (pode atrasar na economia de energia)"
+                        AppLanguage.RUSSIAN -> "Выкл. (рекомендуется): системные часы без задержек (Google Sans на Pixel) / Вкл.: округлый Google Sans Flex (возможна задержка в энергосбережении)"
+                        AppLanguage.VIETNAMESE -> "Tắt (Khuyên dùng): đồng hồ hệ thống không trễ (Google Sans trên Pixel) / Bật: Google Sans Flex bo tròn (có thể trễ nhẹ khi tiết kiệm pin)"
+                        AppLanguage.ITALIAN -> "Disattivo (consigliato): orologio nativo senza ritardi (Google Sans su Pixel) / Attivo: Google Sans Flex arrotondato (può ritardare in risparmio energetico)"
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = clockFontTitle,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = clockFontDesc,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Switch(
+                                checked = useGoogleSansClockFont,
+                                onCheckedChange = { useGoogleSansClockFont = it }
+                            )
+                        }
+                    }
+                }
             }
 
             // 3. Location Selector + Search
@@ -663,8 +773,77 @@ private fun WidgetConfigScreen(
                     }
                 )
 
-                // 現在地アイコン表示トグル（現在地選択時のみ・Shapeウィジェット以外）
-                AnimatedVisibility(visible = useCurrentLocation && !isShapeWidget) {
+                // 地点名表示トグル（時計＋天気ウィジェット専用）
+                if (isClockWidget) {
+                    val showCityTitle = when (language) {
+                        AppLanguage.JAPANESE -> "地点名を表示"
+                        AppLanguage.KOREAN -> "지역명 표시"
+                        AppLanguage.ENGLISH -> "Show location name"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "显示地点名称"
+                        AppLanguage.TRADITIONAL_CHINESE -> "顯示地點名稱"
+                        AppLanguage.SPANISH -> "Mostrar nombre del lugar"
+                        AppLanguage.FRENCH -> "Afficher le nom du lieu"
+                        AppLanguage.PORTUGUESE -> "Mostrar nome do local"
+                        AppLanguage.RUSSIAN -> "Показывать название места"
+                        AppLanguage.VIETNAMESE -> "Hiển thị tên địa điểm"
+                        AppLanguage.ITALIAN -> "Mostra nome località"
+                    }
+                    val showCityDesc = when (language) {
+                        AppLanguage.JAPANESE -> "天気の下に現在表示している地点名を表示します"
+                        AppLanguage.KOREAN -> "날씨 아래에 현재 표시 중인 지역명을 표시합니다"
+                        AppLanguage.ENGLISH -> "Shows the weather location name below the weather"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "在天气下方显示当前显示的地点名称"
+                        AppLanguage.TRADITIONAL_CHINESE -> "在天氣下方顯示目前顯示的地點名稱"
+                        AppLanguage.SPANISH -> "Muestra el nombre de la ubicación debajo del clima"
+                        AppLanguage.FRENCH -> "Affiche le nom du lieu sous la météo"
+                        AppLanguage.PORTUGUESE -> "Exibe o nome da localização abaixo do clima"
+                        AppLanguage.RUSSIAN -> "Отображает название местоположения под погодой"
+                        AppLanguage.VIETNAMESE -> "Hiển thị tên địa điểm bên dưới phần thời tiết"
+                        AppLanguage.ITALIAN -> "Mostra il nome della località sotto il meteo"
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.LocationOn,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = showCityTitle,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = showCityDesc,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Switch(
+                                checked = showCityOnClock,
+                                onCheckedChange = { showCityOnClock = it }
+                            )
+                        }
+                    }
+                }
+
+                // 現在地アイコン表示トグル（現在地選択時のみ・Shapeウィジェット以外・時計ウィジェットは地点名ON時のみ）
+                AnimatedVisibility(visible = useCurrentLocation && !isShapeWidget && (!isClockWidget || showCityOnClock)) {
                     val locationIconToggleTitle = when (language) {
                         AppLanguage.JAPANESE -> "現在地アイコンを表示"
                         AppLanguage.KOREAN -> "현재 위치 아이콘 표시"
@@ -676,6 +855,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Mostrar ícone de localização atual"
                         AppLanguage.RUSSIAN -> "Показывать значок геолокации"
                         AppLanguage.VIETNAMESE -> "Hiển thị biểu tượng vị trí hiện tại"
+                        AppLanguage.ITALIAN -> "Mostra icona posizione attuale"
                     }
                     val locationIconToggleDesc = when (language) {
                         AppLanguage.JAPANESE -> "オフにすると都市名の横の現在地マークを非表示にします"
@@ -688,6 +868,7 @@ private fun WidgetConfigScreen(
                         AppLanguage.PORTUGUESE -> "Desative para ocultar o ícone de GPS ao lado da cidade"
                         AppLanguage.RUSSIAN -> "Выключите, чтобы скрыть значок GPS рядом с городом"
                         AppLanguage.VIETNAMESE -> "Tắt để ẩn biểu tượng GPS bên cạnh tên thành phố"
+                        AppLanguage.ITALIAN -> "Disattiva per nascondere l'icona GPS accanto al nome della città"
                     }
                     Surface(
                         shape = RoundedCornerShape(20.dp),
@@ -754,6 +935,7 @@ private fun WidgetConfigScreen(
                                     AppLanguage.PORTUGUESE -> "Limpar pesquisa"
                                     AppLanguage.RUSSIAN -> "Очистить поиск"
                                     AppLanguage.VIETNAMESE -> "Xóa tìm kiếm"
+                                    AppLanguage.ITALIAN -> "Cancella ricerca"
                                 }
                                 Icon(Icons.Rounded.Close, contentDescription = clearDesc)
                             }
@@ -945,16 +1127,27 @@ private fun WidgetShapeLivePreviewCard(
         )
     }
 
+    val isTransparent = config.style == WidgetStyle.TRANSPARENT
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
+            .transparentPreviewBackdrop(enabled = isTransparent, isDark = isDark)
             .background(
-                if (config.style == WidgetStyle.FROSTED_GLASS) {
-                    Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.35f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
+                when (config.style) {
+                    WidgetStyle.FROSTED_GLASS -> Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.35f)
+                    WidgetStyle.TRANSPARENT -> Color.Transparent
+                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
                 }
+            )
+            .then(
+                if (isTransparent) {
+                    Modifier.border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        RoundedCornerShape(26.dp)
+                    )
+                } else Modifier
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -968,9 +1161,30 @@ private fun WidgetShapeLivePreviewCard(
     }
 }
 
+private fun Modifier.transparentPreviewBackdrop(
+    enabled: Boolean,
+    isDark: Boolean
+): Modifier = if (!enabled) this else this.drawBehind {
+    val tilePx = 10.dp.toPx()
+    val tileA = if (isDark) Color(0xFF2D333D) else Color(0xFF8B93A0)
+    val tileB = if (isDark) Color(0xFF3A424F) else Color(0xFFA2AAB7)
+    val cols = (size.width / tilePx).toInt() + 1
+    val rows = (size.height / tilePx).toInt() + 1
+    for (r in 0 until rows) {
+        for (c in 0 until cols) {
+            drawRect(
+                color = if ((r + c) % 2 == 0) tileA else tileB,
+                topLeft = androidx.compose.ui.geometry.Offset(c * tilePx, r * tilePx),
+                size = androidx.compose.ui.geometry.Size(tilePx, tilePx)
+            )
+        }
+    }
+}
+
 private data class PreviewSurfaceColors(
     val myPalette: WidgetMaterialYouPalette,
     val isFrosted: Boolean,
+    val isTransparent: Boolean,
     val isLightSurface: Boolean,
     val fgPrimary: Color,
     val fgSecondary: Color,
@@ -979,7 +1193,13 @@ private data class PreviewSurfaceColors(
     val activeBoxBg: Color,
     val activeFgPrimary: Color,
     val activeFgSecondary: Color
-)
+) {
+    val wallpaperBackdrop: Color
+        get() = when {
+            isFrosted -> Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.32f)
+            else -> Color.Transparent
+        }
+}
 
 private fun resolvePreviewSurfaceColors(
     myPalette: WidgetMaterialYouPalette,
@@ -989,26 +1209,32 @@ private fun resolvePreviewSurfaceColors(
     val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
     val isMaterialYou = config.style == WidgetStyle.MATERIAL_YOU
     val isFrosted = config.style == WidgetStyle.FROSTED_GLASS
+    val isTransparent = config.style == WidgetStyle.TRANSPARENT
     val isLightSurface = when (config.style) {
         WidgetStyle.MATERIAL_YOU -> myPalette.isLightSurface
-        WidgetStyle.FROSTED_GLASS -> myPalette.isLightSurface && glassOpacity >= 0.45f
-        WidgetStyle.WEATHER_EXPRESSIVE -> false
+        WidgetStyle.FROSTED_GLASS -> myPalette.isLightSurface && glassOpacity >= 0.55f
+        WidgetStyle.TRANSPARENT, WidgetStyle.WEATHER_EXPRESSIVE -> false
     }
     val fgPrimary = if (isMaterialYou || (isFrosted && isLightSurface)) {
-        Color(myPalette.primaryTextColor)
+        Color(WidgetCanvasRenderer.withAlpha(myPalette.primaryTextColor, 255))
     } else {
         Color.White
     }
     val fgSecondary = if (isMaterialYou || (isFrosted && isLightSurface)) {
-        Color(myPalette.secondaryTextColor)
+        Color(WidgetCanvasRenderer.withAlpha(myPalette.secondaryTextColor, 255))
     } else {
-        Color.White.copy(alpha = 0.88f)
+        Color(0xFFF0F4F8)
     }
-    val popColor = when {
-        isMaterialYou || (isFrosted && isLightSurface) -> Color(myPalette.accentColor)
-        isFrosted -> Color(WidgetCanvasRenderer.blendColors(myPalette.accentColor, android.graphics.Color.WHITE, 0.35f))
-        else -> Color(0xFF90CAF9)
-    }
+    val popColor = Color(
+        WidgetCanvasRenderer.withAlpha(
+            when {
+                isMaterialYou || (isFrosted && isLightSurface) -> myPalette.accentColor
+                isFrosted -> WidgetCanvasRenderer.blendColors(myPalette.accentColor, android.graphics.Color.WHITE, 0.35f)
+                else -> 0xFF90CAF9.toInt()
+            },
+            255
+        )
+    )
     val trayBg = when (config.style) {
         WidgetStyle.MATERIAL_YOU -> Color(myPalette.trayColor)
         WidgetStyle.FROSTED_GLASS -> {
@@ -1020,6 +1246,7 @@ private fun resolvePreviewSurfaceColors(
             }
             Color(WidgetCanvasRenderer.withAlpha(base, alpha))
         }
+        WidgetStyle.TRANSPARENT -> Color.Transparent
         WidgetStyle.WEATHER_EXPRESSIVE -> Color.White.copy(alpha = 0.16f)
     }
     val activeBoxBg = when (config.style) {
@@ -1033,16 +1260,23 @@ private fun resolvePreviewSurfaceColors(
             }
             Color(WidgetCanvasRenderer.withAlpha(base, alpha))
         }
+        WidgetStyle.TRANSPARENT -> Color.White.copy(alpha = 0.18f)
         WidgetStyle.WEATHER_EXPRESSIVE -> Color.White.copy(alpha = 0.28f)
     }
     val activeFgPrimary = if (isMaterialYou || (isFrosted && isLightSurface)) {
-        Color(myPalette.onPrimaryContainerColor)
+        Color(WidgetCanvasRenderer.withAlpha(myPalette.onPrimaryContainerColor, 255))
     } else {
         Color.White
+    }
+    val activeFgSecondary = if (isMaterialYou || (isFrosted && isLightSurface)) {
+        Color(WidgetCanvasRenderer.withAlpha(myPalette.onPrimaryContainerColor, 255))
+    } else {
+        Color(0xFFECF2F8)
     }
     return PreviewSurfaceColors(
         myPalette = myPalette,
         isFrosted = isFrosted,
+        isTransparent = isTransparent,
         isLightSurface = isLightSurface,
         fgPrimary = fgPrimary,
         fgSecondary = fgSecondary,
@@ -1050,7 +1284,7 @@ private fun resolvePreviewSurfaceColors(
         trayBg = trayBg,
         activeBoxBg = activeBoxBg,
         activeFgPrimary = activeFgPrimary,
-        activeFgSecondary = activeFgPrimary.copy(alpha = 0.82f)
+        activeFgSecondary = activeFgSecondary
     )
 }
 
@@ -1134,24 +1368,30 @@ private fun WidgetRadarLivePreviewCard(
             .fillMaxWidth()
             .height(172.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(
-                if (colors.isFrosted) {
-                    Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.32f)
-                } else {
-                    Color.Transparent
-                }
+            .transparentPreviewBackdrop(enabled = colors.isTransparent, isDark = isDark)
+            .background(colors.wallpaperBackdrop)
+            .then(
+                if (colors.isTransparent) {
+                    Modifier.border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        RoundedCornerShape(24.dp)
+                    )
+                } else Modifier
             )
     ) {
-        Image(
-            bitmap = bgBitmap.asImageBitmap(),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.FillBounds
-        )
+        if (!colors.isTransparent) {
+            Image(
+                bitmap = bgBitmap.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.FillBounds
+            )
+        }
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(10.dp)
+                .padding(12.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -1201,8 +1441,8 @@ private fun WidgetRadarLivePreviewCard(
                     Text(
                         text = model.cityName,
                         color = colors.fgPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1220,14 +1460,15 @@ private fun WidgetRadarLivePreviewCard(
                         text = model.currentTempText,
                         color = colors.fgPrimary,
                         fontFamily = GoogleSansFlex,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 28.sp
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 32.sp
                     )
                 }
                 Text(
                     text = if (model.hasData) "${model.conditionLabel}  ${model.highLowText}" else model.conditionLabel,
                     color = colors.fgSecondary,
-                    fontSize = 10.5.sp,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1332,12 +1573,22 @@ private fun WidgetCompactLivePreviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(26.dp))
+            .transparentPreviewBackdrop(enabled = colors.isTransparent, isDark = isDark)
             .background(
-                if (colors.isFrosted) {
-                    Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.35f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
+                when {
+                    colors.isTransparent -> Color.Transparent
+                    colors.isFrosted -> Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.35f)
+                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
                 }
+            )
+            .then(
+                if (colors.isTransparent) {
+                    Modifier.border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        RoundedCornerShape(26.dp)
+                    )
+                } else Modifier
             )
             .padding(vertical = 18.dp),
         contentAlignment = Alignment.Center
@@ -1356,7 +1607,7 @@ private fun WidgetCompactLivePreviewCard(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(14.dp),
+                    .padding(12.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
@@ -1375,7 +1626,7 @@ private fun WidgetCompactLivePreviewCard(
                     Text(
                         text = model.cityName,
                         color = colors.fgPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -1391,8 +1642,8 @@ private fun WidgetCompactLivePreviewCard(
                         text = model.currentTempText,
                         color = colors.fgPrimary,
                         fontFamily = GoogleSansFlex,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 40.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 44.sp,
                         maxLines = 1
                     )
                     Icon(
@@ -1417,13 +1668,14 @@ private fun WidgetCompactLivePreviewCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(4.dp))
                     Text(
                         text = compactHiLo,
                         color = colors.fgSecondary,
                         fontWeight = FontWeight.Medium,
-                        fontSize = 12.5.sp,
-                        maxLines = 1
+                        fontSize = 13.sp,
+                        maxLines = 1,
+                        softWrap = false
                     )
                 }
             }
@@ -1484,20 +1736,26 @@ private fun WidgetLivePreviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(
-                if (isFrosted) {
-                    Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.32f)
-                } else {
-                    Color.Transparent
-                }
+            .transparentPreviewBackdrop(enabled = colors.isTransparent, isDark = isDark)
+            .background(colors.wallpaperBackdrop)
+            .then(
+                if (colors.isTransparent) {
+                    Modifier.border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        RoundedCornerShape(24.dp)
+                    )
+                } else Modifier
             )
     ) {
-        Image(
-            bitmap = bgBitmap.asImageBitmap(),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = androidx.compose.ui.layout.ContentScale.FillBounds
-        )
+        if (!colors.isTransparent) {
+            Image(
+                bitmap = bgBitmap.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = androidx.compose.ui.layout.ContentScale.FillBounds
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1522,14 +1780,15 @@ private fun WidgetLivePreviewCard(
                         Text(
                             text = model.cityName,
                             color = fgPrimary,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp
                         )
                     }
                     Text(
                         text = if (model.hasData) "${model.conditionLabel}  ${model.highLowText}" else model.conditionLabel,
                         color = fgSecondary,
-                        fontSize = 12.sp
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 13.sp
                     )
                 }
 
@@ -1544,8 +1803,8 @@ private fun WidgetLivePreviewCard(
                     text = model.currentTempText,
                     color = fgPrimary,
                     fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 38.sp
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 44.sp
                 )
             }
 
@@ -1674,24 +1933,30 @@ private fun WidgetWeeklyLivePreviewCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(
-                if (colors.isFrosted) {
-                    Color(myPalette.wallpaperPrimaryColor).copy(alpha = 0.32f)
-                } else {
-                    Color.Transparent
-                }
+            .transparentPreviewBackdrop(enabled = colors.isTransparent, isDark = isDark)
+            .background(colors.wallpaperBackdrop)
+            .then(
+                if (colors.isTransparent) {
+                    Modifier.border(
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                        RoundedCornerShape(24.dp)
+                    )
+                } else Modifier
             )
     ) {
-        Image(
-            bitmap = bgBitmap.asImageBitmap(),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.FillBounds
-        )
+        if (!colors.isTransparent) {
+            Image(
+                bitmap = bgBitmap.asImageBitmap(),
+                contentDescription = null,
+                modifier = Modifier.matchParentSize(),
+                contentScale = ContentScale.FillBounds
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
@@ -1710,7 +1975,7 @@ private fun WidgetWeeklyLivePreviewCard(
                 Text(
                     text = model.cityName,
                     color = fgPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                     modifier = Modifier.weight(1f),
                     maxLines = 1,
@@ -1727,8 +1992,8 @@ private fun WidgetWeeklyLivePreviewCard(
                     text = model.currentTempText,
                     color = fgPrimary,
                     fontFamily = GoogleSansFlex,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 22.sp
                 )
             }
 
@@ -1813,6 +2078,314 @@ private fun WidgetWeeklyLivePreviewCard(
                                 modifier = Modifier.width(30.dp)
                             )
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetClockLivePreviewCard(
+    config: WidgetConfig,
+    weather: WeatherData?,
+    fallbackCity: City,
+    language: AppLanguage,
+    tempUnit: TemperatureUnit,
+    windUnit: WindSpeedUnit
+) {
+    val context = LocalContext.current
+    val isDark = isSystemInDarkTheme()
+    val model = remember(config, weather, fallbackCity, language, tempUnit, windUnit) {
+        WidgetUiModelBuilder.build(
+            config = config,
+            weather = weather,
+            language = language,
+            temperatureUnit = tempUnit,
+            windSpeedUnit = windUnit,
+            fallbackCity = fallbackCity
+        )
+    }
+
+    val glassOpacity = config.glassOpacity.coerceIn(0.15f, 0.95f)
+    val myPalette = remember(context, isDark) {
+        WidgetCanvasRenderer.resolveMaterialYouPalette(context, isDark)
+    }
+    val colors = remember(myPalette, config.style, config.glassOpacity, isDark) {
+        resolvePreviewSurfaceColors(myPalette, config, isDark)
+    }
+    val bgBitmap = remember(config.style, glassOpacity, model.condition, model.isDay, isDark, myPalette) {
+        WidgetCanvasRenderer.renderBackgroundBitmap(
+            context = context,
+            sizeTier = WidgetSizeTier.MEDIUM,
+            style = config.style,
+            condition = model.condition,
+            isDay = model.isDay,
+            isSystemDark = isDark,
+            myPalette = myPalette,
+            glassOpacity = glassOpacity
+        )
+    }
+
+    val now = remember { java.util.Date() }
+    val is24Hour = remember(context) { android.text.format.DateFormat.is24HourFormat(context) }
+    val clockTimeText = remember(now, is24Hour) {
+        java.text.SimpleDateFormat(if (is24Hour) "HH:mm" else "h:mm", java.util.Locale.getDefault()).format(now)
+    }
+    val clockDateText = remember(now, language) {
+        val pattern = WeatherWidgetUpdater.resolveClockDatePattern(language)
+        val locale = java.util.Locale.forLanguageTag(language.code)
+        java.text.SimpleDateFormat(pattern, locale).format(now)
+    }
+
+    val softShadow = colors.isTransparent || (config.style == WidgetStyle.FROSTED_GLASS && !colors.isLightSurface)
+    val primaryColorInt = colors.fgPrimary.toArgb()
+    val secondaryColorInt = colors.fgSecondary.toArgb()
+    val clockTempText = remember(model.currentTempText, tempUnit) {
+        WeatherWidgetUpdater.formatClockTempWithUnit(model.currentTempText, tempUnit)
+    }
+    val hiLoText = if (model.hasData) model.highLowText else ""
+    val dateBitmap = remember(clockDateText, secondaryColorInt, softShadow) {
+        WidgetCanvasRenderer.renderGoogleSansTextBitmap(
+            context = context,
+            text = clockDateText,
+            textSizeSp = WeatherWidgetUpdater.WidgetTypography.CLOCK_DATE_SIZE_SP,
+            colorArgb = secondaryColorInt,
+            fontWeight = WeatherWidgetUpdater.WidgetTypography.CLOCK_DATE_WEIGHT,
+            roundness = 100,
+            maxWidthDp = 240f,
+            softShadow = softShadow,
+            autoFitMinTextSizeSp = 14f
+        )
+    }
+    val clockBitmap = remember(clockTimeText, primaryColorInt, softShadow) {
+        WidgetCanvasRenderer.renderGoogleSansTextBitmap(
+            context = context,
+            text = clockTimeText,
+            textSizeSp = WeatherWidgetUpdater.WidgetTypography.CLOCK_TIME_SIZE_SP,
+            colorArgb = primaryColorInt,
+            fontWeight = WeatherWidgetUpdater.WidgetTypography.CLOCK_TIME_WEIGHT,
+            roundness = 100,
+            letterSpacing = -0.02f,
+            maxWidthDp = 240f,
+            densityDpi = android.util.DisplayMetrics.DENSITY_420,
+            softShadow = softShadow,
+            autoFitMinTextSizeSp = 36f
+        )
+    }
+    val tempBitmap = remember(clockTempText, primaryColorInt, softShadow) {
+        WidgetCanvasRenderer.renderGoogleSansTextBitmap(
+            context = context,
+            text = clockTempText,
+            textSizeSp = WeatherWidgetUpdater.WidgetTypography.HERO_TEMP_SIZE_SP,
+            colorArgb = primaryColorInt,
+            fontWeight = WeatherWidgetUpdater.WidgetTypography.TEMP_WEIGHT,
+            roundness = 100,
+            letterSpacing = -0.02f,
+            maxWidthDp = 165f,
+            densityDpi = android.util.DisplayMetrics.DENSITY_420,
+            softShadow = softShadow,
+            autoFitMinTextSizeSp = 30f
+        )
+    }
+    val hiLoBitmap = remember(hiLoText, secondaryColorInt, softShadow) {
+        if (hiLoText.isBlank()) null
+        else WidgetCanvasRenderer.renderGoogleSansTextBitmap(
+            context = context,
+            text = hiLoText,
+            textSizeSp = WeatherWidgetUpdater.WidgetTypography.SECONDARY_TEXT_SIZE_SP,
+            colorArgb = secondaryColorInt,
+            fontWeight = WeatherWidgetUpdater.WidgetTypography.SECONDARY_TEXT_WEIGHT,
+            roundness = 100,
+            maxWidthDp = 190f,
+            softShadow = softShadow,
+            autoFitMinTextSizeSp = 11f
+        )
+    }
+    val cityBitmap = remember(config.showCityOnClock, model.cityName, secondaryColorInt, softShadow) {
+        if (!config.showCityOnClock || model.cityName.isBlank()) null
+        else WidgetCanvasRenderer.renderGoogleSansTextBitmap(
+            context = context,
+            text = model.cityName,
+            textSizeSp = WeatherWidgetUpdater.WidgetTypography.CITY_NAME_SIZE_SP,
+            colorArgb = secondaryColorInt,
+            fontWeight = WeatherWidgetUpdater.WidgetTypography.CITY_NAME_WEIGHT,
+            roundness = 100,
+            maxWidthDp = 175f,
+            softShadow = softShadow,
+            autoFitMinTextSizeSp = 11f
+        )
+    }
+
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 420.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .transparentPreviewBackdrop(enabled = colors.isTransparent, isDark = isDark)
+                .background(colors.wallpaperBackdrop)
+                .then(
+                    if (colors.isTransparent) {
+                        Modifier.border(
+                            1.dp,
+                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+                            RoundedCornerShape(28.dp)
+                        )
+                    } else Modifier
+                )
+        ) {
+            if (!colors.isTransparent) {
+                Image(
+                    bitmap = bgBitmap.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.FillBounds
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(146.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.align(Alignment.TopEnd),
+                        horizontalAlignment = Alignment.End
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    WeatherIconHelper.getConditionDrawable(model.condition, model.isDay)
+                                ),
+                                contentDescription = model.conditionLabel,
+                                tint = Color(
+                                    WidgetCanvasRenderer.getConditionIconTint(
+                                        model.condition,
+                                        model.isDay,
+                                        colors.isLightSurface
+                                    )
+                                ),
+                                modifier = Modifier.size(46.dp)
+                            )
+                            Image(
+                                bitmap = tempBitmap.asImageBitmap(),
+                                contentDescription = clockTempText,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.height(54.dp)
+                            )
+                        }
+                        if (hiLoBitmap != null) {
+                            Spacer(Modifier.height(2.dp))
+                            Image(
+                                bitmap = hiLoBitmap.asImageBitmap(),
+                                contentDescription = hiLoText,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.height(20.dp)
+                            )
+                        }
+                        if (cityBitmap != null) {
+                            Spacer(Modifier.height(3.dp))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                if (model.showLocationIcon) {
+                                    Icon(
+                                        Icons.Rounded.MyLocation,
+                                        contentDescription = null,
+                                        tint = colors.fgSecondary,
+                                        modifier = Modifier.size(11.dp)
+                                    )
+                                }
+                                Image(
+                                    bitmap = cityBitmap.asImageBitmap(),
+                                    contentDescription = model.cityName,
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier.height(18.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier.align(Alignment.BottomStart),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        if (config.useGoogleSansClockFont) {
+                            Image(
+                                bitmap = dateBitmap.asImageBitmap(),
+                                contentDescription = clockDateText,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.height(28.dp)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Image(
+                                bitmap = clockBitmap.asImageBitmap(),
+                                contentDescription = clockTimeText,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.height(66.dp)
+                            )
+                        } else {
+                            val textShadow = if (softShadow) {
+                                androidx.compose.ui.graphics.Shadow(
+                                    color = Color(0x73000000),
+                                    offset = androidx.compose.ui.geometry.Offset(0f, 3f),
+                                    blurRadius = 6f
+                                )
+                            } else null
+                            Text(
+                                text = clockDateText,
+                                color = colors.fgSecondary,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 20.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = androidx.compose.ui.text.TextStyle(shadow = textShadow)
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = clockTimeText,
+                                color = colors.fgPrimary,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 56.sp,
+                                lineHeight = 58.sp,
+                                letterSpacing = (-1.1).sp,
+                                maxLines = 1,
+                                style = androidx.compose.ui.text.TextStyle(shadow = textShadow)
+                            )
+                        }
+                    }
+                }
+
+                model.alertBanner?.let { banner ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color(banner.badgeColorArgb).copy(alpha = 0.90f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "⚠ ${banner.headline}",
+                            color = Color.White,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
                     }
                 }
             }

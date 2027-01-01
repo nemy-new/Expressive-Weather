@@ -6,7 +6,11 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Point
 import android.os.Bundle
+import android.view.MotionEvent
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +22,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -67,7 +74,7 @@ import java.net.URL
  * レーダータイルのローカルディスクキャッシュ。
  * メモリキャッシュから溢れたタイルをミリ秒単位で高速復元し、ネットワーク待ちを根絶
  */
-private object TileDiskCache {
+internal object RadarTileDiskCache {
     private const val MAX_CACHE_BYTES = 64L * 1024L * 1024L
     @Volatile
     private var cacheDir: java.io.File? = null
@@ -102,11 +109,16 @@ private object TileDiskCache {
         }
     }
 
-    fun get(key: String): ByteArray? {
+    fun get(key: String, maxAgeMillis: Long = resolveMaxCacheAgeMillis(key)): ByteArray? {
         val dir = cacheDir ?: return null
         return try {
             val file = java.io.File(dir, hashKey(key))
             if (file.exists() && file.length() in 1L..RadarTileHttpClient.MAX_TILE_BYTES) {
+                val ageMillis = System.currentTimeMillis() - file.lastModified()
+                if (maxAgeMillis > 0L && ageMillis > maxAgeMillis) {
+                    file.delete()
+                    return null
+                }
                 file.readBytes()
             } else {
                 if (file.exists()) file.delete()
@@ -114,6 +126,18 @@ private object TileDiskCache {
             }
         } catch (_: Exception) {
             null
+        }
+    }
+
+    internal fun resolveMaxCacheAgeMillis(url: String): Long {
+        val isVolatileRollingTile =
+            url.contains("hrrr::", ignoreCase = true) ||
+                url.contains("-0/", ignoreCase = true) ||
+                url.contains("nexrad-n0q-900913/", ignoreCase = true)
+        return if (isVolatileRollingTile) {
+            10L * 60L * 1000L // 10分（最新ロールURLの新旧タイル混在を防止）
+        } else {
+            6L * 60L * 60L * 1000L // 6時間（固定タイムスタンプURL）
         }
     }
 
@@ -217,7 +241,8 @@ fun RadarMapView(
     onMapClick: () -> Unit = {},
     hideRadarTiles: Boolean = false,
     useTerrainMap: Boolean = false,
-    onViewportChanged: ((south: Double, north: Double, west: Double, east: Double, isMoving: Boolean, zoom: Float) -> Unit)? = null
+    onViewportChanged: ((south: Double, north: Double, west: Double, east: Double, isMoving: Boolean, zoom: Float) -> Unit)? = null,
+    onMapLoadedSnapshot: ((Bitmap) -> Unit)? = null
 ) {
     val context = LocalContext.current
     val baseConfiguration = androidx.compose.ui.platform.LocalConfiguration.current
@@ -234,11 +259,7 @@ fun RadarMapView(
         config.setLocale(targetLocale)
         config.setLayoutDirection(targetLocale)
         val localizedContext = context.createConfigurationContext(config)
-        try {
-            com.google.android.gms.maps.MapsInitializer.initialize(localizedContext.applicationContext)
-        } catch (e: Exception) {
-            // MapsInitializer already initialized or fallback
-        }
+        MapsWarmupManager.ensureInitializedSync(localizedContext.applicationContext)
         localizedContext
     }
 
@@ -247,6 +268,7 @@ fun RadarMapView(
     val currentOnFrameChanged by rememberUpdatedState(onFrameChanged)
     val currentOnMapReady by rememberUpdatedState(onMapReady)
     val currentOnViewportChanged by rememberUpdatedState(onViewportChanged)
+    val currentOnMapLoadedSnapshot by rememberUpdatedState(onMapLoadedSnapshot)
     val currentHideRadarTiles by rememberUpdatedState(hideRadarTiles)
     val currentUseTerrainMap by rememberUpdatedState(useTerrainMap)
     val currentIsDark by rememberUpdatedState(isDark)
@@ -259,7 +281,7 @@ fun RadarMapView(
     // ディスクキャッシュを初回ロード開始前に即座に初期化
     LaunchedEffect(context) {
         withContext(Dispatchers.IO) {
-            TileDiskCache.init(context)
+            RadarTileDiskCache.init(context)
         }
     }
 
@@ -280,24 +302,18 @@ fun RadarMapView(
     // ズーム倍率をStateFlowで管理（カメラ移動中の全画面リコンポーズを完全に防止）
     val zoomLevelFlow = remember(mapView) { MutableStateFlow(zoom.toFloat()) }
     var cameraIdleRevision by remember(mapView) { androidx.compose.runtime.mutableIntStateOf(0) }
+    val wheelZoomState = remember(mapView) { MapWheelZoomState() }
+    val googleMapRefState = rememberUpdatedState(googleMapRef)
+    val isInteractiveState = rememberUpdatedState(currentIsInteractive)
 
-    LaunchedEffect(mapView) {
-        mapView.setOnGenericMotionListener { _, event ->
-            if (currentIsInteractive && event.action == android.view.MotionEvent.ACTION_SCROLL) {
-                val vScroll = event.getAxisValue(android.view.MotionEvent.AXIS_VSCROLL)
-                if (vScroll != 0f) {
-                    val map = googleMapRef
-                    if (map != null) {
-                        // マウスホイール上回転（奥へスクロール / 正）: ズームイン
-                        // マウスホイール下回転（手前へスクロール / 負）: ズームアウト
-                        val zoomDelta = if (vScroll > 0f) 0.65f else -0.65f
-                        map.animateCamera(CameraUpdateFactory.zoomBy(zoomDelta), 120, null)
-                        return@setOnGenericMotionListener true
-                    }
-                }
-            }
-            false
-        }
+    val mapContainer = remember(mapView) {
+        WheelInterceptMapContainer(
+            context = mapContext,
+            mapView = mapView,
+            isInteractive = { isInteractiveState.value },
+            getGoogleMap = { googleMapRefState.value },
+            wheelZoomState = wheelZoomState
+        )
     }
 
     // MapView のライフサイクル管理（onDestroy 二重呼び出し防止 + オーバーレイ/リスナー解放）
@@ -414,11 +430,10 @@ fun RadarMapView(
             // 3. 初期カメラ位置
             map.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(currentLatitude, currentLongitude), currentZoom.toFloat()))
 
-            // 4. 現在地ピン追加
+            // 4. 現在地ピン追加（密度別キャッシュ再利用でメインスレッドの Bitmap 確保を回避）
             try {
-                val pinBitmap = createLocationMarkerBitmap(context)
+                val pinBitmap = getOrCreateLocationMarkerBitmap(context)
                 val descriptor = BitmapDescriptorFactory.fromBitmap(pinBitmap)
-                pinBitmap.recycle()
                 markerRef = map.addMarker(
                     MarkerOptions()
                         .position(LatLng(currentLatitude, currentLongitude))
@@ -428,6 +443,21 @@ fun RadarMapView(
                 )
             } catch (e: Exception) {
                 android.util.Log.e("RadarMapView", "Failed to add marker", e)
+            }
+
+            if (!currentIsInteractive && currentOnMapLoadedSnapshot != null) {
+                map.setOnMapLoadedCallback {
+                    if (!isMapDestroyed.get()) {
+                        try {
+                            map.snapshot { snap ->
+                                if (snap != null && !snap.isRecycled && !isMapDestroyed.get()) {
+                                    currentOnMapLoadedSnapshot?.invoke(snap)
+                                }
+                            }
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
             }
 
             // 5. タップリスナー
@@ -609,8 +639,9 @@ fun RadarMapView(
     }
 
     // 現在の表示範囲、ズーム、選択中フレームを優先してバックグラウンド先読み
-    LaunchedEffect(radarFrames, latitude, longitude, currentFrameIndex, isPlaying, isMapInitialized, cameraIdleRevision, hideRadarTiles) {
-        if (isMapInitialized && !isPlaying && !hideRadarTiles && radarFrames.isNotEmpty()) {
+    // 非インタラクティブ停止中プレビュー時は大量先読みを抑制して起動直後の CPU/ネットワーク競合を防ぐ
+    LaunchedEffect(radarFrames, latitude, longitude, currentFrameIndex, isPlaying, isInteractive, isMapInitialized, cameraIdleRevision, hideRadarTiles) {
+        if (isMapInitialized && isInteractive && !isPlaying && !hideRadarTiles && radarFrames.isNotEmpty()) {
             // スライダー操作中に古いフレームの先読みを大量に積まないよう、最後の選択を少し待つ
             delay(250L)
             val map = googleMapRef ?: return@LaunchedEffect
@@ -693,8 +724,13 @@ fun RadarMapView(
                 radarFrames.lastIndex
             }
 
-            // 初期フレームと前後フレーム（スライディングウィンドウ: 最大3枚）のみをマップに登録
-            val window = (initialActiveIndex - 1 .. initialActiveIndex + 1).filter { it in radarFrames.indices }
+            // インタラクティブまたは再生中は ±1 スライディングウィンドウ、静止プレビュー時は現在フレーム1枚のみ登録
+            val window = RadarPreviewMath.resolveOverlayWindowIndices(
+                targetIndex = initialActiveIndex,
+                frameCount = radarFrames.size,
+                isInteractive = currentIsInteractive,
+                isPlaying = isPlaying
+            )
             for (idx in window) {
                 getOrCreateOverlay(map, idx, radarFrames, visible = (!hideRadarTilesState.value && idx == initialActiveIndex))
             }
@@ -705,8 +741,8 @@ fun RadarMapView(
         }
     }
 
-    // 表示フレーム切り替え（スライディングウィンドウ方式：常に表示フレーム±1の最大3枚のみマップに存在させ、OOMを根絶）
-    LaunchedEffect(currentFrameIndex, isMapInitialized, radarFrames.size, hideRadarTiles) {
+    // 表示フレーム切り替え（静止プレビュー時は1枚、再生/インタラクティブ時は±1の最大3枚のみ保持）
+    LaunchedEffect(currentFrameIndex, isPlaying, isInteractive, isMapInitialized, radarFrames.size, hideRadarTiles) {
         if (!isMapInitialized) return@LaunchedEffect
         if (hideRadarTiles) {
             activeOverlays.values.forEach { try { it.isVisible = false } catch (_: Exception) {} }
@@ -720,8 +756,13 @@ fun RadarMapView(
                 radarFrames.lastIndex
             }
 
-            // 保持すべきウィンドウ範囲 (現在インデックス ± 1)
-            val windowRange = (targetIndex - 1 .. targetIndex + 1).filter { it in radarFrames.indices }.toSet()
+            // 保持すべきウィンドウ範囲
+            val windowRange = RadarPreviewMath.resolveOverlayWindowIndices(
+                targetIndex = targetIndex,
+                frameCount = radarFrames.size,
+                isInteractive = currentIsInteractive,
+                isPlaying = isPlaying
+            )
 
             // 範囲外の古いオーバーレイを安全に remove して解放
             val toRemove = activeOverlays.keys.filter { it !in windowRange }
@@ -770,10 +811,34 @@ fun RadarMapView(
         }
     }
 
-    Box(modifier = modifier) {
+    Box(
+        modifier = modifier.pointerInput(mapView) {
+            awaitPointerEventScope {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (isInteractiveState.value && event.type == PointerEventType.Scroll) {
+                        val map = googleMapRefState.value ?: continue
+                        val scrollChange = event.changes.firstOrNull { it.scrollDelta.y != 0f } ?: continue
+                        // Compose の scrollDelta.y は上回転（ズームイン）が負、下回転（ズームアウト）が正
+                        val vScroll = -scrollChange.scrollDelta.y
+                        if (wheelZoomState.tryConsumeScroll(scrollChange.uptimeMillis)) {
+                            applyMapWheelZoom(
+                                map = map,
+                                vScroll = vScroll,
+                                focusX = scrollChange.position.x,
+                                focusY = scrollChange.position.y,
+                                wheelZoomState = wheelZoomState
+                            )
+                        }
+                        event.changes.forEach { it.consume() }
+                    }
+                }
+            }
+        }
+    ) {
         key(mapView) {
             AndroidView(
-                factory = { mapView },
+                factory = { mapContainer },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -788,6 +853,93 @@ fun RadarMapView(
                     .padding(end = 16.dp, top = 64.dp)
             )
         }
+    }
+}
+
+/**
+ * マウスホイール／トラックパッドスクロールによるマップズームの重複発火防止＆連続スクロール追従状態
+ */
+internal class MapWheelZoomState {
+    private var lastEventTimeMillis: Long = Long.MIN_VALUE
+    var lastZoomWallMillis: Long = 0L
+
+    fun tryConsumeScroll(eventTimeMillis: Long): Boolean {
+        if (eventTimeMillis == lastEventTimeMillis) return false
+        lastEventTimeMillis = eventTimeMillis
+        return true
+    }
+}
+
+/**
+ * マウスホイール／トラックパッドの垂直スクロールをカーソル位置基準のマップズームへ適用する。
+ * - vScroll > 0: 上方向回転 → ズームイン
+ * - vScroll < 0: 下方向回転 → ズームアウト
+ */
+internal fun applyMapWheelZoom(
+    map: GoogleMap,
+    vScroll: Float,
+    focusX: Float?,
+    focusY: Float?,
+    wheelZoomState: MapWheelZoomState
+) {
+    if (!vScroll.isFinite() || vScroll == 0f) return
+    val zoomDelta = (vScroll * 0.7f).coerceIn(-1.6f, 1.6f)
+    val update = if (focusX != null && focusY != null && focusX.isFinite() && focusY.isFinite()) {
+        CameraUpdateFactory.zoomBy(zoomDelta, Point(focusX.toInt(), focusY.toInt()))
+    } else {
+        CameraUpdateFactory.zoomBy(zoomDelta)
+    }
+    val now = android.os.SystemClock.uptimeMillis()
+    val isRapidOrTrackpad = (now - wheelZoomState.lastZoomWallMillis) < 130L || kotlin.math.abs(vScroll) < 0.75f
+    wheelZoomState.lastZoomWallMillis = now
+    if (isRapidOrTrackpad) {
+        map.moveCamera(update)
+    } else {
+        map.animateCamera(update, 100, null)
+    }
+}
+
+/**
+ * Google Maps の内部 SurfaceView / TextureView に ACTION_SCROLL が吸い込まれる前に
+ * 親 FrameLayout の dispatchGenericMotionEvent で確実にホイールズームを処理するコンテナ。
+ */
+internal class WheelInterceptMapContainer(
+    context: Context,
+    mapView: MapView,
+    private val isInteractive: () -> Boolean,
+    private val getGoogleMap: () -> GoogleMap?,
+    private val wheelZoomState: MapWheelZoomState
+) : FrameLayout(context) {
+    init {
+        (mapView.parent as? ViewGroup)?.removeView(mapView)
+        addView(
+            mapView,
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+        )
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (isInteractive() && event.actionMasked == MotionEvent.ACTION_SCROLL) {
+            val vScroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL).let { v ->
+                if (v != 0f) v else event.getAxisValue(MotionEvent.AXIS_SCROLL)
+            }
+            if (vScroll != 0f) {
+                val map = getGoogleMap()
+                if (map != null) {
+                    if (wheelZoomState.tryConsumeScroll(event.eventTime)) {
+                        applyMapWheelZoom(
+                            map = map,
+                            vScroll = vScroll,
+                            focusX = event.x,
+                            focusY = event.y,
+                            wheelZoomState = wheelZoomState
+                        )
+                    }
+                    return true
+                }
+            }
+        }
+        return super.dispatchGenericMotionEvent(event)
     }
 }
 
@@ -822,6 +974,7 @@ private fun ZoomLevelBadge(
                 AppLanguage.PORTUGUESE -> "🔍 Zoom: %.2f (Nv %d)"
                 AppLanguage.RUSSIAN -> "🔍 Масштаб: %.2f (Ур. %d)"
                 AppLanguage.VIETNAMESE -> "🔍 Thu phóng: %.2f (Mức %d)"
+                AppLanguage.ITALIAN -> "🔍 Zoom: %.2f (Liv. %d)"
             }
             Text(
                 text = zoomFormat.format(currentZoom, currentZoom.toInt()),
@@ -841,7 +994,7 @@ private fun ZoomLevelBadge(
  * - LRUメモリキャッシュ(生タイル・親Bitmap・生成済みタイルの3層)によりRAM上で高速再利用
  * - バックグラウンド事前フェッチにより、ズーム時や時間操作時の画像空白化をゼロ化
  */
-private class RadarTileProvider(
+internal class RadarTileProvider(
     private val frame: RadarFrame,
     private val host: String,
     private val colorScheme: RadarColorScheme
@@ -873,9 +1026,12 @@ private class RadarTileProvider(
         val TRANSPARENT_512_PNG_BYTES: ByteArray = TRANSPARENT_256_PNG_BYTES
         val TRANSPARENT_PNG_BYTES: ByteArray = TRANSPARENT_256_PNG_BYTES
 
+        private data class CachedRawTile(val bytes: ByteArray, val cachedAtMillis: Long)
+
         // 1. ダウンロード済み生タイルバイト列のLRUキャッシュ (最大16MB)
-        private val rawBytesCache = object : android.util.LruCache<String, ByteArray>(16 * 1024) {
-            override fun sizeOf(key: String, value: ByteArray): Int = (value.size / 1024).coerceAtLeast(1)
+        private val rawBytesCache = object : android.util.LruCache<String, CachedRawTile>(16 * 1024) {
+            override fun sizeOf(key: String, value: CachedRawTile): Int =
+                (value.bytes.size / 1024).coerceAtLeast(1)
         }
 
         // 2. 高ズーム・奇数ズーム時の切り出し元親ビットマップのLRUキャッシュ (最大8MB)
@@ -962,7 +1118,7 @@ private class RadarTileProvider(
             mapZoom: Int,
             visibleBounds: LatLngBounds?
         ) {
-            TileDiskCache.init(context)
+            RadarTileDiskCache.init(context)
             if (frames.isEmpty()) return
 
             // ホスト接続の事前温存 (TLS Pre-warm)
@@ -1023,8 +1179,19 @@ private class RadarTileProvider(
                     val provider = RadarTileProvider(f, host, colorScheme)
                     for ((tx, ty) in prioritizedCoords) {
                         for (url in provider.buildTileUrls(tx, ty, z)) {
-                            val inMem = synchronized(rawBytesCache) { rawBytesCache.get(url) != null }
-                            val onDisk = !inMem && TileDiskCache.get(url) != null
+                            val maxAgeMillis = RadarTileDiskCache.resolveMaxCacheAgeMillis(url)
+                            val inMem = synchronized(rawBytesCache) {
+                                val cached = rawBytesCache.get(url)
+                                if (cached == null) {
+                                    false
+                                } else if (maxAgeMillis > 0L && (System.currentTimeMillis() - cached.cachedAtMillis) > maxAgeMillis) {
+                                    rawBytesCache.remove(url)
+                                    false
+                                } else {
+                                    true
+                                }
+                            }
+                            val onDisk = !inMem && RadarTileDiskCache.get(url, maxAgeMillis) != null
                             if (!inMem && !onDisk) urlsToPrefetch.add(url)
                         }
                     }
@@ -1036,9 +1203,9 @@ private class RadarTileProvider(
                 val boundedUrls = if (isRainViewer) uniqueUrls.take(16) else uniqueUrls.take(54)
                 RadarTileHttpClient.prefetchTiles(boundedUrls) { url, bytes ->
                     synchronized(rawBytesCache) {
-                        rawBytesCache.put(url, bytes)
+                        rawBytesCache.put(url, CachedRawTile(bytes, System.currentTimeMillis()))
                     }
-                    TileDiskCache.put(url, bytes)
+                    RadarTileDiskCache.put(url, bytes)
                 }
             }
         }
@@ -1518,7 +1685,7 @@ private class RadarTileProvider(
             val dateObj = java.util.Date(frame.time * 1000L)
             val timeIso = isoUtcFormatLocal.get()!!.format(dateObj)
             val utcCompact = utcCompactFormatLocal.get()!!.format(dateObj)
-            val timeParam = if (Math.abs(frame.time - nowSec) < 300) "0" else utcCompact
+            val timeParam = utcCompact
 
             frame.tileUrlTemplate
                 .replace("{timestamp}", timeIso)
@@ -1537,7 +1704,7 @@ private class RadarTileProvider(
             val dateObj = java.util.Date(frame.time * 1000L)
             val timeIso = isoUtcFormatLocal.get()!!.format(dateObj)
             val utcCompact = utcCompactFormatLocal.get()!!.format(dateObj)
-            val timeParam = if (Math.abs(frame.time - nowSec) < 300) "0" else utcCompact
+            val timeParam = utcCompact
 
             frame.path
                 .replace("{timestamp}", timeIso)
@@ -1555,31 +1722,37 @@ private class RadarTileProvider(
         return if (RadarUrlValidator.isAllowedRadarUrl(candidate)) candidate else null
     }
 
-    private fun getOrDownloadBytes(urlString: String): ByteArray? {
-        synchronized(rawBytesCache) {
-            rawBytesCache.get(urlString)?.let { return it }
+    private fun getCachedRawBytesIfFresh(urlString: String, maxAgeMillis: Long): ByteArray? {
+        val entry = synchronized(rawBytesCache) { rawBytesCache.get(urlString) } ?: return null
+        if (maxAgeMillis > 0L && (System.currentTimeMillis() - entry.cachedAtMillis) > maxAgeMillis) {
+            synchronized(rawBytesCache) { rawBytesCache.remove(urlString) }
+            return null
         }
+        return entry.bytes
+    }
 
-        TileDiskCache.get(urlString)?.let { diskBytes ->
+    private fun getOrDownloadBytes(urlString: String): ByteArray? {
+        val maxAgeMillis = RadarTileDiskCache.resolveMaxCacheAgeMillis(urlString)
+        getCachedRawBytesIfFresh(urlString, maxAgeMillis)?.let { return it }
+
+        RadarTileDiskCache.get(urlString, maxAgeMillis)?.let { diskBytes ->
             if (isValidImageBytes(diskBytes)) {
                 synchronized(rawBytesCache) {
-                    rawBytesCache.put(urlString, diskBytes)
+                    rawBytesCache.put(urlString, CachedRawTile(diskBytes, System.currentTimeMillis()))
                 }
                 return diskBytes
             } else {
-                TileDiskCache.remove(urlString)
+                RadarTileDiskCache.remove(urlString)
             }
         }
 
         val lock = downloadLockStripes[(urlString.hashCode() and 0x7fffffff) % downloadLockStripes.size]
         return synchronized(lock) {
-            synchronized(rawBytesCache) {
-                rawBytesCache.get(urlString)?.let { return it }
-            }
-            TileDiskCache.get(urlString)?.let { diskBytes ->
+            getCachedRawBytesIfFresh(urlString, maxAgeMillis)?.let { return it }
+            RadarTileDiskCache.get(urlString, maxAgeMillis)?.let { diskBytes ->
                 if (isValidImageBytes(diskBytes)) {
                     synchronized(rawBytesCache) {
-                        rawBytesCache.put(urlString, diskBytes)
+                        rawBytesCache.put(urlString, CachedRawTile(diskBytes, System.currentTimeMillis()))
                     }
                     return diskBytes
                 }
@@ -1588,9 +1761,9 @@ private class RadarTileProvider(
             val downloaded = RadarTileHttpClient.getTileBytes(urlString)
             if (downloaded != null && isValidImageBytes(downloaded)) {
                 synchronized(rawBytesCache) {
-                    rawBytesCache.put(urlString, downloaded)
+                    rawBytesCache.put(urlString, CachedRawTile(downloaded, System.currentTimeMillis()))
                 }
-                TileDiskCache.put(urlString, downloaded)
+                RadarTileDiskCache.put(urlString, downloaded)
             }
             downloaded
         }
@@ -1649,8 +1822,25 @@ private class RadarTileProvider(
 }
 
 /**
- * 現在地を示すシアン・ブルーの発光ドットマーカー用 Bitmap を生成
+ * 現在地を示すシアン・ブルーの発光ドットマーカー用 Bitmap を生成・密度別キャッシュ
  */
+@Volatile
+private var cachedMarkerDensity: Float = -1f
+@Volatile
+private var cachedMarkerBitmap: Bitmap? = null
+
+private fun getOrCreateLocationMarkerBitmap(context: Context): Bitmap {
+    val density = context.resources.displayMetrics.density
+    val existing = cachedMarkerBitmap
+    if (existing != null && !existing.isRecycled && cachedMarkerDensity == density) {
+        return existing
+    }
+    return createLocationMarkerBitmap(context).also {
+        cachedMarkerDensity = density
+        cachedMarkerBitmap = it
+    }
+}
+
 private fun createLocationMarkerBitmap(context: Context): Bitmap {
     val density = context.resources.displayMetrics.density
     val size = (28 * density).toInt()
@@ -1681,6 +1871,12 @@ private fun createLocationMarkerBitmap(context: Context): Bitmap {
 
     return bitmap
 }
+
+/**
+ * アプリのライト／ダークテーマに応じた Google Maps スタイル JSON を返す（Lite Mode ベースキャプチャとも共通利用）。
+ */
+internal fun getRadarGoogleMapStyleJson(isDark: Boolean): String =
+    if (isDark) DARK_MAP_STYLE_JSON else LIGHT_MAP_STYLE_JSON
 
 /**
  * Expressive Light テーマに調和する Google Maps スタイル JSON

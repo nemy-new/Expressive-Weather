@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -44,7 +46,7 @@ import io.github.nemynew.expressiveweather.data.DailyForecast
 import io.github.nemynew.expressiveweather.data.LocalAppLanguage
 import io.github.nemynew.expressiveweather.data.LocalAppStrings
 import io.github.nemynew.expressiveweather.data.TemperatureUnit
-import io.github.nemynew.expressiveweather.data.getLocalizedDayLabel
+import io.github.nemynew.expressiveweather.data.getCompactLocalizedDayLabel
 import io.github.nemynew.expressiveweather.data.getLocalizedLabel
 import io.github.nemynew.expressiveweather.theme.WeatherAtmosphereTheme
 import io.github.nemynew.expressiveweather.theme.currentAccentPalette
@@ -65,12 +67,12 @@ fun WeeklyForecastSection(
     condition: io.github.nemynew.expressiveweather.data.WeatherCondition? = null,
     isFrostedGlassEnabled: Boolean = true,
     hazeState: dev.chrisbanes.haze.HazeState? = null,
-    isColorful: Boolean = true
+    isColorful: Boolean = true,
+    isTileMode: Boolean = false
 ) {
     val isDark = io.github.nemynew.expressiveweather.theme.LocalDarkTheme.current
     val cardColor = getFrostedCardColor(isFrostedGlassEnabled, isDark, MaterialTheme.colorScheme)
     val cardBorder = getFrostedCardBorder(isFrostedGlassEnabled, isDark)
-    val isSnowing = condition == io.github.nemynew.expressiveweather.data.WeatherCondition.SNOW
 
     val cardShape = RoundedCornerShape(32.dp)
     Card(
@@ -79,26 +81,23 @@ fun WeeklyForecastSection(
         border = cardBorder,
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
             .frostedGlassEffect(hazeState, isFrostedGlassEnabled, shape = cardShape)
-            .snowTileAccumulation(
-                isSnowing = isSnowing,
-                isDark = atmosphere.isDark,
-                shape = SnowTileShape.ROUNDED_RECT,
-                cornerRadiusDp = 32.dp,
-                seed = 102
-            )
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 14.dp)
+                .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                .padding(vertical = 14.dp),
+            verticalArrangement = if (isTileMode) Arrangement.SpaceBetween else Arrangement.Top
         ) {
             DailyChartContent(
                 dailyList = dailyList,
                 temperatureUnit = temperatureUnit,
                 onDayClick = onDayClick,
-                isColorful = isColorful
+                isColorful = isColorful,
+                isTileMode = isTileMode,
+                isDark = isDark,
+                isFrostedGlassEnabled = isFrostedGlassEnabled
             )
         }
     }
@@ -109,7 +108,10 @@ private fun DailyChartContent(
     dailyList: List<DailyForecast>,
     temperatureUnit: TemperatureUnit,
     onDayClick: (Int) -> Unit = {},
-    isColorful: Boolean = true
+    isColorful: Boolean = true,
+    isTileMode: Boolean = false,
+    isDark: Boolean = io.github.nemynew.expressiveweather.theme.LocalDarkTheme.current,
+    isFrostedGlassEnabled: Boolean = true
 ) {
     if (dailyList.isEmpty()) return
 
@@ -132,6 +134,24 @@ private fun DailyChartContent(
     val colorfulLowMid = accentPalette.weeklyMinGradient[1]
     val colorfulLowEnd = accentPalette.weeklyMinGradient[2]
     val colorfulPrecipColor = accentPalette.precipitation.accent
+    // 最低気温文字のみ、鮮やかな青みを保ちつつすりガラス／不透明カードの双方で高い視認性を確保
+    val contrastReferenceSurface = remember(isDark, isFrostedGlassEnabled, colorScheme.surfaceContainer) {
+        if (isFrostedGlassEnabled) {
+            if (isDark) Color(0xFF2B3442) else Color(0xFFD8E1EB)
+        } else {
+            colorScheme.surfaceContainer
+        }
+    }
+    val readableLowTextColor = remember(colorfulLowStart, colorfulLowMid, contrastReferenceSurface, isDark) {
+        val baseBlue = if (isDark) colorfulLowStart else colorfulLowMid
+        io.github.nemynew.expressiveweather.theme.MaterialYouHarmonizer.ensureReadableTextColor(
+            color = baseBlue,
+            background = contrastReferenceSurface,
+            isDark = isDark,
+            minContrast = if (isDark) 4.8 else 3.8,
+            chromaBoost = if (isDark) 1.15f else 1.35f
+        )
+    }
     val guideColor = colorScheme.outlineVariant.copy(alpha = 0.35f)
     val dotSurfaceColor = colorScheme.surface
 
@@ -139,23 +159,58 @@ private fun DailyChartContent(
     val overallMinTemp = dailyList.minOfOrNull { it.minTempC } ?: 10
     val tempDiff = (overallMaxTemp - overallMinTemp).coerceAtLeast(1)
 
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+    BoxWithConstraints(
+        modifier = if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
+        contentAlignment = if (isTileMode) Alignment.CenterStart else Alignment.TopStart
+    ) {
         val totalAvailableWidth = maxWidth
-        val horizontalPaddingDp = 16.dp
+        val isCompactTile = isTileMode && maxHeight < 190.dp
+        val isLargeTile = isTileMode && maxHeight >= 190.dp
+        val showNightIcon = !isTileMode || maxHeight >= 260.dp
+        val horizontalPaddingDp = if (isCompactTile) 12.dp else 16.dp
         val innerWidth = (totalAvailableWidth - horizontalPaddingDp * 2).coerceAtLeast(0.dp)
         val n = dailyList.size
-        val minColWidth = 58.dp
+        val minColWidth = 46.dp
         val isSpacious = (innerWidth / n) >= minColWidth
         val columnWidthDp = if (isSpacious) (innerWidth / n) else minColWidth
         val columnWidthPx = with(density) { columnWidthDp.toPx() }
-        val chartHeightDp = if (isSpacious) 58.dp else 50.dp
+        val chartHeightDp = when {
+            isCompactTile -> 46.dp
+            isSpacious -> 58.dp
+            else -> 50.dp
+        }
 
-        val dayFontSize = if (isSpacious) 13.5.sp else 12.5.sp
-        val dateFontSize = if (isSpacious) 12.sp else 11.sp
-        val dayIconSize = if (isSpacious) 32.dp else 28.dp
-        val maxTempFontSize = if (isSpacious) 16.5.sp else 15.sp
-        val minTempFontSize = if (isSpacious) 15.5.sp else 14.sp
-        val rainTextFontSize = if (isSpacious) 12.sp else 11.sp
+        val dayFontSize = when {
+            isCompactTile -> 12.5.sp
+            isLargeTile || isSpacious -> 13.5.sp
+            else -> 12.5.sp
+        }
+        val dateFontSize = when {
+            isCompactTile -> 10.5.sp
+            isLargeTile || isSpacious -> 12.sp
+            else -> 11.sp
+        }
+        val dayIconSize = when {
+            isCompactTile -> 26.dp
+            isLargeTile -> 30.dp
+            isSpacious -> 32.dp
+            else -> 28.dp
+        }
+        val maxTempFontSize = when {
+            isCompactTile -> 14.5.sp
+            isLargeTile || isSpacious -> 16.sp
+            else -> 15.sp
+        }
+        val minTempFontSize = when {
+            isCompactTile -> 13.5.sp
+            isLargeTile || isSpacious -> 15.sp
+            else -> 14.sp
+        }
+        val rainTextFontSize = when {
+            isCompactTile -> 11.sp
+            isLargeTile || isSpacious -> 12.sp
+            else -> 11.sp
+        }
         val nightIconSize = if (isSpacious) 26.dp else 24.dp
 
         val scrollContainerModifier = if (isSpacious) {
@@ -165,11 +220,15 @@ private fun DailyChartContent(
                 .fillMaxWidth()
                 .horizontalScrollFade(scrollState, fadeWidth = 24.dp)
                 .horizontalScroll(scrollState)
-        }
+        }.then(if (isTileMode) Modifier.fillMaxHeight() else Modifier)
 
         Row(modifier = scrollContainerModifier) {
             Spacer(modifier = Modifier.width(horizontalPaddingDp))
-            Column(modifier = Modifier.width(columnWidthDp * n)) {
+            Column(
+                modifier = Modifier
+                    .width(columnWidthDp * n)
+                    .then(if (isTileMode) Modifier.fillMaxHeight() else Modifier)
+            ) {
                 // 行 1: 曜日、日付、昼天気アイコン、最高気温
                 Row(modifier = Modifier.fillMaxWidth()) {
                     dailyList.forEachIndexed { index, day ->
@@ -183,11 +242,14 @@ private fun DailyChartContent(
                                 ),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            val dayText = if (index == 0) {
-                                strings.today
-                            } else {
-                                getLocalizedDayLabel(day.dayLabel, language)
-                            }
+                            val dayText = getCompactLocalizedDayLabel(
+                                dayLabel = day.dayLabel,
+                                language = language,
+                                nextDayLabel = dailyList.getOrNull(index + 1)?.dayLabel,
+                                isToday = index == 0,
+                                dateLabel = day.dateLabel,
+                                dayOffsetFallback = index
+                            )
                             Text(
                                 text = dayText,
                                 fontSize = dayFontSize,
@@ -202,7 +264,7 @@ private fun DailyChartContent(
                                 fontWeight = FontWeight.Normal,
                                 color = onSurfaceVariant
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(if (isCompactTile) 4.dp else 8.dp))
                             Icon(
                                 painter = androidx.compose.ui.res.painterResource(
                                     WeatherIconHelper.getConditionDrawable(day.condition, isDay = true)
@@ -211,7 +273,7 @@ private fun DailyChartContent(
                                 tint = WeatherIconHelper.getConditionIconTint(day.condition),
                                 modifier = Modifier.size(dayIconSize)
                             )
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(if (isCompactTile) 3.dp else 6.dp))
                             Text(
                                 text = "${temperatureUnit.convert(day.maxTempC)}°",
                                 fontSize = maxTempFontSize,
@@ -222,23 +284,21 @@ private fun DailyChartContent(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(if (isCompactTile) 4.dp else 6.dp))
 
-                // 行 2: 連続温度変化 折れ線グラフ (Canvas)
+                // 行 2: 連続温度変化 折れ線グラフ (Canvas) — タイルモードでは残余高さをすべて活用
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(chartHeightDp)
+                        .then(if (isTileMode) Modifier.weight(1f) else Modifier.height(chartHeightDp))
                 ) {
                     Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(chartHeightDp)
+                        modifier = Modifier.fillMaxSize()
                     ) {
                         val nPoints = dailyList.size
                         if (nPoints < 2) return@Canvas
 
-                        val paddingVertical = 14.dp.toPx()
+                        val paddingVertical = if (size.height < 64.dp.toPx()) 9.dp.toPx() else 12.dp.toPx()
                         val usableHeight = size.height - paddingVertical * 2
 
                         fun tempToY(tempC: Int): Float {
@@ -416,12 +476,12 @@ private fun DailyChartContent(
                         ) {
                             Text(
                                 text = "${temperatureUnit.convert(day.minTempC)}°",
-                                fontSize = minTempFontSize,
-                                fontWeight = FontWeight.Medium,
-                                color = if (isColorful) colorfulLowStart else onSurfaceVariant
+                                fontSize = maxTempFontSize,
+                                fontWeight = FontWeight.Bold,
+                                color = if (isColorful) readableLowTextColor else onSurfaceVariant
                             )
 
-                            Spacer(modifier = Modifier.height(6.dp))
+                            Spacer(modifier = Modifier.height(if (isCompactTile) 3.dp else 6.dp))
 
                             if (day.precipProb > 0) {
                                 val precipColor = if (isColorful) colorfulPrecipColor else colorScheme.secondary
@@ -433,7 +493,7 @@ private fun DailyChartContent(
                                         painter = androidx.compose.ui.res.painterResource(io.github.nemynew.expressiveweather.R.drawable.ic_fluent_drop_24),
                                         contentDescription = strings.precipitation,
                                         tint = precipColor,
-                                        modifier = Modifier.size(11.dp)
+                                        modifier = Modifier.size(if (isCompactTile) 10.dp else 11.dp)
                                     )
                                     Spacer(modifier = Modifier.width(1.dp))
                                     Text(
@@ -444,19 +504,21 @@ private fun DailyChartContent(
                                     )
                                 }
                             } else {
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(if (isCompactTile) 13.dp else 16.dp))
                             }
 
-                            Spacer(modifier = Modifier.height(6.dp))
+                            if (showNightIcon) {
+                                Spacer(modifier = Modifier.height(6.dp))
 
-                            Icon(
-                                painter = androidx.compose.ui.res.painterResource(
-                                    WeatherIconHelper.getConditionDrawable(day.condition, isDay = false)
-                                ),
-                                contentDescription = day.condition.getLocalizedLabel(language),
-                                tint = onSurfaceVariant.copy(alpha = 0.75f),
-                                modifier = Modifier.size(nightIconSize)
-                            )
+                                Icon(
+                                    painter = androidx.compose.ui.res.painterResource(
+                                        WeatherIconHelper.getConditionDrawable(day.condition, isDay = false)
+                                    ),
+                                    contentDescription = day.condition.getLocalizedLabel(language),
+                                    tint = onSurfaceVariant.copy(alpha = 0.75f),
+                                    modifier = Modifier.size(nightIconSize)
+                                )
+                            }
                         }
                     }
                 }

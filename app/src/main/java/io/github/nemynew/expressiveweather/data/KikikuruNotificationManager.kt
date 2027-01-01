@@ -97,7 +97,7 @@ object KikikuruNotificationManager {
             .sorted()
             .joinToString(",")
         val muniKey = alertInfo.municipalityCode.ifBlank { alertInfo.municipalityName.trim() }
-        return "$muniKey|lv=${alertInfo.alertLevel.level}|primary=${alertInfo.targetDisasterPrimary?.name.orEmpty()}|w=$warningsPart|f=$flagsPart"
+        return "$muniKey|lv=${alertInfo.alertLevel.level}|primary=${alertInfo.targetDisasterPrimary?.name.orEmpty()}|tile=${alertInfo.isFromKikikuruTileRisk}|w=$warningsPart|f=$flagsPart"
     }
 
     internal fun shouldSuppressAlert(
@@ -319,6 +319,7 @@ object KikikuruNotificationManager {
                 AppLanguage.PORTUGUESE -> "Alertas de desastre em tempo real"
                 AppLanguage.RUSSIAN -> "Экстренные оповещения в реальном времени"
                 AppLanguage.VIETNAMESE -> "Cập nhật trực tiếp cảnh báo thiên tai"
+                AppLanguage.ITALIAN -> "Aggiornamenti live allerte meteo"
                 AppLanguage.JAPANESE -> "警戒レベル・キキクル Live Updates"
             }
             val descriptionText = when (language) {
@@ -331,6 +332,7 @@ object KikikuruNotificationManager {
                 AppLanguage.PORTUGUESE -> "Notificações contínuas em tempo real quando houver alertas meteorológicos ou de desastre de nível 2 ou superior"
                 AppLanguage.RUSSIAN -> "Непрерывные уведомления при активных предупреждениях о погоде или стихийных бедствиях уровня 2 и выше"
                 AppLanguage.VIETNAMESE -> "Thông báo trực tiếp liên tục khi có cảnh báo thời tiết hoặc thiên tai từ Mức 2 trở lên"
+                AppLanguage.ITALIAN -> "Notifiche continue in tempo reale quando sono attive allerte meteo o disastri di livello 2 o superiore"
                 AppLanguage.JAPANESE -> "市区町村で警戒レベル2以上の警報・注意報が発表された際のリアルタイム警戒通知（ライブ通知）"
             }
             val importance = NotificationManager.IMPORTANCE_HIGH
@@ -348,20 +350,63 @@ object KikikuruNotificationManager {
         }
     }
 
-    /**
-     * Android 16 Rich Ongoing Notifications & Galaxy Now Bar 準拠の
-     * 進行中ライブ通知 (Notification) をビルド
-     */
-    fun buildLiveNotification(
-        context: Context,
+    internal data class LiveNotificationContent(
+        val title: String,
+        val tickerText: String,
+        val chipText: String,
+        val summaryText: String,
+        val actionText: String,
+        val warningsText: String,
+        val sourceNotice: String,
+        val contentText: String,
+        val bigText: String,
+        val targetCity: String,
+        val targetLayerId: String,
+        val buttonText: String,
+        val useProgressStyle: Boolean
+    )
+
+    internal fun buildSourceAttributionNotice(
+        isFromKikikuruTileRisk: Boolean,
+        language: AppLanguage
+    ): String {
+        return if (isFromKikikuruTileRisk) {
+            when (language) {
+                AppLanguage.JAPANESE -> "キキクル危険度分布に基づく参考通知（公式発表・自治体情報を優先してください）"
+                AppLanguage.ENGLISH -> "Kikikuru mesh reference alert — prioritize official JMA & local advisories"
+                AppLanguage.KOREAN -> "키키쿠루 위험도 분포 기반 참고 알림 (공식 발표·지자체 정보를 우선하세요)"
+                AppLanguage.SIMPLIFIED_CHINESE -> "基于危险度分布图的参考通知（请优先参考官方发布及地方政府信息）"
+                AppLanguage.TRADITIONAL_CHINESE -> "基於危險度分佈圖的參考通知（請優先參考官方發布及地方政府資訊）"
+                AppLanguage.SPANISH -> "Aviso de referencia del mapa Kikikuru — priorice avisos oficiales de la JMA y locales"
+                AppLanguage.FRENCH -> "Alerte indicative de la carte Kikikuru — privilégiez les avis officiels JMA et locaux"
+                AppLanguage.PORTUGUESE -> "Alerta de referência do mapa Kikikuru — priorize avisos oficiais da JMA e locais"
+                AppLanguage.RUSSIAN -> "Справочное оповещение по карте Kikikuru — следуйте официальным сводкам JMA и властей"
+                AppLanguage.VIETNAMESE -> "Cảnh báo tham khảo từ bản đồ Kikikuru — ưu tiên thông báo chính thức từ JMA và địa phương"
+                AppLanguage.ITALIAN -> "Avviso di riferimento da mappa Kikikuru — dai priorità agli avvisi ufficiali JMA e locali"
+            }
+        } else {
+            when (language) {
+                AppLanguage.JAPANESE -> "出典: 気象庁（公式発表・自治体情報を優先してください）"
+                AppLanguage.ENGLISH -> "Source: JMA (Prioritize official JMA & local advisories)"
+                AppLanguage.KOREAN -> "출처: 일본 기상청 (공식 발표·지자체 정보를 우선하세요)"
+                AppLanguage.SIMPLIFIED_CHINESE -> "来源: 日本气象厅（请优先参考官方发布及地方政府信息）"
+                AppLanguage.TRADITIONAL_CHINESE -> "來源: 日本氣象廳（請優先參考官方發布及地方政府資訊）"
+                AppLanguage.SPANISH -> "Fuente: JMA (Priorice los avisos oficiales de la JMA y locales)"
+                AppLanguage.FRENCH -> "Source : JMA (Privilégiez les avis officiels JMA et locaux)"
+                AppLanguage.PORTUGUESE -> "Fonte: JMA (Priorize os avisos oficiais da JMA e locais)"
+                AppLanguage.RUSSIAN -> "Источник: JMA (следуйте официальным сводкам JMA и местных властей)"
+                AppLanguage.VIETNAMESE -> "Nguồn: JMA (Ưu tiên thông báo chính thức từ JMA và địa phương)"
+                AppLanguage.ITALIAN -> "Fonte: JMA (Dai priorità agli avvisi ufficiali JMA e locali)"
+            }
+        }
+    }
+
+    internal fun buildLiveNotificationContent(
         alertInfo: MunicipalityAlertInfo,
         cityName: String = alertInfo.municipalityName,
-        isSilentUpdate: Boolean = false
-    ): Notification {
-        val appContext = context.applicationContext
-        createNotificationChannel(appContext)
-        val language = LocaleUtils.getSavedLanguage(appContext)
-
+        language: AppLanguage,
+        useProgressStyle: Boolean
+    ): LiveNotificationContent {
         val level = alertInfo.alertLevel
         val levelNum = level.level
 
@@ -375,18 +420,7 @@ object KikikuruNotificationManager {
             rawPrimaryDetail
         }
 
-        val primaryDisaster = when (language) {
-            AppLanguage.ENGLISH -> primaryDetail.disasterType.shortLabelEn
-            AppLanguage.KOREAN -> primaryDetail.disasterType.shortLabelKo
-            AppLanguage.SIMPLIFIED_CHINESE -> primaryDetail.disasterType.shortLabelZhHans
-            AppLanguage.TRADITIONAL_CHINESE -> primaryDetail.disasterType.shortLabelZhHant
-            AppLanguage.SPANISH -> primaryDetail.disasterType.shortLabelEs
-            AppLanguage.FRENCH -> primaryDetail.disasterType.shortLabelFr
-            AppLanguage.PORTUGUESE -> primaryDetail.disasterType.shortLabelPt
-            AppLanguage.RUSSIAN -> primaryDetail.disasterType.shortLabelRu
-            AppLanguage.VIETNAMESE -> primaryDetail.disasterType.shortLabelVi
-            AppLanguage.JAPANESE -> primaryDetail.disasterType.shortLabelJa
-        }
+        val primaryDisaster = primaryDetail.disasterType.getShortLabel(language)
         val chipText = when (language) {
             AppLanguage.ENGLISH -> "$primaryDisaster Lv.$levelNum"
             AppLanguage.KOREAN -> "$primaryDisaster 레벨 $levelNum"
@@ -397,6 +431,7 @@ object KikikuruNotificationManager {
             AppLanguage.PORTUGUESE -> "$primaryDisaster Nv.$levelNum"
             AppLanguage.RUSSIAN -> "$primaryDisaster Ур.$levelNum"
             AppLanguage.VIETNAMESE -> "$primaryDisaster Mức $levelNum"
+            AppLanguage.ITALIAN -> "$primaryDisaster Liv.$levelNum"
             AppLanguage.JAPANESE -> "$primaryDisaster レベル$levelNum"
         }
 
@@ -415,23 +450,13 @@ object KikikuruNotificationManager {
             AppLanguage.PORTUGUESE -> "Nível de alerta $levelNum [$levelTitle] $evacBadge"
             AppLanguage.RUSSIAN -> "Уровень тревоги $levelNum [$levelTitle] $evacBadge"
             AppLanguage.VIETNAMESE -> "Mức cảnh báo $levelNum [$levelTitle] $evacBadge"
+            AppLanguage.ITALIAN -> "Livello di allerta $levelNum [$levelTitle] $evacBadge"
             AppLanguage.JAPANESE -> "警戒レベル$levelNum 【$levelTitle】 $evacBadge"
         }.trim()
 
         val disasterBadgeText = if (alertInfo.disasterFlags.activeTypes.isNotEmpty()) {
             val labels = alertInfo.disasterFlags.activeTypes.joinToString("・") {
-                when (language) {
-                    AppLanguage.ENGLISH -> it.labelEn
-                    AppLanguage.KOREAN -> it.labelKo
-                    AppLanguage.SIMPLIFIED_CHINESE -> it.labelZhHans
-                    AppLanguage.TRADITIONAL_CHINESE -> it.labelZhHant
-                    AppLanguage.SPANISH -> it.labelEs
-                    AppLanguage.FRENCH -> it.labelFr
-                    AppLanguage.PORTUGUESE -> it.labelPt
-                    AppLanguage.RUSSIAN -> it.labelRu
-                    AppLanguage.VIETNAMESE -> it.labelVi
-                    AppLanguage.JAPANESE -> it.labelJa
-                }
+                it.getLabel(language)
             }
             when (language) {
                 AppLanguage.ENGLISH -> "[Hazards: $labels]"
@@ -443,6 +468,7 @@ object KikikuruNotificationManager {
                 AppLanguage.PORTUGUESE -> "[Riscos: $labels]"
                 AppLanguage.RUSSIAN -> "[Угрозы: $labels]"
                 AppLanguage.VIETNAMESE -> "[Nguy cơ: $labels]"
+                AppLanguage.ITALIAN -> "[Rischi: $labels]"
                 AppLanguage.JAPANESE -> "【警戒対象: $labels】"
             }
         } else ""
@@ -450,7 +476,7 @@ object KikikuruNotificationManager {
         val warningsText = if (alertInfo.activeWarnings.isNotEmpty()) {
             val separator = when (language) {
                 AppLanguage.JAPANESE, AppLanguage.SIMPLIFIED_CHINESE, AppLanguage.TRADITIONAL_CHINESE -> "、"
-                AppLanguage.ENGLISH, AppLanguage.KOREAN, AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.RUSSIAN, AppLanguage.VIETNAMESE -> ", "
+                AppLanguage.ENGLISH, AppLanguage.KOREAN, AppLanguage.SPANISH, AppLanguage.FRENCH, AppLanguage.PORTUGUESE, AppLanguage.RUSSIAN, AppLanguage.VIETNAMESE, AppLanguage.ITALIAN -> ", "
             }
             alertInfo.activeWarnings.joinToString(separator) {
                 JmaWarningMaster.getLocalizedWarningName(it.name, language)
@@ -464,7 +490,22 @@ object KikikuruNotificationManager {
                 AppLanguage.PORTUGUESE -> " em vigor"
                 AppLanguage.RUSSIAN -> " (действует)"
                 AppLanguage.VIETNAMESE -> " đang có hiệu lực"
+                AppLanguage.ITALIAN -> " in vigore"
                 AppLanguage.JAPANESE -> " 発表中"
+            }
+        } else if (alertInfo.isFromKikikuruTileRisk) {
+            when (language) {
+                AppLanguage.ENGLISH -> "No official warnings active (Kikikuru mesh risk reference)"
+                AppLanguage.KOREAN -> "공식 특보 없음 (키키쿠루 위험도 분포 참고치)"
+                AppLanguage.SIMPLIFIED_CHINESE -> "暂无官方预警生效（危险度分布图参考值）"
+                AppLanguage.TRADITIONAL_CHINESE -> "暫無官方警報生效（危險度分佈圖參考值）"
+                AppLanguage.SPANISH -> "Sin avisos oficiales activos (referencia de mapa Kikikuru)"
+                AppLanguage.FRENCH -> "Aucune alerte officielle active (référence carte Kikikuru)"
+                AppLanguage.PORTUGUESE -> "Sem avisos oficiais ativos (referência do mapa Kikikuru)"
+                AppLanguage.RUSSIAN -> "Официальных предупреждений нет (справочные данные карты Kikikuru)"
+                AppLanguage.VIETNAMESE -> "Chưa có cảnh báo chính thức (tham khảo bản đồ Kikikuru)"
+                AppLanguage.ITALIAN -> "Nessuna allerta ufficiale attiva (riferimento mappa Kikikuru)"
+                AppLanguage.JAPANESE -> "公式警報・注意報の発表なし（キキクル危険度分布の参考値）"
             }
         } else {
             when (language) {
@@ -477,17 +518,82 @@ object KikikuruNotificationManager {
                 AppLanguage.PORTUGUESE -> "Aviso meteorológico em vigor"
                 AppLanguage.RUSSIAN -> "Действует погодное предупреждение"
                 AppLanguage.VIETNAMESE -> "Đang có lưu ý thời tiết"
+                AppLanguage.ITALIAN -> "Avviso meteo in vigore"
                 AppLanguage.JAPANESE -> "注意報発表中"
             }
         }
 
         val actionText = primaryDetail.getActionAdvice(language)
-        val targetLayerId = primaryDetail.disasterType.radarLayerId
+        val sourceNotice = buildSourceAttributionNotice(alertInfo.isFromKikikuruTileRisk, language)
+        val bigText = buildString {
+            appendLine("$summaryText $targetCity".trim())
+            if (disasterBadgeText.isNotBlank()) {
+                appendLine(disasterBadgeText)
+            }
+            appendLine()
+            appendLine(actionText)
+            appendLine()
+            appendLine(warningsText)
+            append(sourceNotice)
+        }
+        val contentText = if (useProgressStyle) {
+            "$actionText\n$sourceNotice"
+        } else {
+            actionText
+        }
+
+        return LiveNotificationContent(
+            title = title,
+            tickerText = tickerText,
+            chipText = chipText,
+            summaryText = summaryText,
+            actionText = actionText,
+            warningsText = warningsText,
+            sourceNotice = sourceNotice,
+            contentText = contentText,
+            bigText = bigText,
+            targetCity = targetCity,
+            targetLayerId = primaryDetail.disasterType.radarLayerId,
+            buttonText = primaryDetail.getButtonText(language),
+            useProgressStyle = useProgressStyle
+        )
+    }
+
+    /**
+     * Android 16 Rich Ongoing Notifications & Galaxy Now Bar 準拠の
+     * 進行中ライブ通知 (Notification) をビルド
+     */
+    fun buildLiveNotification(
+        context: Context,
+        alertInfo: MunicipalityAlertInfo,
+        cityName: String = alertInfo.municipalityName,
+        isSilentUpdate: Boolean = false
+    ): Notification {
+        val appContext = context.applicationContext
+        createNotificationChannel(appContext)
+        val language = LocaleUtils.getSavedLanguage(appContext)
+
+        val level = alertInfo.alertLevel
+        val levelNum = level.level
+        val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+        val useProgressStyle = Build.VERSION.SDK_INT >= 36 && !isSamsung
+
+        val content = buildLiveNotificationContent(
+            alertInfo = alertInfo,
+            cityName = cityName,
+            language = language,
+            useProgressStyle = useProgressStyle
+        )
+        val targetCity = content.targetCity
+        val chipText = content.chipText
+        val title = content.title
+        val tickerText = content.tickerText
+        val summaryText = content.summaryText
 
         val lastResolvedCity = WeatherRepository.getLastResolvedLocationCity(appContext)
         val clickIntent = Intent(appContext, RadarDetailActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra("initial_layer_id", targetLayerId)
+            putExtra("initial_layer_id", content.targetLayerId)
             putExtra("city_name", targetCity)
             if (lastResolvedCity != null) {
                 putExtra("latitude", lastResolvedCity.latitude)
@@ -516,17 +622,6 @@ object KikikuruNotificationManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val bigText = buildString {
-            appendLine("$summaryText $targetCity".trim())
-            if (disasterBadgeText.isNotBlank()) {
-                appendLine(disasterBadgeText)
-            }
-            appendLine()
-            appendLine(actionText)
-            appendLine()
-            append(warningsText)
-        }
-
         val notificationColor = level.colorHex.toInt()
         val badgeBitmap = createLevelBadgeBitmap(appContext, level)
         val alertSignature = buildAlertSignature(alertInfo)
@@ -546,14 +641,11 @@ object KikikuruNotificationManager {
             persistAlertTracking(appContext, maxOf(prevAlertedLevel, levelNum), alertSignature)
         }
 
-        val isSamsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
-        val useProgressStyle = Build.VERSION.SDK_INT >= 36 && !isSamsung
-
         val builder = NotificationCompat.Builder(appContext, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setLargeIcon(badgeBitmap)
             .setContentTitle(title)
-            .setContentText(actionText)
+            .setContentText(content.contentText)
             .setSubText(chipText)
             .setTicker(tickerText)
             .setUsesChronometer(false)
@@ -575,7 +667,7 @@ object KikikuruNotificationManager {
             .setAutoCancel(false)
             .addAction(
                 android.R.drawable.ic_dialog_map,
-                primaryDetail.getButtonText(language),
+                content.buttonText,
                 pendingIntent
             )
             .addAction(
@@ -590,6 +682,7 @@ object KikikuruNotificationManager {
                     AppLanguage.PORTUGUESE -> "Abrir app"
                     AppLanguage.RUSSIAN -> "Открыть"
                     AppLanguage.VIETNAMESE -> "Mở ứng dụng"
+                    AppLanguage.ITALIAN -> "Apri app"
                     AppLanguage.JAPANESE -> "アプリを開く"
                 },
                 mainAppPendingIntent
@@ -606,6 +699,7 @@ object KikikuruNotificationManager {
                     AppLanguage.PORTUGUESE -> "Dispensar"
                     AppLanguage.RUSSIAN -> "Скрыть"
                     AppLanguage.VIETNAMESE -> "Đóng"
+                    AppLanguage.ITALIAN -> "Chiudi"
                     AppLanguage.JAPANESE -> "閉じる"
                 },
                 dismissPendingIntent
@@ -638,7 +732,7 @@ object KikikuruNotificationManager {
                     NotificationCompat.BigTextStyle()
                         .setBigContentTitle(title)
                         .setSummaryText(summaryText)
-                        .bigText(bigText)
+                        .bigText(content.bigText)
                 )
         }
 
@@ -677,6 +771,7 @@ object KikikuruNotificationManager {
             AppLanguage.PORTUGUESE -> "Monitorando alertas meteorológicos"
             AppLanguage.RUSSIAN -> "Мониторинг погодных угроз"
             AppLanguage.VIETNAMESE -> "Đang theo dõi cảnh báo thời tiết"
+            AppLanguage.ITALIAN -> "Monitoraggio allerte meteo"
             AppLanguage.JAPANESE -> "気象警戒情報を監視中"
         }
         val fgText = when (language) {
@@ -689,6 +784,7 @@ object KikikuruNotificationManager {
             AppLanguage.PORTUGUESE -> "Aguardando atualizações de risco de desastre"
             AppLanguage.RUSSIAN -> "Ожидание обновлений об уровне опасности"
             AppLanguage.VIETNAMESE -> "Đang chờ cập nhật mức độ rủi ro thiên tai"
+            AppLanguage.ITALIAN -> "In attesa di aggiornamenti sul rischio disastri"
             AppLanguage.JAPANESE -> "気象庁キキクル情報を待機しています"
         }
         val dismissPendingIntent = createDismissPendingIntent(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -33,6 +35,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -73,7 +76,8 @@ fun PrecipitationNowcastCard(
     isTestOverride: Boolean = false,
     onCardClick: () -> Unit = {},
     onRadarClick: () -> Unit = {},
-    onCycleTestMode: () -> Unit = {}
+    onCycleTestMode: () -> Unit = {},
+    isTileMode: Boolean = false
 ) {
     // 雨の心配がない状態（DRY）またはnullの場合はカードを描画しない
     if (nowcast == null || nowcast.status == RainStatus.DRY) return
@@ -82,7 +86,6 @@ fun PrecipitationNowcastCard(
     val status = nowcast.status
     val cardColor = getFrostedCardColor(isFrostedGlassEnabled, isDark, MaterialTheme.colorScheme)
     val cardBorder = getFrostedCardBorder(isFrostedGlassEnabled, isDark)
-    val isSnowing = condition == WeatherCondition.SNOW
 
     // Microsoft Fluent UI System Icons のリソース決定（傘・雨雲・雨滴）
     val iconRes = when (status) {
@@ -105,6 +108,7 @@ fun PrecipitationNowcastCard(
         AppLanguage.PORTUGUESE -> "Abrir radar de precipitação"
         AppLanguage.RUSSIAN -> "Открыть радар осадков"
         AppLanguage.VIETNAMESE -> "Mở radar mưa"
+        AppLanguage.ITALIAN -> "Apri radar precipitazioni"
         AppLanguage.JAPANESE -> "雨雲レーダーを開く"
     }
 
@@ -117,20 +121,14 @@ fun PrecipitationNowcastCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         interactionSource = remember { MutableInteractionSource() },
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
             .frostedGlassEffect(hazeState, isFrostedGlassEnabled, shape = cardShape)
-            .snowTileAccumulation(
-                isSnowing = isSnowing,
-                isDark = isDark,
-                shape = SnowTileShape.ROUNDED_RECT,
-                cornerRadiusDp = 28.dp,
-                seed = 103
-            )
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 15.dp)
+                .then(if (isTileMode) Modifier.fillMaxSize() else Modifier.fillMaxWidth())
+                .padding(horizontal = if (isTileMode) 16.dp else 18.dp, vertical = if (isTileMode) 12.dp else 15.dp),
+            verticalArrangement = if (isTileMode) Arrangement.Center else Arrangement.Top
         ) {
             // 上段: ヘッダー情報（アイコン・見出し・残り時間/確率）
             Row(
@@ -139,21 +137,21 @@ fun PrecipitationNowcastCard(
             ) {
                 // 1. M3 Expressive アイコンコンテナ
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(if (isTileMode) 14.dp else 18.dp),
                     color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = if (isDark) 0.55f else 0.8f),
-                    modifier = Modifier.size(46.dp)
+                    modifier = Modifier.size(if (isTileMode) 38.dp else 46.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             painter = painterResource(iconRes),
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(26.dp)
+                            modifier = Modifier.size(if (isTileMode) 22.dp else 26.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(13.dp))
+                Spacer(modifier = Modifier.width(if (isTileMode) 10.dp else 13.dp))
 
                 // 2. 中央: 自然言語ヘッドラインと補足テキスト (全文を一切省略せず全て表示)
                 Column(
@@ -170,6 +168,7 @@ fun PrecipitationNowcastCard(
                             AppLanguage.PORTUGUESE -> "PRÉVIA DE TESTE"
                             AppLanguage.RUSSIAN -> "ТЕСТОВЫЙ ПРОСМОТР"
                             AppLanguage.VIETNAMESE -> "XEM THỬ"
+                            AppLanguage.ITALIAN -> "ANTEPRIMA TEST"
                             AppLanguage.JAPANESE -> "テスト表示"
                         }
                         Surface(
@@ -193,20 +192,24 @@ fun PrecipitationNowcastCard(
                         text = headlineText,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp,
-                            lineHeight = 21.sp
+                            fontSize = if (isTileMode) 13.5.sp else 15.sp,
+                            lineHeight = if (isTileMode) 17.5.sp else 21.sp
                         ),
+                        maxLines = if (isTileMode) 2 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
-                    Spacer(modifier = Modifier.height(3.dp))
+                    Spacer(modifier = Modifier.height(if (isTileMode) 2.dp else 3.dp))
 
                     Text(
                         text = subText,
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 12.sp,
-                            lineHeight = 17.sp
+                            fontSize = if (isTileMode) 11.sp else 12.sp,
+                            lineHeight = if (isTileMode) 14.5.sp else 17.sp
                         ),
+                        maxLines = if (isTileMode) 1 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -235,6 +238,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.PORTUGUESE -> "Começa"
                                     AppLanguage.RUSSIAN -> "Начало"
                                     AppLanguage.VIETNAMESE -> "Bắt đầu mưa"
+                                    AppLanguage.ITALIAN -> "Inizio"
                                     AppLanguage.JAPANESE -> "降り始め"
                                 }
                                 nowcast.isPeak -> when (language) {
@@ -247,6 +251,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.PORTUGUESE -> "Pico"
                                     AppLanguage.RUSSIAN -> "Пик"
                                     AppLanguage.VIETNAMESE -> "Đỉnh điểm"
+                                    AppLanguage.ITALIAN -> "Picco"
                                     AppLanguage.JAPANESE -> "ピーク"
                                 }
                                 mins > 90 -> when (language) {
@@ -259,6 +264,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.PORTUGUESE -> "Duração"
                                     AppLanguage.RUSSIAN -> "Длительн."
                                     AppLanguage.VIETNAMESE -> "Thời lượng"
+                                    AppLanguage.ITALIAN -> "Durata"
                                     AppLanguage.JAPANESE -> "継続予想"
                                 }
                                 else -> when (language) {
@@ -271,6 +277,7 @@ fun PrecipitationNowcastCard(
                                     AppLanguage.PORTUGUESE -> "Termina"
                                     AppLanguage.RUSSIAN -> "Конец"
                                     AppLanguage.VIETNAMESE -> "Tạnh mưa"
+                                    AppLanguage.ITALIAN -> "Fine"
                                     AppLanguage.JAPANESE -> "降り止み"
                                 }
                             }
@@ -295,6 +302,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.PORTUGUESE -> "~"
                                         AppLanguage.RUSSIAN -> "~"
                                         AppLanguage.VIETNAMESE -> "~"
+                                        AppLanguage.ITALIAN -> "~"
                                         AppLanguage.JAPANESE -> "約"
                                     }
                                 } else {
@@ -308,6 +316,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.PORTUGUESE -> "em "
                                         AppLanguage.RUSSIAN -> "через "
                                         AppLanguage.VIETNAMESE -> "sau "
+                                        AppLanguage.ITALIAN -> "tra "
                                         AppLanguage.JAPANESE -> "あと"
                                     }
                                 }
@@ -332,6 +341,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.PORTUGUESE -> "h"
                                         AppLanguage.RUSSIAN -> "ч"
                                         AppLanguage.VIETNAMESE -> " giờ"
+                                        AppLanguage.ITALIAN -> "h"
                                         AppLanguage.JAPANESE -> "時間"
                                     }
                                     Text(
@@ -359,6 +369,7 @@ fun PrecipitationNowcastCard(
                                         AppLanguage.PORTUGUESE -> "min"
                                         AppLanguage.RUSSIAN -> "мин"
                                         AppLanguage.VIETNAMESE -> " phút"
+                                        AppLanguage.ITALIAN -> "min"
                                         AppLanguage.JAPANESE -> "分"
                                     }
                                     Text(
@@ -393,6 +404,7 @@ fun PrecipitationNowcastCard(
                                 AppLanguage.PORTUGUESE -> "Duração"
                                 AppLanguage.RUSSIAN -> "Длительн."
                                 AppLanguage.VIETNAMESE -> "Thời lượng"
+                                AppLanguage.ITALIAN -> "Durata"
                                 AppLanguage.JAPANESE -> "継続予想"
                             }
                             Text(
@@ -412,6 +424,7 @@ fun PrecipitationNowcastCard(
                                 AppLanguage.PORTUGUESE -> "6h+"
                                 AppLanguage.RUSSIAN -> "6 ч+"
                                 AppLanguage.VIETNAMESE -> "6 giờ+"
+                                AppLanguage.ITALIAN -> "6h+"
                                 AppLanguage.JAPANESE -> "6時間+"
                             }
                             Text(
@@ -428,17 +441,35 @@ fun PrecipitationNowcastCard(
                             horizontalAlignment = Alignment.End,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            val probLabel = when (language) {
-                                AppLanguage.ENGLISH -> "Rain chance"
-                                AppLanguage.KOREAN -> "강수 확률"
-                                AppLanguage.SIMPLIFIED_CHINESE -> "降水概率"
-                                AppLanguage.TRADITIONAL_CHINESE -> "降水機率"
-                                AppLanguage.SPANISH -> "Prob. lluvia"
-                                AppLanguage.FRENCH -> "Risque pluie"
-                                AppLanguage.PORTUGUESE -> "Prob. chuva"
-                                AppLanguage.RUSSIAN -> "Шанс дождя"
-                                AppLanguage.VIETNAMESE -> "Khả năng mưa"
-                                AppLanguage.JAPANESE -> "降水確率"
+                            val isEstimatedProb = nowcast.hasEstimatedPrecipValues || nowcast.isEstimatedFallback
+                            val probLabel = if (isEstimatedProb) {
+                                when (language) {
+                                    AppLanguage.ENGLISH -> "Est. rain chance"
+                                    AppLanguage.KOREAN -> "참고 강수 확률"
+                                    AppLanguage.SIMPLIFIED_CHINESE -> "参考降水概率"
+                                    AppLanguage.TRADITIONAL_CHINESE -> "參考降水機率"
+                                    AppLanguage.SPANISH -> "Prob. lluvia est."
+                                    AppLanguage.FRENCH -> "Risque pluie est."
+                                    AppLanguage.PORTUGUESE -> "Prob. chuva est."
+                                    AppLanguage.RUSSIAN -> "Ориент. шанс дождя"
+                                    AppLanguage.VIETNAMESE -> "Ước tính khả năng mưa"
+                                    AppLanguage.ITALIAN -> "Prob. pioggia stim."
+                                    AppLanguage.JAPANESE -> "参考 降水確率"
+                                }
+                            } else {
+                                when (language) {
+                                    AppLanguage.ENGLISH -> "Rain chance"
+                                    AppLanguage.KOREAN -> "강수 확률"
+                                    AppLanguage.SIMPLIFIED_CHINESE -> "降水概率"
+                                    AppLanguage.TRADITIONAL_CHINESE -> "降水機率"
+                                    AppLanguage.SPANISH -> "Prob. lluvia"
+                                    AppLanguage.FRENCH -> "Risque pluie"
+                                    AppLanguage.PORTUGUESE -> "Prob. chuva"
+                                    AppLanguage.RUSSIAN -> "Шанс дождя"
+                                    AppLanguage.VIETNAMESE -> "Khả năng mưa"
+                                    AppLanguage.ITALIAN -> "Prob. pioggia"
+                                    AppLanguage.JAPANESE -> "降水確率"
+                                }
                             }
                             Text(
                                 text = probLabel,
@@ -484,15 +515,55 @@ fun PrecipitationNowcastCard(
                     (nowcast.minutelyPoints.any { it.precipMm > 0.05 } || nowcast.currentIntensityMm > 0.05)
 
             if (showGraph) {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(if (isTileMode) 6.dp else 12.dp))
                 PrecipitationTimelineChart(
                     nowcast = nowcast,
                     language = language,
-                    isDark = isDark
+                    isDark = isDark,
+                    compact = isTileMode
                 )
+            } else if (nowcast.isEstimatedFallback) {
+                Spacer(modifier = Modifier.height(if (isTileMode) 4.dp else 8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                        modifier = Modifier.size(11.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = fallbackReferenceCaption(language),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
+}
+
+private fun fallbackReferenceCaption(language: AppLanguage): String = when (language) {
+    AppLanguage.ENGLISH -> "Reference: Estimated from hourly forecast (not radar nowcast)"
+    AppLanguage.KOREAN -> "참고 표시: 시간별 예보 기반 추정 추이 (기상청 나우캐스트 미제공)"
+    AppLanguage.SIMPLIFIED_CHINESE -> "参考显示：基于逐小时预报推算（非雷达短临实况）"
+    AppLanguage.TRADITIONAL_CHINESE -> "參考顯示：基於逐小時預報推算（非雷達即時預報）"
+    AppLanguage.SPANISH -> "Referencia: Estimado del pronóstico por hora (no radar)"
+    AppLanguage.FRENCH -> "Référence : Estimé selon la prévision horaire (hors radar)"
+    AppLanguage.PORTUGUESE -> "Referência: Estimado da previsão horária (não radar)"
+    AppLanguage.RUSSIAN -> "Справка: оценка по почасовому прогнозу (не радар)"
+    AppLanguage.VIETNAMESE -> "Tham khảo: Ước tính từ dự báo theo giờ (không phải radar)"
+    AppLanguage.ITALIAN -> "Riferimento: stimato dalle previsioni orarie (non radar)"
+    AppLanguage.JAPANESE -> "参考表示: 時間別予報からの推定推移（気象庁ナウキャスト取得外）"
 }
 
 /**
@@ -504,21 +575,23 @@ fun PrecipitationTimelineChart(
     nowcast: PrecipitationNowcast,
     language: AppLanguage,
     isDark: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
-    val points = remember(nowcast) {
+    val (points, usedGenerateFallbackMinutelyPoints) = remember(nowcast) {
         val validPoints = nowcast.minutelyPoints.filter { it.precipMm >= 0.0 }
         if (validPoints.size >= 5 && validPoints.any { it.precipMm > 0.05 }) {
-            validPoints.take(13) // 5分毎 13点 (0分〜60分)
+            validPoints.take(13) to false // 5分毎 13点 (0分〜60分)
         } else {
             generateFallbackMinutelyPoints(
                 status = nowcast.status,
                 minutesRemaining = nowcast.minutesRemaining ?: (if (nowcast.status == RainStatus.RAINING) 60 else 25),
                 currentIntensity = nowcast.currentIntensityMm,
                 peakIntensity = maxOf(nowcast.peakIntensityMm, if (nowcast.status == RainStatus.RAINING) 1.5 else 2.5)
-            )
+            ) to true
         }
     }
+    val isFallbackReference = nowcast.isEstimatedFallback || usedGenerateFallbackMinutelyPoints
 
     val primaryColor = MaterialTheme.colorScheme.primary
     val tertiaryColor = MaterialTheme.colorScheme.tertiary
@@ -543,17 +616,34 @@ fun PrecipitationTimelineChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            val chartTitle = when (language) {
-                AppLanguage.ENGLISH -> "60-Min Rain Trend"
-                AppLanguage.KOREAN -> "향후 60분 강수 추이"
-                AppLanguage.SIMPLIFIED_CHINESE -> "未来60分钟降水趋势"
-                AppLanguage.TRADITIONAL_CHINESE -> "未來60分鐘降水趨勢"
-                AppLanguage.SPANISH -> "Tendencia de lluvia (60 min)"
-                AppLanguage.FRENCH -> "Tendance pluie (60 min)"
-                AppLanguage.PORTUGUESE -> "Tendência de chuva (60 min)"
-                AppLanguage.RUSSIAN -> "Осадки на 60 мин"
-                AppLanguage.VIETNAMESE -> "Xu hướng mưa 60 phút"
-                AppLanguage.JAPANESE -> "今後60分間の雨雲推移"
+            val chartTitle = if (isFallbackReference) {
+                when (language) {
+                    AppLanguage.ENGLISH -> "Estimated Trend (Forecast)"
+                    AppLanguage.KOREAN -> "참고 추이 (시간별 예보 기반)"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "参考趋势（基于逐小时预报）"
+                    AppLanguage.TRADITIONAL_CHINESE -> "參考趨勢（基於逐小時預報）"
+                    AppLanguage.SPANISH -> "Tendencia estimada (pronóstico)"
+                    AppLanguage.FRENCH -> "Tendance estimée (prévision)"
+                    AppLanguage.PORTUGUESE -> "Tendência estimada (previsão)"
+                    AppLanguage.RUSSIAN -> "Ориент. тренд (по прогнозу)"
+                    AppLanguage.VIETNAMESE -> "Xu hướng tham khảo (theo dự báo)"
+                    AppLanguage.ITALIAN -> "Andamento stimato (previsione)"
+                    AppLanguage.JAPANESE -> "参考推移（時間別予報ベース）"
+                }
+            } else {
+                when (language) {
+                    AppLanguage.ENGLISH -> "60-Min Rain Trend"
+                    AppLanguage.KOREAN -> "향후 60분 강수 추이"
+                    AppLanguage.SIMPLIFIED_CHINESE -> "未来60分钟降水趋势"
+                    AppLanguage.TRADITIONAL_CHINESE -> "未來60分鐘降水趨勢"
+                    AppLanguage.SPANISH -> "Tendencia de lluvia (60 min)"
+                    AppLanguage.FRENCH -> "Tendance pluie (60 min)"
+                    AppLanguage.PORTUGUESE -> "Tendência de chuva (60 min)"
+                    AppLanguage.RUSSIAN -> "Осадки на 60 мин"
+                    AppLanguage.VIETNAMESE -> "Xu hướng mưa 60 phút"
+                    AppLanguage.ITALIAN -> "Andamento pioggia (60 min)"
+                    AppLanguage.JAPANESE -> "今後60分間の雨雲推移"
+                }
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -562,7 +652,7 @@ fun PrecipitationTimelineChart(
                 Icon(
                     painter = painterResource(R.drawable.ic_fluent_drop_24),
                     contentDescription = null,
-                    tint = primaryColor,
+                    tint = if (isFallbackReference) onSurfaceVariant.copy(alpha = 0.75f) else primaryColor,
                     modifier = Modifier.size(13.dp)
                 )
                 Text(
@@ -575,21 +665,46 @@ fun PrecipitationTimelineChart(
             }
 
             if (peakPrecip > 0.05) {
-                val peakText = when (language) {
-                    AppLanguage.ENGLISH -> "Peak ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.KOREAN -> "최대 약 ${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.SIMPLIFIED_CHINESE -> "最大约 ${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.TRADITIONAL_CHINESE -> "最大約 ${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.SPANISH -> "Pico ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.FRENCH -> "Pic ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.PORTUGUESE -> "Pico ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.RUSSIAN -> "Пик ~${String.format(Locale.US, "%.1f", peakPrecip)} мм/ч"
-                    AppLanguage.VIETNAMESE -> "Đỉnh ~${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
-                    AppLanguage.JAPANESE -> "最大 約${String.format(Locale.US, "%.1f", peakPrecip)} mm/h"
+                val formattedPeak = String.format(Locale.US, "%.1f", peakPrecip)
+                val isEstimatedPeak = isFallbackReference || nowcast.hasEstimatedPrecipValues
+                val peakText = if (isEstimatedPeak) {
+                    when (language) {
+                        AppLanguage.ENGLISH -> "Est. Peak ~$formattedPeak mm/h"
+                        AppLanguage.KOREAN -> "참고 최대 약 $formattedPeak mm/h"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "参考 最大约 $formattedPeak mm/h"
+                        AppLanguage.TRADITIONAL_CHINESE -> "參考 最大約 $formattedPeak mm/h"
+                        AppLanguage.SPANISH -> "Est. Pico ~$formattedPeak mm/h"
+                        AppLanguage.FRENCH -> "Est. Pic ~$formattedPeak mm/h"
+                        AppLanguage.PORTUGUESE -> "Est. Pico ~$formattedPeak mm/h"
+                        AppLanguage.RUSSIAN -> "Ориент. Пик ~$formattedPeak мм/ч"
+                        AppLanguage.VIETNAMESE -> "Ước tính Đỉnh ~$formattedPeak mm/h"
+                        AppLanguage.ITALIAN -> "Stima Picco ~$formattedPeak mm/h"
+                        AppLanguage.JAPANESE -> "参考 最大 約$formattedPeak mm/h"
+                    }
+                } else {
+                    when (language) {
+                        AppLanguage.ENGLISH -> "Peak ~$formattedPeak mm/h"
+                        AppLanguage.KOREAN -> "최대 약 $formattedPeak mm/h"
+                        AppLanguage.SIMPLIFIED_CHINESE -> "最大约 $formattedPeak mm/h"
+                        AppLanguage.TRADITIONAL_CHINESE -> "最大約 $formattedPeak mm/h"
+                        AppLanguage.SPANISH -> "Pico ~$formattedPeak mm/h"
+                        AppLanguage.FRENCH -> "Pic ~$formattedPeak mm/h"
+                        AppLanguage.PORTUGUESE -> "Pico ~$formattedPeak mm/h"
+                        AppLanguage.RUSSIAN -> "Пик ~$formattedPeak мм/ч"
+                        AppLanguage.VIETNAMESE -> "Đỉnh ~$formattedPeak mm/h"
+                        AppLanguage.ITALIAN -> "Picco ~$formattedPeak mm/h"
+                        AppLanguage.JAPANESE -> "最大 約$formattedPeak mm/h"
+                    }
                 }
+                val badgeBg = if (isFallbackReference) {
+                    onSurfaceVariant.copy(alpha = if (isDark) 0.16f else 0.10f)
+                } else {
+                    primaryColor.copy(alpha = if (isDark) 0.22f else 0.14f)
+                }
+                val badgeFg = if (isFallbackReference) onSurfaceVariant else primaryColor
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = primaryColor.copy(alpha = if (isDark) 0.22f else 0.14f),
+                    color = badgeBg,
                     modifier = Modifier.height(18.dp)
                 ) {
                     Box(
@@ -600,7 +715,7 @@ fun PrecipitationTimelineChart(
                             text = peakText,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.ExtraBold,
-                            color = primaryColor,
+                            color = badgeFg,
                             fontSize = 9.5.sp
                         )
                     }
@@ -608,7 +723,7 @@ fun PrecipitationTimelineChart(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(if (compact) 3.dp else 8.dp))
 
         val textMeasurer = rememberTextMeasurer()
 
@@ -616,7 +731,7 @@ fun PrecipitationTimelineChart(
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(62.dp)
+                .height(if (compact) 40.dp else 62.dp)
         ) {
             val w = size.width
             val h = size.height
@@ -626,9 +741,9 @@ fun PrecipitationTimelineChart(
             val count = points.size // 13スロット (0分, 5分, ..., 60分)
             val slotWidth = w / count
             val barWidth = (slotWidth * 0.58f).coerceAtLeast(3.dp.toPx())
-            val topPadding = 15.dp.toPx() // てっぺんの降水量数値表示用マージン
+            val topPadding = (if (compact) 11.dp else 15.dp).toPx() // てっぺんの降水量数値表示用マージン
             val yBase = h - 3.dp.toPx()
-            val availableHeight = h - topPadding - 4.dp.toPx()
+            val availableHeight = (h - topPadding - 4.dp.toPx()).coerceAtLeast(4.dp.toPx())
 
             // 1.0 mm/h の傘が必要な基準線 (薄い点線)
             if (maxPrecipScale > 1.0) {
@@ -671,32 +786,52 @@ fun PrecipitationTimelineChart(
                     )
                     val top = yBase - barHeight
 
-                    val barBrush = if (isTargetEvent) {
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                tertiaryColor,
-                                primaryColor
-                            ),
-                            startY = top,
-                            endY = yBase
+                    if (isFallbackReference) {
+                        val refColor = if (isTargetEvent) tertiaryColor else primaryColor
+                        drawRoundRect(
+                            color = refColor.copy(alpha = 0.35f),
+                            topLeft = Offset(left, top),
+                            size = Size(barWidth, barHeight),
+                            cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
+                        )
+                        drawRoundRect(
+                            color = refColor.copy(alpha = 0.65f),
+                            topLeft = Offset(left, top),
+                            size = Size(barWidth, barHeight),
+                            cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f),
+                            style = Stroke(
+                                width = 1.dp.toPx(),
+                                pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 4f), 0f)
+                            )
                         )
                     } else {
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                primaryColor,
-                                primaryColor.copy(alpha = 0.60f)
-                            ),
-                            startY = top,
-                            endY = yBase
+                        val barBrush = if (isTargetEvent) {
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    tertiaryColor,
+                                    primaryColor
+                                ),
+                                startY = top,
+                                endY = yBase
+                            )
+                        } else {
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    primaryColor,
+                                    primaryColor.copy(alpha = 0.60f)
+                                ),
+                                startY = top,
+                                endY = yBase
+                            )
+                        }
+
+                        drawRoundRect(
+                            brush = barBrush,
+                            topLeft = Offset(left, top),
+                            size = Size(barWidth, barHeight),
+                            cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
                         )
                     }
-
-                    drawRoundRect(
-                        brush = barBrush,
-                        topLeft = Offset(left, top),
-                        size = Size(barWidth, barHeight),
-                        cornerRadius = CornerRadius(barWidth / 2f, barWidth / 2f)
-                    )
 
                     // 棒のてっぺんに降水量（mm/h）の数値を描画
                     val labelText = if (point.precipMm >= 10.0) {
@@ -705,12 +840,18 @@ fun PrecipitationTimelineChart(
                         String.format(Locale.US, "%.1f", point.precipMm)
                     }
 
+                    val textColor = when {
+                        isFallbackReference -> onSurfaceVariant.copy(alpha = 0.72f)
+                        isTargetEvent -> tertiaryColor
+                        else -> primaryColor
+                    }
+
                     val textLayout = textMeasurer.measure(
                         text = labelText,
                         style = TextStyle(
                             fontSize = 8.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (isTargetEvent) tertiaryColor else primaryColor
+                            color = textColor
                         )
                     )
                     val textX = centerX - textLayout.size.width / 2f
@@ -725,12 +866,12 @@ fun PrecipitationTimelineChart(
                     // イベント対象バーの上部に小さなアクセントインジケーター
                     if (isTargetEvent) {
                         drawCircle(
-                            color = tertiaryColor.copy(alpha = 0.45f),
+                            color = tertiaryColor.copy(alpha = if (isFallbackReference) 0.25f else 0.45f),
                             radius = 3.5.dp.toPx(),
                             center = Offset(centerX, top - 3.5.dp.toPx())
                         )
                         drawCircle(
-                            color = Color.White,
+                            color = Color.White.copy(alpha = if (isFallbackReference) 0.65f else 1f),
                             radius = 1.8.dp.toPx(),
                             center = Offset(centerX, top - 3.5.dp.toPx())
                         )
@@ -798,6 +939,7 @@ fun PrecipitationTimelineChart(
                 AppLanguage.PORTUGUESE -> "Agora"
                 AppLanguage.RUSSIAN -> "Сейчас"
                 AppLanguage.VIETNAMESE -> "Hiện tại"
+                AppLanguage.ITALIAN -> "Ora"
                 AppLanguage.JAPANESE -> "現在"
             }
             val labelSuffix = when (language) {
@@ -810,6 +952,7 @@ fun PrecipitationTimelineChart(
                 AppLanguage.PORTUGUESE -> "m"
                 AppLanguage.RUSSIAN -> "м"
                 AppLanguage.VIETNAMESE -> "p"
+                AppLanguage.ITALIAN -> "m"
                 AppLanguage.JAPANESE -> "分"
             }
             val timeLabels = listOf(labelNow, "15$labelSuffix", "30$labelSuffix", "45$labelSuffix", "60$labelSuffix")
@@ -834,14 +977,24 @@ fun PrecipitationTimelineChart(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Verified,
-                contentDescription = null,
-                tint = primaryColor.copy(alpha = 0.75f),
-                modifier = Modifier.size(11.dp)
-            )
+            if (isFallbackReference) {
+                Icon(
+                    imageVector = Icons.Rounded.Info,
+                    contentDescription = null,
+                    tint = onSurfaceVariant.copy(alpha = 0.75f),
+                    modifier = Modifier.size(11.dp)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Rounded.Verified,
+                    contentDescription = null,
+                    tint = primaryColor.copy(alpha = 0.75f),
+                    modifier = Modifier.size(11.dp)
+                )
+            }
             Spacer(modifier = Modifier.width(4.dp))
             val sourceText = when {
+                isFallbackReference -> fallbackReferenceCaption(language)
                 nowcast.isJapan || nowcast.dataSourceName?.contains("JMA") == true || nowcast.dataSourceName?.contains("気象庁") == true -> {
                     when (language) {
                         AppLanguage.ENGLISH -> "Source: Japan Meteorological Agency (JMA)"
@@ -853,6 +1006,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.PORTUGUESE -> "Fonte: Agência Meteorológica do Japão (JMA)"
                         AppLanguage.RUSSIAN -> "Источник: Японское метеорологическое агентство (JMA)"
                         AppLanguage.VIETNAMESE -> "Nguồn: Cơ quan Khí tượng Nhật Bản (JMA)"
+                        AppLanguage.ITALIAN -> "Fonte: Agenzia Meteorologica del Giappone (JMA)"
                         AppLanguage.JAPANESE -> "情報源: 気象庁 高解像度降水ナウキャスト"
                     }
                 }
@@ -867,6 +1021,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.PORTUGUESE -> "Fonte: Serviço Nacional de Meteorologia (NOAA/NWS)"
                         AppLanguage.RUSSIAN -> "Источник: Национальная метеослужба США (NOAA/NWS)"
                         AppLanguage.VIETNAMESE -> "Nguồn: Cơ quan Thời tiết Quốc gia Hoa Kỳ (NOAA/NWS)"
+                        AppLanguage.ITALIAN -> "Fonte: National Weather Service (NOAA/NWS)"
                         AppLanguage.JAPANESE -> "情報源: 米国気象局 高解像度数値予報 (NOAA/NWS)"
                     }
                 }
@@ -881,6 +1036,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.PORTUGUESE -> "Fonte: ECMWF / Serviços Met. Europeus (via Open-Meteo)"
                         AppLanguage.RUSSIAN -> "Источник: ECMWF / Метеослужбы Европы (через Open-Meteo)"
                         AppLanguage.VIETNAMESE -> "Nguồn: ECMWF / Cơ quan khí tượng châu Âu (qua Open-Meteo)"
+                        AppLanguage.ITALIAN -> "Fonte: ECMWF / Servizi meteo europei (via Open-Meteo)"
                         AppLanguage.JAPANESE -> "情報源: 欧州中期予報センター (ECMWF) / 各気象機関"
                     }
                 }
@@ -895,6 +1051,7 @@ fun PrecipitationTimelineChart(
                         AppLanguage.PORTUGUESE -> "Fonte: Modelos numéricos ECMWF e NOAA (via Open-Meteo)"
                         AppLanguage.RUSSIAN -> "Источник: Модели ECMWF и NOAA (через Open-Meteo)"
                         AppLanguage.VIETNAMESE -> "Nguồn: Mô hình số ECMWF & NOAA (qua Open-Meteo)"
+                        AppLanguage.ITALIAN -> "Fonte: Modelli numerici ECMWF e NOAA (via Open-Meteo)"
                         AppLanguage.JAPANESE -> "情報源: ECMWF・NOAA 国際数値気象モデル"
                     }
                 }

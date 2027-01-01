@@ -228,6 +228,14 @@ internal fun getPopularSetupCities(language: AppLanguage): List<City> {
             City(id = "tokyo", name = "Tokyo", nameEn = "Tokyo", country = "Nhật Bản", latitude = 35.6762, longitude = 139.6503),
             City(id = "new_york", name = "New York", nameEn = "New York", country = "Hoa Kỳ", latitude = 40.7128, longitude = -74.0060)
         )
+        AppLanguage.ITALIAN -> listOf(
+            City(id = "rome", name = "Roma", nameEn = "Rome", country = "Italia", latitude = 41.9028, longitude = 12.4964),
+            City(id = "milan", name = "Milano", nameEn = "Milan", country = "Italia", latitude = 45.4642, longitude = 9.1900),
+            City(id = "naples", name = "Napoli", nameEn = "Naples", country = "Italia", latitude = 40.8518, longitude = 14.2681),
+            City(id = "florence", name = "Firenze", nameEn = "Florence", country = "Italia", latitude = 43.7696, longitude = 11.2558),
+            City(id = "tokyo", name = "Tokyo", nameEn = "Tokyo", country = "Giappone", latitude = 35.6762, longitude = 139.6503),
+            City(id = "new_york", name = "New York", nameEn = "New York", country = "Stati Uniti", latitude = 40.7128, longitude = -74.0060)
+        )
     }
 }
 
@@ -329,6 +337,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Não foi possível salvar a cidade. Tente novamente."
             AppLanguage.RUSSIAN -> "Не удалось сохранить город. Попробуйте ещё раз."
             AppLanguage.VIETNAMESE -> "Không thể lưu thành phố. Vui lòng thử lại."
+            AppLanguage.ITALIAN -> "Impossibile salvare la città. Riprova."
         }
     }
 
@@ -447,6 +456,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Bem-vindo"
             AppLanguage.RUSSIAN -> "Добро пожаловать"
             AppLanguage.VIETNAMESE -> "Chào mừng"
+            AppLanguage.ITALIAN -> "Benvenuto"
         }
     }
 
@@ -462,6 +472,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Clima ao vivo, radar de chuva e alertas num relance"
             AppLanguage.RUSSIAN -> "Погода, радар осадков и оповещения на одном экране"
             AppLanguage.VIETNAMESE -> "Xem nhanh thời tiết trực tiếp, radar mưa và cảnh báo"
+            AppLanguage.ITALIAN -> "Meteo in tempo reale, radar pioggia e allerte a colpo d'occhio"
         }
     }
 
@@ -477,6 +488,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Usar localização atual"
             AppLanguage.RUSSIAN -> "Текущее местоположение"
             AppLanguage.VIETNAMESE -> "Dùng vị trí hiện tại"
+            AppLanguage.ITALIAN -> "Usa posizione attuale"
         }
     }
 
@@ -492,6 +504,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscar e adicionar cidade"
             AppLanguage.RUSSIAN -> "Найти и добавить город"
             AppLanguage.VIETNAMESE -> "Tìm & thêm thành phố"
+            AppLanguage.ITALIAN -> "Cerca e aggiungi una città"
         }
     }
 
@@ -507,6 +520,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Digite uma cidade (ex. São Paulo, Lisboa)"
             AppLanguage.RUSSIAN -> "Введите город (напр. Москва, Токио)"
             AppLanguage.VIETNAMESE -> "Nhập tên thành phố (vd: Hà Nội, TP. Hồ Chí Minh)"
+            AppLanguage.ITALIAN -> "Inserisci una città (es. Roma, Milano)"
         }
     }
 
@@ -522,6 +536,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscas recentes"
             AppLanguage.RUSSIAN -> "Недавние поиски"
             AppLanguage.VIETNAMESE -> "Tìm kiếm gần đây"
+            AppLanguage.ITALIAN -> "Ricerche recenti"
         }
     }
 
@@ -537,6 +552,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Cidades populares"
             AppLanguage.RUSSIAN -> "Популярные города"
             AppLanguage.VIETNAMESE -> "Thành phố phổ biến"
+            AppLanguage.ITALIAN -> "Città popolari"
         }
     }
 
@@ -552,6 +568,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Obtendo localização atual..."
             AppLanguage.RUSSIAN -> "Определение местоположения..."
             AppLanguage.VIETNAMESE -> "Đang lấy vị trí hiện tại..."
+            AppLanguage.ITALIAN -> "Rilevamento posizione attuale..."
         }
     }
 
@@ -567,6 +584,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Nenhuma cidade encontrada"
             AppLanguage.RUSSIAN -> "Города не найдены"
             AppLanguage.VIETNAMESE -> "Không tìm thấy thành phố nào"
+            AppLanguage.ITALIAN -> "Nessuna città trovata"
         }
     }
 
@@ -582,6 +600,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscando..."
             AppLanguage.RUSSIAN -> "Поиск..."
             AppLanguage.VIETNAMESE -> "Đang tìm kiếm..."
+            AppLanguage.ITALIAN -> "Ricerca in corso..."
         }
     }
 
@@ -597,6 +616,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "A localização é usada apenas para obter o clima e o radar"
             AppLanguage.RUSSIAN -> "Геолокация используется только для погоды и радара"
             AppLanguage.VIETNAMESE -> "Vị trí chỉ được dùng để lấy dữ liệu thời tiết và radar"
+            AppLanguage.ITALIAN -> "La posizione serve solo per ottenere meteo e radar"
         }
     }
 
@@ -612,6 +632,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Política de privacidade"
             AppLanguage.RUSSIAN -> "Политика конфиденциальности"
             AppLanguage.VIETNAMESE -> "Chính sách quyền riêng tư"
+            AppLanguage.ITALIAN -> "Informativa sulla privacy"
         }
     }
 
@@ -627,6 +648,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Fechar"
             AppLanguage.RUSSIAN -> "Закрыть"
             AppLanguage.VIETNAMESE -> "Đóng"
+            AppLanguage.ITALIAN -> "Chiudi"
         }
     }
 
@@ -642,6 +664,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Limpar busca"
             AppLanguage.RUSSIAN -> "Очистить поиск"
             AppLanguage.VIETNAMESE -> "Xóa tìm kiếm"
+            AppLanguage.ITALIAN -> "Cancella ricerca"
         }
     }
 
@@ -657,6 +680,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Fechar busca"
             AppLanguage.RUSSIAN -> "Закрыть поиск"
             AppLanguage.VIETNAMESE -> "Đóng tìm kiếm"
+            AppLanguage.ITALIAN -> "Chiudi ricerca"
         }
     }
 
@@ -672,6 +696,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Alterar idioma"
             AppLanguage.RUSSIAN -> "Сменить язык"
             AppLanguage.VIETNAMESE -> "Đổi ngôn ngữ"
+            AppLanguage.ITALIAN -> "Cambia lingua"
         }
     }
 
@@ -687,6 +712,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Tentar novamente"
             AppLanguage.RUSSIAN -> "Повторить"
             AppLanguage.VIETNAMESE -> "Thử lại"
+            AppLanguage.ITALIAN -> "Riprova"
         }
     }
 
@@ -702,6 +728,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Buscar cidade"
             AppLanguage.RUSSIAN -> "Найти город"
             AppLanguage.VIETNAMESE -> "Tìm thành phố"
+            AppLanguage.ITALIAN -> "Cerca città"
         }
     }
 
@@ -717,6 +744,7 @@ fun SetupScreen(
             AppLanguage.PORTUGUESE -> "Abrir configurações do app"
             AppLanguage.RUSSIAN -> "Открыть настройки"
             AppLanguage.VIETNAMESE -> "Mở cài đặt ứng dụng"
+            AppLanguage.ITALIAN -> "Apri impostazioni app"
         }
     }
 
@@ -1005,14 +1033,23 @@ fun SetupScreen(
                             .padding(bottom = if (isCompactHeight) 4.dp else 10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        val welcomeFontSize = when {
+                            isCompactHeight && welcomeText.length >= 12 -> 30.sp
+                            isCompactHeight -> 36.sp
+                            welcomeText.length >= 12 -> 38.sp
+                            else -> 46.sp
+                        }
                         Text(
                             text = welcomeText,
                             fontFamily = GoogleSansFlexWelcome,
-                            fontSize = if (isCompactHeight) 36.sp else 46.sp,
+                            fontSize = welcomeFontSize,
+                            lineHeight = (welcomeFontSize.value * 1.18f).sp,
                             fontWeight = FontWeight.Bold,
                             color = titleColor,
-                            letterSpacing = 0.5.sp,
-                            textAlign = TextAlign.Center
+                            letterSpacing = if (welcomeText.length >= 12) 0.2.sp else 0.5.sp,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
@@ -1094,6 +1131,7 @@ fun SetupScreen(
                                 AppLanguage.PORTUGUESE -> "A permissão de localização foi negada. Você pode buscar uma cidade."
                                 AppLanguage.RUSSIAN -> "Доступ к геолокации запрещён. Вы можете найти город через поиск."
                                 AppLanguage.VIETNAMESE -> "Quyền truy cập vị trí đã bị từ chối. Bạn có thể tìm thành phố thay thế."
+                                AppLanguage.ITALIAN -> "Autorizzazione alla posizione negata. Puoi cercare una città manualmente."
                             }
                             SetupLocationFeedback.PERMISSION_PERMANENTLY_DENIED -> when (currentLanguage) {
                                 AppLanguage.JAPANESE -> "位置情報が端末設定でオフになっています。アプリ設定から許可するか、地名検索をご利用ください。"
@@ -1106,6 +1144,7 @@ fun SetupScreen(
                                 AppLanguage.PORTUGUESE -> "O acesso à localização está desativado nas configurações do sistema. Ative nas configurações do app ou busque uma cidade."
                                 AppLanguage.RUSSIAN -> "Доступ к геолокации отключён в настройках системы. Включите его в настройках приложения или найдите город."
                                 AppLanguage.VIETNAMESE -> "Quyền vị trí đã tắt trong cài đặt hệ thống. Hãy bật trong Cài đặt ứng dụng hoặc tìm thành phố."
+                                AppLanguage.ITALIAN -> "L'accesso alla posizione è disattivato nelle impostazioni di sistema. Attivalo nelle impostazioni dell'app o cerca una città."
                             }
                             SetupLocationFeedback.LOCATION_UNAVAILABLE -> when (currentLanguage) {
                                 AppLanguage.JAPANESE -> "現在地を取得できませんでした。位置情報サービスを確認して再試行するか、地名検索をご利用ください。"
@@ -1118,6 +1157,7 @@ fun SetupScreen(
                                 AppLanguage.PORTUGUESE -> "Não foi possível obter sua localização atual. Verifique os serviços de localização e tente novamente, ou busque uma cidade."
                                 AppLanguage.RUSSIAN -> "Не удалось определить местоположение. Проверьте службы геолокации и повторите попытку или найдите город."
                                 AppLanguage.VIETNAMESE -> "Không thể lấy vị trí hiện tại. Hãy kiểm tra dịch vụ vị trí rồi thử lại, hoặc tìm thành phố."
+                                AppLanguage.ITALIAN -> "Impossibile rilevare la posizione attuale. Controlla i servizi di localizzazione e riprova, oppure cerca una città."
                             }
                             SetupLocationFeedback.LOCATION_ERROR -> locationErrorDetail?.takeIf { it.isNotBlank() }
                                 ?: when (currentLanguage) {
@@ -1131,6 +1171,7 @@ fun SetupScreen(
                                     AppLanguage.PORTUGUESE -> "Ocorreu um erro ao obter sua localização. Tente novamente ou busque uma cidade."
                                     AppLanguage.RUSSIAN -> "Произошла ошибка при определении местоположения. Повторите попытку или найдите город."
                                     AppLanguage.VIETNAMESE -> "Đã xảy ra lỗi khi lấy vị trí của bạn. Vui lòng thử lại hoặc tìm thành phố."
+                                    AppLanguage.ITALIAN -> "Si è verificato un errore durante il rilevamento della posizione. Riprova o cerca una città."
                                 }
                             SetupLocationFeedback.NONE -> ""
                         }
@@ -1251,7 +1292,8 @@ fun SetupScreen(
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(56.dp)
+                                .heightIn(min = 56.dp),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.MyLocation,
@@ -1262,7 +1304,10 @@ fun SetupScreen(
                             Text(
                                 text = useLocationText,
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -1417,7 +1462,7 @@ fun SetupScreen(
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp)
+                            .heightIn(min = 56.dp)
                             .then(
                                 if (!isSearchActive) {
                                     Modifier.clickable(
@@ -1506,8 +1551,9 @@ fun SetupScreen(
                             // 通常時: 文字とアイコンを中央揃え
                             Row(
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 20.dp),
+                                    .fillMaxWidth()
+                                    .heightIn(min = 56.dp)
+                                    .padding(horizontal = 20.dp, vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
                             ) {
@@ -1523,7 +1569,9 @@ fun SetupScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = colorScheme.primary,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }

@@ -17,17 +17,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import io.github.nemynew.expressiveweather.data.City
+import io.github.nemynew.expressiveweather.data.CurrentLocationProvider
 import io.github.nemynew.expressiveweather.data.DreamPreferences
 import io.github.nemynew.expressiveweather.data.LocalAppLanguage
 import io.github.nemynew.expressiveweather.data.LocalAppStrings
 import io.github.nemynew.expressiveweather.data.WeatherData
 import io.github.nemynew.expressiveweather.data.WeatherRepository
 import io.github.nemynew.expressiveweather.data.local.WeatherDatabase
+import io.github.nemynew.expressiveweather.data.resolveDreamActiveCity
 import io.github.nemynew.expressiveweather.theme.ExpressiveWeatherTheme
 import io.github.nemynew.expressiveweather.theme.ThemeMode
 import io.github.nemynew.expressiveweather.theme.ThemePreset
 import io.github.nemynew.expressiveweather.ui.screens.SettingsDataHolder
 import io.github.nemynew.expressiveweather.util.LocaleUtils
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Android DayDream（スクリーンセーバー）設定画面の独立 Activity。
@@ -50,14 +54,22 @@ class DreamSettingsActivity : ComponentActivity() {
             savedCityDao = db.savedCityDao(),
             context = applicationContext
         )
+        val locationProvider = CurrentLocationProvider(applicationContext)
         val initialLang = weatherRepo.getLanguage()
         val initialTempUnit = weatherRepo.getTemperatureUnit()
         val initialWindUnit = weatherRepo.getWindSpeedUnit()
         val lastCity = weatherRepo.getLastSelectedCity()
-        val initialWeather = SettingsDataHolder.weatherData
-            ?: weatherRepo.getMemoryCachedWeatherOrNull(lastCity)
+        val lastResolvedLocationCity = weatherRepo.getLastResolvedLocationCity()
+        val fallbackCurrentCity = weatherRepo.resolveFallbackCurrentCity()
 
-        DreamPreferences.load(applicationContext)
+        val loadedConfig = DreamPreferences.load(applicationContext)
+        val initialPreviewCity = if (loadedConfig.alwaysShowCurrentLocation) {
+            lastResolvedLocationCity ?: fallbackCurrentCity
+        } else {
+            lastCity
+        }
+        val initialWeather = weatherRepo.getMemoryCachedWeatherOrNull(initialPreviewCity)
+            ?: SettingsDataHolder.weatherData?.takeIf { it.city.id == initialPreviewCity.id }
 
         setContent {
             val config by DreamPreferences.configFlow.collectAsState()
@@ -69,11 +81,57 @@ class DreamSettingsActivity : ComponentActivity() {
             val accentColorMode = remember(settingsVersion) { weatherRepo.getAccentColorMode() }
             val bentoCardOrder = remember(settingsVersion) { weatherRepo.getBentoCardOrder() }
             val hiddenBentoCards = remember(settingsVersion) { weatherRepo.getHiddenBentoCards() }
+            val tabletDashboardOrder = remember(settingsVersion) { weatherRepo.getTabletDashboardOrder() }
+            val tabletTileSpanYOverrides = remember(settingsVersion) { weatherRepo.getTabletTileSpanYOverrides() }
+            val isHomeHourlyVisible = remember(settingsVersion) { weatherRepo.isHomeHourlyVisible() }
+            val isHomeWeeklyVisible = remember(settingsVersion) { weatherRepo.isHomeWeeklyVisible() }
+            val isHomeRadarVisible = remember(settingsVersion) { weatherRepo.isHomeRadarVisible() }
+            val showRadarSourceBadge = remember(settingsVersion) { weatherRepo.getRadarDebugSourceEnabled() }
+            val showRadarZoomBadge = remember(settingsVersion) { weatherRepo.getRadarDebugZoomEnabled() }
 
+            var liveCurrentLocationCity by remember { mutableStateOf<City?>(null) }
+            val activePreviewCity = remember(config.alwaysShowCurrentLocation, liveCurrentLocationCity) {
+                resolveDreamActiveCity(
+                    config = config,
+                    liveCurrentLocationCity = liveCurrentLocationCity,
+                    lastResolvedLocationCity = lastResolvedLocationCity,
+                    fallbackCurrentCity = fallbackCurrentCity,
+                    cityQueue = listOf(lastCity),
+                    currentCityIndex = 0,
+                    lastSelectedCity = lastCity
+                )
+            }
             var weatherData by remember { mutableStateOf<WeatherData?>(initialWeather) }
-            LaunchedEffect(lastCity) {
-                if (weatherData == null) {
-                    weatherData = weatherRepo.getCachedWeatherOrNull(lastCity)
+
+            LaunchedEffect(config.alwaysShowCurrentLocation) {
+                if (config.alwaysShowCurrentLocation && locationProvider.hasLocationPermission()) {
+                    try {
+                        val loc = withTimeoutOrNull(4_000L) {
+                            locationProvider.getCurrentLocation(forceFresh = false)
+                        }
+                        if (loc != null) {
+                            val resolved = locationProvider.resolveCity(loc)
+                            liveCurrentLocationCity = resolved
+                            weatherRepo.setLastResolvedLocationCity(resolved)
+                        }
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+
+            LaunchedEffect(activePreviewCity.id) {
+                val memCached = weatherRepo.getMemoryCachedWeatherOrNull(activePreviewCity)
+                if (memCached != null) {
+                    weatherData = memCached
+                    return@LaunchedEffect
+                }
+                val dbCached = weatherRepo.getCachedWeatherOrNull(activePreviewCity)
+                if (dbCached != null) {
+                    weatherData = dbCached
+                }
+                try {
+                    weatherData = weatherRepo.getWeatherData(activePreviewCity)
+                } catch (_: Exception) {
                 }
             }
 
@@ -109,6 +167,13 @@ class DreamSettingsActivity : ComponentActivity() {
                         frostedGlassOpacity = frostedGlassOpacity,
                         bentoCardOrder = bentoCardOrder,
                         hiddenBentoCards = hiddenBentoCards,
+                        tabletDashboardOrder = tabletDashboardOrder,
+                        tabletTileSpanYOverrides = tabletTileSpanYOverrides,
+                        isHomeHourlyVisible = isHomeHourlyVisible,
+                        isHomeWeeklyVisible = isHomeWeeklyVisible,
+                        isHomeRadarVisible = isHomeRadarVisible,
+                        showRadarSourceBadge = showRadarSourceBadge,
+                        showRadarZoomBadge = showRadarZoomBadge,
                         onBack = { finish() },
                         onOpenOsDreamSettings = {
                             try {

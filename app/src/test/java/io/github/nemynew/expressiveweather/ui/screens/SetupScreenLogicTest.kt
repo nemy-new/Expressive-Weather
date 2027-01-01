@@ -100,4 +100,32 @@ class SetupScreenLogicTest {
         assertEquals(first.first + 1L, second!!.first)
         assertEquals(london, second.second)
     }
+
+    @Test
+    fun widgetLaunchBeforeSetupStartsDirectlyAtMainWithoutFlashingSetup() {
+        assertFalse(
+            io.github.nemynew.expressiveweather.shouldStartAtMainOnLaunch(
+                isSetupCompleted = false,
+                hasWidgetLaunchRequest = false
+            )
+        )
+        assertTrue(
+            io.github.nemynew.expressiveweather.shouldStartAtMainOnLaunch(
+                isSetupCompleted = false,
+                hasWidgetLaunchRequest = true
+            )
+        )
+        assertTrue(
+            io.github.nemynew.expressiveweather.shouldStartAtMainOnLaunch(
+                isSetupCompleted = true,
+                hasWidgetLaunchRequest = false
+            )
+        )
+        assertTrue(
+            io.github.nemynew.expressiveweather.shouldStartAtMainOnLaunch(
+                isSetupCompleted = true,
+                hasWidgetLaunchRequest = true
+            )
+        )
+    }
 }

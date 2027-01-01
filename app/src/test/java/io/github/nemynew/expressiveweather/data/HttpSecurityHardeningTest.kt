@@ -73,7 +73,9 @@ class HttpSecurityHardeningTest {
             "https://disaportaldata.gsi.go.jp/raster/01_flood_l2_shinsuishin/10/909/403.png",
             "https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/ridge::USCOMP-N0Q-0/6/15/24.png",
             "https://tilecache.rainviewer.com/v2/radar/1727318400/256/7/113/50/2/1_1.png",
-            "https://cdn2.rainviewer.com/v2/radar/1727318400/256/7/113/50/2/1_1.png"
+            "https://cdn2.rainviewer.com/v2/radar/1727318400/256/7/113/50/2/1_1.png",
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/7/48/37",
+            "https://a.basemaps.cartocdn.com/light_nolabels/7/37/48.png"
         )
         validUrls.forEach { url ->
             assertTrue("Expected allowed radar URL: $url", RadarUrlValidator.isAllowedRadarUrl(url))

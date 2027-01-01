@@ -11,6 +11,12 @@ class HomeCustomizationAndOpacityTest {
     @Test
     fun frostedGlassOpacity_defaultsAndClampsWithinValidRange() {
         val repo = WeatherRepository()
+        // 未設定ユーザーは新しいデフォルト (85%) を受け取る
+        assertEquals(WeatherRepository.DEFAULT_FROSTED_GLASS_OPACITY, repo.getFrostedGlassOpacity(), 0.001f)
+        assertEquals(0.85f, repo.getFrostedGlassOpacity(), 0.001f)
+
+        // すでに明示的に設定済みのユーザー値（旧デフォルト 0.72f 等を含む）は維持される
+        repo.setFrostedGlassOpacity(0.72f)
         assertEquals(0.72f, repo.getFrostedGlassOpacity(), 0.001f)
 
         repo.setFrostedGlassOpacity(0.10f)
